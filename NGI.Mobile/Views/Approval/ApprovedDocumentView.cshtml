@@ -1,0 +1,225 @@
+﻿@model NGI.Core.Models.ApprovalDocument
+@using NGI.Core.Models;
+@{
+    Layout = null;
+}
+
+@if (Model != null)
+{
+
+    int meID = (Int32)ViewBag.USERID;
+    List<ApprovalLineHistory> alHistories = (List<ApprovalLineHistory>)ViewBag.Alhs;
+    alHistories = alHistories.Where(m => m.ApprovalTypeID != 1).ToList();
+
+    string corName = Model.ApprovalCorporation.Name;
+    string writeName = Model.Account.AccountName;
+    string deptName = Model.Account.Department.DepartmentName;
+    string docTypeName = Model.ApprovalDocumentType.Name;
+    int customType = Model.ApprovalDocumentType.CustomType;
+
+    <div class="pBottom10">
+        <div class="pTop5 pBottom5">
+			<div class="pBottom5 bBottomC clearfix">
+				<div class="fRight fSize0">
+					<button type="button" class="DefaultBtn white-space" onclick="callApprovalDocumentList()">
+						<i class="fa fa-list-ul DefaultIconN mRight5"></i>
+						@_Language.Get("목록")
+					</button>
+				</div>
+			</div>
+        </div>
+        <div class="DocType">
+            @docTypeName
+        </div>
+        <div class="DocLine">
+            <div class="clearfix bBottomC">
+                <div class="DocTab">
+                    <ul class="nav nav-tabs" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active show cursorP" onclick="approvalChangeApprovalLineTabRead('1','@Model.ID')" data-toggle="tab"> @_Language.Get("결재선")</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link cursorP" onclick="approvalChangeApprovalLineTabRead('0','@Model.ID')" data-toggle="tab"> @_Language.Get("결재선") Flow</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="DocLineContent" id="approvalCreateApprovalLineTabView">
+                @*@Html.Action("ApprovalLineFormat", "Approval", new { docID = Model.ID })*@
+                @Html.Action("ApprovalLineFormat", "Approval", new { docID = @Model.ID })
+            </div>
+        </div>
+        <div class="pLeft5 pRight5">
+            <div class="DocInfoBox">
+				<div style="display:none;">
+					<div class="DocInfoHead">
+						<i class="fa fa-calendar-check-o DefaultIcon"></i>@_Language.Get("보존년한")
+					</div>
+					<div class="DocInfoBodyAll">
+						@Model.KeepYear @_Language.Get("년")
+					</div>
+				</div>
+				<div>
+					<div class="DocInfoHead">
+						<i class="fa fa-sort-numeric-asc DefaultIcon"></i>@_Language.Get("문서번호")
+					</div>
+					<div class="DocInfoBody">
+						@Model.DocumentNo
+					</div>
+					<div class="DocInfoHead">
+						<i class="glyphicon glyphicon-lock DefaultIcon"></i>@_Language.Get("보안문서 여부")
+					</div>
+					<div class="DocInfoBody">
+						@Model.IsSecurityStr
+					</div>
+				</div>
+                <div>
+                    <div class="DocInfoHead">
+                        <i class="fa fa-building DefaultIcon"></i>@_Language.Get("사업부")
+                    </div>
+                    <div class="DocInfoBody">
+                        @corName
+                    </div>
+                    <div class="DocInfoHead">
+                        <i class="fa fa-calendar DefaultIcon"></i>@_Language.Get("작성일자")
+                    </div>
+                    <div class="DocInfoBody">
+                        @Model.RegDate.ToString("yyyy-MM-dd")
+                    </div>
+                </div>
+                <div>
+                    <div class="DocInfoHead">
+                        <i class="glyphicon glyphicon-user DefaultIcon"></i>@_Language.Get("작성자")
+                    </div>
+                    <div class="DocInfoBody">
+                        @writeName
+                    </div>
+                    <div class="DocInfoHead">
+                        <i class="fa fa-users DefaultIcon"></i>@_Language.Get("작성부서")
+                    </div>
+                    <div class="DocInfoBody">
+                        @deptName
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="DocTitle">
+            <i class="glyphicon glyphicon-edit DefaultIconN14 mRight5"></i> @Model.Title
+        </div>
+        <div class="CreatePostTitleSub">
+            @{
+                string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+            }
+            @switch (lang.ToLower())
+            {
+                default:
+                    <div class="CreatePostTitleSubBox">
+                        <div class="CreatePostTitleSubHeader">
+                            본 인(본 팀)은 아래와 같이
+                            <span id="approvalCreateSubTitle">@Model.Title</span>
+                            을(를) 기획하오니 재가하여 주시기 바랍니다
+                        </div>
+                        <div class="tCenter CreatePostTitleSubFooter">
+                            <span class="mRight10">-</span><span>@_Language.Get("아래")</span><span class="mLeft10">-</span>
+                        </div>
+                    </div>
+                    break;
+                case "en-us":
+                case "zh-cn":
+                    <div class="CreatePostTitleSubBox">
+                        <div class="CreatePostTitleSubHeader">
+                            This person (this team) plans
+                            <span id="approvalCreateSubTitle">@Model.Title</span>
+                            as follows, so please confirm and approve
+                        </div>
+                        <div class="tCenter CreatePostTitleSubFooter">
+                            <span class="mRight10">-</span><span>@_Language.Get("아래")</span><span class="mLeft10">-</span>
+                        </div>
+                    </div>
+                    break;
+            }
+        </div>
+        <div class="DocContent">
+            <div class="">
+                @switch (customType)
+                {
+                    case 1:
+                        //1:지출결의서(일반, 법인카드)/Exp.(General, CorpCard)
+                        @Html.Action("Custom1DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                        break;
+                    case 2:
+                        //2::지출결의서(교육,출장)/Exp.(Training,BizTrip)
+                        @Html.Action("Custom2DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                        break;
+                    case 3:
+                        //3:기안서(구매)/Req. for Purch.
+                        @Html.Action("Custom3DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                        break;
+                    case 4:
+                        //4:구매처등록/Vendor Register
+                        @Html.Action("Custom4DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                        break;
+                    case 5:
+                        //5:지출결의서E-Tax(거래처)/Exp.E-Tax(Vendor)
+                        @Html.Action("Custom5DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                        break;
+                    case 6:
+                        //6:지출결의서E-Tax(임직원)/Exp.E-Tax(Employee)
+                        @Html.Action("Custom6DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                        break;
+                    case 7:
+                        //7:선급금신청서/CashAdv.Request
+                        @Html.Action("Custom7DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                        break;
+                    case 8:
+                        //8:기타전표/General Journal
+                        @Html.Action("Custom8DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                        break;
+                    case 9:
+                        //9:지급기안서/Payment Approval
+                        @Html.Action("Custom9DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                        break;
+                    case 10:
+                        //10:선급금정산서/CashAdv.Settlement
+                        @Html.Action("Custom10DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                        break;
+                    case 20:
+                        //20:출장비신청
+                        @Html.Action("Custom20DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                        break;
+                }
+            </div>
+            <div class="pLeft10 pRight10">
+                @Html.Raw(Model.DocumentContent.Replace("https://eac.jejudreamtower.com/", "https://meac.jejudreamtower.com/"))
+            </div>
+        </div>
+        <div class="DocAttach">
+            <div class="DocAttachTab clearfix">
+                <ul class="nav nav-tabs" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active show cursorP" onclick="approvalAttachmentTab('0','@Model.ID')" data-toggle="tab">@_Language.Get("전달사항")</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link cursorP" onclick="approvalAttachmentTab('1','@Model.ID')" data-toggle="tab">@_Language.Get("관련문서")</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link cursorP" onclick="approvalAttachmentTab('2','@Model.ID')" data-toggle="tab">@_Language.Get("첨부파일")</a>
+                    </li>
+                </ul>
+            </div>
+            <div class="DocAttachContent" id="approvalAttachmentTabView">
+                @Html.Action("ApprovalComment", "Approval", new { docID = Model.ID })
+            </div>
+        </div>
+		<div class="pTop5 pBottom5">
+			<div class="pTop5 bTopC clearfix">
+				<div class="fRight fSize0">
+					<button type="button" class="DefaultBtn white-space" onclick="callApprovalDocumentList()">
+						<i class="fa fa-list-ul DefaultIconN mRight5"></i>
+						@_Language.Get("목록")
+					</button>
+				</div>
+			</div>
+		</div>
+    </div>
+}

@@ -1,0 +1,109 @@
+﻿@model NGI.Core.Models.WebMail
+@{
+    Layout = null;
+    int mailState = (Int32)ViewBag.MailState;
+}
+
+@switch (mailState)
+{
+    case 0:
+        <div class="MailSendWrap">
+            <div class="MailSend clearfix">
+                <div class="MailSendIcon"></div>
+                <div class="MailSendTitle">
+                    @_Language.Get("메일이 정상적으로 전송되었습니다")
+                </div>
+                <div class="MailSendTextWrap">
+                    <div class="MailSendText">
+                        <div class="MailSendText1">@_Language.Get("제목")</div>
+                        <div class="MailSendText2"><span>@Model.Title</span></div>
+                    </div>
+                    @*<div class="MailSendText">
+                            <div class="MailSendText1">받는사람</div>
+                            <div class="MailSendText2">
+                                <span>홍길동&lt;ngitech@ngitech.co.kr&gt;</span>
+                                <span>홍길동&lt;ngitech@ngitech.co.kr&gt;</span>
+                                <span>홍길동&lt;ngitech@ngitech.co.kr&gt;</span>
+                                <span>홍길동&lt;ngitech@ngitech.co.kr&gt;</span>
+                                <span>홍길동&lt;ngitech@ngitech.co.kr&gt;</span>
+                                <span>홍길동&lt;ngitech@ngitech.co.kr&gt;</span>
+                                <span>홍길동&lt;ngitech@ngitech.co.kr&gt;</span>
+                                <span>홍길동&lt;ngitech@ngitech.co.kr&gt;</span>
+                                <span>홍길동&lt;ngitech@ngitech.co.kr&gt;</span>
+                                <span>홍길동&lt;ngitech@ngitech.co.kr&gt;</span>
+                                <span>홍길동&lt;ngitech@ngitech.co.kr&gt;</span>
+                                <span>홍길동&lt;ngitech@ngitech.co.kr&gt;</span>
+                                <span>홍길동&lt;ngitech@ngitech.co.kr&gt;</span>
+                                <span>홍길동&lt;ngitech@ngitech.co.kr&gt;</span>
+                                <span>홍길동&lt;ngitech@ngitech.co.kr&gt;</span>
+                                <span>홍길동&lt;ngitech@ngitech.co.kr&gt;</span>
+                                <span>홍길동&lt;ngitech@ngitech.co.kr&gt;</span>
+                                <span>홍길동&lt;ngitech@ngitech.co.kr&gt;</span>
+                                <span>홍길동&lt;ngitech@ngitech.co.kr&gt;</span>
+                                <span>홍길동&lt;ngitech@ngitech.co.kr&gt;</span>
+                            </div>
+                        </div>*@
+                    @*<div class="DefaultBodyTextChk" style="padding-top:10px;">
+                            <input type="checkbox" name="" id="MailSendChk" checked />
+                            <label for="MailSendChk">
+                                <span class="DefaultBodyTextChkTextBox"></span>
+                                <span class="DefaultBodyTextChkText">메일 발송 시, 새로운 메일주소를 자동으로 주소록에 추가합니다.</span>
+                            </label>
+                            <div class="ReadMailInfoBtnWrap">
+                                <span class="ReadMailBarIcon">
+                                    <button type="button" class="ReadMailInfoBtn1">주소록 바로가기</button>
+                                </span>
+                            </div>
+                        </div>*@
+                </div>
+                <div class="MailSendBtnWrap">
+                    <button type="button" class="IndexDefaultBtn" onclick="callMailBoxListWithMailList()">@_Language.Get("확인")</button>
+                </div>
+            </div>
+        </div>
+        break;
+    case 1:
+        <div class="MailSendWrap">
+            <div class="MailSend clearfix">
+                <div class="MailSendIcon"></div>
+                <div class="MailSendTitle">
+                    @_Language.Get("작성하신 메일이 임시 저장되었습니다")
+                </div>
+                <div class="MailSendTextWrap">
+                    <div class="MailSendText">
+                        <div class="MailSendText1">@_Language.Get("제목")</div>
+                        <div class="MailSendText2"><span>@Model.Title</span></div>
+                    </div>
+                </div>
+                <div class="MailSendBtnWrap">
+                    <button type="button" class="IndexDefaultBtn" onclick="callMailBoxListWithMailList()">@_Language.Get("확인")</button>
+                    @*<button type="button" class="IndexDefaultBtn">메일 작성으로 다시 이동</button>*@
+                </div>
+            </div>
+        </div>
+
+        break;
+    case 2:
+        <div class="MailSendWrap">
+            <div class="MailSend clearfix">
+                <div class="MailSendErr"></div>
+                <div class="MailSendTitle">
+                    @_Language.Get("메일 전송이 실패했습니다 메일은 임시보관함으로 이동합니다")
+                </div>
+                <div class="MailSendTextWrap">
+                    <div class="MailSendText">
+                        <div class="MailSendText1">@_Language.Get("제목")</div>
+                        <div class="MailSendText2"><span>@Model.Title</span></div>
+                    </div>
+                    <div class="DefaultBodyTextChk" style="padding-top:10px;">
+                        @ViewBag.MailError
+                    </div>
+                </div>
+                <div class="MailSendBtnWrap">
+                    <button type="button" class="IndexDefaultBtn" onclick="callMailBoxListWithMailList()">@_Language.Get("확인")</button>
+                    <button type="button" class="IndexDefaultBtn" onclick="webMailSendWebMail(@Model.ID)">@_Language.Get("다시 보내기")</button>
+                </div>
+            </div>
+        </div>
+        break;
+}

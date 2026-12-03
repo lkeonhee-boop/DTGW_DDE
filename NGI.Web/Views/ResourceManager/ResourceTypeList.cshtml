@@ -1,0 +1,73 @@
+﻿@model IEnumerable<NGI.Core.Models.ResourceType>
+@{
+    Layout = null;
+}
+
+<div class="SurveyListWrap">
+    @foreach (var item in Model)
+    {
+        string useClass = "folderNotUse";
+        if (item.StateFlag)
+        {
+            useClass = "";
+        }
+
+        string idKey = "resourceResourceTypeList_" + item.ID + "_0";
+
+        <div class="ResourceListTreeWrap">
+            <table>
+                <tr>
+                    <td class="OrganizationTreeIcon" style="padding-top:0px;">
+                        <div id="imgOpen_@idKey" style="display:none;">
+                            <a href="/ResourceManager/ResourceList?resourceTypeID=@item.ID" id="view_@idKey" data-ajax-update="#@idKey" data-ajax-mode="replace" data-ajax-loading="#loading" data-ajax="true" data-ajax-begin="changeResourceManagerTreeResourceTypeAllow('@idKey','0')">
+                                <img id="plusImg_@idKey" src="~/Content/Images/tree/tree_arrow01.png" alt="">
+                            </a>
+                        </div>
+                        <div id="imgClose_@idKey" style="display:block;">
+                            <a href="/ResourceManager/Clear" id="clear_@idKey" data-ajax-update="#@idKey" data-ajax-mode="replace" data-ajax-loading="#loading" data-ajax="true" data-ajax-begin="changeResourceManagerTreeResourceTypeAllow('@idKey','1')">
+                                <img id="minusImg_@idKey" src="~/Content/Images/tree/tree_arrow02.png" alt="">
+                            </a>
+                        </div>
+                    </td>
+                    <td>
+                        <table>
+                            <tr class="OrganizationTreeFolder OrganizationTreeFolder1" name="resourceManagerTreeSelect" id="classWrap_@idKey" onclick="resourceManagerGetResourceTypeInfoView('@item.ID','0','@idKey')">
+                                <td class="folder @useClass" style="padding-top:1px;">
+                                    <i class="@item.IconClass"></i>
+                                </td>
+                                <td class="OrganizationTreeMenu tdEllipsis" style="max-width:252px; padding-left:0px; padding-top:1px;">
+                                    @item.Name
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+            <div class="OrganizationTreeNextDepth" id="@idKey" style="margin-left: 10px;">
+                @Html.Action("ResourceList", "ResourceManager", new { resourceTypeID = item.ID })
+            </div>
+        </div>
+    }
+
+    @if (Model.Count() == 0)
+    {
+        <div class="EmptyListList">
+            <div class="EmptyListListIcon">
+            </div>
+            <div class="EmptyListListTitle">
+                Empty List
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+    var resourceTypeID = $('#resourceManagerResourceTypeID').val();
+    var resourceID = $('#resourceManagerResourceID').val();
+    if (resourceTypeID != null && resourceTypeID != "0" && (resourceID == null || resourceID == "0" || resourceID == "")) {
+        var viewIdentity = "resourceResourceTypeList_" + resourceTypeID + "_0";
+        $("[name=resourceManagerTreeSelect]").removeClass();
+        $("[name=resourceManagerTreeSelect]").addClass("OrganizationTreeFolder OrganizationTreeFolder1");
+        $("#classWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+    }
+</script>

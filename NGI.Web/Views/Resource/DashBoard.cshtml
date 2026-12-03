@@ -1,0 +1,31 @@
+﻿
+@{
+    Layout = null;
+    HttpCookie mdioptionCookie = System.Web.HttpContext.Current.Request.Cookies["_mdioption"];
+    var mdioption = "0";
+    if (mdioptionCookie != null)
+    {
+        mdioption = mdioptionCookie.Value;
+    }
+    string menuLink = "/Resource/Index";
+}
+<div class="clearfix DashBoardContentTop">
+    <div class="DefaultTabTitle">
+        @_Language.Get("자원예약")
+    </div>
+    @if (mdioption == "1")
+    {
+        <div class="DefaultTabMore" onclick="createWindow('11','@menuLink', '@_Language.Get("자원예약")')">
+            Move<i class="fa fa-angle-right"></i>
+        </div>
+    }
+    else
+    {
+        <div class="DefaultTabMore" onclick="window.location='@menuLink'">
+            Move<i class="fa fa-angle-right"></i>
+        </div>
+    }
+</div>
+<div class="DashBoardContentList">
+    @Html.Action("DashBoardReservationList", "Resource")
+</div>

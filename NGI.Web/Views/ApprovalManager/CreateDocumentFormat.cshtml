@@ -1,0 +1,247 @@
+﻿@model NGI.Core.Models.ApprovalDocumentType
+@{
+    Layout = null;
+    AjaxOptions ajaxCreateDocumentFormatOpts = new AjaxOptions
+    {
+        UpdateTargetId = "approvalManagerDocumentConfigView",
+        Url = "/ApprovalManager/CreateDocumentFormat",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+@using (Ajax.BeginForm(ajaxCreateDocumentFormatOpts))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.AccountID)
+    @Html.HiddenFor(m => m.OrderNo)
+    @Html.HiddenFor(m => m.AppLineType)
+    @Html.HiddenFor(m => m.CustomType)
+
+    <div class="CreateDocumentFormatWrap">
+        <div class="CreateTop CreateCoporationTop clearfix">
+            <div class="CreateTitle CreateCoporationTitle">
+                <span>@_Language.Get("서식 등록")</span>
+            </div>
+            <div class="CreateCloseBtn CreateCoporationCloseBtn">
+                <button type="button" onclick="approvalManagerCallDocumentConfig()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="CreateDocumentFormatArea">
+            <div class="clearfix">
+
+                <div class="CreateDocumentFormatAreaDiv">
+                    <table class="DefaultTbl ">
+                        <tr class="">
+                            <th>
+                                <span class="fa fa-file-text DefaultIconS"></span>@Html.DisplayNameFor(model => model.Name)
+                            </th>
+                        </tr>
+                        <tr class="">
+                            <td>
+                                <div class="clearfix">
+                                    <div class="MyScheduleInputFull">
+                                        @Html.EditorFor(model => model.Name, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                                    </div>
+                                </div>
+                                <div class="MyScheduleInputErrText">
+                                    @Html.ValidationMessageFor(model => model.Name, "", new { @class = "text-danger" })
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="">
+                            <th>
+                                <span class="fa fa-file-text DefaultIconS"></span>@Html.DisplayNameFor(model => model.ShortName)
+                            </th>
+                        </tr>
+                        <tr class="">
+                            <td>
+                                <div class="clearfix">
+                                    <div class="MyScheduleInputFull">
+                                        @Html.EditorFor(model => model.ShortName, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "4" } })
+                                    </div>
+                                </div>
+                                <div class="MyScheduleInputErrText">
+                                    @Html.ValidationMessageFor(model => model.ShortName, "", new { @class = "text-danger" })
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="CreateDocumentFormatAreaDiv">
+                    <table class="DefaultTbl ">
+                        <tr class="">
+                            <th>
+                                <span class="fa fa-file-text DefaultIconS"></span>@Html.DisplayNameFor(model => model.KeepYear)
+                            </th>
+                        </tr>
+                        <tr class="">
+                            <td>
+                                <div class="clearfix">
+                                    <div class="MyScheduleInputFull">
+                                        @{
+                                            string keepYear1 = "selected";
+                                            string keepYear2 = "";
+                                            string keepYear3 = "";
+                                            string keepYear4 = "";
+
+                                            switch (Model.KeepYear)
+                                            {
+                                                case 3:
+                                                    keepYear1 = "selected";
+                                                    keepYear2 = "";
+                                                    keepYear3 = "";
+                                                    keepYear4 = "";
+                                                    break;
+                                                case 5:
+                                                    keepYear1 = "";
+                                                    keepYear2 = "selected";
+                                                    keepYear3 = "";
+                                                    keepYear4 = "";
+                                                    break;
+                                                case 7:
+                                                    keepYear1 = "";
+                                                    keepYear2 = "";
+                                                    keepYear3 = "selected";
+                                                    keepYear4 = "";
+                                                    break;
+                                                case 10:
+                                                    keepYear1 = "";
+                                                    keepYear2 = "";
+                                                    keepYear3 = "";
+                                                    keepYear4 = "selected";
+                                                    break;
+                                            }
+
+                                        }
+                                        <select name="KeepYear">
+                                            <option @keepYear1 value="3">3@_Language.Get("년")</option>
+                                            <option @keepYear2 value="5">5@_Language.Get("년")</option>
+                                            <option @keepYear3 value="7">7@_Language.Get("년")</option>
+                                            <option @keepYear4 value="10">10@_Language.Get("년")</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="">
+                            <th>
+                                <span class="fa fa-file-text DefaultIconS"></span>@Html.DisplayNameFor(model => model.StateFlag)
+                            </th>
+                        </tr>
+                        <tr class="">
+                            <td>
+                                @{
+                                    string chk1 = "";
+                                    string chk2 = "checked";
+                                    if (Model.StateFlag)
+                                    {
+                                        chk1 = "checked";
+                                        chk2 = "";
+                                    }
+                                }
+                                <div class="MyScheduleChk">
+                                    <input type="radio" value="true" name="StateFlag" @chk1 id="approvalManagerUseTrue" />
+                                    <label for="approvalManagerUseTrue" class="NS MyScheduleChkLabel">
+                                        <span class=""><i class="glyphicon glyphicon-ok"></i>@_Language.Get("예")</span>
+                                    </label>
+                                </div>
+                                <div class="MyScheduleChk">
+                                    <input type="radio" value="false" name="StateFlag" @chk2 id="approvalManagerUseFalse" />
+                                    <label for="approvalManagerUseFalse" class="NS MyScheduleChkLabel">
+                                        <span class=""><i class="glyphicon glyphicon-ban-circle"></i>@_Language.Get("아니오")</span>
+                                    </label>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div class="CreateDocumentConfigSign">
+                <div class="DocumentConfigSignTitle">
+                    <span class="DocumentConfigSignIcon">@_Language.Get("서명 표시 방법")</span>
+                </div>
+                <div class="clearfix">
+                    @{
+                        string isSignChk1 = "checked";
+                        string isSignChk2 = "";
+                        if (Model.IsSign)
+                        {
+                            isSignChk1 = "";
+                            isSignChk2 = "checked";
+                        }
+                    }
+                    <div class="DocumentConfigSignChk">
+                        <label class="RadioHead">
+                            <input type="radio" value="false" @isSignChk1 name="IsSign">
+                            <span class="Radiochkmark"></span>
+                            <span class="DocumentConfigSignChkImg">
+                                <img src="~/Content/Images/Icon/icon_approval_sign2.png" />
+                            </span>
+                        </label>
+                    </div>
+                    <div class="DocumentConfigSignChk">
+                        <label class="RadioHead">
+                            <input type="radio" value="true" @isSignChk2 name="IsSign">
+                            <span class="Radiochkmark"></span>
+                            <span class="DocumentConfigSignChkImg">
+                                <img src="~/Content/Images/Icon/1_조중현.gif" />
+                            </span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="CreateDocumentFormatEdit">
+                <div class="CreateDocumentFormatEditTitle">
+                    <i class="glyphicon glyphicon-edit DefaultIconS"></i><span>@_Language.Get("서식")</span>
+                </div>
+
+                <div>
+                    <div style="width:100%;height:506px;border:1px solid #6fc5bd;">
+                        @Html.Action("SharedEditor", "SharedUI", new { widthStr = "100%", heightStr = "400px", idName = "ApprovalDocumentTypeFormContent", tagName = "DocumentContent", placeHolder = Model.DocumentContent, filePath = "ApprovalTemp", intID = 0, longID = 0 })
+                        @*widthStr : 100% , heightStr : 100%:wrap div 보다 106px 작게 , idName = form에서 사용하는 이름, placeHolder : 최초표시값, filePath : 이미지파일 임시저장경로 *@
+                        @*intID = 0, longID = 0 신규글  *@
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="CreateDocumentFormatBtnWrap">
+            <button class="IndexDefaultBtn" type="button" onclick="approvalDocumentTypeFormSendForm()">
+                <i class="glyphicon glyphicon-edit"></i>@_Language.Get("등록")
+            </button>
+
+            <input type="submit" id="approvalManagerCreateDocumentFormatSubmitBtn" style="display:none;" />
+            <button type="button" class="IndexDefaultBtn" onclick="approvalManagerCallDocumentConfig()">
+                <i class="fa fa-ban"></i>@_Language.Get("취소")
+            </button>
+        </div>
+    </div>
+
+
+}
+
+
+
+<script>
+    function approvalDocumentTypeFormSendForm() {
+
+        var data = CKEDITOR.instances['ApprovalDocumentTypeFormContent'].getData();
+        var checkString = data.replace(/<br\s*[\/]?>/gi, '');
+        checkString = checkString.replace(/&nbsp;/gi, '');
+        checkString = checkString.replace(/\s/g, '')
+        if (checkString == "") {
+            alert("@_Language.Get("내용을 입력해 주세요")");
+            return false;
+        }
+        $('#ApprovalDocumentTypeFormContent').val(data);
+
+        $('#approvalManagerCreateDocumentFormatSubmitBtn').click();
+
+    }
+
+
+
+</script>

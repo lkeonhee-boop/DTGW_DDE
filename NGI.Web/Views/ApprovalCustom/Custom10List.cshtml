@@ -1,0 +1,197 @@
+﻿@model IEnumerable<NGI.Core.Models.ExpPrepayment>
+@{
+    Layout = null;
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+}
+<div class="CustomDocTbListBox">
+	<table class="TblDefault CustomDocTb">
+		<tr class="bBottomC CustomTbBg">
+			<th>
+				<table class="TblDefault">
+					<colgroup>
+						<col width="5%" />
+						<col width="16%" />
+						<col width="14%" />
+						<col width="12%" />
+						<col width="*" />
+						<col width="16%" />
+						<col width="6%" />
+						<col width="14%" />
+					</colgroup>
+					<tr class="CustomTHeadTR">
+                        <th rowspan="2">
+                            @_Language.Get("삭제")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("신청사유")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("승인된 문서")
+                        </th>
+                        <th rowspan="2" class="bLeftC">
+                            @_Language.Get("결재완료일")
+                        </th>
+                        <th rowspan="2" class="bLeftC">
+                            @_Language.Get("적요")
+                        </th>
+                        <th rowspan="2" class="bLeftC">
+                            @_Language.Get("계정과목")
+                        </th>
+                        <th rowspan="2" class="bLeftC">
+                            @_Language.Get("통화")
+                        </th>
+                        <th rowspan="2" class="bLeftC">
+                            @_Language.Get("신청금액")
+                        </th>
+					</tr>
+					<tr class="CustomTHeadTR">
+                        <th colspan="2">
+                            @_Language.Get("신청자")
+                        </th>
+					</tr>
+				</table>
+			</th>
+		</tr>
+
+		@foreach (var item in Model)
+		{
+			<tr class="bBottomA tHover">
+				<td>
+					<table class="TblDefault">
+						<colgroup>
+							<col width="5%" />
+							<col width="16%" />
+							<col width="14%" />
+							<col width="12%" />
+							<col width="*" />
+							<col width="16%" />
+							<col width="6%" />
+							<col width="14%" />
+						</colgroup>
+						<tr class="CustomTBodyTRNoLine">
+							<td rowspan="2" class="pl-0 pr-0">
+								<button type="button" class="DefaultBtnNoline" onclick="custom10DocDeletePrepaymentTemp(@item.ID)" tabindex="-1">
+									<i class="glyphicon glyphicon-trash "></i>
+								</button>
+							</td>
+							<td class="bLeftC bBottomC">
+								@item.RequestReason
+							</td>
+							<td class="bLeftC bBottomC tSelect" onclick="CallSharedUIViewer('approval',0,'@item.ApprovalDocumentID')">
+								@item.ApprovalDocument.DocumentNo
+							</td>
+							<td rowspan="2" class="bLeftC">
+								@item.ApprovalDocument.RegDate.ToString("yyyy-MM-dd")
+							</td>
+							<td rowspan="2" class="tLeft bLeftC">
+								@if (lang == "ko-KR")
+								{
+									@item.ExpStandRemark.Name
+								}
+								else
+								{
+									@item.ExpStandRemark.NameEng
+								}
+							</td>
+							<td rowspan="2" class="tLeft bLeftC">
+								@if (lang == "ko-KR")
+								{
+									@item.ExpAccount.Name
+								}
+								else
+								{
+									@item.ExpAccount.NameEng
+								}
+							</td>
+							<td rowspan="2" class="bLeftC">
+								@item.ExpCurrency.Code
+							</td>
+							<td rowspan="2" class="tRight bLeftC">
+								@item.Amount.ToString("#,##0")
+							</td>
+						</tr>
+						<tr class="CustomTBodyTRNoLine">
+							<td colspan="2">
+								@item.Account.AccountName
+							</td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+		}
+		@*<tr class="CustomListTdTextTrBg3 TbListBoxTFootTR">
+			<td colspan="7" class="tCenter">
+				@_Language.Get("합계")
+			</td>
+			<td class="tRight bLeftC">
+				@sumAmo.ToString("#,##0.00")
+			</td>
+		</tr>*@
+	</table>
+
+</div>
+
+@{
+    long[] managerIDs = new long[] { };
+    if (Model.Count() > 0)
+    {
+        managerIDs = Model.Select(m => m.ID).ToArray();
+    }
+
+    string accountID = "";
+    string expAccountID = "";
+    if (Model.Count() > 0)
+    {
+        var first = Model.FirstOrDefault();
+        accountID = first.UserID.ToString();
+        expAccountID = first.ExpAccountID.ToString();
+    }
+
+    int[] curIDs = new int[] { };
+    //환종별 GroupBy , ExpCurrencyID - Amount 를 배열로 프론트에 전달
+    if (Model.Count() > 0)
+    {
+        curIDs = Model.GroupBy(m => m.ExpCurrencyID).OrderBy(m => m.Key).Select(m => m.Key).ToArray();
+    }
+
+    decimal[] amos = new decimal[] { };
+    if (Model.Count() > 0)
+    {
+        amos = Model.GroupBy(m => m.ExpCurrencyID).OrderBy(m => m.Key).Select(p => p.Sum(item => item.Amount)).ToArray();
+    }
+
+    string[] curs = new string[] { };
+    if (Model.Count() > 0)
+    {
+        curs = Model.GroupBy(m => m.ExpCurrencyID).OrderBy(m => m.Key).Select(p => p.FirstOrDefault().ExpCurrency.Code).ToArray();
+    }
+}
+
+<input type="hidden" value="@accountID" id="expSharedUISelectedAccountID" />
+<input type="hidden" value="@expAccountID" id="expSharedUISelectedExpAccountID" />
+
+<input type="hidden" value="" id="expSharedUICurrencyIDs" />
+<input type="hidden" value="" id="expSharedUIAmounts" />
+<input type="hidden" value="" id="expSharedUICurrencies" />
+<input type="hidden" value="@ViewBag.BankInfo" id="expSharedUIBankInfo" />
+
+<script>
+    var stringArray = @Html.Raw(Json.Encode(managerIDs));
+    $('#expSharedUISelectedPrepaymentIDs').val(stringArray);
+
+    var curIDsStringArray = @Html.Raw(Json.Encode(curIDs));
+    $('#expSharedUICurrencyIDs').val(curIDsStringArray);
+
+    var amosStringArray = @Html.Raw(Json.Encode(amos));
+    $('#expSharedUIAmounts').val(amosStringArray);
+
+    var cursStringArray = @Html.Raw(Json.Encode(curs));
+    $('#expSharedUICurrencies').val(cursStringArray);
+
+    $(function () {
+        custom10DocCalculator();
+    });
+
+</script>
+
+

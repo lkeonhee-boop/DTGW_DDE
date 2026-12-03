@@ -1,0 +1,477 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.WebMail>
+@using PagedList.Mvc;
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    //boxType
+    //중요메일함 : important, 안읽은메일함 : notRead, 상단받은메일함 : receive1, 태그 : tag / mailBox_tag_tag.ID, 하단받은메일함 : receive2,
+    // 사용자받은메일함 : childBox / mailBox_receive_item.ID, 그외메일함 : mailBox / mailBox_mailBox_item.ID, 웹메일 설정 : config / mailBox_config
+
+    string searchingStr = (string)ViewBag.SearchStr;
+    bool detailSearch = (bool)ViewBag.DetailSearch;
+    string searchSendName = (string)ViewBag.SendName;
+    string searchReceiveName = (string)ViewBag.ReceiveName;
+    bool searchAttachment = (bool)ViewBag.SearchAttachment;
+
+
+    bool chkSpamMailBox = (bool)ViewBag.CheckSpamBox;
+    bool checkMoveBox = (bool)ViewBag.CheckMoveBox;
+    bool checkWeasteBox = (bool)ViewBag.CheckWeasteBox;
+    List<WebMailBox> moveBoxes = (List<WebMailBox>)ViewBag.MailBoxes;
+    int? boxID = (Int32?)ViewBag.BoxID;
+    string boxType = (string)ViewBag.BoxType;
+    switch (boxType)
+    {
+        case "tag":
+        case "important":
+            moveBoxes = moveBoxes.Where(m => m.Name != "휴지통" && m.Name != "스팸메일함" && m.Name != "임시보관함").ToList();
+            break;
+        case "notRead":
+        case "receive1":
+        case "receive2":
+        case "childBox":
+            moveBoxes = moveBoxes.Where(m => m.Name != "휴지통" && m.Name != "스팸메일함" && m.Name != "임시보관함" && m.Name != "보낸메일함" && m.ID != (int)boxID).ToList();
+            break;
+        default:
+            if (chkSpamMailBox)
+            {
+                moveBoxes = moveBoxes.Where(m => m.Name != "휴지통" && m.Name != "스팸메일함" && m.Name != "임시보관함" && m.Name != "보낸메일함").ToList();
+            }
+            else
+            {
+                moveBoxes = moveBoxes.Where(m => m.Name != "휴지통" && m.Name != "스팸메일함" && m.Name != "임시보관함").ToList();
+            }
+            break;
+    }
+
+    int pageChk = (Int32)ViewBag.Page;
+    var toDay = DateTime.Now;
+}
+
+<div class="MailListWrap">
+    <div class="clearfix MailListTopBtn">
+        <div class="DefaultHeadChk indexLeftBtnWrap">
+            <input type="checkbox" id="MailListAllchkbox" onchange="webMailSelectMailAll()" />
+            <label for="MailListAllchkbox" class="NS">전체</label>
+        </div>
+        <div class="indexLeftBtnWrap">
+            @if (!checkWeasteBox && !checkMoveBox && !chkSpamMailBox)
+            {
+            <button type="button" class="IndexDefaultBtn" onclick="webMailChangeReadMail()"><i class="fa fa-envelope-open-o"></i>@_Language.Get("읽음")</button>
+            }
+        <button type="button" class="IndexDefaultBtn" onclick="webMailWeasteWebMail()"><i class="glyphicon glyphicon-trash"></i>@_Language.Get("삭제")</button>
+            @if (!chkSpamMailBox && !checkMoveBox)
+            {
+        <button type="button" class="IndexDefaultBtn" onclick="webMailSpamWebMail()"><i class="glyphicon glyphicon-ban-circle"></i>@_Language.Get("스팸처리")</button>
+            }
+
+            @if (!checkMoveBox)
+            {
+                <div class="MailListSelectWrap">
+                    <select class="MailListSelect" id="webMailMoveBox">
+                        <option value="0">@_Language.Get("메일 이동")</option>
+                        @foreach (var item in moveBoxes)
+                        {
+                            <option value="@item.ID">@item.Name</option>
+                        }
+                    </select>
+                    <button type="button" class="IndexDefaultBtn" onclick="webMailMoveSelectMail()"><i class="glyphicon glyphicon-move"></i>@_Language.Get("이동")</button>
+                </div>
+            }
+
+            <div class="MailListTimeWrap">
+                @*<div class="MailListTimeDiv">
+                        <div class="MailListTimeTextIcon">
+                            <i class="fa fa-pause" id="pullPlayerIcon"></i>
+                        </div>
+                        <div class="MailListTimeText">
+                            <span class="font-weight-bold">180</span>
+                            <span>초</span>
+                        </div>
+                    </div>*@
+                <button type="button" class="IndexDefaultBtn">
+                    <span class="MailListBtnIcon">@_Language.Get("메일받기")</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="MailListListTop clearfix">
+        @*<div class="MailListListTopSelect">
+                <label>정렬 : </label>
+                <select class="NoLineSelect" >
+                    <option>내림차순</option>
+                    <option>오름차순</option>
+                </select>
+            </div>*@
+        <div class="MailListListTopSearch DivEllipsis">
+            <span class="MailListListTopSearchIcon">
+                <span class="glyphicon glyphicon-search"></span>
+            </span>
+            <span class="">
+                @_Language.Get("조회 결과") :
+                <span> @ViewBag.totalCount</span>
+                @_Language.Get("개")
+            </span>
+            <span>
+                @_Language.Get("조회단어") :
+                <span class="SearchList">
+                    @searchingStr
+                </span>
+            </span>
+
+            @if (detailSearch)
+            {
+                if (!string.IsNullOrEmpty(searchSendName))
+                {
+        <span>
+            @_Language.Get("보낸사람") :
+            <span class="SearchList">
+                @searchSendName
+            </span>
+        </span>
+                }
+
+                if (!string.IsNullOrEmpty(searchReceiveName))
+                {
+        <span>
+            @_Language.Get("받은사람") :
+            <span class="SearchList">
+                @searchReceiveName
+            </span>
+        </span>
+                }
+            }
+        </div>
+        <div class="MailListListTopPage">
+            <span>
+                Total :
+                <span> @ViewBag.totalCount</span>
+            </span>
+            <span>
+                [
+                <span>@ViewBag.Page</span>
+                page /
+                <span>@ViewBag.MaxPage</span>
+                page ]
+            </span>
+        </div>
+    </div>
+    <div class="MailListList">
+        <table class="DefaultTbl TblFixed">
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    string idKey = "webMail_" + item.ID;
+                    string importanceChk = "";
+                    if (item.MailPriority == 2)
+                    {
+                        importanceChk = "checked";
+                    }
+
+                    string readChk = "";
+                    if (item.IsOpen)
+                    {
+                        readChk = "checked";
+                    }
+
+                    string readDisabled = "";
+                    if (!item.IsReceive)
+                    {
+                        readDisabled = "disabled";
+                    }
+
+                    string boxName = item.WebMailBox.Name;
+                    if (boxName == "휴지통")
+                    {
+                        boxName = "보낸메일";
+                        if (item.IsReceive)
+                        {
+                            boxName = "받은메일";
+                        }
+                    }
+
+                    <tr class="MailListBodyTR">
+                        <td scope="col" width="38px" class="tMiddle tCenter">
+                            <div class="DefaultBodyChk">
+                                <input type="checkbox" id="selectMail_@idKey" value="@item.ID" name="selectWebMail" onchange="webMailSelectMailAllOrNot()" />
+                                <label for="selectMail_@idKey"></label>
+                            </div>
+                        </td>
+                        <td scope="col" width="34px" class="tMiddle tCenter">
+                            <div class="MailListChk">
+                                <input type="checkbox" id="importanceMail_@idKey" @importanceChk name="webMailImportance" onchange="webMailChageWebMailImportanceOrNot('@item.ID','importanceMail_@idKey')" />
+                                <label for="importanceMail_@idKey" class="MailListChkStar"></label>
+                            </div>
+                        </td>
+                        <td scope="col" width="34px" class="tMiddle tCenter">
+                            <div class="MailListChk">
+                                <input type="checkbox" id="readMail_@idKey" @readChk @readDisabled name="readWebMail" onchange="webMailChageWebMailReadOrNot('@item.ID','readMail_@idKey')" />
+                                <label for="readMail_@idKey" class="MailListChkMail"></label>
+                            </div>
+                        </td>
+                        <td scope="col" width="38px" class="tMiddle tCenter">
+                            @if (item.WebMailAttachment.Count() > 0)
+                            {
+                                <span class="glyphicon glyphicon-paperclip MailListAttachIcon"></span>
+                            }
+                        </td>
+                        <td scope="col" width="18%" class="tMiddle tLeft tdEllipsis">
+                            @if (item.IsReceive)
+                            {
+                                string send = item.SendName;
+                                if (string.IsNullOrEmpty(send))
+                                {
+                                    send = item.Sends;
+                                }
+                                <span class="MailListTextReceive" title="@send @item.Sends">
+                                    @if (!string.IsNullOrEmpty(searchSendName))
+                                    {
+                                        @Html.Raw(send.Replace(searchSendName, "<span class='text-danger'>" + searchSendName + "</span>"))
+                                    }
+                                    else
+                                    {
+                                        @send
+                                    }
+                                </span>
+                            }
+                            else
+                            {
+                                string receiveName = "";
+                                int receiveCount = 0;
+
+                                if (boxName == "임시보관함")
+                                {
+                                    var receiveAllArrs = item.Receives.Split('/');
+                                    receiveCount = receiveAllArrs.Length - 1;
+                                    var reArr = receiveAllArrs[0].Split(',');
+                                    if (reArr[0] == "0")
+                                    {
+                                        receiveName = reArr[3] + "<" + reArr[4] + ">";
+                                    }
+                                    else
+                                    {
+                                        receiveName = "<" + reArr[1] + ">";
+                                    }
+
+                                    <span class="MailListTextSend DivEllipsis" title="@receiveName">@receiveName</span>
+                                    if (receiveCount > 0)
+                                    {
+                        <span class="MailListTextSendCount">@_Language.Get("외") @receiveCount @_Language.Get("명")</span>
+                                    }
+                                }
+                                else
+                                {
+                                    string[] receives2 = item.Receives.Split(',');
+                                    if (!string.IsNullOrEmpty(receives2[0]))
+                                    {
+                                        receiveName = receives2[0];
+                                        receiveCount = receives2.Length - 1;
+                                    }
+                                    <span class="MailListTextSend DivEllipsis" title="@receiveName">
+                                        @if (!string.IsNullOrEmpty(searchReceiveName))
+                                        {
+                                            @Html.Raw(receiveName.Replace(searchReceiveName, "<span class='text-danger'>" + searchReceiveName + "</span>"))
+                                        }
+                                        else
+                                        {
+                                            @receiveName
+                                        }
+                                    </span>
+
+                                    if (receiveCount > 0)
+                                    {
+                                        <span class="MailListTextSendCount">@_Language.Get("외") @receiveCount @_Language.Get("명")</span>
+                                    }
+                                }
+                            }
+                        </td>
+                        <td scope="col" width="*" class="tMiddle tLeft tdEllipsis MailListBodyTdText MailListBodyTdSubject" onclick="webMailReadWebMail('@item.ID','@pageChk')">
+                            [@boxName]@foreach (var tag in item.WebMailTagMark)
+                            {<i class="fa fa-bookmark MailListTagIcon MailBoxTagIconColor" style="color:@tag.WebMailTag.TagColor;"></i>}@if (!string.IsNullOrEmpty(searchingStr))
+                            {@Html.Raw(item.Title.Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))}
+                        else
+                        {@item.Title}
+                        </td>
+                        <td scope="col" width="13%" class="tMiddle tCenter">
+                            @if (item.IsReceive)
+                            {
+                                if (toDay.Date == item.ReceiveDate.Date)
+                                {
+                                    <span>@item.ReceiveDate.ToString("HH:mm")</span>
+                                }
+                                else
+                                {
+                                    <span>@item.ReceiveDate.ToString("yyyy/MM/dd HH:mm")</span>
+                                }
+                            }
+                            else
+                            {
+                                if (toDay.Date == item.SendDate.Date)
+                                {
+                                    <span>@item.SendDate.ToString("HH:mm")</span>
+                                }
+                                else
+                                {
+                                    <span>@item.SendDate.ToString("yyyy/MM/dd HH:mm")</span>
+                                }
+                            }
+                        </td>
+                        <td scope="col" width="8%" class="tMiddle tCenter">
+                            @{
+                                int counter = 0;
+                                decimal number = (decimal)item.MailSize;
+                                while (Math.Round(number / 1024) >= 1)
+                                {
+                                    number = number / 1024;
+                                    counter++;
+                                }
+
+                                string[] suffixes = { "Bytes", "KB", "MB", "GB", "TB", "PB" };
+                                string mailSize = string.Format("{0:n1} {1}", number, suffixes[counter]);
+                            }
+                            <span>@mailSize</span>
+                        </td>
+                    </tr>
+                    if (!string.IsNullOrEmpty(searchingStr))
+                    {
+                        if (item.TextContent.Contains(searchingStr))
+                        {
+                            int startStr = item.TextContent.IndexOf(searchingStr);
+                            int endStr = startStr + 60;
+                            if (startStr < 40)
+                            {
+                                startStr = 0;
+                            }
+                            else
+                            {
+                                startStr = startStr - 40;
+                            }
+
+                            if (endStr > item.TextContent.Length)
+                            {
+                                endStr = item.TextContent.Length;
+                            }
+
+                            string viewString = item.TextContent.Substring(startStr, (endStr - startStr));
+                            if (startStr > 0)
+                            {
+                                viewString = "..." + viewString;
+                            }
+
+                            if (endStr < item.TextContent.Length)
+                            {
+                                viewString = viewString + "...";
+                            }
+
+                            <tr class="MailListBodyTR">
+                                <td colspan="8" class="tMiddle tLeft tdEllipsis MailListBodyTdText">
+                                    <div class="MailListSearchListTitle">@_Language.Get("본문")</div>
+                                    <div class="MailListSearchListText">
+                                        @Html.Raw(viewString.Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+
+                    }
+
+
+
+                    if (searchAttachment && detailSearch && !string.IsNullOrEmpty(searchingStr))
+                    {
+                        var chkAtt = item.WebMailAttachment.Where(m => m.FileName.Contains(searchingStr)).Any();
+                        if (chkAtt)
+                        {
+                            var files = item.WebMailAttachment.Where(m => m.FileName.Contains(searchingStr)).ToList();
+
+                            <tr class="MailListBodyTR">
+                                <td colspan="8" class="tMiddle tLeft tdEllipsis MailListBodyTdText">
+                                    <div class="MailListSearchListTitle">@_Language.Get("첨부파일")</div>
+                                    @foreach (var file in files)
+                                    {
+                                        string fileName = file.FileName;
+                                        string[] chk = fileName.Split('.');
+                                        string iconImgStr = "txt.png";
+                                        switch (chk[1].ToLower())
+                                        {
+                                            case "csv":
+                                                iconImgStr = "csv.png";
+                                                break;
+                                            case "pdf":
+                                                iconImgStr = "pdf.png";
+                                                break;
+                                            case "xls":
+                                            case "xlsx":
+                                                iconImgStr = "xls.png";
+                                                break;
+                                            case "doc":
+                                            case "docx":
+                                                iconImgStr = "word.png";
+                                                break;
+                                            case "ppt":
+                                            case "pptx":
+                                                iconImgStr = "ppt.png";
+                                                break;
+                                            case "hwp":
+                                                iconImgStr = "hwp.png";
+                                                break;
+                                            case "mp3":
+                                                iconImgStr = "mp3.png";
+                                                break;
+                                            case "txt":
+                                                iconImgStr = "txt.png";
+                                                break;
+                                            case "mp4":
+                                                iconImgStr = "wmv.png";
+                                                break;
+                                            case "zip":
+                                                iconImgStr = "zip.png";
+                                                break;
+                                            case "jpg":
+                                            case "jpeg":
+                                            case "gif":
+                                            case "png":
+                                            case "bmp":
+                                                iconImgStr = fileName;
+                                                break;
+                                        }
+                                        <div class="MailListSearchListText">
+                                            <span>
+                                                @if (chk[1].ToLower() == "jpg" || chk[1].ToLower() == "jpeg" || chk[1].ToLower() == "gif" || chk[1].ToLower() == "png" || chk[1].ToLower() == "bmp")
+                                                {
+                                                    <img src="@file.FilePath" style="width:22px;" />
+                                                }
+                                                else
+                                                {
+                                                    <img src="/Content/Images/board/@iconImgStr" />
+                                                }
+                                            </span>
+                                            <span>
+                                                @Html.Raw(fileName.Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                                            </span>
+                                        </div>
+
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                }
+
+                @if (Model.Count() == 0)
+                {
+                    <!--Empty List-->
+                    <tr class="DefaultBodyTREmpty">
+                        <td colspan="8">
+                            <span class="DefaultBodyTREmptyIcon">@_Language.Get("검색된 메일이 없습니다")</span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="pageRap" style="width:100%;text-align:center;margin:20px 0px 0px 0px;padding:0px;">
+    @Html.PagedListPager(Model, page => Url.Action("MailSearchList", new { page, pageCount = ViewBag.PageCount, boxID = ViewBag.BoxID, boxType = ViewBag.BoxType, searchStr = ViewBag.SearchStr, detailSearch = ViewBag.DetailSearch, searchAttachment = ViewBag.SearchAttachment, sendName = ViewBag.SendName, receiveName = ViewBag.ReceiveName }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "WebMailMailList", LoadingElementId = "loading" }))
+</div>

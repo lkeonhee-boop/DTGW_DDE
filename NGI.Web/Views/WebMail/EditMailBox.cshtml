@@ -1,0 +1,90 @@
+﻿@model NGI.Core.Models.WebMailBox
+@{
+    Layout = null;
+    AjaxOptions ajaxCreateBoxOpts = new AjaxOptions
+    {
+        UpdateTargetId = "popUpLayer3",
+        Url = "/WebMail/EditMailBox",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+@using (Ajax.BeginForm(ajaxCreateBoxOpts))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.ID)
+    @Html.HiddenFor(m => m.AccountID)
+    @Html.HiddenFor(m => m.MailBoxTypeID)
+    @Html.HiddenFor(m => m.ParentID)
+    @Html.HiddenFor(m => m.OrderNo)
+
+    <div class="SharedUIWindowWrap">
+        <div class="SharedUIWindowTop clearfix">
+            <div class="SharedUIWindowTitleWrap">
+                <div class="SharedUIWindowTitle">
+                    <span class="fa fa-inbox SharedUIWindowTitleIcon"></span><span class="SharedUIWindowTitleText">@_Language.Get("받은 메일함 수정")</span>
+                </div>
+            </div>
+            <div class="SharedUIWindowBtnWrap " style="">
+                <button type="button" class="SharedUIWindowCloseBtn" onclick="layerCloseMain()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="SharedUIWindowContentWrap">
+            <div class="MyScheduleContent clearfix">
+                <div class="CreateBoardArea" style="padding:0;">
+                    <table>
+                        <tbody>
+                            <tr>
+                                <th><span class="asterisk-danger">*</span>@Html.DisplayNameFor(model => model.Name)</th>
+                            </tr>
+                            <tr>
+                                <td class="">
+                                    <div class="CreateBoardAreaInput">
+                                        @Html.EditorFor(model => model.Name, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "20" } })
+                                    </div>
+                                    <div class="CreateBoardAreaErrText">
+                                        <span class="text-danger">@Html.ValidationMessageFor(model => model.Name, "", new { @class = "text-danger" })</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>@Html.DisplayNameFor(model => model.StateFlag)</th>
+                            </tr>
+                            <tr>
+                                <td class="">
+                                    @{
+                                        string chk1 = "";
+                                        string chk2 = "checked";
+                                        if (Model.StateFlag)
+                                        {
+                                            chk1 = "checked";
+                                            chk2 = "";
+                                        }
+                                    }
+                                    <div class="CreateBoardUse">
+                                        <label>
+                                            <input type="radio" value="true" name="StateFlag" @chk1>
+                                            <span class="CreateBoardUsechk NS">@_Language.Get("예")</span>
+                                        </label>
+                                        <label>
+                                            <input type="radio" value="false" name="StateFlag" @chk2>
+                                            <span class="CreateBoardUsechk NS">@_Language.Get("아니오")</span>
+                                        </label>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="MyScheduleContentBtnWrap">
+                    <button type="submit" class="IndexDefaultBtn">@_Language.Get("수정")</button>
+                    <button type="button" class="IndexDefaultBtn" onclick="layerCloseMain()">@_Language.Get("취소")</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+}

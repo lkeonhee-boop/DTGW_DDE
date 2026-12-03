@@ -1,0 +1,111 @@
+﻿@model IEnumerable<NGI.Core.Models.WebMailBox>
+@{
+    Layout = null;
+    var spamBox = Model.Where(m => m.Name == "스팸메일함").FirstOrDefault();
+    var receiveBox = Model.Where(m => m.WebMailBoxType.IsCustom && m.ParentID == 0).FirstOrDefault();
+    var childBoxes = Model.Where(m => m.ParentID == receiveBox.ID).OrderBy(m => m.OrderNo).ToList();
+}
+
+<input type="hidden" id="webMailConfigMailBoxID" value="@spamBox.ID" />
+
+<div class="AutomaticClassificationWrap ">
+    <div class="AutoFilterWrap clearfix">
+        <div class="indexWrapSection2Menu">
+            <div class="indexListWrapAutoSlider">
+                <table>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <table>
+                                    <tbody>
+                                        <tr id="webMailConfigMailBox_@spamBox.ID" name="webMailConfigMailBox" class="OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect" onclick="webMailSelectConfigMailBox(@spamBox.ID)">
+                                            <td class="folder" valign="top">
+                                                <i class="glyphicon glyphicon-ban-circle AutoFilterMenuIcon2"></i>
+                                            </td>
+                                            <td class="OrganizationTreeMenu" style="padding-top:0px;">
+                                                @spamBox.Name
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <table>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <table>
+                                    <tbody>
+                                        <tr class="OrganizationTreeFolder OrganizationTreeFolder1">
+                                            <td class="folder" valign="top">
+                                                <span class="AutoFilterMenuIcon"></span>
+                                            </td>
+                                            <td class="OrganizationTreeMenu" style="padding-top:0px;">
+                                                @_Language.Get("받은메일함")
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="OrganizationTreeNextDepth">
+                    @foreach (var item in childBoxes)
+                    {
+
+                        <table>
+                            <tbody>
+                                <tr>
+                                    <td style="padding:0 10px 0 4px">
+                                        <table>
+                                            <tbody>
+                                                <tr id="webMailConfigMailBox_@item.ID" name="webMailConfigMailBox" class="OrganizationTreeFolder OrganizationTreeFolder1" onclick="webMailSelectConfigMailBox(@item.ID)">
+                                                    <td class="folder" valign="top">
+                                                        <i class="fa fa-inbox AutoFilterMenuIcon2"></i>
+                                                    </td>
+                                                    <td class="OrganizationTreeMenu" style="padding-top:0px;">
+                                                        @item.Name
+                                                    </td>
+                                                </tr>
+
+                                            </tbody>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    }
+
+
+
+                </div>
+            </div>
+        </div>
+        <div class="indexWrapSection2Contents">
+            <input type="hidden" id="webMailMailBoxFilterID" value="" />
+            <div class="AutoFilterTop clearfix">
+                <div class="CreateBoardPostTitle">
+                    <span>@_Language.Get("이메일 등록")</span>
+                </div>
+            </div>
+            <div class="AutoFilterInput">
+                <input type="text" id="webMailEmailID" />
+                <span>&#64;</span>
+                <input type="text" id="webMailEmailServer" />
+            </div>
+            <div class="AutoFilterInputBtn">
+                <button type="button" class="IndexDefaultBtn" onclick="webMailCreateEditWebMailFilter()" id="webMailConfigMailFilterCreateBtn">@_Language.Get("등록")</button>
+                <button type="button" class="IndexDefaultBtn" onclick="webMailCreateEditWebMailFilter()" style="display:none;" id="webMailConfigMailFilterEditBtn">@_Language.Get("수정")</button>
+                <button type="button" class="IndexDefaultBtn" onclick="webMailCallAutomaticClassificationView()">@_Language.Get("취소")</button>
+            </div>
+            <div class="AutoFilterMailList" id="webMailFilterMailList">
+                @Html.Action("AutomaticClassificationView", "WebMail", new { boxID = spamBox.ID })
+            </div>
+
+        </div>
+    </div>
+
+</div>

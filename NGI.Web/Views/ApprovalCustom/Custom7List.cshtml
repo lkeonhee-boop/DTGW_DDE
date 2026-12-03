@@ -1,0 +1,330 @@
+﻿@model IEnumerable<NGI.Core.Models.ExpPrepaymentTemp>
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+
+    List<ExpCurrency> currencies = (List<ExpCurrency>)ViewBag.Currencies;
+    int i = 1;
+}
+
+<link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+
+<div class="CustomDocTbListBox">
+    <table class="TblDefault">
+        <tr class="bBottomC CustomTbBg">
+            <th>
+                <table class="TblDefault">
+                    <colgroup>
+                        <col width="8%" />
+                        <col width="18%" />
+                        <col width="*" />
+                        <col width="20%" />
+                        <col width="12%" />
+                        <col width="12%" />
+                        <col width="12%" />
+                    </colgroup>
+                    <tr class="CustomTHeadTR">
+                        <th class="">
+                            #
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("회계일자")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("신청자")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("적요")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("지급방법")
+                        </th>
+                        <th colspan="2" class="bLeftC">
+                            @_Language.Get("비고")
+                        </th>
+                    </tr>
+                    <tr class="CustomTHeadTRNoLine">
+                        <th class="">
+                            @_Language.Get("삭제")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("코스트센터")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("신청사유")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("계정과목")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("통화")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("지급요청일")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("신청금액")
+                        </th>
+                    </tr>
+                </table>
+            </th>
+
+        </tr>
+        @foreach (var item in Model)
+        {
+
+            string idKey = "custom6Doc_" + item.ID;
+
+            var standRemarkC = item.ExpAccount;
+            string standRemarkCName = _Language.Get("선택");
+            int srCID = 0;
+            if (standRemarkC != null)
+            {
+                srCID = standRemarkC.ID;
+                if (lang == "ko-KR")
+                {
+                    standRemarkCName = standRemarkC.Name;
+                }
+                else
+                {
+                    standRemarkCName = standRemarkC.NameEng;
+                }
+            }
+
+            var accountingDate = DateTime.Now;
+            if (item.AccountingDate != null) {
+                accountingDate = item.AccountingDate.Value;
+            }
+
+            //지급요청일 : 필수값이지만 null 허용 되어 있음 2021-12-30
+            var dueDate = "";
+            if (item.DueDate != null)
+            {
+                dueDate = item.DueDate.Value.ToString("yyyy-MM-dd");
+            }
+
+            <tr class="bBottomA tHover">
+                <td>
+                    <table class="TblDefault">
+                        <colgroup>
+                            <col width="8%" />
+                            <col width="18%" />
+                            <col width="*" />
+                            <col width="20%" />
+                            <col width="12%" />
+                            <col width="12%" />
+                            <col width="12%" />
+                        </colgroup>
+                        <tr class="CustomTBodyTRNoLine">
+                            <td class="bBottomC">
+                                @i.ToString()
+                            </td>
+                            <td class="bLeftC bBottomC">
+                                <div class="CustomListTdDate">
+                                    <input id="accountingDate_@idKey" name="" value="@accountingDate.ToString("yyyy-MM-dd")" type="text" class="CustomListTdDateInput" style="text-align:left;" autocomplete="off" onkeypress="if(event.keyCode==13){return false;}">
+                                    <label class="CustomListTdDateLabel" for="accountingDate_@idKey">
+                                        <span class="fa fa-calendar"></span>
+                                    </label>
+                                    <script>
+                                        $(function () {
+                                            $("#accountingDate_@idKey").datetimepicker({
+                                                locale: 'kr',
+                                                format: 'YYYY-MM-DD',
+                                                date: '@accountingDate.ToString("yyyy-MM-dd")'
+                                            });
+
+                                            $("#accountingDate_@idKey").on("dp.change", function (e) {
+                                                var value = $("#accountingDate_@idKey").val();
+                                                custom7DocChangeAccountingDate(value,'@item.ID');
+                                            });
+                                        });
+                                    </script>
+                                </div>
+                            </td>
+                            <td class="bLeftC bBottomC">
+                                <div class="CustomListTdText">
+                                    <span class="">@item.Account.AccountName</span>
+                                </div>
+                                <div class="fRight">
+                                    <button type="button" class="DefaultBtnNoline" onclick="custom7DocSelectAccount('@item.ID')" tabindex="-1">
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                    <input type="hidden" value="@item.UserID" id="expSharedUI_custom7Doc_@item.ID" />
+                                </div>
+                            </td>
+                            <td class="bLeftC bBottomC">
+                                <div class="CustomListTdText">
+                                    @{
+                                        string expStandRemarkClass = "";
+                                        if (item.ExpStandRemarkID == 1)
+                                        {
+                                            expStandRemarkClass = "text-danger";
+                                        }
+                                    }
+                                    @if (lang == "ko-KR")
+                                    {
+                                        <span class="@expStandRemarkClass">@item.ExpStandRemark.Name</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="@expStandRemarkClass">@item.ExpStandRemark.NameEng</span>
+                                    }
+                                </div>
+                                <div class="fRight">
+                                    <button type="button" class="DefaultBtnNoline" onclick="custom7DocSelectExpStandRemark('@item.ID')" tabindex="-1">
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                    <input type="hidden" value="@item.ExpStandRemarkID" id="expSharedUI_custom7DocStandRemark_0_@item.ID" />
+                                </div>
+                            </td>
+                            <td class="bLeftC bBottomC">
+                                @{
+                                    string payType1 = "selected";
+                                    string payType2 = "";
+                                    if (item.IsCash)
+                                    {
+                                        payType1 = "";
+                                        payType2 = "selected";
+                                    }
+                                }
+                                <select class="CustomListTdInput SelectCenter" id="payType_@idKey" onchange="custom7DocChangePayType('@item.ID','@idKey')">
+
+                                    <option value="false" @payType1>Banking</option>
+                                    <option value="true" @payType2>Cash</option>
+                                </select>
+                            </td>
+                            <td colspan="2" class="bLeftC bBottomC">
+                                @{
+                                    string memoKey = "custom7DocMemo_" + item.ID;
+                                    //법인/개인 카드인지 0, 일반입력 인지 1
+                                }
+                                <input type="text" class="CustomListTdInput" id="@memoKey" placeholder="@_Language.Get("비고")" onfocus="this.select();" value="@item.Memo" onchange="custom7DocChangeMemo('@memoKey','@item.ID')" onkeypress="if(event.keyCode==13){return false;}" maxlength="100" />
+                            </td>
+                        </tr>
+                        <tr class="CustomTBodyTRNoLine">
+                            <td class="">
+                                <button type="button" class="DefaultBtnNoline" onclick="custom7DocDeleteExpPrepaymentTemp('@item.ID')" tabindex="-1">
+                                    <i class="glyphicon glyphicon-trash "></i>
+                                </button>
+                            </td>
+                            <td class="bLeftC">
+                                <div class="CustomListTdText">
+                                    @{
+                                        var costCenter = item.ExpCostCenter;
+
+                                        string costCenterClass = "";
+                                        if (item.ExpCostCenterID == 1)
+                                        {
+                                            costCenterClass = "text-danger";
+                                        }
+                                    }
+                                    <span class="@costCenterClass">@costCenter.Name</span>
+                                </div>
+                                <div class="fRight">
+                                    <button type="button" class="DefaultBtnNoline" onclick="custom7DocSelectCostCenter('@item.ID')" tabindex="-1">
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                    <input type="hidden" value="@item.ExpCostCenterID" id="expSharedUI_custom7DocCostCenter_@item.ID" />
+                                </div>
+                            </td>
+                            <td class="bLeftC">
+                                <input type="text" class="CustomListTdInput PlaceHolderColor" id="requestReason_@idKey" onfocus="this.select();" placeholder="@_Language.Get("신청사유")" value="@item.RequestReason" onchange="custom7DocChangeReqeustReason('requestReason_@idKey','@item.ID')" onkeypress="if(event.keyCode==13){return false;}" maxlength="200" />
+                            </td>
+                            <td class="bLeftC">
+                                <div class="CustomListTdText">
+                                    @{
+                                        string standRemarkCClass = "";
+                                        if (item.ExpAccountID == 1)
+                                        {
+                                            standRemarkCClass = "text-danger";
+                                        }
+                                    }
+                                    <span class="@standRemarkCClass">@standRemarkCName</span>
+                                </div>
+                                <div class="fRight">
+                                    <input type="hidden" value="@srCID" id="expStandRemarkCharCode_custom7DocExpAccount_@item.ID" />
+                                    <button type="button" class="DefaultBtnNoline" onclick="custom7DocSelectExpAccount('@item.ID')" tabindex="-1">
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                </div>
+                            </td>
+                            <td class="bLeftC">
+                                <input type="hidden" id="currency_@idKey" value="1">
+                                KRW
+                            </td>
+                            <td class="bLeftC">
+                                <div class="CustomListTdDate">
+                                    <input id="accountingDueDate_@idKey" name="" value="@dueDate" type="text" class="CustomListTdDateInput" style="text-align:left;" autocomplete="off" onkeypress="if(event.keyCode==13){return false;}">
+                                    <label class="CustomListTdDateLabel" for="accountingDueDate_@idKey">
+                                        <span class="fa fa-calendar"></span>
+                                    </label>
+                                    <script>
+                                        $(function () {
+                                            $("#accountingDueDate_@idKey").datetimepicker({
+                                                locale: 'kr',
+                                                format: 'YYYY-MM-DD',
+                                                date: '@dueDate'
+                                            });
+
+                                            $("#accountingDueDate_@idKey").on("dp.change", function (e) {
+                                                var value = $("#accountingDueDate_@idKey").val();
+                                                custom7DocChangeDueDate(value,'@item.ID');
+                                            });
+                                        });
+                                    </script>
+                                </div>
+                            </td>
+                            <td class="bLeftC">
+                                <input type="text" class="CustomListTdInput tRight" id="custom7DocAmount_@item.ID" onfocus="this.select();" placeholder="@_Language.Get("공급가")" value="@item.Amount.ToString("#,##0.00")" onchange="custom7DocChangeAmount('custom7DocAmount_@item.ID','@item.ID')" onkeypress="if(event.keyCode==13){return false;}" maxlength="15" />
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+
+            i = i + 1;
+        }
+
+        @{
+            var curIDs = Model.GroupBy(m => m.ExpCurrencyID).Select(m => m.Key).ToList();
+        }
+
+        @foreach (var id in curIDs)
+        {
+            var cur = currencies.Where(m => m.ID == id).FirstOrDefault();
+
+            var totalAmo = Model.Where(m => m.ExpCurrencyID == id).Sum(m => m.Amount);
+
+            <tr class="CustomListTdTextTrBg3">
+                <td colspan="3">
+                    <table class="TblDefault">
+                        <colgroup>
+                            <col width="*" />
+                            <col width="20%" />
+                        </colgroup>
+                        <tr class="TbListBoxTFootTR">
+                            <td class="tCenter">
+                                <span>@_Language.Get("합계")</span>
+                            </td>
+                            <td class="tRight bLeftC">
+                                <span>[ @cur.Code ]</span><span style="margin-left:10px;">@totalAmo.ToString("#,##0.00")</span>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        }
+
+
+
+    </table>
+</div>
+
+

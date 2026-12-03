@@ -1,0 +1,147 @@
+﻿@model NGI.Core.Models.ScheduleBaseHoliday
+@{
+    Layout = null;
+    var toDay = DateTime.Now;
+    if (Model.StartDate != null)
+    {
+        toDay = Model.StartDate;
+    }
+    AjaxOptions ajaxEditScheduleBaseHolidayOpts = new AjaxOptions
+    {
+        UpdateTargetId = "scheduleManagerScheduleBaseHolidayView",
+        Url = "/ScheduleManager/EditScheduleBaseHoliday",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+}
+
+<link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+
+
+@using (Ajax.BeginForm(ajaxEditScheduleBaseHolidayOpts))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.ID)
+    @Html.HiddenFor(m => m.EndDate)
+
+    <div class="CreateScheduleBaseHolidayWrap">
+        <div class="CreateScheduleBaseHolidayTop clearfix">
+            <div class="CreateTitle CreateScheduleBaseHolidayTitle">
+                <span>@_Language.Get("휴일 및 기념일 수정")</span>
+            </div>
+            <div class="CreateCloseBtn CreateScheduleBaseHolidayBtn">
+                <button type="button" onclick="scheduleManagerCallScheduleBaseHolidayView()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="CreateScheduleBaseHolidayArea">
+            <table class="DefaultTbl">
+                <tbody>
+                    <tr>
+                        <th><span class="asterisk-danger">*</span>@Html.DisplayNameFor(model => model.HolidayType)</th>
+                    </tr>
+                    <tr>
+                        <td class="">
+                            <div class="CreateScheduleBaseHolidayAreaInput">
+                                <select name="HolidayType">
+                                    @{
+                                        string chkType1 = "";
+                                        string chkType2 = "";
+                                        string chkType3 = "";
+                                        switch (Model.HolidayType)
+                                        {
+                                            case 0:
+                                                chkType1 = "selected";
+                                                chkType2 = "";
+                                                chkType3 = "";
+                                                break;
+                                            case 1:
+                                                chkType1 = "";
+                                                chkType2 = "selected";
+                                                chkType3 = "";
+                                                break;
+                                            case 2:
+                                                chkType1 = "";
+                                                chkType2 = "";
+                                                chkType3 = "selected";
+                                                break;
+                                        }
+                                    }
+                                    <option @chkType1 value="0">@_Language.Get("공휴일")</option>
+                                    <option @chkType2 value="1">@_Language.Get("회사 휴무일")</option>
+                                    <option @chkType3 value="2">@_Language.Get("회사 기념일")</option>
+                                </select>
+                            </div>
+
+                        </td>
+                    </tr>
+                    <tr>
+                        <th><span class="asterisk-danger">*</span>@_Language.Get("날짜선택")</th>
+                    </tr>
+                    <tr>
+                        <td class="">
+                            <div class="CreateScheduleBaseHolidayAreaInput">
+                                <div class="CreateScheduleBaseHolidayCalendar" style="position: relative;">
+                                    <input autocomplete="off" class="text-box single-line" id="scheduleManagerStartDate" name="StartDate" type="datetime" value="@toDay.ToString("yyyy-MM-dd")" onkeypress="if(event.keyCode==13){return false;}">
+                                    <label for="scheduleManagerStartDate">
+                                        <span class="glyphicon glyphicon-calendar"></span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="CreateScheduleBaseHolidayAreaErrText">
+                                @Html.ValidationMessageFor(model => model.StartDate, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th><span class="asterisk-danger">*</span>@_Language.Get("명칭")</th>
+                    </tr>
+                    <tr>
+                        <td class="">
+                            <div class="CreateScheduleBaseHolidayAreaInput">
+                                @Html.EditorFor(model => model.HolidayName, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "30" } })
+                            </div>
+                            <div class="CreateScheduleBaseHolidayAreaErrText">
+                                @Html.ValidationMessageFor(model => model.HolidayName, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+        <div class="CreateScheduleBaseHolidayBtnWrap">
+            <button class="IndexDefaultBtnC" type="submit">
+                @_Language.Get("수정")
+            </button>
+            <button class="IndexDefaultBtn" type="button" onclick="scheduleManagerCallScheduleBaseHolidayView()">
+                @_Language.Get("취소")
+            </button>
+        </div>
+    </div>
+}
+
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+
+<script>
+
+    $(function () {
+        $("#scheduleManagerStartDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            date: '@toDay.ToString("yyyy-MM-dd")'
+        });
+    });
+
+
+</script>
+
+

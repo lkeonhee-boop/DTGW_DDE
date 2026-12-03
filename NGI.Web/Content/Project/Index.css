@@ -1,0 +1,658 @@
+﻿.ProjectTab {
+	float: left;
+	height: 100%;
+	margin-left: 44px;
+}
+
+	.ProjectTab .nav-tabs {
+		border-bottom: 0px;
+		height: 100%;
+	}
+
+	.ProjectTab li, .ProjectTab li a {
+		height: 100%;
+	}
+
+	.ProjectTab li {
+		padding: 0 10px;
+	}
+
+		.ProjectTab li a {
+			padding: 0 10px;
+			line-height: 46px;
+		}
+
+	.ProjectTab .nav-tabs .nav-link {
+		color: #495057;
+		border: none;
+		background: none;
+	}
+
+		.ProjectTab .nav-tabs .nav-link:focus, .ProjectTab .nav-tabs .nav-link:hover, .ProjectTab .nav-tabs .nav-link.active {
+			border-bottom: 2px solid #5bc3b9;
+			color: #09a999;
+		}
+
+		.ProjectTab .nav-tabs .nav-link.active {
+			font-weight: bold;
+		}
+
+.ProjectViewWrap {
+	width: 100%;
+	height: 100%;
+	padding: 10px;
+	background: #f4f4f4;
+}
+
+.ProjectViewTop {
+	padding: 14px 8px 0 10px;
+}
+
+.ProjectViewTopLeft {
+	float: left;
+	max-width: 40%;
+}
+
+.ProjectViewTopRight {
+	float: right;
+	max-width: 60%;
+}
+
+.ProjectViewTitle {
+	width: 100%;
+	height: 20px;
+	font-weight: bold;
+}
+
+.ProjectViewDate {
+	margin-top: 2px;
+	padding-left: 2px;
+	height: 16px;
+	font-size: 11px;
+	color: #808080;
+}
+
+	.ProjectViewDate i {
+		margin-right: 6px;
+		color: #b5b7c3;
+	}
+
+.ProjectViewProfile {
+	float: left;
+	margin-left: 6px;
+}
+
+
+.ProjectViewProfileChk input {
+	display: none;
+}
+
+	.ProjectViewProfileChk input + label {
+		display: inline-block;
+		width: 36px;
+		height: 36px;
+		border-radius: 50%;
+		cursor: pointer;
+		margin-bottom: 0px;
+		text-align: center;
+		line-height: 32px;
+	}
+
+		.ProjectViewProfileChk input + label img {
+			width: 32px;
+			height: 32px;
+			border-radius: 50%;
+		}
+
+	.ProjectViewProfileChk input:checked + label {
+		background-color: #5bc3b9;
+	}
+
+		.ProjectViewProfileChk input:checked + label img {
+			border: 1px solid #fff;
+		}
+
+.ProjectViewProfile button {
+	margin: 2px 2px 0 2px;
+	outline: none;
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	border:1px solid #dadada;
+	background-color: #fff;
+}
+
+.ProjectViewProfileAdd {
+	background: url('../Images/Icon/btn_add.png?a=1') 6px center no-repeat;
+}
+
+.ProjectViewProfileDelete {
+	background: url('../Images/Icon/btn_minus.png?a=1') 6px center no-repeat;
+}
+
+.ProjectViewProfile button:hover {
+	background-color: #f9f9f9;
+	border:1px solid #dadada;
+}
+
+.ProjectViewTop2 {
+	padding: 8px 10px 0 10px
+}
+
+.ProjectViewFilterIcon {
+	color: #b5b7c3;
+	padding: 0 6px;
+	font-size: 13px;
+}
+
+.fa-edit.ProjectViewFilterIcon {
+	font-size: 16px;
+	position: relative;
+	top: 2px;
+}
+
+.ProjectViewFilterIcon2 {
+	display: inline-block;
+	background: url('../Images/Icon/btn_calendar.png') center -2px no-repeat;
+	vertical-align: middle;
+	width: 18px;
+	height: 16px;
+	background-size: 18px;
+}
+
+.ProjectViewProgressTitle {
+	text-align: right;
+	line-height: 1;
+	margin-bottom: 8px;
+}
+
+.ProjectViewProgressBar {
+	width: 210px;
+	height: 10px;
+	border:1px solid #dadada;
+	background: #fff;
+	border-radius: 2px;
+}
+
+.ProjectViewProgressBarIn {
+	width: 70%;
+	height: 8px;
+	background: #d1d1d1;
+	border-radius: 2px;
+}
+
+.EventViewWrap {
+	padding: 20px 0px 10px 0px;
+	height: calc(100% - 96px)
+}
+
+.EventViewTitleWarp {
+	padding-right: 18px
+}
+
+.EventViewTitle {
+	width: 76%;
+	float: left;
+	position: relative;
+}
+
+	.EventViewTitle div {
+		float: left;
+		height: 30px;
+		line-height: 28px;
+		background: #66cec4;
+		color: #fff;
+		box-sizing: content-box;
+		position: relative;
+		font-family: 'Glyphicons Halflings';
+		font-style: normal;
+		font-weight: normal;
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+	}
+
+.EventViewTitle1 {
+	width: 31%;
+	border-radius: 15px 0 0 15px;
+	padding: 0 1.5% 0 0;
+	margin: 0 0 0 0.5%;
+}
+
+	.EventViewTitle1:before {
+		content: "";
+		width: 10px;
+		display: inline-block;
+	}
+
+	.EventViewTitle1::after, .EventViewTitle2::after {
+		content: "\e080";
+		position: absolute;
+		right: 0;
+	}
+
+.EventViewTitle2 {
+	width: 30%;
+	padding: 0 1.5%;
+}
+
+.EventViewTitle3 {
+	width: 30%;
+	border-radius: 0 15px 15px 0;
+	margin: 0 1.5% 0 0;
+	padding: 0 0 0 1.5%;
+}
+
+	.EventViewTitle2:before, .EventViewTitle3:before {
+		content: "";
+		width: 5px;
+		display: inline-block;
+	}
+
+.EventViewTitleAttach {
+	float: left;
+	width: 23%;
+	padding: 0 0 0 0.4%;
+	margin: 0 1% 0 0;
+	height: 30px;
+	line-height: 30px;
+	background: #66cec4;
+	border-radius: 15px;
+	color: #fff;
+}
+
+.EventViewTitleAttachText {
+	float: left;
+	padding-left: 6px;
+}
+
+.EventViewTitleAttachBtn {
+	float: right;
+	padding-right: 6px;
+}
+
+	.EventViewTitleAttachBtn button {
+		border: none;
+		background: none;
+		padding: 0 2px;
+		height: 30px;
+		outline: none;
+		color: #000;
+	}
+
+		.EventViewTitleAttachBtn button i {
+			margin-right: 6px;
+		}
+
+		.EventViewTitleAttachBtn button:hover, .EventViewTitleAttachBtn button:hover i {
+			font-weight: bold;
+		}
+
+.EventView {
+	width: 100%;
+	height: calc(100% - 30px);
+	padding-top: 5px;
+	overflow-y: scroll;
+}
+
+html, body {
+	height: 100%
+}
+
+.EventViewAttach {
+	float: left;
+	width: 24%;
+	padding: 0 1.4% 0 0.4%;
+}
+
+
+
+.EventViewBtn button {
+	height: 30px;
+	border: none;
+	background: #fff;
+	outline: none;
+	color: #b5b7c3;
+	box-shadow: 0px 2px 8px 0 rgba(191,191,191,0.2);
+}
+
+.EventViewTodoBtn button i {
+	margin-right: 6px;
+}
+
+.EventViewTodoBtn button {
+	width: 47%;
+	margin: 5px 2% 10px 0;
+}
+
+.EventViewAttachBtn button {
+	width: 100%;
+	margin: 5px 0 17px 0;
+}
+
+.EventViewBtn button:hover {
+	color: #5bc3b9;
+}
+
+.EventViewAttachDrop {
+	height: 114px;
+	margin: 5px 0 17px 0;
+	border: 1px dashed #d1d1d1;
+	background: #f8f8f8;
+	text-align: center;
+	padding-top: 16px;
+}
+
+	.EventViewAttachDrop span {
+		color: #b5b7c3;
+	}
+
+.EventViewAttachDropIcon {
+	font-size: 18px;
+	display: inline-block;
+	width: 36px;
+	height: 36px;
+	text-align: center;
+	vertical-align: middle;
+	border-radius: 50%;
+	background: #f2f2f2;
+	padding-top: 8px;
+	margin-bottom: 10px;
+}
+
+.EventViewAttachDropText {
+	font-size: 14px;
+	font-weight: bold;
+}
+
+.EventViewAttachDropText2 {
+	font-size: 12px;
+}
+
+.EventViewTblSection1 {
+	width: Calc(100% - 6px);
+	background: #fff;
+	padding: 10px 10px 0 10px;
+	-webkit-box-shadow: 0px 2px 8px 0 rgba(191,191,191,0.2);
+	box-shadow: 0px 2px 8px 0 rgba(191,191,191,0.2);
+}
+
+.EventViewTblSection2 {
+	width: 6px;
+	vertical-align: top;
+}
+
+
+/*.EventViewBox {
+	width: Calc(100% - 6px);
+	background: #fff;
+	-webkit-box-shadow: 0px 2px 8px 0 rgba(191,191,191,0.2);
+	box-shadow: 0px 2px 8px 0 rgba(191,191,191,0.2);
+	float: left;
+	padding: 10px 10px 0px 10px;
+}*/
+
+.project-item-header {
+	width: 100%;
+	height: 14px;
+	padding: 0px 6px 0 0;
+	cursor: move;
+	text-align: center;
+	color: #ddd;
+}
+
+	.project-item-header span {
+		display: inline-block;
+		width: 100%;
+		height: 12px;
+		background: #f8f8f8;
+		-webkit-box-shadow: 0px 2px 3px 0 rgba(191,191,191,0.3);
+		box-shadow: 0px 2px 3px 0 rgba(191,191,191,0.3);
+	}
+
+	.project-item-header i {
+		transform: rotate(45deg);
+	}
+
+	.project-item-header:active i {
+		color: #b5b7c3;
+	}
+
+	.project-item-header:hover span {
+		background: #eee;
+	}
+
+	.project-item-header:active span {
+		color: #b5b7c3;
+	}
+
+
+
+.EventViewEdit {
+	min-height: 40px;
+	overflow-x: auto;
+	padding-bottom: 10px;
+}
+
+	.EventViewEdit ul, .EventViewEdit ol {
+		margin: 1em !important;
+		padding-left: 40px !important;
+		padding-right: 40px !important;
+		line-height: 1.6;
+	}
+
+.EventViewInfo {
+	width: 100%;
+	height: 34px;
+	vertical-align: middle;
+}
+
+.EventViewInfoDate {
+	float: left;
+	line-height: 20px;
+	font-size: 11px;
+	color: #808080;
+	padding-left: 2px;
+}
+
+	.EventViewInfoDate i {
+		margin-right: 6px;
+		color: #b5b7c3;
+	}
+
+.EventViewInfoBtn {
+	float: right;
+}
+
+	.EventViewInfoBtn button {
+		width: 20px;
+		height: 20px;
+		border: 1px solid transparent;
+		background-color: transparent;
+		color: #b5b7c3;
+		border-radius: 3px;
+		vertical-align: top;
+	}
+
+		.EventViewInfoBtn button:hover {
+			border:1px solid #dadada;
+			background-color: #fff;
+		}
+
+.EventViewInfoBtnWindow {
+	background: url('../Images/Icon/icon_expand.png') center center no-repeat;
+	background-size: 14px;
+}
+
+.EventViewProfileWrap {
+	border-top: 1px solid #eee;
+	padding: 4px 0px 4px 0px;
+	width: 100%;
+	min-height: 34px;
+}
+
+.EventViewProfile {
+	width: 26px;
+	height: 26px;
+	border-radius: 50%;
+	background: #808080;
+	float: left;
+	margin: 4px;
+}
+
+.EventViewAttachProfile {
+	margin: 0px;
+}
+
+.EventViewProfile img {
+	width: 26px;
+	height: 26px;
+	border-radius: 50%;
+}
+
+.EventViewSchedule {
+	padding-top: 6px;
+}
+
+.EventViewScheduleDate i {
+	margin-right: 6px;
+	color: #b5b7c3;
+}
+
+.EventViewScheduleText {
+	padding: 10px 0;
+}
+
+
+
+.EventViewTag {
+	width: 6px;
+	height: 10px;
+	border-radius: 0 3px 3px 0;
+	background: #e87c87;
+	float: right;
+	margin-top: 4px;
+}
+
+
+.EventViewAttachBox {
+	margin-bottom: 17px;
+}
+
+.EventViewAttachTitle {
+	padding-bottom: 10px;
+}
+
+.EventViewAttachFileImg {
+	float: left;
+	line-height: 24px;
+	margin-left: 4px;
+}
+
+	.EventViewAttachFileImg img {
+		width: 20px;
+	}
+
+.EventViewAttachFileName {
+	width: calc(100% - 72px);
+	float: left;
+	line-height: 26px;
+	padding-left: 4px;
+}
+
+.EventViewAttachImgFileName {
+	width: calc(100% - 46px);
+	float: left;
+	line-height: 26px;
+	padding-left: 5px;
+}
+
+.EventViewAttachFileBtn {
+	margin-top: 2px;
+}
+
+.EventViewAttachImgView {
+	min-height: 60px;
+	padding-bottom: 10px;
+	text-align: center;
+	line-height: 60px;
+}
+
+	.EventViewAttachImgView img {
+		max-width: 100%;
+		max-height: 75%;
+	}
+
+.EventViewAttachInfoWrap {
+	padding: 3px 0 4px 0;
+	border-top: 1px solid #eee;
+}
+
+
+
+/*EventView 플러그인 css*/
+.project {
+	position: relative;
+	/*margin-left: 1%;*/
+	width: 76%;
+	float: left;
+	height: 100%;
+}
+
+.project-column {
+	position: absolute;
+	left: 0;
+	right: 0;
+	width: 30%;
+	margin: 0 1.5%;
+	/*background: #f4f4f4;*/
+	border-radius: 3px;
+	z-index: 1;
+}
+
+	.project-column.muuri-item-releasing {
+		z-index: 2;
+	}
+
+	.project-column.muuri-item-dragging {
+		z-index: 3;
+		cursor: move;
+	}
+
+/* This is the secret sauce,
+    always use a wrapper for setting
+    the "overflow: scroll/auto" */
+.project-column-content-wrapper {
+	position: relative;
+	overflow-y: auto;
+}
+/* Never ever set "overflow: auto/scroll"
+    to the muuri element, stuff will break */
+.project-column-content {
+	position: relative;
+	border-bottom: 10px solid transparent;
+	min-height: 400px;
+}
+
+.project-item {
+	position: absolute;
+	width: 100%;
+	margin: 5px 0;
+}
+
+	.project-item.muuri-item-releasing {
+		z-index: 998;
+	}
+
+	.project-item.muuri-item-dragging {
+		z-index: 999;
+		cursor: move;
+	}
+
+	.project-item.muuri-item-hidden {
+		z-index: 0;
+	}
+
+.project-item-content {
+	position: relative;
+	/*padding: 5px;*/
+}

@@ -1,0 +1,325 @@
+﻿@model NGI.Core.Models.Survey
+
+@{
+    Layout = null;
+    bool readChk = (bool)ViewBag.ReadChk;
+    // QuestionManagerQuestionResultWrap 기본 / 마지막 div는 QuestionManagerQuestionResultWrapLast
+}
+
+@if (Model != null && readChk)
+{
+    bool isAnonymous = Model.IsAnonymous;
+    string totalCount = Model.SurveyAccount.Count().ToString();
+    string participateCount = Model.SurveyAccount.Where(m => m.IsParticipate).Count().ToString();
+    var questions = Model.SurveyQuestion.OrderBy(m => m.OrderNo).ToList();
+    int i = 1;
+
+
+    <script src="~/Scripts/chartJs/chart-2.7.1.min.js"></script>
+    <script>
+        var surveyResultBackgroundColorInput = ['rgba(255, 99, 132, 0.2)', 'rgba(54, 162, 235, 0.2)', 'rgba(255, 206, 86, 0.2)', 'rgba(75, 192, 192, 0.2)', 'rgba(153, 102, 255, 0.2)', 'rgba(255, 159, 64, 0.2)', 'rgba(171, 223, 179, 0.2)', 'rgba(182, 217, 147, 0.2)'];
+        var surveyResultBorderColorInput = ['rgba(255, 99, 132, 1)', 'rgba(54, 162, 235, 1)', 'rgba(255, 206, 86, 1)', 'rgba(75, 192, 192, 1)', 'rgba(153, 102, 255, 1)', 'rgba(255, 159, 64, 1)', 'rgba(171, 223, 179, 1)', 'rgba(182, 217, 147, 1)'];
+    </script>
+
+    <div class="SurveyResultTabWrap">
+        <div class="QuestionManagerAlert clearfix">
+            <div class="QuestionManagerAlertLeft QuestionManagerAlertLeft2">
+                <table class="DeleteAddressGroupAlertTbl">
+                    <tr>
+                        <td>
+                            <div class="QuestionManagerAlertIcon">
+                                <span class="fa fa-exclamation-triangle"></span>
+                            </div>
+                            <div class="QuestionManagerAlertText">
+                                @_Language.Get("설문의 문항을 선택하면 해당문항에 대한 답변을 열람할 수 있습니다")
+                            </div>
+                        </td>
+
+                    </tr>
+                </table>
+            </div>
+        </div>
+        <div class="SurveyInfomationTabTop" style="width:100%;">
+            <table class="DefaultTbl TblFixed">
+                <tr>
+                    <td class="SurveyInfomationTabTitleTd tMiddle">
+                        <div class="DivEllipsis SurveyInfomationTabTitle">
+                            <i class="glyphicon glyphicon-edit SurveyInfomationTabIcon1"></i>
+                            @Model.Subject
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="SurveyInfomationTabInfoTd tMiddle">
+                        <div class="SurveyInfomationTabInfoText">
+                            <span class="">
+                                @if (isAnonymous)
+                                {
+                                <span class="SurveyInfomationTabIcon3">@_Language.Get("익명 설문")</span>
+                                }
+                                else
+                                {
+                                    <i class="glyphicon glyphicon-user SurveyInfomationTabIcon2"></i><span>@_Language.Get("실명 설문")</span>
+                                }
+                            </span>
+                            <span class="SurveyInfomationTabInfoDate">
+                                <i class="glyphicon glyphicon-time SurveyInfomationTabIcon4"></i>@_Language.Get("설문기간") @Model.StartDate.ToString("yyyy-MM-dd HH:mm:ss") ~ @Model.EndDate.ToString("yyyy-MM-dd HH:mm:ss")
+                            </span>
+                        </div>
+                        <div class="SurveyInfomationTabInfoState">
+                            <span class="SurveyInfomationTabInfoStateText">[ @_Language.Get("설문 참여") : @participateCount / @_Language.Get("설문 대상") : @totalCount ]</span>
+                        </div>
+                </tr>
+            </table>
+        </div>
+        <div class="QuestionManagerQuestionResultView">
+            @foreach (var item in questions)
+            {
+                //QuestionManagerQuestionResultWrapLast
+
+                string wrapClass = "QuestionManagerQuestionResultWrap";
+                if (i == questions.Count())
+                {
+                    wrapClass = "QuestionManagerQuestionResultWrapLast";
+                }
+
+                if (item.IsSubjectiveQuestion)
+                {
+                    <div class="@wrapClass">
+
+                        <div class="QuestionManagerQuestionResultTab">
+                            <table class="DefaultTbl TblFixed">
+                                <tr>
+                                    <td scope="col" width="5%" class="TblFixed tTop tLeft">
+                                        <span class="QuestionIcon DivEllipsis">@i</span>
+                                    </td>
+                                    <td scope="col" width="*" class="TblFixed tTop">
+                                        <div class="QuestionTitleDivTab">
+                                            <table class="DefaultTbl">
+                                                <tr>
+                                                    <td class=" tLeft">
+                                                        <div class="">
+                                                            @Html.Raw(item.Question)
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div class="QuestionManagerResult2">
+
+                            <div class="QuestionManageResultTitle">
+                                <span class="PostViewTextC2">@_Language.Get("설문 답변")</span>
+                            </div>
+                            <div class="QuestionManagerResultGrid2 clearfix">
+                                @{
+                                    var subjectiveAnswers = item.SurveySubjectiveAnswer.Where(m => m.SurveyAccount.IsParticipate).OrderBy(m => m.SurveyAccount.Account.Position.OrderNo).ToList();
+                                }
+                                @foreach (var sAnswer in subjectiveAnswers)
+                                {
+
+                                    <div class="QuestionManagerResultDiv4">
+                                        <table class="DefaultTbl">
+                                            <tbody>
+                                                @if (!isAnonymous)
+                                                {
+                                                    var account = sAnswer.SurveyAccount.Account;
+                                                    string userImgStr = "/Content/Images/Icon/profile.png";
+                                                    if (!string.IsNullOrEmpty(account.AccountDetail.FirstOrDefault().ImagePath))
+                                                    {
+                                                        userImgStr = account.AccountDetail.FirstOrDefault().ImagePath;
+                                                    }
+
+                                                    <tr>
+                                                        <td rowspan="2" scope="col" width="37px" class="tLeft tTop">
+                                                            <div class="PostInfomationBodyImg" style="margin:0">
+                                                                <img src="@userImgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                                            </div>
+                                                        </td>
+                                                        <td scope="col" width="*" class="tLeft tTop CommentListInfo">
+
+                                                            <div class="QuestionManagerResultDivText DivEllipsis">
+                                                                @account.AccountName
+                                                            </div>
+                                                            <div class="QuestionManagerResultDivText2 DivEllipsis">
+                                                                @account.Department.DepartmentName
+                                                            </div>
+
+                                                        </td>
+                                                    </tr>
+                                                }
+
+                                                <tr>
+                                                    <td class="tLeft tTop">
+                                                        <span>@sAnswer.SubjectiveAnswer</span>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                }
+
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="@wrapClass">
+                        <div class="QuestionManagerQuestionResultTab">
+                            <table class="DefaultTbl TblFixed">
+                                <tr>
+                                    <td scope="col" width="5%" class="TblFixed tTop tLeft">
+                                        <span class="QuestionIcon DivEllipsis">@i</span>
+                                    </td>
+                                    <td scope="col" width="*" class="TblFixed tTop">
+                                        <div class="QuestionTitleDivTab">
+                                            <table class="DefaultTbl">
+                                                <tr>
+                                                    <td class=" tLeft">
+                                                        <div class="">
+                                                            @Html.Raw(item.Question)
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                        @{
+                                            var examples = item.SurveyExample.OrderBy(m => m.OrderNo).ToList();
+                                            int j = 1;
+                                            int firstExampleID = 0;
+                                            int answerCount = 0;
+                                            int totalACount = 0;
+                                            bool firstIsSubjective = false;
+                                        }
+                                        @foreach (var ex in examples)
+                                        {
+                                            //QuestionListDivTabQuestionSelect
+                                            answerCount = ex.SurveyAnswer.Where(m => m.SurveyAccount.IsParticipate).Count();
+                                            totalACount = examples.Sum(m => m.SurveyAnswer.Where(p => p.SurveyAccount.IsParticipate).Count());
+
+                                            string exSelectClass = "";
+                                            if (j == 1)
+                                            {
+                                                exSelectClass = "QuestionListDivTabQuestionSelect";
+                                                firstExampleID = ex.ID;
+                                                firstIsSubjective = ex.IsSubjectiveExample;
+                                            }
+
+                                            <div class="QuestionListDivResultTab">
+                                                <table class="DefaultTbl">
+                                                    <tr>
+                                                        <td class="tLeft tMiddle QuestionListDivTabQuestion @exSelectClass" onclick="surveyResultExample('@isAnonymous.ToString()','@ex.IsSubjectiveExample.ToString()','@item.ID','@ex.ID')" name="surveyResultQuestion_@item.ID" id="surveyResultQuestionExaple_@ex.ID">
+                                                            @if (ex.IsSubjectiveExample)
+                                                            {
+                                                                <div class="">
+                                                                    <span>@j. @ex.Example [ @answerCount / @totalACount @_Language.Get("명")] : </span>
+                                                                    <span class="QuestionListDivEtcTab"><input type="text" disabled /></span>
+                                                                </div>
+                                                            }
+                                                            else
+                                                            {
+                                                                <div class="">
+                                                                    <span>@j. @ex.Example [ @answerCount / @totalACount @_Language.Get("명")] </span>
+                                                                </div>
+                                                            }
+
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </div>
+
+                                            j = j + 1;
+                                        }
+
+                                    </td>
+                                    <td scope="col" width="45%" class="tTop tCenter">
+                                        @{
+                                            //비율계산 [2/30 15%]
+                                            bool chkAnswerExist = false;
+                                            string[] exampleArray = new string[examples.Count()];
+                                            int[] answerArray = new int[examples.Count()];
+
+                                            int z = 0;
+                                            foreach (var ex in examples)
+                                            {
+                                                //답변이 저장된것중에 참여완료를 저장한 정보만으로 챠트를 그린다. m.SurveyAccount.IsParticipate
+                                                answerCount = ex.SurveyAnswer.Where(m => m.SurveyAccount.IsParticipate).Count();
+                                                totalACount = examples.Sum(m => m.SurveyAnswer.Where(p => p.SurveyAccount.IsParticipate).Count());
+
+                                                string percentageStr = "0%";
+                                                if (answerCount > 0)
+                                                {
+                                                    double percentComplete = (double)Math.Round((double)(100 * answerCount) / totalACount);
+                                                    percentageStr = percentComplete.ToString() + "%";
+                                                }
+
+                                                exampleArray[z] = ex.Example + " [ " + answerCount + " / " + totalACount + " ] (" + percentageStr + ")";
+                                                answerArray[z] = answerCount;
+                                                if (answerCount > 0)
+                                                {
+                                                    chkAnswerExist = true;
+                                                }
+                                                z = z + 1;
+                                            }
+
+                                            //답변이 한개라도 있으면 그래프를 그린다
+                                            if (chkAnswerExist)
+                                            {
+                                                <canvas id="surveyResultChart_@item.ID" style="width:100%;height:100%;min-height:280px;min-width:250px;"></canvas>
+                                                <script>
+                                                    var ctx = document.getElementById('surveyResultChart_@item.ID').getContext('2d');
+                                                    var labelArray = @Html.Raw(Json.Encode(exampleArray));
+                                                    var dataArray = @Html.Raw(Json.Encode(answerArray));
+
+                                                    var data = {
+                                                        datasets: [{
+                                                            data: dataArray,
+                                                            backgroundColor: surveyResultBackgroundColorInput,
+                                                            borderColor: surveyResultBorderColorInput,
+                                                            borderWidth: 1
+                                                        }],
+                                                        labels: labelArray
+                                                    };
+
+                                                    new Chart(ctx, {
+                                                        type: 'pie',
+                                                        data: data
+                                                    });
+                                                </script>
+                                            }
+                                        }
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div id="SurveyExampleAnswerList_@item.ID">
+                            @if (!isAnonymous || firstIsSubjective)
+                            {
+                                @Html.Action("SurveyExampleAnswerList", "Survey", new { surveyID = Model.ID, surveyExampleID = firstExampleID })
+
+                            }
+                        </div>
+
+                    </div>
+                }
+                i = i + 1;
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="EmptyListPage">
+        <div class="EmptyListPageIcon">
+        </div>
+        <div class="EmptyListPageTitle">
+            @_Language.Get("설문열람 대상이 아니거나 선택된 설문지가 없습니다")
+        </div>
+    </div>
+}
+

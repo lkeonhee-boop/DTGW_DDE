@@ -1,0 +1,93 @@
+﻿
+@{
+    Layout = null;
+
+    var baseUrl = string.Format("{0}://{1}{2}", Request.Url.Scheme, Request.Url.Authority, Url.Content("~"));
+    var url = Request.Url.ToString();
+    var menuName = url.Replace(baseUrl, "");
+    string menu1 = "HeaderNavSelect";
+    string menu2 = "";
+    string menu3 = "";
+    switch (menuName.ToLower()) {
+        case "approval/index":
+            menu1 = "HeaderNavSelect";
+            menu2 = "";
+            menu3 = "";
+            break;
+        case "board/index":
+            menu1 = "";
+            menu2 = "HeaderNavSelect";
+            menu3 = "";
+            break;
+        case "survey/index":
+            menu1 = "";
+            menu2 = "";
+            menu3 = "HeaderNavSelect";
+            break;
+    }
+
+    string language = (string)ViewBag.LCookie;
+
+    string koChecked = "checked";
+    string enChecked = "";
+
+    switch (language)
+    {
+        case "ko-KR":
+            koChecked = "checked";
+            enChecked = "";
+            break;
+        case "en-US":
+            koChecked = "";
+            enChecked = "checked";
+            break;
+        default:
+            koChecked = "";
+            enChecked = "checked";
+            break;
+    }
+}
+  
+<div class="HeaderTop">
+	<div class="HeaderLang">
+		<div class="HeaderRadio">
+			<input type="radio" id="mobileKO" name="windowSwitch" value="ko-KR" class="HeaderRadioKO" @koChecked onchange="setLanguage()">
+			<input type="radio" id="mobileEN" name="windowSwitch" value="en-US" class="HeaderRadioEn" @enChecked onchange="setLanguage()">
+
+			<label for="mobileKO" class=" HeaderRadioKoLabel">
+				<span class="HeaderRadioTxt">KO</span>
+			</label>
+			<label for="mobileEN" class="HeaderRadioEnLabel">
+				<span class="HeaderRadioTxt">EN</span>
+			</label>
+		</div>
+	</div>
+	<div class="HeaderLogo">
+		<img src="~/Content/Images/Logo/logo.png" width="172" height="50" />
+	</div>
+    <div class="HeaderLogOff">
+        <a href="/Account/LogOff">
+            <i class="glyphicon glyphicon-log-out"></i>
+        </a>
+    </div>
+</div>
+<div class="DivEllipsis HeaderAccount">
+	<span class="HeaderAccountName"><i class="fa fa-user"></i>@ViewBag.AccountName</span>
+</div>
+<div class="HeaderNav clearfix">
+	<div class="@menu1">
+		<a href="/Approval/Index">
+			<span>@_Language.Get("전자결재")</span>
+		</a>
+	</div>
+	<div class="@menu2">
+		<a href="/Board/Index">
+			<span>@_Language.Get("게시판")</span>
+		</a> 
+	</div>
+	@*<div class="@menu3">
+		<a href="/Survey/Index">
+			<span>@_Language.Get("설문조사")</span>
+		</a>
+	</div>*@
+</div>

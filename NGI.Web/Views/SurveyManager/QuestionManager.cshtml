@@ -1,0 +1,144 @@
+﻿
+@{
+    Layout = null;
+    //QuestionManagerQuestionFirst 첫번째 문제에 반드시 클래스명으로 지정해야합니다.
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+
+}
+<div class="QuestionManagerWrap">
+    <div class="QuestionManagerQuestionView" id="surveyQuestionList" style="display:block;">
+        @Html.Action("QuestionList", "SurveyManager", new { surveyID = ViewBag.SurveyID })
+    </div>
+
+    @if (menuAuth[1])
+    {
+        AjaxOptions ajaxCreateBoardOpts = new AjaxOptions
+        {
+            UpdateTargetId = "surveyManagerQuestionManager",
+            Url = "/SurveyManager/QuestionManager",
+            LoadingElementId = "loading",
+            HttpMethod = "POST"
+        };
+
+        using (Ajax.BeginForm(null, null, ajaxCreateBoardOpts, new { id = "surveyManagerQuestionFrm" }))
+        {
+
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="SurveyID" value="@ViewBag.SurveyID" />
+
+            <div class="QuestionEdit">
+                <div class="QuestionEditTitle">
+                    <i class="glyphicon glyphicon-edit QuestionTitleIcon"></i>@_Language.Get("설문") : <span class="text-danger">@_Language.Get("주관식 설문")</span>@_Language.Get("은 아래 설문만 작성하고"), [@_Language.Get("주관식 설문")] @_Language.Get("라디오 버튼을 체크 한후 등록 버튼을 클릭하세요")
+                </div>
+                <div style="width:100%;height:286px;border:1px solid #6fc5bd;">
+                    @Html.Action("SharedEditor", "SharedUI", new { widthStr = "100%", heightStr = "180px", idName = "surveyQuestion", tagName = "Question", placeHolder = "", filePath = "SurveyTemp", intID = 0, longID = 0 })
+                    @*widthStr : 100% , heightStr : 100%:wrap div 보다 106px 작게 , idName = form에서 사용하는 이름, placeHolder : 최초표시값, filePath : 이미지파일 임시저장경로 *@
+                    @*intID = 0, longID = 0 신규글  *@
+                </div>
+            </div>
+
+            <div class="QuestionListSetting">
+                <div class="QuestionListSettingTop clearfix">
+                    <div class="indexLeftBtnWrap QuestionListSettingTitle">
+                        <i class="glyphicon glyphicon-edit QuestionTitleIcon"></i>@_Language.Get("설문 문항 유형")
+                    </div>
+                    <div class="indexLeftBtnWrap ">
+                        <div class="IndexFilteringDIV">
+                            <input type="radio" id="notSubjectiveQuestion" name="IsSubjectiveQuestion" checked value="false" onchange="surveyQuestionChangeQuestionType()">
+                            <label for="notSubjectiveQuestion" class="IndexFilteringFirst NS">
+                                <span class="fa fa-list-ol QuestionTitleIcon"></span>
+                                <span class="NS">@_Language.Get("객관식 설문")</span>
+                            </label>
+                            <input type="radio" id="yesSubjectiveQuestion" name="IsSubjectiveQuestion" value="true" onchange="surveyQuestionChangeQuestionType()">
+                            <label for="yesSubjectiveQuestion" class="IndexFilteringlast NS">
+                                <span class="fa fa-comments QuestionTitleIcon"></span>
+                                <span class="">@_Language.Get("주관식 설문")</span>
+
+                            </label>
+                        </div>
+                    </div>
+                    <div class="indexLeftBtnWrap ">
+                        <div class="QuestionListSettingCount">
+                            <select id="surveyExampleCount">
+                                <option>2</option>
+                                <option>3</option>
+                                <option selected>4</option>
+                                <option>5</option>
+                                <option>6</option>
+                                <option>7</option>
+                                <option>8</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="indexLeftBtnWrap ">
+                        <button type="button" class="IndexDefaultBtn" id="surveyAddExampleBtn" onclick="surveyAddExample()">@_Language.Get("객관식 문항 추가")</button>
+                    </div>
+                    <div class="indexLeftBtnWrap ">
+                        <button type="button" class="IndexDefaultBtn" id="surveyAddSubjectiveExampleBtn" onclick="surveyAddSubjectiveExample()">@_Language.Get("객관식 설문에 주관식 문항 추가")</button>
+                    </div>
+                </div>
+
+                <div class="QuestionListSettingContetent" id="surveyExampleListView" style="min-height:150px;">
+                    @*여기 동적으로 문항추가*@
+                </div>
+            </div>
+
+            <div class="indexRightBtnWrap QuestionManagerBtnWrap">
+                <button type="submit" id="surveyQuestionSubmitBtn" style="display:none;"></button>
+                @*<button type="button" class="IndexDefaultBtn">
+                        <i class="glyphicon glyphicon-pencil"></i>수정
+                    </button>*@
+            <button type="button" class="IndexDefaultBtn" onclick="surveyQuestionSendForm()">
+                <i class="fa fa-edit"></i>@_Language.Get("등록")
+            </button>
+            <button type="button" class="IndexDefaultBtn" onclick="surveyManagerCallSurveyInfomationDetail(0)">
+                <i class="fa fa-ban"></i>@_Language.Get("취소")
+            </button>
+            </div>
+        }
+    }
+</div>
+
+
+<script>
+    $("#windowID_17.ui-dialog .ui-dialog-content").animate({ scrollTop: $('#windowID_17.ui-dialog .ui-dialog-content').prop("scrollHeight") }, 800);
+
+    afterCreateEditQuestion();
+
+    surveyExampleCount = 0;//문항의 갯수 초기화 : 위치는 SurveyInformatin 자바스크립트
+
+    function surveyQuestionSendForm() {
+        var data = CKEDITOR.instances['surveyQuestion'].getData();
+        var checkString = data.replace(/<br\s*[\/]?>/gi, '');
+        checkString = checkString.replace(/&nbsp;/gi, '');
+        checkString = checkString.replace(/\s/g, '')
+        if (checkString == "") {
+             alert("@_Language.Get("설문을 입력해 주세요")");
+            return false;
+        }
+        $('#surveyQuestion').val(data);
+
+        var inputs = $(".surveyExampleclass");
+        if ($('#notSubjectiveQuestion').prop('checked') && inputs.length < 1) {
+           alert("@_Language.Get("객관식 문항을 추가하세요")");
+            return false;
+        }
+
+        var chk = -1;
+           for(var i = 0; i < inputs.length; i++){
+               if ($(inputs[i]).val() == "") {
+                   chk = i;
+               }
+        }
+
+        if (chk != -1) {
+            alert("@_Language.Get("빈문항이 있습니다 해당 문항을 입력하세요")");
+            $(inputs[chk]).focus();
+            return false;
+        }
+
+            $('#surveyQuestionSubmitBtn').click();
+        }
+
+</script>

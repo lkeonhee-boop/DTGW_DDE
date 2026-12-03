@@ -1,0 +1,296 @@
+﻿@using NGI.Core.Models;
+@{
+    Layout = null;
+    string caller = (string)ViewBag.Caller;
+    string filePath = "";
+    string contentHtml = "";
+    string fileName = "";
+    bool isMp4 = false;
+
+    switch (caller)
+    {
+        case "projectFile":
+            var file = (ProjectAttachment)ViewBag.File;
+            if (file != null)
+            {
+                fileName = file.FileName;
+                filePath = file.FilePath;
+                string[] chk = fileName.Split('.');
+                if (chk[1] != null)
+                {
+                    if (chk[1].ToLower() == "mp4")
+                    {
+                        isMp4 = true;
+                    }
+                }
+            }
+            break;
+        case "projectContent":
+            var content = (ProjectContent)ViewBag.Content;
+            if (content != null)
+            {
+                contentHtml = content.Content;
+            }
+            break;
+        case "board":
+            var postContent = (BoardPost)ViewBag.Content;
+            if (postContent != null)
+            {
+                contentHtml = postContent.PostContent;
+            }
+            break;
+        case "message":
+            var messageContent = (Message)ViewBag.Content;
+            if (messageContent != null)
+            {
+                contentHtml = messageContent.Content;
+            }
+            break;
+        case "approvalManager":
+            var documentType = (ApprovalDocumentType)ViewBag.Content;
+            if (documentType != null)
+            {
+                contentHtml = documentType.DocumentContent;
+            }
+            break;
+        case "approvalAttachment":
+            var file2 = (ApprovalAttachment)ViewBag.File;
+            if (file2 != null)
+            {
+                fileName = file2.FileName;
+                filePath = file2.FilePath;
+                string[] chk = fileName.Split('.');
+                if (chk[1] != null)
+                {
+                    if (chk[1].ToLower() == "mp4")
+                    {
+                        isMp4 = true;
+                    }
+
+                }
+            }
+            break;
+
+    }
+}
+@{
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/site-" + langF + ".js?a=20211102";
+
+    var baseUrl = string.Format("{0}://{1}{2}", Request.Url.Scheme, Request.Url.Authority, Url.Content("~"));
+    var url = Request.Url.ToString();
+    var menuName = url.Replace(baseUrl, "");
+}
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>e-Accounting - Jeju Dream Tower</title>
+    <link href="/Content/font-awesome/css/font-awesome.min.css" rel="stylesheet" />
+    <link href="/Content/bootstrap.min.css" rel="stylesheet" />
+    <link href="/Content/PagedList.css" rel="stylesheet" />
+    <link href="/Scripts/fullcalendar/fullcalendar.css" rel="stylesheet" />
+    <link href="/Content/Shared/_LayoutSDI.css?a=20211102" rel="stylesheet" />
+    <link href="/Content/Shared/Glypicon.css" rel="stylesheet" />
+
+    <link href="/Scripts/simplebar/simplebar.css" rel="stylesheet" />
+    <script src="/Scripts/simplebar/simplebar.js"></script>
+
+    <link href="/Content/Menu/WindowMenu.css" rel="stylesheet" />
+    <link href="/Content/Main/IndexSDI.css" rel="stylesheet" />
+    <link href="/Content/Main/AccountInformation.css" rel="stylesheet" />
+    <link href="/Content/Project/Index.css" rel="stylesheet" />
+    <link href="/Content/SharedUI/SelectAccountWindow.css" rel="stylesheet" />
+    <link href="/Content/Main/DashBoard.css" rel="stylesheet" />
+
+    <script src="/Scripts/jquery-3.4.1.min.js"></script>
+    <link href="/Scripts/jqueryUI/jquery-ui.css" rel="stylesheet" />
+
+    <script src="/Scripts/fullcalendar/lib/moment.min.js"></script>
+    <script src="/Scripts/fullcalendar/lib/jquery.min.js"></script>
+    <script src="/Scripts/fullcalendar/fullcalendar.min.js"></script>
+    <script src='/Scripts/fullcalendar/lang-all.js'></script>
+
+    <link href="/Scripts/toastr/toastr.css" rel="stylesheet" />
+    <script src="/Scripts/toastr/toastr.js"></script>
+
+    <script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+    <script src="/Scripts/jwplayer-7.4.4/jwplayer.js"></script>
+    <script type="text/javascript">jwplayer.key = "mKARjkEkNoK+Fn9UDotyDUgRxGcuINSVbsIEZg==";</script>
+    <link href="/Scripts/jwplayer-7.4.4/skins/six.css" rel="stylesheet" />
+
+    <link href="/Content/splitter/jquery.enhsplitter.css" rel="stylesheet" />
+    <script src="/Scripts/splitter/jquery.enhsplitter.js"></script>
+</head>
+<body onload="startPullCounting()">
+    <div class="SharedUIWindowWrap">
+        <div class="SharedUIWindowTop">
+            <div id="sharedUIWindowMove" class="SharedUIWindowTitleWrapS SharedUIWindowCursorMove">
+                <div class="SharedUIWindowTitle">
+                    <i class="glyphicon glyphicon-eye-open SharedUIWindowTitleIcon"></i>
+                    <span class="SharedUIWindowTitleText">@_Language.Get("뷰어")</span>
+                </div>
+            </div>
+            <div class="SharedUIWindowBtnWrap">
+                <button type="button" class="SharedUIWindowCloseBtn" onclick="layerCloseMain()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="SharedUIViewerContentWrap">
+            @switch (caller)
+            {
+                case "projectFile":
+                case "approvalAttachment":
+                    if (isMp4)
+                    {
+                        <div class="SharedUIViewerImg">
+                            <div id="groupWareViewer" style="clear:both;margin:20px auto;text-align:center;"></div>
+                        </div>
+                        <script>
+                            $(function () {
+                                jwplayer('groupWareViewer').setup({
+                                    file: '@filePath',
+                                    title: '@fileName',
+                                    width: '980px',
+                                    height: '680px',
+                                    autostart: false,
+                                    logo: {
+                                        file: '/Content/Images/logo.png'
+                                    },
+                                    mute: false,
+                                    repeat: false,
+                                    skin: {
+                                        name: "six"
+                                    }
+                                });
+                            });
+                        </script>
+                        <div class="SharedUIViewerContentTitle">
+                            @fileName
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="SharedUIViewerImg">
+                            <img src="@filePath" onerror="this.onerror=null;this.src='/Content/Images/Icon/Board/board_noImage2.png';" />
+                        </div>
+                        <div class="SharedUIViewerContentTitle">
+                            @fileName
+                        </div>
+                    }
+                    break;
+                case "projectContent":
+                case "approvalManager":
+                case "board":
+                case "message":
+                    <div class="SharedUIViewerText">
+                        @Html.Raw(contentHtml)
+                    </div>
+                    break;
+                case "approval":
+                    <div class="SharedUIViewerText">
+                        @Html.Action("ApprovedDocumentView", "Approval", new { docID = ViewBag.DocID, callType = "viewer" })
+                    </div>
+                    break;
+            }
+        </div>
+    </div>
+</body>
+</html>
+
+<script src="~/Scripts/bootstrap.min.js"></script>
+<script src="~/Scripts/jquery.unobtrusive-ajax.min.js"></script>
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+
+<script src="@langJsStr"></script>
+
+<script src="/Scripts/jquery.signalR-2.4.1.js"></script>
+<script src="/signalr/hubs"></script>
+<script>
+    var head = $('head').html();
+    $('head').append("<link href='/Content/WebMail/MailConfig.css' rel='stylesheet' />"); //설정,탭
+    $('head').append("<link href='/Content/Approval/Index.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/Approval/SelectDocumentType.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/Message/CreateMessage.css' rel='stylesheet' />");//유저 리스트
+    $('head').append("<link href='/Content/Schedule/Index.css' rel='stylesheet' />");//등록
+    $('head').append("<link href='/Content/Board/Index.css' rel='stylesheet' />");//유저 목록
+    $('head').append("<link href='/Content/Board/PostView.css' rel='stylesheet' />");//작성
+    $('head').append("<link href='/Content/Board/CreateEditPost.css' rel='stylesheet' />");//작성
+    $('head').append("<link href='/Content/SharedUI/SharedComponent.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/Project/Index.css' rel='stylesheet' />");//열람 첨부파일
+</script>
+<form id="approvalDownloadZipFile" action="/Approval/DownloadZipFile" method="POST">
+    <input type="hidden" name="docID" id="approvalZipUseID" value="" />
+    <input type="submit" id="approvalDownloadZipSubmitBtn" style="display:none;" />
+</form>
+
+<form id="approvalDownloadFile" action="/Approval/Download" method="POST">
+    <input type="hidden" name="fileID" id="approvalAttachmentID" value="" />
+    <input type="submit" id="approvalDownloadSubmitBtn" style="display:none;" />
+</form>
+
+
+<script>
+    $(document).ready(function () {
+        history.replaceState({}, null, location.pathname);
+
+        var h = $(window).height() - 115;
+        $('.SharedUIViewerImg').height(h);
+        $('.SharedUIViewerImg').css('line-height', h + 'px');
+    });
+
+    $(window).on('resize', function () {
+        var h = $(window).height() - 115;
+        $('.SharedUIViewerImg').height(h);
+        $('.SharedUIViewerImg').css('line-height', h + 'px');
+    });
+
+    function approvalDownloadZip(docID) {
+        $('#approvalZipUseID').val(docID);
+        $('#approvalDownloadZipSubmitBtn').click();
+    }
+
+    function approvalDownloadAttachment(fileID) {
+        $('#approvalAttachmentID').val(fileID);
+        $('#approvalDownloadSubmitBtn').click();
+    }
+
+    function approvalChangeApprovalLineTabRead(flag, docID) {
+        //flag : 0 그룹권한, 1 메뉴권한
+        var url = "/Approval/ApprovalLineView";
+        switch (flag) {
+            case "0":
+                url = "/Approval/ApprovalLineView";
+                break;
+            case "1":
+                url = "/Approval/ApprovalLineFormat";
+                break;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: url,
+            data: {docID: docID},
+            success: function (str) {
+                $('#approvalCreateApprovalLineTabView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    function layerCloseMain() {
+        window.close();
+    }
+</script>

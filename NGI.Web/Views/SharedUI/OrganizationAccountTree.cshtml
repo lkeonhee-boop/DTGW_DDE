@@ -1,0 +1,66 @@
+﻿@model IEnumerable<NGI.Core.Models.Account>
+
+@{
+    Layout = null;
+    string returnVal = (string)ViewBag.ReturnVal;
+
+    string idKey = "";
+}
+
+@foreach (var item in Model)
+{
+    idKey = returnVal + "_organization_" + item.DepartmentID + "_" + item.ID;
+    string imgStr = "/Content/Images/Icon/profile.png";
+    if (item.AccountDetail.Count() > 0)
+    {
+        var accoutDetail = item.AccountDetail.FirstOrDefault();
+        if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+        {
+            imgStr = accoutDetail.ImagePath;
+        }
+    }
+
+    <table>
+        <tr>
+            <td class="OrganizationTreeIcon">
+                <div style="width:16px;display:block;">
+                </div>
+            </td>
+            <td>
+                <table>
+                    <tr class="OrganizationTreeFolder OrganizationTreeFolder1" name="organizationListSelect_@returnVal" id="classWrap_@idKey" onclick="sendOrganizationTree('@item.DepartmentID','@item.ID','@idKey','@returnVal')" style="height:45px;">
+                        <td class="OrganizationTreeMenu" style="height:45px;">
+                            <table>
+                                <tr>
+                                    <td rowspan="2">
+                                        <div class="ShareOrganizationAccountImg">
+                                            <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                        </div>
+                                    </td>
+                                    <td style="padding-left:10px;">
+                                        @item.Position.PositionName
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding-left:10px;">
+                                        @item.AccountName
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+}
+
+<script>
+    var viewIdentity = $('#select_'+'@returnVal').val();
+        if (viewIdentity != "") {
+            $("[name=organizationListSelect_"+"@returnVal"+"]").removeClass();
+            $("[name=organizationListSelect_"+"@returnVal"+"]").addClass("OrganizationTreeFolder OrganizationTreeFolder1");
+            $("#classWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+        }
+</script>
+

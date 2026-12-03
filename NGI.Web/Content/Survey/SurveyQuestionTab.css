@@ -1,0 +1,342 @@
+﻿.SurveyResultTabWrap {
+	padding-bottom:22px;
+}
+/*기본 QuestionManager 클래스로 처리, 예외사항만 클래스 뒤에 Tab 붙여서 수정*/
+.QuestionManagerQuestionTab {
+	padding: 26px 6px 26px 6px;
+	border-bottom:1px solid #dadada;
+}
+.QuestionTitleDivTab {
+	margin: 2px 0 9px 0;
+	padding-bottom:5px;
+	overflow-x:auto;
+}
+
+.QuestionListDivTab {
+	margin-bottom: 2px;
+}
+
+	.QuestionListDivTab td {
+		height: 30px;
+		word-break: break-all;
+	}
+.QuestionListDivEtcTab {
+	padding: 2px 0;
+	display: inline-block;
+	width: 60%;
+	margin-left: 37px;
+}
+	.QuestionListDivEtcTab input {
+		background: #f1f9f8;
+		border: 1px solid #bcdbd8;
+		width: 100%;	
+		height: 30px;
+		padding: 0 8px;
+	}
+	.QuestionListDivAnswerTab textarea {
+		width: 100%;
+		height: 120px;
+		background: #f1f9f8;
+		border: 1px solid #bcdbd8;
+		padding: 10px;
+		vertical-align: top;
+	}
+
+
+.QuestionListRadioHead {
+	display: inline-block;
+	position: relative;
+	padding-left: 24px;
+	cursor: pointer;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	margin-bottom: 0px;
+}
+
+	/* Hide the browser's default radio button */
+	.QuestionListRadioHead input {
+		position: absolute;
+		opacity: 0;
+		cursor: pointer;
+	}
+
+	/* Create a custom radio button */
+	.QuestionListRadioHead .QuestionListRadiokmark {
+		position: absolute;
+		top: 1px;
+		left: 0;
+		height: 14px;
+		width: 14px;
+		background-color: #fff;
+		border-radius: 50%;
+		border: 1px solid #bdbec3;
+	}
+
+
+	/* When the radio button is checked, add a blue background */
+	.QuestionListRadioHead input:checked ~ .QuestionListRadiokmark {
+		background-color: #bdbec3;
+	}
+
+/* Create the indicator (the dot/circle - hidden when not checked) */
+.QuestionListRadiokmark:after {
+	content: "";
+	position: absolute;
+	display: none;
+}
+
+/* Show the indicator (dot/circle) when checked */
+.QuestionListRadioHead input:checked ~ .QuestionListRadiokmark:after {
+	display: block;
+}
+
+/* Style the indicator (dot/circle) */
+.QuestionListRadioHead .QuestionListRadiokmark:after {
+	top: 3px;
+	left: 3px;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: white;
+}
+
+.QuestionManagerTabState {
+	display:inline-block;
+	line-height:28px;
+	padding: 0 10px;
+	height: 30px;
+	margin: 0 0 0 6px;
+	border-radius: 5px;
+	background: #fff;	
+	cursor: default;
+	border: 1px solid #4cbeb3;
+	color: #09a999;
+}
+	.QuestionManagerTabState .glyphicon {
+		margin-right:6px;
+		font-size:14px;
+		top:2px;
+	}
+
+
+/*안내문구 추가*/
+.QuestionManagerAlert {
+	width: 100%;
+	margin: 20px 0px 0px 0px;
+}
+.QuestionManagerAlertLeft {
+	width: 88%;
+	float:left;
+	border: 1px solid #dc3545;
+	border-radius: 3px;
+	background: #f8eceb;
+}
+.QuestionManagerAlertLeft2 {
+	width: 100%;
+}
+.QuestionManagerAlertLeft table td {
+	height: 32px;
+	vertical-align: middle;
+}
+
+.QuestionManagerAlertIcon {
+	float: left;
+	padding: 3px 12px 0 12px;
+	font-size: 16px;
+	color: #dc3545;
+}
+
+.QuestionManagerAlertText {
+	float: left;
+	line-height:28px;
+}
+.QuestionManagerAlertRight {
+	width:12%;
+	float:right;
+	text-align:right;
+	margin-top:2px;
+}
+
+/*설문결과 추가--------------------------------*/
+.QuestionManagerQuestionResultWrap {
+	padding-bottom: 26px;
+	border-bottom:1px solid #dadada;
+}
+.QuestionManagerQuestionResultWrapLast {
+	border-bottom:0px;
+}
+.QuestionManagerQuestionResultTab {
+	padding: 26px 6px 0px 6px;
+}
+.QuestionListDivResultTab {
+	margin-bottom: 2px;
+}
+
+
+.QuestionListDivResultTab td {
+	height: 34px;
+	word-break: break-all;
+}
+.QuestionListDivTabQuestion {
+	padding-left:16px;
+	cursor:pointer;
+}
+
+	.QuestionListDivTabQuestion:hover {
+		background: #f4f4f4;
+	}
+
+		/*.QuestionListDivTabQuestion:hover span {
+			color: #222;
+		}*/
+.QuestionListDivTabQuestionSelect {
+	background: #f7f8f9;
+	border-left: 2px solid #5bc3b9;
+}
+
+
+	.QuestionListDivTabQuestionSelect .QuestionListDivEtcTab input {
+		cursor: pointer;
+	}
+	.QuestionListDivTabQuestionSelect:hover {
+		background: #f8fdfd;
+	}
+		.QuestionListDivTabQuestionSelect:hover .QuestionListDivEtcTab input {
+			background: #f5fbfa;
+			border: 1px solid #d2e7e5;
+		}
+/*설문 답변 리스트*/
+.QuestionManageResultTitle span {
+	font-weight: bold;
+	color: #4cbeb3;
+	display: inline-block;
+	padding-left: 22px;
+	background: url('../Images/Icon/icon_answer.png') 0 0 no-repeat;
+}
+
+.QuestionManagerResult {
+	margin-top: 30px;
+	padding: 0 5px;
+}
+
+.QuestionManagerResult2{
+	margin-top: 12px;
+	padding:0 5px;
+}
+.QuestionManagerResultGrid {
+	border:1px solid #dadada;
+	margin-top: 18px;
+	padding: 5px;
+	height:160px;
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+
+.QuestionManagerResultGrid2 {
+	border:1px solid #dadada;
+	margin-top: 18px;
+	padding: 0 15px;
+	height: 300px;
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+
+	.QuestionManagerResultGrid table {
+		width: 100%;
+	}
+
+.QuestionManagerResultDiv {
+	width: 202px;
+	height: 40px;
+	float: left;
+	border:1px solid #dadada;
+	margin: 5px;
+	padding-right: 8px;
+}
+
+	.QuestionManagerResultDiv td {
+	height:38px;
+	}
+
+.QuestionManagerResultDivText {
+	float:left;
+	padding-right:6px;
+	max-width:47%;	
+}
+.QuestionManagerResultDivText2 {
+	float: left;
+	padding-left: 7px;
+	max-width: 48%;
+	background: url('../Images/Icon/icon_bar.png') 0 center  no-repeat;
+}
+
+
+.QuestionManagerResultDivImg {
+	width: 26px;
+	height: 26px;
+	margin: 0 auto;
+	border-radius: 13px;
+	background: #808080;
+	text-align: center;
+	vertical-align: middle;
+}
+
+	.QuestionManagerResultDivImg img {
+		width: 26px;
+		height: 26px;
+		border-radius: 13px;
+	}
+
+
+/*기타 답변 리스트*/
+
+.QuestionManagerResultDiv2 {
+	width: 414px;
+	height: 52px;
+	float: left;
+	border:1px solid #dadada;
+	margin: 5px;
+	padding-right: 8px;
+}
+
+	.QuestionManagerResultDiv2 td {
+		height: 25px;
+	padding-left:8px;
+	}
+
+.QuestionManagerResultDiv2Tr1 td {
+	padding-top: 6px;
+}
+
+	.QuestionManagerResultDiv2Tr1 td:first-child {
+		padding-top: 0px;
+	}
+
+.QuestionManagerResultDiv2Tr2 td {
+	padding-bottom: 4px;
+}
+.QuestionManagerResultDiv3 {
+	width: 414px;
+	height: 40px;
+	float: left;
+	border:1px solid #dadada;
+	margin: 5px;
+	padding:0 8px;
+}
+	.QuestionManagerResultDiv3 td {
+		height: 38px;
+	}
+
+/*주관식 답변*/
+.QuestionManagerResultDiv4 {
+	padding: 20px 0 20px 0;
+	border-bottom:1px solid #dadada;
+}
+
+.QuestionManagerResultDiv4 td {
+	height: 26px;
+	word-break: break-all;
+	padding: 0 5px;
+}

@@ -1,0 +1,50 @@
+﻿@model IEnumerable<NGI.Core.Models.Menu>
+@{
+    Layout = null;
+    string idKey = "auditMenuList_" + 0;
+}
+
+<table>
+    <tr class="OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect" name="auditMenuListSelect" id="classWrap_@idKey" onclick="auditMenuListSelect('0','@idKey')">
+        <td class="folder">
+            <img src="~/Content/Images/tree/icon_license_use.png" />
+        </td>
+        <td class="OrganizationTreeMenu">
+            <span>전체 메뉴</span><span style="margin-left:5px;">[ @Model.Count() ]</span>
+        </td>
+    </tr>
+</table>
+
+@foreach (var item in Model)
+{
+    idKey = "auditMenuList_" + item.ID;
+    string imgLink = "icon_license_notUse.png";
+    if (item.StateFlag)
+    {
+        imgLink = "icon_license_use.png";
+    }
+    string url = "/" + item.ControllerName + "/" + item.ActionName;
+
+    <table>
+        <tr class="OrganizationTreeFolder OrganizationTreeFolder1" name="auditMenuListSelect" id="classWrap_@idKey" onclick="auditMenuListSelect('@item.ID','@idKey')">
+            <td class="folder">
+                <img src="~/Content/Images/tree/@imgLink" />
+            </td>
+            <td class="OrganizationTreeMenu">
+                <span>@item.MenuName</span>
+                <span style="margin-left:5px;">@url</span>
+            </td>
+        </tr>
+    </table>
+}
+
+
+<script>
+    var menuID = $('#auditMenuID').val();
+    if (menuID != null && menuID != "0") {
+        var viewIdentity = "auditMenuList_" + menuID;
+        $("[name=auditMenuListSelect]").removeClass();
+        $("[name=auditMenuListSelect]").addClass("OrganizationTreeFolder OrganizationTreeFolder1");
+        $("#classWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+    }
+</script>

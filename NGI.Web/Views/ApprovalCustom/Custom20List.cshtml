@@ -1,0 +1,262 @@
+﻿@model IEnumerable<NGI.Core.Models.ExpTrafficTemp>
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+
+    int i = 1;
+}
+
+<link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+<style>
+    .datepicker,.table-condensed {
+        width: 240px;
+        font-size: x-small;
+    }
+    .datepicker, .calendar-table {
+        width: 240px;
+        font-size: x-small;
+    }
+    .bootstrap-datetimepicker-widget {
+        width: 248px !important;
+        text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.25);
+    }
+
+</style>
+<div class="CustomDocTbListBox">
+    <table class="TblDefault">
+        <tr class="bBottomC CustomTbBg">
+            <th>
+                <table class="TblDefault">
+                    <colgroup>
+                        <col width="5%" />
+                        <col width="10%" />
+                        <col width="10%" />
+                        <col width="20%" />
+                        <col width="20%" />
+                        <col width="10%" />
+                        <col width="*" />
+                    </colgroup>
+                    <tr class="CustomTHeadTR">
+                        <th class="">
+                            #
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("시작일")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("종료일")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("출발지")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("도착지")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("이동수단")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("이동수단 정보")
+                        </th>
+                    </tr>
+                    <tr class="CustomTHeadTRNoLine">
+                        <th class="">
+                            @_Language.Get("삭제")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("인원수(명)")
+                        </th>
+                        <th colspan="3" class="bLeftC">
+                            @_Language.Get("출장인원")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("예상이동거리")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("목적")
+                        </th>
+                    </tr>
+                </table>
+            </th>
+
+        </tr>
+        @foreach (var item in Model)
+        {
+
+            string idKey = "custom20Doc_" + item.ID;
+            
+
+            <tr class="bBottomA tHover">
+                <td>
+                    <table class="TblDefault">
+                        <colgroup>
+                            <col width="5%" />
+                            <col width="10%" />
+                            <col width="10%" />
+                            <col width="20%" />
+                            <col width="20%" />
+                            <col width="10%" />
+                            <col width="*" />
+                        </colgroup>
+                        <tr class="CustomTBodyTRNoLine">
+                            <td class="bBottomC">
+                                @i.ToString()
+                            </td>
+                            <td class="bLeftC bBottomC">
+                                <div class="CustomListTdDate">
+                                    <input id="startDate_@idKey" name="" value="@item.StartDate" type="text" class="CustomListTdDateInput" style="text-align:left;" autocomplete="off" onkeypress="if(event.keyCode==13){return false;}">
+                                    <label class="CustomListTdDateLabel" for="startDate_@idKey">
+                                        <span class="fa fa-calendar"></span>
+                                    </label>
+                                    <script>
+                                        $(function () {
+                                            $("#startDate_@idKey").datetimepicker({
+                                                locale: 'kr',
+                                                format: 'YYYY-MM-DD',
+                                                date: '@item.StartDate'
+                                            });
+
+                                            $("#startDate_@idKey").on("dp.change", function (e) {
+                                                var value = $("#startDate_@idKey").val();
+                                                custom20DocChangeStartDate(value,'@item.ID');
+                                            });
+                                        });
+                                    </script>
+                                </div>
+                            </td>
+                            <td class="bLeftC bBottomC">
+                                <div class="CustomListTdDate">
+                                    <input id="endDate_@idKey" name="" value="@item.EndDate" type="text" class="CustomListTdDateInput" style="text-align:left;" autocomplete="off" onkeypress="if(event.keyCode==13){return false;}">
+                                    <label class="CustomListTdDateLabel" for="endDate_@idKey">
+                                        <span class="fa fa-calendar"></span>
+                                    </label>
+                                    <script>
+                                        $(function () {
+                                            $("#endDate_@idKey").datetimepicker({
+                                                locale: 'kr',
+                                                format: 'YYYY-MM-DD',
+                                                date: '@item.EndDate'
+                                            });
+
+                                            $("#endDate_@idKey").on("dp.change", function (e) {
+                                                var value = $("#endDate_@idKey").val();
+                                                custom20DocChangeEndDate(value,'@item.ID');
+                                            });
+                                        });
+                                    </script>
+                                </div>
+                            </td>
+                            <td class="bLeftC bBottomC">
+                                <div class="CustomListTdText">
+                                    @{
+                                        string startplaceKey = "custom20DocStartPlace_" + item.ID;
+                                        //법인/개인 카드인지 0, 일반입력 인지 1
+                                    }
+                                    <input type="text" class="CustomListTdInput" id="@startplaceKey" placeholder="@_Language.Get("출발지")" onfocus="this.select();" value="@item.StartPlace" onchange="custom20DocChangeStartPlace('@startplaceKey','@item.ID')" onkeypress="if(event.keyCode==13){return false;}" maxlength="100" />
+                                </div>
+                            </td>
+                            <td class="bLeftC bBottomC">
+                                <div class="CustomListTdText">
+                                    @{
+                                        string destinationKey = "custom20DocDestination_" + item.ID;
+                                        //법인/개인 카드인지 0, 일반입력 인지 1
+                                    }
+                                    <input type="text" class="CustomListTdInput" id="@destinationKey" placeholder="@_Language.Get("도착지")" onfocus="this.select();" value="@item.Destination" onchange="custom20DocChangeDestination('@destinationKey','@item.ID')" onkeypress="if(event.keyCode==13){return false;}" maxlength="100" />
+                                </div>
+                            </td>
+                            <td class="bLeftC bBottomC">
+                                @{
+                                    string Method1 = "selected";
+                                    string Method2 = "";
+                                    string Method3 = "";
+                                    string Method4 = "";
+                                    if (item.Method == "대중교통")
+                                    {
+                                        Method1 = "";
+                                        Method2 = "selected";
+                                        Method3 = "";
+                                        Method4 = "";
+                                    }
+                                    if (item.Method == "렌트카")
+                                    {
+                                        Method1 = "";
+                                        Method2 = "";
+                                        Method3 = "selected";
+                                        Method4 = "";
+                                    }
+                                    if (item.Method == "미사용")
+                                    {
+                                        Method1 = "";
+                                        Method2 = "";
+                                        Method3 = "";
+                                        Method4 = "selected";
+                                    }
+                                }
+                                <select class="CustomListTdInput SelectCenter" id="Method_@item.ID" onchange="custom20DocChangeMethod('Method_@item.ID','@item.ID')">
+
+                                    <option value="항공" @Method1>@_Language.Get("항공")</option>
+                                    <option value="대중교통" @Method2>@_Language.Get("대중교통")</option>
+                                    <option value="렌트카" @Method3>@_Language.Get("렌트카")</option>
+                                    <option value="미사용" @Method4>@_Language.Get("미사용")</option>
+                                </select>
+                            </td>
+                            <td colspan="2" class="bLeftC bBottomC">
+                                @{
+                                    string flightNumber = "custom20DocFlightNumber_" + item.ID;
+                                    //법인/개인 카드인지 0, 일반입력 인지 1
+                                }
+                                <input type="text" class="CustomListTdInput" id="@flightNumber" placeholder="@_Language.Get("이동수단 정보")" onfocus="this.select();" value="@item.FlightNumber" onchange="custom20DocChangeFlightNumber('@flightNumber','@item.ID')" onkeypress="if(event.keyCode==13){return false;}" maxlength="100" />
+                            </td>
+                        </tr>
+                        <tr class="CustomTBodyTRNoLine">
+                            <td class="">
+                                <button type="button" class="DefaultBtnNoline" onclick="custom20DocDeleteExpPrepaymentTemp('@item.ID')" tabindex="-1">
+                                    <i class="glyphicon glyphicon-trash "></i>
+                                </button>
+                            </td>
+                            <td class="bLeftC">
+                                <div class="CustomListTdText">
+                                    @{
+                                        string personCnt = "custom20DocPcnt_" + item.ID;
+                                        //법인/개인 카드인지 0, 일반입력 인지 1
+                                    }
+                                    <input type="text" class="CustomListTdInput tRight" id="@personCnt" onfocus="this.select();" readonly="readonly" placeholder="@_Language.Get("인원수")" value="@item.PCnt.ToString("#,##0")" onchange="custom20DocChangePersonCnt('@personCnt','@item.ID')" onkeypress="if(event.keyCode==13){return false;}" maxlength="200" />
+                                </div>
+
+                            </td>
+                            <td class="bLeftC" colspan="3">
+                                <div class="CustomListTdText" id="approvalMakeApprovalRefLineAccountView">
+                                    @Html.Action("TrafficAccount", "ApprovalCustom", new { TempID = item.ID })
+                                </div>
+                                <div class="fRight">
+                                    <button type="button" class="DefaultBtnNoline" style="margin-top:10px;" onclick="custom20DocSelectAccount('@item.ID')">
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                </div>
+                            </td>
+                            <td class="bLeftC">
+                                <input type="text" class="CustomListTdInput tRight" id="custom20DocMile_@item.ID" onfocus="this.select();" placeholder="@_Language.Get("이동거리")" value="@item.Mile.ToString("#,##0.00")"  maxlength="15" onchange="custom20DocChangeMile('custom20DocMile_@item.ID','@item.ID')" style=" width: 80%;" />km
+                            </td>
+                            <td class="bLeftC">
+                                <input type="text" class="CustomListTdInput" id="custom20DocPurpose_@item.ID" onfocus="this.select();" placeholder="@_Language.Get("목적")" value="@item.Purpose" onchange="custom20DocChangePurpose('custom20DocPurpose_@item.ID','@item.ID')" onkeypress="if(event.keyCode==13){return false;}" maxlength="15" />
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+
+            i = i + 1;
+        }
+
+
+    </table>
+</div>
+
+

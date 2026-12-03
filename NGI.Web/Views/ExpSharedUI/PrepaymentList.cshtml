@@ -1,0 +1,202 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.ExpPrepayment>
+@using PagedList.Mvc;
+@using NGI.Core.Models;
+
+@{
+    Layout = null;
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    long meDocID = (long)ViewBag.DocID;
+}
+
+
+<div class="TbListInfo clearfix">
+    <div class="TbListInfoPage">
+        <span>
+            Total :
+            <span>@ViewBag.totalCount </span>
+        </span>
+        <span>
+            [
+            <span>@ViewBag.page</span>
+            page /
+            <span>@ViewBag.MaxPage</span>
+            page ]
+        </span>
+    </div>
+</div>
+
+<div class="TbListBox">
+    <table class="TblDefault">
+        <colgroup>
+            <col width="5%" />
+            <col width="8%" />
+            <col width="8%" />
+            <col width="8%" />
+            <col width="9%" />
+            <col width="9%" />
+            <col width="9%" />
+            <col width="9%" />
+            <col width="12%" />
+            <col width="5%" />
+            <col width="*" />
+            <col width="7%" />
+        </colgroup>
+        <thead>
+            <tr class="TbListBoxTHeadTR40">
+                <th>
+                    <div class="DefaultHeadChk">
+                        <input type="checkbox" id="selectExpPrepaymentListAll" onchange="checkSelectExpPrepaymentListAll()" />
+                        <label for="selectExpPrepaymentListAll">
+                            @_Language.Get("전체")
+                        </label>
+                    </div>
+                </th>
+                <th class="bLeftE">
+                    @_Language.Get("코스트센터")
+                </th>
+                <th class="bLeftE">
+                    @_Language.Get("성명")
+                </th>
+                <th class="bLeftE">
+                    @_Language.Get("신청일")
+                </th>
+                <th class="bLeftE">
+                    @_Language.Get("문서번호")
+                </th>
+                <th class="bLeftE">
+                    @_Language.Get("제목")
+                </th>
+                <th class="bLeftE">
+                    @_Language.Get("신청사유")
+                </th>
+                <th class="bLeftE">
+                    @_Language.Get("사업부")
+                </th>
+                <th class="bLeftE">
+                    @_Language.Get("계정과목")
+                </th>
+                <th class="bLeftE">
+                    @_Language.Get("통화")
+                </th>
+                <th class="bLeftE">
+                    @_Language.Get("신청금액")
+                </th>
+                <th class="bLeftE">
+                    @_Language.Get("상태")
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                //추가개발건 : 2021-05-18 부서/적요를 제외하고, 코스트센터/사업부약자를 표시한다.
+                string costName = item.ExpCostCenter.Name;
+                string corpName = item.ApprovalDocument.ApprovalCorporation.AreaCode;
+
+                int status = 0;
+                var eap = item.ExpAdjustmentPrepayment.FirstOrDefault();
+                if (eap != null && eap.ApprovalDocumentID != meDocID)
+                {
+                    status = eap.AdjustmentStatus;
+                }
+
+                string idKey = "selectPrepayment_" + item.ID;
+
+                <tr class="TbListBoxTBodyTR tHover">
+                    <td>
+                        <div class="DefaultBodyChk" id="selectPrepaymentWrap_@item.ID">
+                            @if (status == 0)
+                            {
+                                <input type="checkbox" name="ExpSharedUIPrepaymentListSelect" id="@idKey" value="@item.ID" onchange="checkSelectedExpPrepaymentListAllOrNot()"/>
+                                <label for="@idKey">
+                                </label>
+                            }
+
+                        </div>
+                    </td>
+                    <td class="bLeftE">
+                        @costName
+                    </td>
+                    <td class="bLeftE">
+                        @item.Account.AccountName
+                    </td>
+                    <td class="bLeftE">
+                        @item.ApprovalDocument.RegDate.ToString("yyyy-MM-dd")
+                    </td>
+                    <td class="bLeftE">
+                        @item.ApprovalDocument.DocumentNo
+                    </td>
+                    <td class="bLeftE">
+                        @item.ApprovalDocument.Title
+                    </td>
+                    <td class="bLeftE">
+                        @item.RequestReason
+                    </td>
+                    <td class="bLeftE">
+                        @corpName
+                    </td>
+                    <td class="bLeftE">
+                        @if (lang == "ko-KR")
+                        {
+                            @item.ExpAccount.Name
+                        }
+                        else
+                        {
+                            @item.ExpAccount.NameEng
+                        }
+                    </td>
+                    <td class="bLeftE">
+                        @item.ExpCurrency.Code
+                    </td>
+                    <td class="bLeftE tRight">
+                        @item.Amount.ToString("#,##0.00")
+                    </td>
+                    <td class="bLeftE">
+                        @switch (status)
+                        {
+                            case 0:
+                                <span>@_Language.Get("미정산")</span>
+                                break;
+                            case 1:
+                                <span>@_Language.Get("임시저장")</span>
+                                break;
+                            case 2:
+                                <span>@_Language.Get("정산진행")</span>
+                                break;
+                            case 3:
+                                <span>@_Language.Get("정산완료")</span>
+                                break;
+
+                        }
+
+                    </td>
+
+                </tr>
+            }
+
+            @if (Model.Count() == 0)
+            {
+                <tr class="TbListBoxTBodyTREmpty">
+                    <td colspan="12">
+                        <i class="fa fa-inbox DefaultIcon"></i> Empty List
+                    </td>
+                </tr>
+            }
+
+        </tbody>
+    </table>
+</div>
+
+<div class="pageRap" style="width:100%;text-align:center;margin:25px 0px 0px 0px;padding:0px;">
+    @Html.PagedListPager(Model, page => Url.Action("PrepaymentList", new { page, accountID = ViewBag.AccountID, expAccountID = ViewBag.ExpAccountID, docID = ViewBag.DocID, corpID = ViewBag.CorpID }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "PrepaymentListView", LoadingElementId = "loading" }))
+</div>
+
+<script>
+    var data = $('#expSharedUISelectedPrepaymentIDs').val();
+    if (data != "") {
+        var array = eval("[" + data + "]");
+        for (var i = 0; i < array.length; i++) {
+            $('#selectPrepaymentWrap_'+array[i]).css('display','none');
+        }
+    }
+</script>

@@ -1,0 +1,422 @@
+﻿.ResourceBtnIcon {
+	font-size: 16px;
+	position: relative;
+	top: 1px;
+}
+
+/*LIST*/
+.ResourceListWrap {
+	max-width: 270px;
+	height: 100%;
+}
+
+.ResourceListMenu {
+	height: 48px;
+	line-height: 48px;
+	cursor: pointer;
+	padding-right: 10px;
+	position: relative;
+}
+
+.ResourceListMenuText {
+	max-width: 240px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.ResourceListMenuIcon {
+	display: inline-block;
+	line-height: 44px;
+	font-size: 16px;
+	width: 16px;
+	color: #d1d1d1;
+	margin: 0 16px 0 18px;
+	position: relative;
+	top: 1px;
+}
+
+.ResourceListMenuIconArrow {
+	position: absolute;
+	right: 16px;
+	line-height: 44px;
+	color: #d1d1d1;
+}
+
+.ResourceListMenuIconArrowSelect {
+	position: absolute;
+	right: 16px;
+	line-height: 44px;
+	color: #5bc3b9;
+}
+
+.ResourceListMenu2DepthWrap {
+	padding-bottom: 8px;
+}
+
+.ResourceListMenu2Depth {
+	height: 66px;
+	padding: 8px 10px 8px 12px;
+	cursor: pointer
+}
+
+.ResourceListMenu2DepthImg {
+	width: 67px;
+	height: 50px;
+	line-height: 48px;
+	border-radius: 5px;
+	background: #f9f9f9;
+	text-align: center;
+	vertical-align: middle;
+	border:1px solid #dadada;
+	overflow: hidden;
+	float: left;
+}
+
+	.ResourceListMenu2DepthImg img {
+		max-width: 65px;
+		max-height: 48px;
+		border-radius: 5px;
+	}
+
+.ResourceListMenu2DepthText {
+	float: left;
+	height: 50px;
+	line-height: 50px;
+	padding-left: 10px;
+	max-width: 176px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.ResourceListMenu2DepthSelect {
+	background: #f7f8f9;
+	border-left: 2px solid #5bc3b9;
+}
+
+	.ResourceListMenu2DepthSelect .ResourceListMenu2DepthImg {
+		border: 1px solid #ddd;
+	}
+
+.ResourceListMenu:hover, .ResourceListMenu2Depth:hover {
+	background: #f4f4f4;
+}
+
+.ResourceListMenuSelect:hover, .ResourceListMenu2DepthSelect:hover {
+	background: #f8fdfd;
+}
+
+.ResourceListMenuText, .ResourceListMenu2DepthText {
+	color: #666;
+}
+
+.ResourceListMenuSelect .ResourceListMenuText, .ResourceListMenuSelect .ResourceListMenuIcon {
+	color: #09a999;
+	font-weight: bold;
+}
+
+.ResourceListMenu2DepthSelect .ResourceListMenu2DepthText {
+	/*color:#333;*/
+	font-weight: bold;
+}
+
+.ResourceListEmptyList {
+	padding: 26px 18px;
+}
+
+.ResourceSchaduleListTitle {
+	height: 34px;
+}
+
+	.ResourceSchaduleListTitle span {
+		font-size: 14px;
+		font-weight: bold;
+	}
+
+	.ResourceSchaduleListTitle .fa {
+		color: #b5b7c3;
+		margin: 0 6px 0 3px;
+		font-size: 14px;
+	}
+
+
+
+/*자원예약등록*/
+.ResourceSchaduleTitle {
+	float: left;
+	width: calc(100% - 60px);
+	height: 40px;
+	background: #5bc3b9;
+	cursor: move;
+	line-height: 41px;
+	padding-left: 14px;
+	font-size: 16px;
+	font-weight: bold;
+	color: #fff;
+}
+
+	.ResourceSchaduleTitle span {
+		margin-right: 12px;
+		font-size: 14px;
+	}
+
+
+.ResourceSchaduleCloseBtn {
+	width: 30px;
+	height: 30px;
+	border: none;
+	background: none;
+	margin: 2px 10px 0 0;
+}
+
+	.ResourceSchaduleCloseBtn:hover {
+		border: 1px solid #8be1d9;
+		border-radius: 5px;
+		background: #6ad0c6;
+	}
+
+	.ResourceSchaduleCloseBtn span {
+		color: #fff;
+		font-size: 12px;
+	}
+
+
+
+
+.ResourceSchaduleContent {
+	width: 100%;
+	height: 100%;
+	border: 1px solid #5bc3b9;
+	padding: 36px 34px 36px 35px;
+}
+
+.ResourceSchaduleContentTop {
+	line-height: 30px;
+}
+
+.ResourceSchaduleContentTopTitle {
+	float: left;
+	margin-right: 12px;
+}
+
+	.ResourceSchaduleContentTopTitle span {
+		border-left: 2px solid #5f5f61;
+		padding-left: 10px;
+		font-size: 13px;
+		font-weight: bold;
+		color: #5f5f61;
+	}
+
+
+	.ResourceSchaduleContentTopTitle .fa {
+		display: inline-block;
+		padding-right: 8px;
+		color: #5f5f61;
+		font-size: 14px;
+		font-weight: normal;
+	}
+
+.RresourceSchaduleContentTopChk {
+	float: right;
+}
+
+	.RresourceSchaduleContentTopChk input {
+		display: none;
+	}
+
+	.RresourceSchaduleContentTopChk label {
+		padding: 0 20px;
+		height: 30px;
+		/*width: 100%;*/
+		cursor: pointer;
+		background: #fff;
+		border:1px solid #dadada;
+		border-radius: 5px;
+		margin-bottom: 0;
+		font-weight: normal;
+		line-height: 28px;
+	}
+
+
+	.RresourceSchaduleContentTopChk input:checked + label {
+		color: #09a999;
+		border: 1px solid #4cbeb3;
+		background: #f8fdfd;
+		font-weight: bold;
+	}
+
+	.RresourceSchaduleContentTopChk .fa {
+		font-size: 14px;
+		margin-right: 8px;
+		color: #bdbec3;
+	}
+
+	.RresourceSchaduleContentTopChk input:checked + label .fa {
+		color: #09a999;
+	}
+
+
+
+.ResourceSchaduleAreaDiv {
+	padding: 28px 0 8px 0;
+}
+
+.ResourceSchaduleTblTr th {
+	height: 30px;
+	vertical-align: middle;
+}
+
+.ResourceSchaduleTblTr td {
+	vertical-align: top;
+	height: 53px;
+}
+
+.ResourceSchaduleInput input {
+	width: 100%;
+	height: 32px;
+	padding-left: 8px;
+	border:1px solid #dadada;
+}
+
+
+.ResourceSchaduleInputErrText {
+	margin-top: 2px;
+}
+
+
+.ResourceSchaduleTblTr th .fa, .ResourceSchaduleTblTr th .glyphicon {
+	display: inline-block;
+	padding: 0 8px 0 2px;
+	color: #bdbec3;
+}
+
+
+
+
+.ResourceSchaduleImg {
+	margin-top: 10px;
+	width: 182px;
+	height: 136px;
+	border:1px solid #dadada;
+	background: #e5e5e5;
+	text-align: center;
+	line-height: 136px;
+	overflow: hidden;
+}
+
+	.ResourceSchaduleImg img {
+		max-width: 100%;
+		max-height: 134px;
+	}
+
+
+
+
+
+
+.ResourceSchaduleCalendar input {
+	border:1px solid #dadada;
+	width: calc(100% - 32px);
+	height: 32px;
+	color: #808080;
+	font-size: 12px;
+	border-right: 0px;
+}
+
+.ResourceSchaduleCalendar label {
+	width: 32px;
+	height: 32px;
+	margin-left: -5px;
+	text-align: center;
+	background-color: #fff;
+	border:1px solid #dadada;
+	color: #b5b7c3;
+	font-size: 12px;
+	cursor: pointer;
+	border-left: 0px;
+	line-height: 30px;
+	margin-bottom: 0px;
+}
+
+.ResourceSchaduleCalendar .glyphicon {
+	font-size: 14px;
+	top: 2px;
+}
+
+.ResourceSchaduleCalendar label:hover {
+	background: #e5e5e5;
+	color: #929292;
+}
+
+
+.RresourceSchaduleContentBtnWrap {
+	text-align: right;
+	padding-top: 12px;
+}
+
+
+
+/*자원 상세 정보 - 자원예약관리 css 사용 외에 추가된 부분*/
+
+
+.ResourceDetailViewWrap {
+	width: 96%;
+	height: 100%;
+	margin: 0 auto;
+	background: #fff;
+	padding: 20px 20px 20px 20px;
+	min-height: 680px;
+}
+
+
+
+.ResourceDetailTop {
+	height: 40px;
+	border-bottom: 1px solid #d1d1d1;
+}
+
+.ResourceDetailViewTitle {
+	float: left;
+	margin-top: 6px;
+	padding-left: 2px;
+}
+
+	.ResourceDetailViewTitle span {
+		font-weight: bold;
+		border-left: 2px solid #5f5f61;
+		padding-left: 10px;
+	}
+
+	.ResourceDetailViewTitle .fa {
+		font-size: 12px;
+		display: inline-block;
+		width: 16px;
+		text-align: center;
+		color: #5f5f61;
+		margin: 0 6px 0 0;
+	}
+
+.ResourceDetailViewClose {
+	float: right;
+	margin-top: 0px;
+	margin-right: 0px;
+}
+
+	.ResourceDetailViewClose button {
+		width: 30px;
+		height: 30px;
+		background: #fff;
+		border: none;
+	}
+
+		.ResourceDetailViewClose button:hover {
+			background: #e5e5e5;
+			border: 1px solid #f7f7f7;
+		}
+
+	.ResourceDetailViewClose span {
+		font-size: 14px;
+		color: #5f5f61;
+		top: 2px;
+	}

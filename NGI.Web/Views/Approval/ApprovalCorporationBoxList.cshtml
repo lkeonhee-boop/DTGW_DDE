@@ -1,0 +1,42 @@
+﻿@model IEnumerable<NGI.Core.Models.ApprovalCorporation>
+@{
+    Layout = null;
+}
+@*<div class="">
+    @foreach (var corporation in Model)
+    {
+        var depts = corporation.ApprovalPartBox.OrderBy(m => m.ID).ToList();
+
+        <div class="ApprovalBoxListMenu" id="approvalBox_comBoxHandle_@corporation.ID" name="mainDepthHandle" onclick="approvalSelectBoxWrap('comBox','@corporation.ID')">
+            <div class="ApprovalBoxListMenuText">
+                <span class="ApprovalBoxListMenuTextLeft DivEllipsis"><i class="fa fa-inbox MailBoxListMenuIcon"></i>@corporation.Name</span>
+                <i class="glyphicon ApprovalBoxListArrowIcon"></i>
+            </div>
+        </div>
+        <div class="ApprovalBoxListMenu2DepthWrap" id="approvalBox_corporationBox_@corporation.ID" name="mainDepthWrap" style="display:none;">
+            @foreach (var dept in depts)
+            {
+                var docTypes = dept.ApprovalPartDocumentBox.OrderBy(m => m.ID);
+
+                string idKey = "approvalBox_comBoxDept_" + corporation.ID + "_" + dept.ID;
+
+                <div class="ApprovalBoxListMenu2Depth" id="@idKey" name="subDepthHandle" onclick="approvalSelectDeptBoxWrap('@idKey')">
+                    <div class="ApprovalBoxListMenuText ">
+                        <span class="ApprovalBoxListMenuIcon DivEllipsis">@dept.Department.DepartmentName</span>
+                        <i class="glyphicon ApprovalBoxListArrowIcon"></i>
+                    </div>
+                </div>
+                <div class="ApprovalBoxListMenu2DepthWrap" id="wrap_@idKey" name="subDepthWrap" style="display:none;">
+                    @foreach (var item in docTypes)
+                    {
+                        <div class="ApprovalBoxListMenu3Depth" name="approvalBox" id="approvalBox_comBox_@item.ID" onclick="approvalSelectBox('comBox','@item.ID')">
+                            <div class="ApprovalBoxListMenuText ">
+                                <i class="fa fa-file-text DefaultIconS"></i>@item.Name
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>*@

@@ -1,0 +1,844 @@
+﻿
+@{
+    Layout = null;
+
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+}
+<link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+
+<div class="CustomDocManagerWrap">
+
+    <div class="CustomDoc2TopInputWrap">
+        <table class="DefaultTbl TblFixed ">
+            <colgroup>
+                <col width="15%">
+                <col width="85%">
+            </colgroup>
+            <tbody>
+                <tr class="">
+                    <th class="pt-0">
+                        <div class="lHeight30">
+                            <span class="fa fa-calendar DefaultIcon"></span>@_Language.Get("기간")
+                            <span class="asterisk-danger">*</span>
+                        </div>
+                    </th>
+                    <td>
+                        <div class="clearfix">
+                            <div class="fLeft">
+                                <div class="IndexControllCalendar" style="position: relative;">
+                                    <input id="custom2StartDate" name="Custom2StartDate" value="@ViewBag.StartDayStr" type="text" class="date-picker" style="text-align:center;" onkeypress="if(event.keyCode==13){return false;}" autocomplete="off">
+                                    <label for="custom2StartDate">
+                                        <span class="glyphicon glyphicon-calendar"></span>
+                                    </label>
+                                </div>
+                                <div class="IndexControllCalendarText">
+                                    ~
+                                </div>
+                                <div class="IndexControllCalendar" style="position: relative;">
+                                    <input id="custom2EndDate" name="Custom2EndDate" value="@ViewBag.EndDayStr" type="text" class="date-picker" style="text-align:center;" onkeypress="if(event.keyCode==13){return false;}" autocomplete="off">
+                                    <label for="custom2EndDate">
+                                        <span class="glyphicon glyphicon-calendar"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="">
+                    <th class="pt-0">
+                        <div class="lHeight30">
+                            <span class="glyphicon glyphicon-ok DefaultIcon"></span>@_Language.Get("목적")
+                            <span class="asterisk-danger">*</span>
+                        </div>
+                    </th>
+                    <td>
+                        <div class="MyScheduleInputFull">
+                            <input type="text" name="Custom2Purpose" id="custom2Purpose" value="@ViewBag.Purpose" maxlength="150" onkeypress="if(event.keyCode==13){return false;}">
+                        </div>
+                    </td>
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+    <div class="clearfix">
+        <div class="fLeft lHeight30">
+            <i class="fa fa-list DefaultIcon"></i>@_Language.Get("지출내역")
+        </div>
+        <div class="fLeft CustomListMark">
+            <span class="CustomListMark1"><i class="fa fa-credit-card DefaultIconS"></i>@_Language.Get("기업형법인카드")</span>
+            <span class="CustomListMark2"><i class="fa fa-credit-card"></i>@_Language.Get("개인형법인카드")</span>
+        </div>
+        <div class="fLeft lHeight30 DefaultHeadChk" style="margin-top:-1px;margin-left:15px;">
+            <input type="checkbox" id="custom2SelectStandRemarkCardAll" onchange="custom2SelectStandRemarkListCard()">
+            <label for="custom2SelectStandRemarkCardAll">
+                @_Language.Get("전체선택")
+            </label>
+        </div>
+        <div class="fLeft lHeight30 DefaultHeadChk">
+            <button type="button" class="IndexDefaultBtn" onclick="approvalCustom2SelectAllStandRemark()"><i class="fa fa-search DefaultIcon"></i>@_Language.Get("적요") @_Language.Get("선택")</button>
+        </div>
+        <div class="fRight">
+            <div class="fLeft">
+                <button type="button" class="IndexDefaultBtn" onclick="approvalCustom2SelectCardExpenseList()"><i class="fa fa-plus DefaultIcon"></i>@_Language.Get("법인카드")</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="Custom1ListWrap" id="Custom2ListView">
+        @Html.Action("Custom2List", "ApprovalCustom")
+    </div>
+    <div class="Custom1SubListWrap" id="Custom2SubListView">
+        @Html.Action("Custom2SubList", "ApprovalCustom")
+    </div>
+
+</div>
+<input type="hidden" id="custom2DocOldCorpID" value="0" />
+<input type="hidden" id="custom2DocDefaultCorpID" value="0" />
+
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+<script>
+    var docID = @ViewBag.DocID;
+    if (docID != 0) { //docID == 0 create
+        var corpID = $('#approvalCorporationID').val();
+        $('#custom2DocDefaultCorpID').val(corpID);
+        $('#custom2DocOldCorpID').val(corpID);
+    }
+
+    //2021-10-20 : 적요 일괄등록에 관련한 함수들 시작
+    function custom2SelectStandRemarkListCard() {
+        //2021-10-19 : 카드/일반에 전체 적요 선택 적용
+        if ($('#custom2SelectStandRemarkCardAll').prop('checked')) {
+            var cardCount = $('input[name="custom2StandRemarkCardSelect"]').length;
+            if (cardCount == 0) {
+                alert("@_Language.Get("선택할 적요가 존재하지 않습니다")");
+                $('#custom2SelectStandRemarkCardAll').prop('checked', false);
+                return false;
+            }
+            $('input[name="custom2StandRemarkCardSelect"]').prop('checked', true);
+            $('#custom2SelectStandRemarkGeneralAll').prop('checked', false);
+            $('input[name="custom2StandRemarkGeneralSelect"]').prop('checked', false);
+        } else {
+            $('input[name="custom2StandRemarkCardSelect"]').prop('checked', false);
+        }
+    }
+
+    function custom2SelectStandRemarkListGeneral() {
+        //2021-10-19 : 카드/일반에 전체 적요 선택 적용
+        if ($('#custom2SelectStandRemarkGeneralAll').prop('checked')) {
+            var generalCount = $('input[name="custom2StandRemarkGeneralSelect"]').length;
+            if (generalCount == 0) {
+                alert("@_Language.Get("선택할 적요가 존재하지 않습니다")");
+                $('#custom2SelectStandRemarkGeneralAll').prop('checked', false);
+                return false;
+            }
+            $('input[name="custom2StandRemarkGeneralSelect"]').prop('checked', true);
+            $('#custom2SelectStandRemarkCardAll').prop('checked', false);
+            $('input[name="custom2StandRemarkCardSelect"]').prop('checked', false);
+        } else {
+            $('input[name="custom2StandRemarkGeneralSelect"]').prop('checked', false);
+        }
+    }
+
+    function custom2SelectedStandRemarkListCardAllOrNot() {
+        var allCount1 = $('input[name="custom2StandRemarkCardSelect"]').length;
+        var checkCount1 = $('input[name="custom2StandRemarkCardSelect"]:checked').length;
+        if (allCount1 == checkCount1) {
+            $('#custom2SelectStandRemarkCardAll').prop('checked', true);
+            $('input[name="custom2StandRemarkGeneralSelect"]').prop('checked', false);
+            $('#custom2SelectStandRemarkGeneralAll').prop('checked', false);
+        } else {
+            $('#custom2SelectStandRemarkCardAll').prop('checked', false);
+        }
+    }
+
+    function custom2SelectedStandRemarkListGeneralAllOrNot() {
+        var allCount2 = $('input[name="custom2StandRemarkGeneralSelect"]').length;
+        var checkCount2 = $('input[name="custom2StandRemarkGeneralSelect"]:checked').length;
+        if (allCount2 == checkCount2) {
+            $('#custom2SelectStandRemarkGeneralAll').prop('checked', true);
+            $('input[name="custom2StandRemarkCardSelect"]').prop('checked', false);
+            $('#custom2SelectStandRemarkCardAll').prop('checked', false);
+        } else {
+            $('#custom2SelectStandRemarkGeneralAll').prop('checked', false);
+        }
+
+    }
+
+    function approvalCustom2SelectAllStandRemark() {
+        var checkCount1 = $('input[name="custom2StandRemarkCardSelect"]:checked').length;
+        var checkCount2 = $('input[name="custom2StandRemarkGeneralSelect"]:checked').length;
+        if (checkCount1 == 0 && checkCount2 == 0) {
+            alert("@_Language.Get("선택항목이 없으면 적요를 선택하실수 없습니다")");
+            return false;
+        }
+
+        if (checkCount1 > 0 && checkCount2 > 0) {
+            alert("@_Language.Get("카드항목 또는 일반항목별로만 선택하세요")");
+            return false;
+        }
+
+        var tempType = 0;//tempType 0: 카드Temp, 1:일반입력Temp
+        if (checkCount2 > 0) {
+            tempType = 1;
+        }
+
+        layOutView();
+        var corpID = $('#approvalCorporationID').val();
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { caller: "custom2DocStandRemark", corpID: corpID, tempType: tempType},
+            url: "/ExpSharedUI/SelectExpStandRemarkAll",
+            success: function (str) {
+                $('#popUpLayer1').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+    //2021-10-20 : 적요 일괄등록에 관련한 함수들 끝
+
+
+
+
+    function approvalCustomChangeCorporation() {
+        //2021-05-04 : 추가개발건 = 전자결재문서의 법인[사업부]가 변경된 경우 => 카드정보는 모두 삭제처리하고, 일반은 코스트센터를 선택[1]으로 모두 변경 처리한다.
+
+        var corpID = $('#approvalCorporationID').val();
+        var oldCorpID = $('#custom2DocOldCorpID').val();
+
+        if (oldCorpID != "0") {
+            if (!confirm("@_Language.Get("사업부 변경 시 입력 된 세부내역은 모두 삭제됩니다. 계속 진행하시겠습니까?")")) {
+                $('#approvalCorporationID').val(oldCorpID);
+                return false;
+            }
+        }
+
+        $('#custom2DocOldCorpID').val(corpID);
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempType: 1 },
+            url: "/ApprovalCustom/CustomDocChangeCorporation",
+            success: function (str) {
+                $('#loading').hide();
+                approvalCustomCallCustom2ListWithCustom2SubList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+
+    }
+
+     function approvalEditCustomChangeCorporation() {
+        //2021-05-04 : 추가개발건 = 전자결재문서의 법인[사업부]가 변경된 경우 => 카드정보는 모두 삭제처리하고, 일반은 코스트센터를 선택[1]으로 모두 변경 처리한다.
+
+        var corpID = $('#approvalCorporationID').val();
+        var oldCorpID = $('#custom2DocOldCorpID').val();
+        if (oldCorpID != corpID) {
+            if (!confirm("@_Language.Get("사업부 변경 시 입력 된 세부내역은 모두 삭제됩니다. 계속 진행하시겠습니까?")")) {
+                $('#approvalCorporationID').val(oldCorpID);
+                return false;
+            }
+         }
+        var defaultCorpID = $('#custom2DocDefaultCorpID').val();
+        var docIDVal = docID;
+         if (corpID != defaultCorpID) {
+             docIDVal = null;
+         }
+          $('#custom2DocOldCorpID').val(corpID);
+             $('#loading').show();
+             $.ajax({
+                 type: "POST",
+                 cache: false,
+                 data: { tempType: 1, docID: docIDVal },
+                 url: "/ApprovalCustom/CustomDocChangeCorporation",
+                 success: function (str) {
+                     $('#loading').hide();
+                     approvalCustomCallCustom2ListWithCustom2SubList();
+                 },
+                 error: function (jqXHR, textStatus, errorThrown) {
+                     $('#loading').hide();
+                     alert("@_Language.Get("에러가 발생하였습니다")");
+                 }
+             });
+    }
+
+    function custom2DocChangeExchangeAmt(tempID, idKey) {
+        var exchangeAmt = $("#exchangeAmt_" + idKey).val();
+        if (exchangeAmt.indexOf(',') > -1) {
+            exchangeAmt = exchangeAmt.replace(/,/gi, "")
+        }
+
+        if (isNaN(exchangeAmt) || exchangeAmt == "") {
+            exchangeAmt = 0;
+        }
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID, exchangeAmt: exchangeAmt },
+            url: "/ApprovalCustom/Custom1DocChangeExchangeAmt",//재사용으로 같이쓰는 함수이므로 1을 호출
+            success: function (str) {
+                $('#loading').hide();
+                approvalCustomCallCustom2ListWithCustom2SubList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+    function custom2DocChangeCurrencyRate(tempID, idKey) {
+        var rate = $("#currencyRate_" + idKey).val();
+        if (rate.indexOf(',') > -1) {
+            rate = rate.replace(/,/gi, "")
+        }
+
+        if (isNaN(rate) || rate == "") {
+            rate = 0;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID, rate: rate },
+            url: "/ApprovalCustom/Custom1DocChangeCurrencyRate",
+            success: function (str) {
+                $('#loading').hide();
+                approvalCustomCallCustom2ListWithCustom2SubList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom2DocChangeCurrency(tempID, idKey) {
+        var curID = $('#currency_' + idKey).val();
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID, curID: curID },
+            url: "/ApprovalCustom/Custom1DocChangeCurrency",
+            success: function (str) {
+                $('#loading').hide();
+                approvalCustomCallCustom2ListWithCustom2SubList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+    function custom2DocSelectExpAccount(tempID,tempType) {
+        var caller = "custom2DocExpAccount_" + tempType + "_" + tempID;
+
+        layOutView();
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/ApprovalCustom/GetCorporationInfo",
+            success: function (str) {
+                var arr = str.split("_");
+
+                $.ajax({
+                    type: "POST",
+                    cache: false,
+                    data: { useType: false, caller: caller, corID: arr[0], corName: arr[1], id: tempID, tempType: tempType },
+                    url: "/ExpSharedUI/SelectExpAccountView",
+                    success: function (str) {
+                        $('#popUpLayer1').html(str);
+                        $('#loading').hide();
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        $('#loading').hide();
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                });
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function approvalCustom2DeleteCardExpense(tempID) {
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: {tempID : tempID},
+            url: "/ApprovalCustom/DeleteCardExpense",
+            success: function (str) {
+                $('#loading').hide();
+                approvalCustomCallCustom2ListWithCustom2SubList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function approvalCustom2DistributedCardExpense(tempID) {
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: {tempID : tempID},
+            url: "/ApprovalCustom/DistributedCardExpense",
+            success: function (str) {
+                $('#loading').hide();
+                approvalCustomCallCustom2ListWithCustom2SubList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom2DocChangeMemo(memoKey,tempType,tempID) {
+        var memo = $("#" + memoKey).val();
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: {tempType: tempType,tempID : tempID,memo:memo},
+            url: "/ApprovalCustom/Custom1DocChangeMemo",
+            success: function (str) {
+                $('#loading').hide();
+                custom2DocCallCustom2List();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom2DocSelectExpStandRemark(id,tempType) {
+        layOutView();
+        var corpID = $('#approvalCorporationID').val();
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { caller: "custom2DocStandRemark_" + tempType + "_" + id, id: id, tempType: tempType, corpID: corpID},
+            url: "/ExpSharedUI/SelectExpStandRemark",
+            success: function (str) {
+                $('#popUpLayer1').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+
+    function custom2DocCallCustom2List() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/ApprovalCustom/Custom2List",
+            success: function (str) {
+                $('#loading').hide();
+                $('#Custom2ListView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom2DocChangeAmount(flag,inputKey,tempType,tempID) {
+        var amo = $("#" + flag + "_" + inputKey).val();
+
+        if (amo.indexOf(',') > -1) {
+            amo = amo.replace(/,/gi, "")
+        }
+
+        if (isNaN(amo) || amo == "") {
+            amo = 0;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: {tempType: tempType,flag: flag, tempID : tempID,amo:amo},
+            url: "/ApprovalCustom/Custom1DocChangeAmount",
+            success: function (str) {
+                $('#loading').hide();
+                approvalCustomCallCustom2ListWithCustom2SubList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom2DocChangeAppDate(appDate, tempID) {
+        //alert(appDate+"//"+tempID);
+
+        if (appDate == "") {
+            appDate = "@DateTime.Now.ToString("yyyy-MM-dd")"
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: {tempID: tempID, appDate : appDate},
+            url: "/ApprovalCustom/Custom1DocChangeAppDate",
+            success: function (str) {
+                $('#loading').hide();
+                custom2DocCallCustom2List();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom2DocChangeDueDateDate(dueDate, tempID) {
+        if (dueDate == "") {
+            alert("@_Language.Get("지급요청일은 빈값을 입력할 수 없습니다!")");
+            custom2DocCallCustom2List();
+        } else {
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { tempID: tempID, dueDate: dueDate},
+                url: "/ApprovalCustom/Custom1DocChangeDueDate",
+                success: function (str) {
+                    $('#loading').hide();
+                    custom2DocCallCustom2List();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    $('#loading').hide();
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            });
+        }
+    }
+
+
+
+    function custom2DocChangeAccountingDate(accountingDate, tempID) {
+        //alert(appDate+"//"+tempID);
+
+        if (accountingDate == "") {
+            accountingDate = "@DateTime.Now.ToString("yyyy-MM-dd")";
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID, accountingDate: accountingDate},
+            url: "/ApprovalCustom/Custom1DocChangeAccountingDate",
+            success: function (str) {
+                $('#loading').hide();
+                custom2DocCallCustom2List();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+        function custom2DocChangeGeneralAccountingDate(accountingDate, tempID) {
+            if (accountingDate == "") {
+                accountingDate = "@DateTime.Now.ToString("yyyy-MM-dd")";
+            }
+
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { tempID: tempID, accountingDate: accountingDate},
+                url: "/ApprovalCustom/Custom1DocChangeGeneralAccountingDate",
+                success: function (str) {
+                    $('#loading').hide();
+                    custom2DocCallCustom2List();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    $('#loading').hide();
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            });
+        }
+
+    function custom2DocSelectCustomer(id) {
+        layOutView();
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: {caller: "custom2DocCustomer_"+id, id : id},
+            url: "/ExpSharedUI/SelectTradingCompany",
+            success: function (str) {
+                $('#popUpLayer1').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+    function custom2DocSelectCostCenter(id, tempType) {
+
+        var corpID = $('#approvalCorporationID').val();
+        if (corpID == "" || corpID == "0") {
+            alert("@_Language.Get("사업부를 먼저 입력해 주십시오")");
+            return false;
+        }
+
+        layOutView();
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { caller: "custom2DocCostCenter_" + tempType + "_" + id, id: id, tempType: tempType, corpID: corpID},
+            url: "/ExpSharedUI/SelectCostCenter",
+            success: function (str) {
+                $('#popUpLayer1').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+    function custom2DocSelectAccount(id, tempType) {
+
+        var corpID = $('#approvalCorporationID').val();
+        if (corpID == "" || corpID == "0") {
+            alert("@_Language.Get("사업부를 먼저 입력해 주십시오")");
+            return false;
+        }
+
+        layOutView();
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { caller: "custom2Doc_" + tempType + "_" + id, corpID: corpID, id : id, tempType: tempType},
+            url: "/ExpSharedUI/SelectUser",
+            success: function (str) {
+                $('#popUpLayer1').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+    function approvalCustom2AddGeneralExpenseList() {
+
+        var corpID = $('#approvalCorporationID').val();
+        if (corpID == "" || corpID == "0") {
+            alert("@_Language.Get("사업부를 먼저 입력해 주십시오")");
+            return false;
+        }
+
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { corpID: corpID },
+            url: "/ApprovalCustom/Custom2AddGeneralExpenseList",
+            success: function (str) {
+                $('#loading').hide();
+                approvalCustomCallCustom2ListWithCustom2SubList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom2DocDeleteExpenseTemp(id,expenseType) {
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: id , expenseType: expenseType},
+            url: "/ApprovalCustom/Custom1DocDeleteExpenseTemp",
+            success: function (str) {
+                $('#loading').hide();
+                approvalCustomCallCustom2ListWithCustom2SubList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function approvalCustomCallCustom2ListWithCustom2SubList() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/ApprovalCustom/Custom2List",
+            success: function (str) {
+                $('#Custom2ListView').html(str);
+
+                $.ajax({
+                    type: "GET",
+                    cache: false,
+                    url: "/ApprovalCustom/Custom2SubList",
+                    success: function (str) {
+                        $('#Custom2SubListView').html(str);
+                        $('#loading').hide();
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        $('#loading').hide();
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                });
+
+
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function approvalCustom2SelectCardExpenseList() {
+
+        var corpID = $('#approvalCorporationID').val();
+        if (corpID == "" || corpID == "0") {
+            alert("@_Language.Get("사업부를 먼저 입력해 주십시오")");
+            return false;
+        }
+
+        layOutView();
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { caller: "customDoc2", corpID: corpID},
+            url: "/ExpSharedUI/SelectCardExpenseView",
+            success: function (str) {
+                $('#popUpLayer2').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    $(function () {
+        $("#custom2StartDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            maxDate: '@ViewBag.EndDayStr',
+            date: '@ViewBag.StartDayStr'
+        });
+
+        $("#custom2EndDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            minDate: '@ViewBag.StartDayStr',
+            date: '@ViewBag.EndDayStr'
+        });
+
+        $("#custom2StartDate").on("dp.change", function (e) {
+            $('#custom2EndDate').data("DateTimePicker").minDate(e.date);
+        });
+        $("#custom2EndDate").on("dp.change", function (e) {
+            $('#custom2StartDate').data("DateTimePicker").maxDate(e.date);
+        });
+    });
+
+    function changeDueDate(tempID, idKey) {
+        var duedate = $("#DueDate_" + idKey).val();
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID, duedate: duedate },
+            url: "/ApprovalCustom/Custom1DocChangeDueDate2",
+            success: function (str) {
+                $('#loading').hide();
+                custom1DocCallCustom1List();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom1DocChangeDueDateDate2(tempID, idKey) {
+        var dueDate = $("#DueDate_" + idKey).val();
+        alert(dueDate);
+        if (dueDate == "") {
+            alert("@_Language.Get("지급요청일은 빈값을 입력할 수 없습니다!")");
+            custom1DocCallCustom1List();
+        } else {
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { tempID: tempID, dueDate: dueDate},
+                url: "/ApprovalCustom/Custom1DocChangeDueDate",
+                success: function (str) {
+                    $('#loading').hide();
+                    custom1DocCallCustom1List();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    $('#loading').hide();
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            });
+        }
+    }
+
+</script>

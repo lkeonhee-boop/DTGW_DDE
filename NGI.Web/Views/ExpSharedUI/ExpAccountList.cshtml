@@ -1,0 +1,114 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.ExpAccount>
+@using PagedList.Mvc;
+
+@{
+    Layout = null;
+    string searchingStr = (string)ViewBag.SearchStr;
+}
+    <div class="ExpSharedUiListWrap">
+        <div class="TbListInfo clearfix">
+            <div class="TbListInfoSearch">
+                @if (!string.IsNullOrEmpty(searchingStr))
+                {
+                    <span class="">
+                        <span class="glyphicon glyphicon-search"></span>
+                    </span>
+                    <span class="">
+                        @_Language.Get("조회 결과"):
+                        <span> @ViewBag.totalCount </span>
+                        @_Language.Get("개")
+                    </span>
+                    <span>
+                        @_Language.Get("조회 단어"):
+                        <span class="SearchList">
+                            @searchingStr
+                        </span>
+                    </span>
+                }
+            </div>
+            <div class="TbListInfoPage">
+                <span>
+                    Total :
+                    <span> @ViewBag.totalCount </span>
+                </span>
+                <span>
+                    [
+                    <span>@ViewBag.page</span>
+                    page /
+                    <span>@ViewBag.MaxPage</span>
+                    page ]
+                </span>
+            </div>
+        </div>
+        <div class="TbListBox">
+            <table class="TblDefault">
+                <colgroup>
+                    <col width="20%" />
+                    <col width="* " />
+                    <col width="20%" />
+                </colgroup>
+                <thead>
+                    <tr class="TbListBoxTHeadTR">
+                        <th>
+                            @_Language.Get("계정코드")
+                        </th>
+                        <th>
+                            @_Language.Get("계정명")
+                        </th>
+                        <th>
+                            @_Language.Get("사용여부")
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+
+                        string idKey = "expSharedUIAccountList_" + item.ID;
+                        string name = item.Name;
+                        string chkString = item.Name.Replace("'","");
+                        if (lang != "ko-KR") { 
+                            name = item.NameEng;
+                            chkString = item.NameEng.Replace("'","");
+                        }
+
+                        <tr class="TbListBoxTBodyTR tHover cursorP" id="classWrap_@idKey" name="expSharedUIAccountList" onclick="expSharedUICallBackFunction('@item.ID','@chkString')">
+                            <td class="tCenter">
+                                @item.MainAccountID
+                            </td>
+                            <td class="tLeft">
+                                @if (!string.IsNullOrEmpty(searchingStr))
+                                {
+                                    <span>@Html.Raw(name.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+                                }
+                                else
+                                {
+                                    <span>@name</span>
+                                }
+                            </td>
+                            <td class="tCenter">
+                                @item.UseYnFlagStr
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+            </table>
+        </div>
+        <div class="pageRap" style="width:100%;text-align:center;margin:25px 0px 0px 0px;padding:0px;">
+            @Html.PagedListPager(Model, page => Url.Action("ExpAccountList", new { page, useType = ViewBag.UseType, corID = ViewBag.CorID, caller = ViewBag.Caller, searchStr = ViewBag.SearchStr }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "expSharedUIExpAccountListView", LoadingElementId = "loading" }))
+        </div>
+    </div>
+<div class="ExpSharedUiBtn">
+    <button type="button" class="IndexDefaultBtn" onclick="layerCloseMain()">닫기</button>
+</div>
+
+<script>
+    var expAccountID = $('#expStandRemarkCharCode_'+'@ViewBag.Caller').val();
+    if (expAccountID != null && expAccountID != "0") {
+        var viewIdentity = "expSharedUIAccountList_" + expAccountID;
+        $("[name=expSharedUIAccountList]").removeClass("TbListBoxTBodyTRSelect");
+        $("#classWrap_" + viewIdentity).addClass("TbListBoxTBodyTRSelect");
+    }
+</script>

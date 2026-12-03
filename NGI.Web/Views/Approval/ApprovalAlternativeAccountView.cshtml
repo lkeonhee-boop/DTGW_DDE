@@ -1,0 +1,62 @@
+﻿@model NGI.Core.Models.Account
+@{
+    Layout = null;
+}
+
+@if (Model != null)
+{
+    string imgStr = "/Content/Images/Icon/profile.png";
+    if (Model.AccountDetail.Count() > 0)
+    {
+        var accoutDetail = Model.AccountDetail.FirstOrDefault();
+        if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+        {
+            imgStr = accoutDetail.ImagePath;
+        }
+    }
+
+    int[] accountIDArrays = new int[] { Model.ID };
+
+    <input type="hidden" id="approvalAlternativeIDs0" value="" />
+    <script>
+    var stringArray = @Html.Raw(Json.Encode(accountIDArrays));
+    $('#approvalAlternativeIDs0').val(stringArray);
+    </script>
+
+    <div class="CreateMessageUserListDiv">
+        <table class="DefaultTbl TblFixed">
+            <tbody>
+                <tr>
+                    <td scope="col" width="50px">
+                        <div class="PostInfomationBodyImg">
+                            <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                        </div>
+                    </td>
+                    <td scope="col" width="*">
+                        <table class="TblFixed DefaultTbl">
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="CreateMessageUserListDivName">
+                                            @Model.AccountName
+                                        </div>
+                                        <div class="BoardInfomationTbListDivRight">
+                                            <button type="button" class="CreateMessageUserListDivDletebtn" onclick="approvalDeleteAlternative()"><span class="glyphicon glyphicon-trash"></span></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="BoardInfomationTbListDivLeft">
+                                            @Model.Department.DepartmentName
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+}

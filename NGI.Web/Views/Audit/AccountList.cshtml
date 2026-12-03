@@ -1,0 +1,50 @@
+﻿@model IEnumerable<NGI.Core.Models.Account>
+@{
+    Layout = null;
+    string idKey = "auditAccountList_" + 0;
+}
+
+<table>
+    <tr class="OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect" name="auditAccountListSelect" id="classWrap_@idKey" onclick="auditAccountListListSelect('0','@idKey')">
+        <td class="folder">
+            <img src="~/Content/Images/tree/icon_userGroup.png" />
+        </td>
+        <td class="OrganizationTreeMenu">
+            <span>전체 직원</span><span style="margin-left:5px;">[ @Model.Count() ]</span>
+        </td>
+    </tr>
+</table>
+
+@foreach (var item in Model)
+{
+    idKey = "auditAccountList_" + item.ID;
+    string imgLink = "icon_user_notUse.png";
+    if (item.StateFlag)
+    {
+        imgLink = "icon_user.png";
+    }
+
+    <table>
+        <tr class="OrganizationTreeFolder OrganizationTreeFolder1" name="auditAccountListSelect" id="classWrap_@idKey" onclick="auditAccountListListSelect('@item.ID','@idKey')">
+            <td class="folder">
+                <img src="~/Content/Images/tree/@imgLink" />
+            </td>
+            <td class="OrganizationTreeMenu">
+                <span>@item.AccountName</span>
+                <span style="margin-left:5px;">
+                    [ <span>@item.Email</span> ]
+                </span>
+            </td>
+        </tr>
+    </table>
+}
+
+<script>
+    var accountID = $('#auditAccountID').val();
+    if (accountID != null && accountID != "0") {
+        var viewIdentity = "auditAccountList_" + accountID;
+        $("[name=auditAccountListSelect]").removeClass();
+        $("[name=auditAccountListSelect]").addClass("OrganizationTreeFolder OrganizationTreeFolder1");
+        $("#classWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+    }
+</script>

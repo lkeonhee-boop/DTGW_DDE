@@ -1,0 +1,45 @@
+﻿@model IEnumerable<NGI.Core.Models.Board>
+@{
+    Layout = null;
+}
+
+@if (Model.Count() > 0)
+{
+    <div class="BoardListWrap">
+        @foreach (var item in Model)
+        {
+            string idKey = "boardBoardList_" + item.ID;
+            <div class="BoardListMenu" name="boardBoardListSelect" id="classWrap_@idKey" onclick="boardBoardListSelect('@item.ID','@idKey')">
+                @if (item.BoardType)
+                {
+                    <i class="fa fa-list-ul BoardListMenuIcon"></i><span>@item.BoardName</span>
+                }
+                else
+                {
+                    <i class="glyphicon glyphicon-picture BoardListMenuIcon"></i><span>@item.BoardName</span>
+                }
+            </div>
+        }
+    </div>
+
+    <script>
+        var boardID = $("#boardBoardID").val();
+        if (boardID != "" && boardID != "0") {
+            var viewIdentity = "boardBoardList_" + boardID;
+            $("[name=boardBoardListSelect]").removeClass();
+            $("[name=boardBoardListSelect]").addClass("BoardListMenu");
+            $("#classWrap_" + viewIdentity).addClass("BoardListMenu BoardListMenuSelect");
+        }
+    </script>
+}
+else
+{
+    <div class="EmptyListList">
+        <div class="EmptyListListIcon">
+        </div>
+        <div class="EmptyListListTitle">
+            @_Language.Get("등록된 게시판이 없습니다")
+        </div>
+    </div>
+}
+

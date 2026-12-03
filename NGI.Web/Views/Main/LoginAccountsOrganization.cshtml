@@ -1,0 +1,40 @@
+﻿
+@{
+    Layout = null;
+}
+
+<div class="LoginAccountsOrganizationWrap">
+    <div class="LoginAccountsOrganizationList">
+        <div class="LoginAccountsListScroll">
+            <table>
+                <tr>
+                    <td>
+                        <table>
+                            <tr class="OrganizationTreeFolder OrganizationTreeFolder1">
+                                <td class="folder"><img src="~/Content/Images/tree/icon_company_use.png" /></td>
+                                <td class="OrganizationTreeMenu">
+                                    <span>@_Language.Get("회사")</span>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+            <div class="OrganizationTreeNextDepth" style="margin-left: 10px;">
+                @Html.Action("LoginAccountsOrganizationDeptTree", "Main", new { deptID = 0 })
+            </div>
+        </div>
+    </div>
+    <div class="LoginAccountsBtn" style="">
+        <button type="button" class="IndexDefaultBtn" onclick="inviteUsers()">
+            <span>@_Language.Get("초대하기")</span>
+        </button>
+    </div>
+</div>
+
+
+<script>
+    if ($('#loginAccountCounter').length > 0) {
+        $('#loginAccountCounter').text("@ViewBag.LoginAccountCounter");
+    }
+</script>

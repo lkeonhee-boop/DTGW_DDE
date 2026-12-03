@@ -1,0 +1,31 @@
+﻿
+@{
+    Layout = null;
+}
+
+<div id="useMailStorage" style="width:200px;height:100px;margin:-15px auto 0 auto;"></div>
+
+<script src="~/Scripts/gageChart/justgage.js"></script>
+<script src="~/Scripts/gageChart/raphael-2.1.4.min.js"></script>
+
+<script>
+    var gg1 = new JustGage({
+        id: "useMailStorage",
+        value: @ViewBag.UseStorage,
+        min: 0,
+        max: @ViewBag.MaxStorage,
+        label: "Byte",
+        humanFriendly: true,
+        pointer: true,
+        pointerOptions: {
+            toplength: 5,
+            bottomlength: -12,
+            bottomwidth: 3,
+            color: '#000'
+        },
+        gaugeWidthScale: 0.65,
+        startAnimationTime: 1000,
+        refreshAnimationTime: 1000,
+        counter: true
+    });
+</script>

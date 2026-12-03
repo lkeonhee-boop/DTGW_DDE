@@ -1,0 +1,250 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.ApprovalDocument>
+@using PagedList.Mvc;
+
+@{
+    Layout = null;
+    string searchingStr = (string)ViewBag.SearchStr;
+
+}
+
+<div class="PostInfomationTop">
+    <div class="PostInfomationTopTitle">
+        <span>
+            <i class="fa fa-hourglass-half"></i>
+        </span>
+        <span class="">@_Language.Get("결재 진행 문서")</span>
+    </div>
+
+    @if (!string.IsNullOrEmpty(searchingStr))
+    {
+        <div class="PostInfomationTopSearch">
+            <span class="PostInfomationTopSearcIcon">
+                <span class="glyphicon glyphicon-search"></span>
+            </span>
+            <span class="">
+                @_Language.Get("조회 결과"):
+                <span> @ViewBag.totalCount</span>
+                @_Language.Get("개")
+            </span>
+            <span>
+                @_Language.Get("조회단어"):
+                <span class="SearchList">
+                    @searchingStr
+                </span>
+            </span>
+        </div>
+    }
+    <div class="PostInfomationTopPage">
+        <span>
+            Total :
+            <span> @ViewBag.totalCount</span>
+        </span>
+        <span>
+            [
+            <span>@ViewBag.page</span>
+            page /
+            <span>@ViewBag.MaxPage</span>
+            page ]
+        </span>
+    </div>
+</div>
+<div class="AddressBookListContent">
+    <table class="PostInfomationTb ApprovalDocumentTb">
+        <thead>
+            <tr class="PostInfomationHeadTR">
+                <th scope="col" width="20%">
+                    <span class="Sorting" name="expApprovalBoxSort" id="expApprovalBoxSortDocNo" onclick="expApprovalBoxSort('expApprovalBoxSortDocNo')">@_Language.Get("문서번호")</span>
+                </th>
+                <th scope="col" width="12%">
+                    <span class="Sorting" name="expApprovalBoxSort" id="expApprovalBoxSortDocType" onclick="expApprovalBoxSort('expApprovalBoxSortDocType')">
+                        @_Language.Get("문서서식")
+                    </span>
+                </th>
+                <th scope="col" width="*">
+                    <span class="Sorting" name="expApprovalBoxSort" id="expApprovalBoxSortTitle" onclick="expApprovalBoxSort('expApprovalBoxSortTitle')">
+                        @_Language.Get("제목")
+                    </span>
+                </th>
+                <th scope="col" width="14%">
+                    <span class="Sorting" name="expApprovalBoxSort" id="expApprovalBoxSortAccount" onclick="expApprovalBoxSort('expApprovalBoxSortAccount')">
+                        @_Language.Get("작성자")
+                    </span>
+                </th>
+                <th scope="col" width="14%">
+                    <span>
+                        @_Language.Get("결재자")
+                    </span>
+                </th>
+                <th scope="col" width="8%">
+                    <span>
+                        @_Language.Get("결재상태")
+                    </span>
+                </th>
+                <th scope="col" width="8%">
+                    <span class="Sorting" name="expApprovalBoxSort" id="expApprovalBoxSortRegDate" onclick="expApprovalBoxSort('expApprovalBoxSortRegDate')">
+                        @_Language.Get("문서작성일")
+                    </span>
+                </th>
+                <th scope="col" width="8%">
+                    <span>
+                        @_Language.Get("결재요청일")
+                    </span>
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                string docTypeName = item.ApprovalDocumentType.Name;
+
+                var writer = item.Account;
+                var approver = item.ApprovalLine.Where(m => m.IsCurrent).Select(m => m.Account).FirstOrDefault();
+
+                string writerName = writer.AccountName + " " + writer.Position.PositionName;
+                string writerImgStr = "/Content/Images/Icon/profile.png";
+                if (writer.AccountDetail.Count() > 0)
+                {
+                    var accoutDetail = writer.AccountDetail.FirstOrDefault();
+                    if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                    {
+                        writerImgStr = accoutDetail.ImagePath;
+                    }
+                }
+
+                string approverName = approver.AccountName + " " + approver.Position.PositionName;
+                string approverImgStr = "/Content/Images/Icon/profile.png";
+                if (approver.AccountDetail.Count() > 0)
+                {
+                    var accoutDetail = approver.AccountDetail.FirstOrDefault();
+                    if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                    {
+                        approverImgStr = accoutDetail.ImagePath;
+                    }
+                }
+
+                string curAlName = "";
+                var hList = item.ApprovalLine.Where(m => m.ApprovalLineHistory.Count() > 0).Select(m => m.ApprovalLineHistory.OrderByDescending(p => p.ID).FirstOrDefault()).ToList();
+                if (hList != null)
+                {
+                    var chkLast = hList.OrderByDescending(m => m.ID).FirstOrDefault();
+                    curAlName = _Language.Get(chkLast.ApprovalType.Name);
+                }
+
+                <tr class="PostInfomationBodyTR">
+                    <td class="PostInfomationBodyTdTextOver">
+                        @if (!string.IsNullOrEmpty(searchingStr))
+                        {
+                            @Html.Raw(item.DocumentNo.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                        }
+                        else
+                        {
+                            @item.DocumentNo
+                        }
+                    </td>
+
+                    <td class="PostInfomationBodyTdTextOver" title="@docTypeName">
+                        @docTypeName
+                    </td>
+                    <td class="tLeft PostInfomationBodyTdTextOver ApprovalDocumentTdSelect" title="@item.Title" onclick="expApprovalSelectApprovalDocument(@item.ID)">
+                        @if (!string.IsNullOrEmpty(searchingStr))
+                        {
+                            @Html.Raw(item.Title.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                        }
+                        else
+                        {
+                            @item.Title
+                        }
+                    </td>
+                    <td>
+                        <table class="PostInfomationBodyImgTb">
+                            <tr class="">
+                                <td rowspan="2" scope="col" width="48px">
+                                    <div class="PostInfomationBodyImg">
+                                        <img src="@writerImgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                    </div>
+                                </td>
+                                <td scope="col" width="*" class="tLeft">
+                                    <div class="PostInfomationBodyImgTdText">
+                                        @if (!string.IsNullOrEmpty(searchingStr))
+                                        {
+                                            @Html.Raw(writerName.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                                        }
+                                        else
+                                        {
+                                            @writerName
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td>
+                        <table class="PostInfomationBodyImgTb">
+                            <tr class="">
+                                <td rowspan="2" scope="col" width="48px">
+                                    <div class="PostInfomationBodyImg">
+                                        <img src="@approverImgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                    </div>
+                                </td>
+                                <td scope="col" width="*" class="tLeft">
+                                    <div class="PostInfomationBodyImgTdText">
+                                        @if (!string.IsNullOrEmpty(searchingStr))
+                                        {
+                                            @Html.Raw(approverName.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                                        }
+                                        else
+                                        {
+                                            @approverName
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td>
+                        @curAlName
+                    </td>
+                    <td>
+                        <span>@item.RegDate.ToString("yyyy/MM/dd")</span>
+                    </td>
+                    <td>
+                        @{
+                            int orderNo = item.ApprovalLine.Where(m => m.IsCurrent).Select(m => m.OrderNo).FirstOrDefault();
+                            orderNo = orderNo - 1;
+                            if (orderNo <= 0)
+                            {
+                                orderNo = 1;
+                            }
+
+                            var requestAppHistory = item.ApprovalLine.Where(m => m.OrderNo == orderNo).Select(p => p.ApprovalLineHistory.OrderByDescending(w => w.RegDate).FirstOrDefault()).FirstOrDefault();
+                            string requestAppDateStr = requestAppHistory.RegDate.ToString("yyyy/MM/dd");
+                        }
+                        <span>@requestAppDateStr</span>
+                    </td>
+                </tr>
+            }
+            @if (Model.Count() == 0)
+            {
+                <tr class="AddressBookBodyTREmpty">
+                    <td colspan="8" style="height:60px;">
+                        <span class="AddressBookBodyTREmptyIcon">@_Language.Get("결재문서가 없습니다")</span>
+                    </td>
+                </tr>
+            }
+
+
+        </tbody>
+    </table>
+</div>
+
+<div class="pageRap" style="width:100%;text-align:center;margin-bottom:10px;margin-top:20px;">
+    @Html.PagedListPager(Model, page => Url.Action("ApprovalList", new { page, pageCount = ViewBag.PageCount,  searchStr = ViewBag.SearchStr, sorting = ViewBag.Sorting, isSecurity = ViewBag.IsSecurity, CorporationID = ViewBag.CorporationID }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "expApprovalApprovalListView", LoadingElementId = "loading" }))
+</div>
+
+<script>
+    if (typeof this["sortExpApprovalDocumentListChangeClass"] != "undefined") {
+        sortExpApprovalDocumentListChangeClass();
+    }
+
+    $('#expApprovalDocumentBoxTempPage').val('@ViewBag.page');
+</script>

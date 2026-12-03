@@ -1,0 +1,32 @@
+﻿@model NGI.Core.Models.Help
+@{
+    Layout = null;
+}
+
+@if (Model != null)
+{
+    <div style="width:100%;height:35px;padding-left:8px;">
+        <div style="float:left;padding:2px 0px 0px 0px;">
+            <img src="~/Content/Images/tree/icon_help_use.png" />
+        </div>
+        <div style="float:left;padding:4px 0px 0px 6px;">
+            @_Language.Get("도움말") : @Model.Name
+        </div>
+    </div>
+    <div style="width:100%;height:Calc(100% - 30px);border:1px solid #ccc;">
+        <div style="overflow:auto;width:100%;height:100%;padding:10px;">
+            @Html.Raw(Model.Content)
+        </div>
+    </div>
+}
+else
+{
+    <div class="EmptyListPage">
+        <div class="EmptyListPageIcon">
+        </div>
+        <div class="EmptyListPageTitle">
+            @_Language.Get("검색창으로 찾으시는 도움말을 검색하시거나 좌측의 도움말을 클릭하세요")
+        </div>
+    </div>
+}
+

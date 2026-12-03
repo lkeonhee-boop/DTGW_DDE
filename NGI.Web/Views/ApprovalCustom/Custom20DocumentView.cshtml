@@ -1,0 +1,366 @@
+﻿@model NGI.Core.Models.ApprovalDocument
+
+@{
+    Layout = null;
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+}
+
+<div class="CustomDocManagerWrap" style="padding:10px 5px 10px 5px;">
+    <div class="clearfix" style="height:30px;overflow:hidden;">
+        <div class="fLeft lHeight30" style="float:left;line-height:30px; font-size:12px;">
+            <i class="fa fa-list DefaultIcon"></i>@_Language.Get("출장/교육구분")
+        </div>
+    </div>
+    <div class="clearfix">
+        <div class="fLeft lHeight30">
+            @{
+                var etam = Model.ExpTrafficAmt.OrderBy(m => m.ID).ToList();
+            }
+            @foreach (var item in etam)
+            {
+                <table class="TblDefault">
+                    <colgroup>
+                        <col width="50%" />
+                        <col width="50%" />
+                    </colgroup>
+                    <tr>
+                        <th style="background-color: #ccc; text-align: center;">
+                            @_Language.Get("구분")
+                        </th>
+                        <td>
+                            @{
+                                string TrafficType1 = "selected";
+                                string TrafficType2 = "";
+                                if (item.TrafficType == "교육")
+                                {
+                                    TrafficType1 = "";
+                                    TrafficType2 = "selected";
+                                }
+
+                            }
+                            <select class="CustomListTdInput SelectCenter" id="trafficType" onchange="custom20DocChangeType('trafficType','@item.ID')" disabled="disabled">
+                                <option value="출장" @TrafficType1>@_Language.Get("출장")</option>
+                                <option value="교육" @TrafficType2>@_Language.Get("교육")</option>
+                            </select>
+                        </td>
+                    </tr>
+                </table>
+            }
+        </div>
+        <div style="margin-left: 250px; width: 200px;">
+            @{
+                var etam2 = Model.ExpTrafficAmt.OrderBy(m => m.ID).ToList();
+            }
+            @foreach (var item in etam2)
+            {
+                <table class="TblDefault">
+                    <colgroup>
+                        <col width="50%" />
+                        <col width="50%" />
+                    </colgroup>
+                    <tr>
+                        <th style="background-color: #ccc; text-align: center;">
+                            @_Language.Get("국내/해외")
+                        </th>
+                        <td>
+                            @{
+                                string TrafficGbn1 = "selected";
+                                string TrafficGbn2 = "";
+                                if (item.TrafficGbn == "해외")
+                                {
+                                    TrafficGbn1 = "";
+                                    TrafficGbn2 = "selected";
+                                }
+
+                            }
+                            <select class="CustomListTdInput SelectCenter" id="trafficGbn" onchange="custom20DocChangeGbn('trafficGbn','@item.ID')" disabled="disabled">
+                                <option value="국내" @TrafficGbn1>@_Language.Get("국내")</option>
+                                <option value="해외" @TrafficGbn2>@_Language.Get("해외")</option>
+                            </select>
+                        </td>
+                    </tr>
+                </table>
+            }
+        </div>
+    </div>
+    <div class="clearfix" style="margin-top: 30px;">
+        <div class="fLeft lHeight30">
+            <i class="fa fa-list DefaultIcon"></i>@_Language.Get("출장/교육 신청정보")
+        </div>       
+    </div>
+    <div class="Custom1ListWrap" id="" style="margin-top: 6px; font-size:12px;">
+
+        <div class="" style="border-top: 5px solid #ddd; font-size:12px;">
+            <table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
+                <tr style="border-bottom:1px solid #ccc; background:#f0f0f0;">
+                    <th>
+                        <table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
+                            <colgroup>
+                                <col width="5%" />
+                                <col width="10%" />
+                                <col width="10%" />
+                                <col width="20%" />
+                                <col width="20%" />
+                                <col width="10%" />
+                                <col width="*" />
+                            </colgroup>
+                            <tr class="" style="height:30px; font-size:12px;">
+                                <th rowspan="2" class="" style="text-align: center; word-break: break-all; padding: 0 8px; font-size: 12px; border-bottom: 1px solid #ccc;">
+                                    #
+                                </th>
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px; border-bottom:1px solid #ccc; border-left:1px solid #ccc;">
+                                    @_Language.Get("시작일")
+                                </th>
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px; border-bottom:1px solid #ccc; border-left:1px solid #ccc;">
+                                    @_Language.Get("종료일")
+                                </th>
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+                                    @_Language.Get("출발지")
+                                </th>
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+                                    @_Language.Get("도착지")
+                                </th>
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+                                    @_Language.Get("이동수단")
+                                </th>
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+                                    @_Language.Get("이동수단 정보")
+                                </th>
+                            </tr>
+                            <tr style="height:30px;font-size:12px;">
+                                <th style="text-align: center; word-break: break-all; padding: 0 8px; font-size: 12px; border-left: 1px solid #ccc; border-bottom: 1px solid #ccc; ">
+                                    @_Language.Get("인원수(명)")
+                                </th>
+                                <th colspan="3" style="text-align: center; word-break: break-all; padding: 0 8px; font-size: 12px; border-left: 1px solid #ccc; border-bottom: 1px solid #ccc; ">
+                                    @_Language.Get("출장인원")
+                                </th>
+                                <th style="text-align: center; word-break: break-all; padding: 0 8px; font-size: 12px; border-left: 1px solid #ccc; border-bottom: 1px solid #ccc; ">
+                                    @_Language.Get("예상이동거리")
+                                </th>
+                                <th style="text-align: center; word-break: break-all; padding: 0 8px; font-size: 12px; border-left: 1px solid #ccc; border-bottom: 1px solid #ccc; ">
+                                    @_Language.Get("목적")
+                                </th>
+                            </tr>
+                        </table>
+                    </th>
+
+                </tr>
+                @{
+                    var eebs = Model.ExpTraffic.OrderBy(m => m.ID).ToList();
+                    int i = 1;
+                }
+                @foreach (var item in eebs)
+                {
+                    <tr class=" tHover" style="border-bottom:2px solid #aaa;">
+                        <td>
+                            <table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
+                                <colgroup>
+                                    <col width="5%" />
+                                    <col width="10%" />
+                                    <col width="10%" />
+                                    <col width="20%" />
+                                    <col width="20%" />
+                                    <col width="10%" />
+                                    <col width="*" />
+                                </colgroup>
+                                <tr class="" style="height:42px;">
+                                    <td rowspan="2" style="text-align: center; vertical-align: middle; word-break: break-all; padding: 4px 10px; font-size: 12px; border-bottom: 1px solid #ccc; ">
+                                        @i.ToString()
+                                    </td>
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+                                        <span class="">@item.StartDate</span>
+                                    </td>
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+                                        <span class="">@item.EndDate</span>
+                                    </td>
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+                                        <span>@item.StartPlace</span>
+                                    </td>
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+                                        <span>@item.Destination</span>
+                                    </td>
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+                                        <span>@_Language.Get(@item.Method)</span>
+                                    </td>
+                                    <td style="text-align:left;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+                                        <span>@item.FlightNumber</span>
+                                    </td>
+                                </tr>
+                                <tr class="" style="height:42px;">
+                                    <td style="text-align: center; vertical-align: middle; word-break: break-all; padding: 4px 10px; font-size: 12px; border-left: 1px solid #ccc; border-bottom: 1px solid #ccc; ">
+                                        <span>@item.PCnt.ToString("#,##0")</span>
+                                    </td>
+                                    <td colspan="3" style="text-align: center; vertical-align: middle; word-break: break-all; padding: 4px 10px; font-size: 12px; border-left: 1px solid #ccc; border-bottom: 1px solid #ccc; ">
+                                        @Html.Action("TrafficAccountView", "ApprovalCustom", new { ETrafficID = item.ID })
+                                    </td>
+                                    <td style="text-align: right; vertical-align: middle; word-break: break-all; padding: 4px 10px; font-size: 12px; border-left: 1px solid #ccc; border-bottom: 1px solid #ccc; ">
+                                        <span>@item.Mile.ToString("#,##0.##") km</span>
+                                    </td>
+                                    <td style="text-align: left; vertical-align: middle; word-break: break-all; padding: 4px 10px; font-size: 12px; border-left: 1px solid #ccc; border-bottom: 1px solid #ccc; ">
+                                        <span>@item.Purpose</span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    i = i + 1;
+                }
+
+            </table>
+        </div>
+
+    </div>
+
+    <div class="Custom1SubListWrap" id="" style="margin-top:5px;">
+        <div class="TbListInfoTitle" style="padding: 6px 0 14px 2px;">
+            <i class="fa fa-info-circle DefaultIcon"></i> @_Language.Get("출장/교육 예산")
+        </div>
+        <div class="" style="border-top: 5px solid #ddd;">
+            <table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
+                <tr class="bBottomE" style="border-bottom:1px solid #ccc; background:#f0f0f0;">
+                    <th>
+                        <table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
+                            <colgroup>
+                                <col width="5%" />
+                                <col width="7%" />
+                                <col width="7%" />
+                                <col width="7%" />
+                                <col width="7%" />
+                                <col width="7%" />
+                                <col width="7%" />
+                                <col width="5%" />
+                                <col width="8%" />
+                                <col width="8%" />
+                                <col width="10%" />
+                                <col width="*" />
+                            </colgroup>
+                            <tr class="" style="height: 30px;background:#f0f0f0;">
+                                <th rowspan="2" style="text-align: center; word-break: break-all; padding: 0 8px; border-bottom: 1px solid #ccc; ">
+                                    #
+                                </th>
+                                <th colspan="7" style="text-align: center; word-break: break-all; padding: 0 8px; border-left: 1px solid #ccc; border-bottom: 1px solid #ccc; ">
+                                    @_Language.Get("예상비용")
+                                </th>
+                                <th rowspan="2"style="text-align: center; word-break: break-all; padding: 0 8px; border-left: 1px solid #ccc; border-bottom: 1px solid #ccc; ">
+                                    @_Language.Get("법인카드 사용여부")
+                                </th>
+                                <th colspan="2" style="text-align: center; word-break: break-all; padding: 0 8px; border-left: 1px solid #ccc; border-bottom: 1px solid #ccc; ">
+                                    @_Language.Get("선급금 신청")
+                                </th>
+                                <th rowspan="2" style="text-align: center; word-break: break-all; padding: 0 8px; border-left: 1px solid #ccc; border-bottom: 1px solid #ccc; ">
+                                    @_Language.Get("적요(산출기준 등)")
+                                </th>
+                            </tr>
+                            <tr class="" style="height: 30px; border-bottom: 1px solid #ccc; background:#f0f0f0;">
+                                <th style="text-align: center; word-break: break-all; padding: 0 8px; border-left: 1px solid #ccc; border-bottom: 1px solid #ccc; ">
+                                    @_Language.Get("교통비")
+                                </th>
+                                <th style="text-align: center; word-break: break-all; padding: 0 8px; border-left: 1px solid #ccc; border-bottom: 1px solid #ccc; ">
+                                    @_Language.Get("일비")
+                                </th>
+                                <th style="text-align: center; word-break: break-all; padding: 0 8px; border-left: 1px solid #ccc; border-bottom: 1px solid #ccc; ">
+                                    @_Language.Get("숙박비")
+                                </th>
+                                <th style="text-align: center; word-break: break-all; padding: 0 8px; border-left: 1px solid #ccc; border-bottom: 1px solid #ccc; ">
+                                    @_Language.Get("공공요금")
+                                </th>
+                                <th style="text-align: center; word-break: break-all; padding: 0 8px; border-left: 1px solid #ccc; border-bottom: 1px solid #ccc; ">
+                                    @_Language.Get("기타경비")
+                                </th>
+                                <th style="text-align: center; word-break: break-all; padding: 0 8px; border-left: 1px solid #ccc; border-bottom: 1px solid #ccc; ">
+                                    @_Language.Get("합계")
+                                </th>
+                                <th style="text-align: center; word-break: break-all; padding: 0 8px; border-left: 1px solid #ccc; border-bottom: 1px solid #ccc; ">
+                                    @_Language.Get("사용통화")
+                                </th>
+                                <th style="text-align: center; word-break: break-all; padding: 0 8px; border-left: 1px solid #ccc; border-bottom: 1px solid #ccc; ">
+                                    @_Language.Get("신청여부")
+                                </th>
+                                <th style="text-align: center; word-break: break-all; padding: 0 8px; border-left: 1px solid #ccc; border-bottom: 1px solid #ccc; ">
+                                    @_Language.Get("필요금액")
+                                </th>
+                            </tr>
+                        </table>
+                    </th>
+                </tr>
+
+                @{
+                    var etam3 = Model.ExpTrafficAmt.OrderBy(m => m.ID).ToList();
+                    
+                    int j = 1;
+                }
+
+                @foreach (var item in etam3)
+                {
+                    
+                          //  payAmo1 = totalAmo1.ToString("#,##0.00");
+                       
+                        <tr class="tHover" style="border-bottom:2px solid #aaa;">
+                            <td>
+                                <table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
+                                    <colgroup>
+                                        <col width="5%" />
+                                        <col width="7%" />
+                                        <col width="7%" />
+                                        <col width="7%" />
+                                        <col width="7%" />
+                                        <col width="7%" />
+                                        <col width="7%" />
+                                        <col width="5%" />
+                                        <col width="8%" />
+                                        <col width="8%" />
+                                        <col width="10%" />
+                                        <col width="*" />
+                                    </colgroup>
+                                    <tr class="" style="height:42px;">
+                                        <td rowspan="2" style="text-align: center; vertical-align: middle; word-break: break-all; padding: 4px 10px; border-bottom: 1px solid #ccc; ">
+                                            @j.ToString()
+                                        </td>
+                                        <td rowspan="2" style="text-align: right; vertical-align: middle; word-break: break-all; padding: 4px 10px; border-left: 1px solid #ccc; border-bottom: 1px solid #ccc; ">
+                                            @item.ExpTraffic.ToString("#,##0.##")
+                                        </td>
+                                        <td style="text-align: right; vertical-align: middle; word-break: break-all; padding: 4px 10px; border-bottom: 1px solid #ccc; border-left: 1px solid #ccc;">
+                                            @item.ExpMeat.ToString("#,##0.##")
+                                        </td>
+                                        <td  style="text-align: right; vertical-align: middle; word-break: break-all; padding: 4px 10px; border-left: 1px solid #ccc; border-bottom: 1px solid #ccc; ">
+                                            @item.ExpHotel.ToString("#,##0.##")
+                                        </td>
+                                        <td style="text-align: right; vertical-align: middle; word-break: break-all; padding: 4px 10px; border-bottom: 1px solid #ccc; border-left: 1px solid #ccc;">
+                                            @item.ExpPublic.ToString("#,##0.##")
+                                        </td>
+                                        <td style="text-align: right;vertical-align: middle;word-break: break-all;padding: 4px 10px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+                                            @item.ExpEtc.ToString("#,##0.##")
+                                        </td>
+                                        <td style="text-align: right;vertical-align: middle;word-break: break-all;padding: 4px 10px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+                                            @item.ExpTot.ToString("#,##0.##")
+                                        </td>
+                                        <td style="text-align: center;vertical-align: middle;word-break: break-all;padding: 4px 10px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+                                            @item.ExpCurrency
+                                        </td>
+                                        <td style="text-align: center;vertical-align: middle;word-break: break-all;padding: 4px 10px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+                                            @_Language.Get(@item.CardYn)
+                                        </td>
+                                        <td style="text-align: center;vertical-align: middle;word-break: break-all;padding: 4px 10px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+                                            @_Language.Get(@item.PreAmtYn)
+                                        </td>
+                                        <td style="text-align: right;vertical-align: middle;word-break: break-all;padding: 4px 10px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+                                            @item.PreAmt.ToString("#,##0.##")
+                                        </td>
+                                        <td style="text-align: left;vertical-align: middle;word-break: break-all;padding: 4px 10px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+                                            @item.Remark
+                                        </td>
+                                    </tr>                                  
+                                </table>
+                            </td>
+                        </tr>
+
+                        j = j + 1;
+                    }
+                
+
+            </table>
+        </div>
+
+    </div>
+</div>
+

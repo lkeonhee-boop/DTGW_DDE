@@ -1,0 +1,51 @@
+﻿.EditExpenseCardWrap {
+	padding: 0 10px 80px 10px;
+	height: 100%;
+	position: relative;
+}
+
+.EditExpenseCardContent {
+	padding:25px 20px 0 20px;
+	height:calc(100% - 50px);
+}
+.EditExpenseCardInfo {
+	width: 100%;
+	padding: 6px 10px 10px 10px;
+	background: #fefefe;
+	border:1px solid #dadada;
+	max-height: calc(100% - 92px);
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+.EditExpenseCardWrap .dCreateCloseBtn i {
+	color: #bdbec3
+}
+	.EditExpenseCardIntput {
+		height: 82px;
+		margin-top: 9px;
+	}
+
+.EditExpenseCardBtn {
+	position: absolute;
+	bottom: 30px;
+	right: 30px;
+	text-align: right;
+}
+
+.PassExpenseCardInfo {
+	width: 100%;
+	padding: 6px 10px 10px 10px;
+	background: #fefefe;
+	border:1px solid #dadada;
+	max-height: calc(100% - 214px);
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+.PassExpenseCardIntput {
+	height: 164px;
+	margin-top: 10px;
+}
+.PassExpenseCardIntputBtn {
+	text-align:right;
+	padding-top:10px;
+}

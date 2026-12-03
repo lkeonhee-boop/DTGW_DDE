@@ -1,0 +1,216 @@
+﻿
+@{
+    Layout = null;
+    var toDay = DateTime.Now;
+    string startDayStr = toDay.AddMonths(-1).ToString("yyyy-MM-dd");
+    string endDayStr = toDay.ToString("yyyy-MM-dd");
+
+    AjaxOptions expSharedUICardExpenseListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "SelectCardExpenseListView",
+        Url = "/ExpSharedUI/SelectCardExpenseList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+}
+<link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+
+<div class="SharedUIWindowWrap">
+    <div class="SharedUIWindowTop">
+        <div class="SharedUIWindowTitleWrap">
+            <div class="SharedUIWindowTitle">
+                <i class="fa fa-search SharedUIWindowTitleIcon"></i>
+                <span class="SharedUIWindowTitleText">@_Language.Get("법인카드 사용 내역 조회") : @ViewBag.CorpName</span>
+            </div>
+        </div>
+        <div class="SharedUIWindowBtnWrap">
+            <button type="button" class="SharedUIWindowCloseBtn" onclick="layerCloseMain()">
+                <span class="glyphicon glyphicon-remove"></span>
+            </button>
+        </div>
+    </div>
+    <div class="SharedUIWindowContentWrap clearfix">
+
+        @using (Ajax.BeginForm(null, null, expSharedUICardExpenseListOpts, new { id = "expSharedUICardExpenseListFrm" }))
+        {
+            <input type="hidden" name="caller" value="@ViewBag.Caller" />
+            <input type="hidden" id="expSharedUICardExpensePage" name="page" value="" />
+            <input type="hidden" name="corpID" value="@ViewBag.CorpID" />
+
+            <div class="clearfix ExpSharedUiListTop">
+                @*<div class="fLeft">
+                    <div class="IndexFilteringDIV">
+                        <input type="radio" id="expSharedUICardExpenseListAll" name="" value="" checked="" onchange="expSharedUICallSelectCardExpenseListView()">
+                        <label for="expSharedUICardExpenseListAll" class="IndexFilteringFirst">
+                            <span>@_Language.Get("전체")</span>
+                        </label>
+                        <input type="radio" id="" name="" value="">
+                        <label for="">
+                            <span>@_Language.Get("작성")</span>
+                        </label>
+                        <input type="radio" id="" name="" value="">
+                        <label for="" class="IndexFilteringlast">
+                            <span>@_Language.Get("미작성")</span>
+                        </label>
+                    </div>
+                </div>*@
+                <div class="fRight">
+                    <div class="fLeft">
+                        <div class="IndexControllCalendar" style="position: relative;">
+                            <input id="expSharedUICardExpenseStartDate" name="startDateStr" value="" type="text" class="date-picker" style="text-align:center;" onkeypress="if(event.keyCode==13){return false;}" autocomplete="off">
+                            <label for="expSharedUICardExpenseStartDate">
+                                <span class="glyphicon glyphicon-calendar"></span>
+                            </label>
+                        </div>
+                        <div class="IndexControllCalendarText">
+                            ~
+                        </div>
+                        <div class="IndexControllCalendar" style="position: relative;">
+                            <input id="expSharedUICardExpenseEndDate" name="endDateStr" value="" type="text" class="date-picker" style="text-align:center;" onkeypress="if(event.keyCode==13){return false;}" autocomplete="off">
+                            <label for="expSharedUICardExpenseEndDate">
+                                <span class="glyphicon glyphicon-calendar"></span>
+                            </label>
+                        </div>
+                        <div class="IndexControllCalendarBtn">
+                            <button type="button" class="IndexDefaultBtn" onclick="expSharedUICallSelectCardExpenseListView()">
+                                <i class="glyphicon glyphicon-refresh"></i>@_Language.Get("조회")
+                            </button>
+                        </div>
+                    </div>
+                    <div class="fLeft">
+                        <div class="indexSearchBoxWrap">
+                            <input class="form-control" placeholder="@_Language.Get("카드번호"), @_Language.Get("가맹점")" name="searchStr" type="text">
+                        </div>
+                        <div class="indexSearchIconWrap">
+                            <button class="btn btn-default" type="submit" id="expSharedUICardExpenseListSubmitBtn">
+                                <span class="glyphicon glyphicon-search"></span>
+                            </button>
+                        </div>
+                        <button type="button" class="IndexDefaultBtn" onclick="sharedUISelectExpenseCard()"><i class="glyphicon glyphicon-edit"></i>@_Language.Get("선택 내역 입력")</button>
+                        <button type="button" class="IndexDefaultBtn" onclick="layerCloseMain()">@_Language.Get("닫기")</button>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <input type="hidden" id="expSharedUICardExpenseTempPage" value="" />
+
+        <div class="ExpSharedUiListWrap2" id="SelectCardExpenseListView">
+            @Html.Action("SelectCardExpenseList", "ExpSharedUI", new { caller = ViewBag.Caller, corpID = ViewBag.CorpID })
+        </div>
+        <div class="ExpSharedUiBtn">
+            <button type="button" class="IndexDefaultBtn" onclick="sharedUISelectExpenseCard()"><i class="glyphicon glyphicon-edit"></i>@_Language.Get("선택 내역 입력")</button>
+            <button type="button" class="IndexDefaultBtn" onclick="layerCloseMain()">@_Language.Get("닫기")</button>
+        </div>
+    </div>
+</div>
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+
+<script>
+    function expSharedUICallSelectCardExpenseListView() {
+        $('#expSharedUICardExpensePage').val("");
+        $('#expSharedUICardExpenseListSubmitBtn').click();
+    }
+
+    function expSharedUIPageWithCallSelectCardExpenseList() {
+        var page = $('#expSharedUICardExpenseTempPage').val();
+        $('#expSharedUICardExpensePage').val(page);
+        $('#expSharedUICardExpenseListSubmitBtn').click();
+    }
+
+    function checkSelectedExpCardApvListAll() {
+        if ($('#selectExpCardApvListAll').prop('checked')) {
+            $('input[name="ExpSharedUIExpCardApvListSelect"]').prop('checked', true);
+        } else {
+            $('input[name="ExpSharedUIExpCardApvListSelect"]').prop('checked', false);
+        }
+    }
+
+    function checkSelectedExpCardApvListAllOrNot() {
+        var allCount = $('input[name="ExpSharedUIExpCardApvListSelect"]').length;
+        var checkCount = $('input[name="ExpSharedUIExpCardApvListSelect"]:checked').length;
+        if (allCount == checkCount) {
+            $('#selectExpCardApvListAll').prop('checked', true);
+        } else {
+            $('#selectExpCardApvListAll').prop('checked', false);
+        }
+    }
+
+    function sharedUISelectExpenseCard() {
+        var totalCheckboxes = $('input[name="ExpSharedUIExpCardApvListSelect"]:checked').length;
+        if (totalCheckboxes == 0 || totalCheckboxes == "") {
+            alert("@_Language.Get("선택된 품목이 존재하지 않습니다")");
+            return false;
+        }
+
+        var idKey = [];
+        $('input[name="ExpSharedUIExpCardApvListSelect"]:checked').each(function () {
+            idKey.push($(this).attr("value"));
+        });
+
+        //선택항목을 콜러(customDoc1)를 이용해서 Temp DB에 저장하고
+        //본 리스트를 다시 불러서(page 유지) 선택된 항목 disabled,
+        //또다른 페이지를 선택할 수 있다(자동 클로징 안됨)
+        var caller = "@ViewBag.Caller";
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { caller: caller , idKey: idKey, corpID: '@ViewBag.CorpID'},
+            url: "/ExpSharedUI/SelectExpenseCardByCustomDoc",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    alert("@_Language.Get("선택항목이 저장되었습니다")");
+                }
+                switch (caller) {
+                    case "customDoc1":
+                        approvalCustomCallCustom1ListWithCustom1SubList();
+                        break;
+                    case "customDoc2":
+                        approvalCustomCallCustom2ListWithCustom2SubList();
+                        break;
+                }
+                expSharedUIPageWithCallSelectCardExpenseList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+
+    $(function () {
+        $("#expSharedUICardExpenseStartDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            maxDate: '@endDayStr',
+            date: '@startDayStr'
+        });
+
+        $("#expSharedUICardExpenseEndDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            minDate: '@startDayStr',
+            date: '@endDayStr'
+        });
+
+        $("#expSharedUICardExpenseStartDate").on("dp.change", function (e) {
+            $('#expSharedUICardExpenseEndDate').data("DateTimePicker").minDate(e.date);
+            expSharedUICallSelectCardExpenseListView();
+        });
+        $("#expSharedUICardExpenseEndDate").on("dp.change", function (e) {
+            $('#expSharedUICardExpenseStartDate').data("DateTimePicker").maxDate(e.date);
+            expSharedUICallSelectCardExpenseListView();
+        });
+    });
+</script>

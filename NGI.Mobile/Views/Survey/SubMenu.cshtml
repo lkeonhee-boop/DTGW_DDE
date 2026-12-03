@@ -1,0 +1,41 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.Survey>
+@using PagedList.Mvc;
+@{
+    Layout = null;
+}
+<div class="SubMenu">
+    <div class="SubMenuTitle DivEllipsis">
+        @_Language.Get("설문조사")
+    </div>
+    <div class="SubMenuList">
+        @foreach (var item in Model)
+        {
+            //SurveyListMenuSelect
+            //fa-hourglass
+            string useClassName = "fa fa-hourglass-end DefaultEndIcon";
+            if (item.StateFlag)
+            {
+                useClassName = "fa fa-hourglass DefaultIngIcon";
+            }
+
+            string idKey = "surveyList_" + item.ID;
+
+            <div class="SubMenuListText" name="surveySuveySelectList" id="classWrap_@idKey" onclick="surveySelectSurveyList('@item.ID','@idKey')">
+                <i class="@useClassName"></i>
+                @item.Subject
+            </div>
+        }
+        <div class="pageRap" style="width:100%;text-align:center;margin:25px 0px 0px 0px;padding:0px;">
+            @Html.PagedListPager(Model, page => Url.Action("SubMenu", new { page, stateFlag = ViewBag.StateFlag, searchStr = ViewBag.SearchStr }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "subMenuView", LoadingElementId = "loading" }))
+        </div>
+    </div>
+</div>
+
+<script>
+    var surveyId = $('#surveySurveyID').val();
+    if (surveyId != "" || surveyId != "0" || surveyId != null) {
+        var viewIdentity = "surveyList_" + surveyId;
+        $("[name=surveySuveySelectList]").removeClass("SubMenuListSelect");
+        $("#classWrap_" + viewIdentity).addClass("SubMenuListSelect");
+    }
+</script>

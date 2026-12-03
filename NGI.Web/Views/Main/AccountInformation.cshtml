@@ -1,0 +1,121 @@
+﻿@model NGI.Core.Models.Account
+@{
+    Layout = null;
+    var toDay = DateTime.Now;
+    var detail = Model.AccountDetail.FirstOrDefault();
+
+    string groupName = _Language.Get("소속된 그룹없음");
+    if (Model.AccountGroup != null)
+    {
+        groupName = Model.AccountGroup.AccountGroupName;
+    }
+
+    string deptName = _Language.Get("소속부서");
+    if (Model.Department != null)
+    {
+        deptName = Model.Department.DepartmentName;
+    }
+
+    string imgStr = "/Content/Images/Icon/editProfile_profile.png";
+    if (!string.IsNullOrEmpty(detail.ImagePath))
+    {
+        imgStr = detail.ImagePath + "?mb=" + toDay.ToString("yyyyMMddHHmmss");
+    }
+}
+
+<div class="EditProfileWrap">
+    <div class="EditProfileTop">
+        <div class="EditProfileTitle">
+            <span>Profile @_Language.Get("보기")</span>
+        </div>
+        <div class="EditProfileClose">
+            <button type="button" onclick="layerCloseMain()">
+                <span class="glyphicon glyphicon-remove"></span>
+            </button>
+        </div>
+    </div>
+
+    <div class="EditProfileImgWrap">
+        <div class="EditProfileImg">
+            <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/editProfile_profile.png';" />
+        </div>
+    </div>
+    <div class="EditProfileGroup clearfix" style="">
+        <div class="EditProfileGroupIcon" style="">
+            <img src="/Content/Images/tree/icon_userGroup.png" />
+        </div>
+        <div class="EditProfileGroupName" style="">
+            @_Language.Get("부서") : @deptName <span class="EditProfileGroupIcon2"> @_Language.Get("권한그룹") : @groupName </span>
+        </div>
+    </div>
+
+    <div class="EditProfileArea clearfix ">
+        <table class="EditProfileAreaTb">
+            <tbody>
+                <tr class="ChatProfileAreaTbTr">
+                    <th>
+                        <span class="fa fa-address-card"></span>@_Language.Get("직급명")
+                    </th>
+                    <td>
+                        <div class="DetailAccountTbText">
+                            <span>@Model.Position.PositionName</span>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="ChatProfileAreaTbTr">
+                    <th>
+                        <span class="glyphicon glyphicon-user"></span>@_Language.Get("직원명")
+                    </th>
+                    <td>
+                        <div class="DetailAccountTbText">
+                            <span>@Model.AccountName</span>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="ChatProfileAreaTbTr">
+                    <th>
+                        <span class="glyphicon glyphicon-envelope"></span>@_Language.Get("이메일")
+                    </th>
+                    <td class="">
+                        <div class="DetailAccountTbText">
+                            <a href="mailto:@Model.Email"><span>@Model.Email</span></a>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="ChatProfileAreaTbTr">
+                    <th>
+                        <span class="glyphicon glyphicon-phone"></span>@_Language.Get("휴대폰번호")
+                    </th>
+                    <td>
+                        <div class="DetailAccountTbText">
+                            <span>@detail.MobileNumber</span>
+                        </div>
+                    </td>
+
+                </tr>
+                <tr class="ChatProfileAreaTbTr">
+                    <th>
+                        <span><i class="fa fa-male"></i><i class="fa fa-female"></i></span>@_Language.Get("성별")
+                    </th>
+                    <td>
+                        <div class="DetailAccountTbText">
+                            @if (detail.Gender)
+                            {
+                                <span><span class="fa fa-male"></span>@_Language.Get("남")</span>
+                            }
+                            else
+                            {
+                                <span><span class="fa fa-female"></span>@_Language.Get("여")</span>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="indexRightBtnWrap ">
+            <button type="button" class="IndexDefaultBtn2" onclick="layerCloseMain()">@_Language.Get("닫기")</button>
+        </div>
+    </div>
+
+</div>

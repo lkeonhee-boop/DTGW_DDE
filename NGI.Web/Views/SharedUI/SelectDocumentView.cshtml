@@ -1,0 +1,101 @@
+﻿@using NGI.Core.Models;
+
+@{
+    Layout = null;
+    var title = "";
+    var contents = "";
+    int docType = (Int32)ViewBag.DocType;
+    //docType , 0: 없음 1:게시판 > 2:쪽지 > 3:웹메일 > 4:전자결재문서 <<<< 모두 long 타입설계 할것
+    switch (docType)
+    {
+        case 1:
+            BoardPost post = (BoardPost)ViewBag.Post;
+            if (post != null)
+            {
+                title = post.Title;
+                contents = post.PostContent;
+            }
+
+            break;
+        case 2:
+            Message message = (Message)ViewBag.Message;
+            if (message != null) { 
+                title = _Language.Get("쪽지양식")+'_'+ message.ID;
+                contents = message.Content;
+            }
+            break;
+        case 3:
+            NGI.Core.Models.WebMail mail = (NGI.Core.Models.WebMail)ViewBag.Mail;
+            if (mail != null) { 
+                title = mail.Title;
+                contents = mail.Content;
+            }
+            break;
+        case 4:
+            break;
+    }
+
+    //양식선택에 사용되는 모든문서는 long 타입 설계여야 한다.
+    long docID = (Int64)ViewBag.DocID;
+}
+
+    <div class="SelectAccountListTop" style="">
+        <div class="SelectAccountListTopLeft SelectDocumentViewTitle">
+            <span class="glyphicon glyphicon-edit"></span>@title
+        </div>
+        @if (docType != 0)
+        {
+            <form id="sharedUIConvertorPDFShare" action="/SharedUI/ConvertorPDF" method="POST">
+                <input type="hidden" name="pdfContent" value="@contents" />
+                <input type="hidden" id="sharecheckPage" name="checkPage" value="" />
+                <input type="hidden" name="pdfType" value="share" />
+
+                <input type="submit" style="display:none;" id="shareDownloadPDFBtn" />
+            </form>
+            <script>
+                function shareDocumentDownloadPDF(flag) {
+                    $('#sharecheckPage').val(flag);
+                    $('#shareDownloadPDFBtn').click();
+                }
+            </script>
+
+            <div class="SelectAccountListTopRight SelectDocumentViewBtn">
+                <button type="button" class="IndexDefaultBtn2" onclick="sharedUISelectDocumentApply()">
+                    <span class="glyphicon glyphicon-ok"></span>@_Language.Get("양식 적용")
+                </button>
+                <button type="button" class="IndexDefaultBtn2" onclick="sharedUIDeleteDocument('@docType','@docID')">
+                    <span class="glyphicon glyphicon-trash"></span>@_Language.Get("양식 삭제")
+                </button>
+                <button type="button" class="IndexDefaultBtn2" onclick="shareDocumentDownloadPDF('Landscape')">PDF[@_Language.Get("가로")]<i class="glyphicon glyphicon-download-alt" style="margin:0 0 0 4px"></i></button>
+                <button type="button" class="IndexDefaultBtn2" onclick="shareDocumentDownloadPDF('Portrait')">PDF[@_Language.Get("세로")]<i class="glyphicon glyphicon-download-alt" style="margin:0 0 0 4px"></i></button>
+
+            </div>
+        }
+    </div>
+
+    <div class="SelectDocumentViewContent" style="">
+        <table class="SelectDocumentViewContentTbl">
+            <tr>
+                <td class="SelectDocumentViewContentTblTd">
+                    @if (docType == 0)
+                    {
+                        <div class="EmptyListList">
+                            <div class="EmptyListListIcon">
+                            </div>
+                            <div class="EmptyListListTitle">
+                                @_Language.Get("존재하는 양식이 없습니다")
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div id="sharedUIDocumentHtml">
+                            @Html.Raw(contents)
+                        </div>
+                    }
+
+                </td>
+            </tr>
+        </table>
+
+    </div>

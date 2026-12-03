@@ -1,0 +1,384 @@
+﻿@model NGI.Core.Models.Account
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    string imagePath = "/Content/Images/Icon/no_profile.png";
+    string signPath = "/Content/Images/Icon/no_sign.png";
+    string genderStr = "";
+    string birthdayTypeStr = "";
+    string birthday = "";
+    string extentionNumber = "";
+    string mobileNumber = "";
+    string zipCode = "";
+    string address1 = "";
+    string address2 = "";
+
+    if (Model.AccountDetail.Count() > 0)
+    {
+        var ad = Model.AccountDetail.FirstOrDefault();
+        if (!string.IsNullOrEmpty(ad.ImagePath)) { 
+            imagePath = ad.ImagePath;
+        }
+        if (!string.IsNullOrEmpty(ad.SignPath)) { 
+            signPath = ad.SignPath;
+        }
+        genderStr = ad.GenderStr;
+        birthdayTypeStr = ad.BirthdayTypeStr;
+        birthday = ad.Birthday.ToString("yyyy-MM-dd");
+        extentionNumber = ad.ExtentionNumber;
+        mobileNumber = ad.MobileNumber;
+        zipCode = ad.ZipCode;
+        address1 = ad.Address1;
+        address2 = ad.Address2;
+    }
+
+}
+
+
+<div class="CreateAccountWrap">
+    <div class="CreateAccountTop">
+        <div class="CreateAccountTitle">
+            <span>@_Language.Get("직원 상세보기")</span>
+        </div>
+        <div class="CreateAccountClose">
+            <button type="button" onclick="accountManagerCallAccountInfomation()">
+                <span class="glyphicon glyphicon-remove"></span>
+            </button>
+        </div>
+    </div>
+    <div class="DetailAccountArea">
+
+        <div class="DetailAccountAreaDiv">
+            <table class="">
+                <tr>
+                    <td scope="col" width="50%" class="DetailAccountAreaDivTd">
+                        <table class="DetailAccountTbImg">
+                            <tr>
+                                <td scope="col" width="50%">
+                                    <div class="CreateAccountTbl2Tb1Img DetailAccountImg">
+                                        <img src="@imagePath" onerror="this.onerror=null;this.src='/Content/Images/Icon/no_profile.png';" />
+                                    </div>
+                                </td>
+                                <td scope="col" width="50%">
+                                    <div class="CreateAccountTbl2Tb1Img DetailAccountImg">
+                                        <img src="@signPath" onerror="this.onerror=null;this.src='/Content/Images/Icon/no_sign.png';" />
+                                    </div>
+
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td scope="col" width="50%" class="DetailAccountAreaDivTd">
+						<table class="DetailAccountTb">
+							<tr>
+								<th>
+									<span class="glyphicon glyphicon-user"></span>@_Language.Get("사업부")
+								</th>
+								<td>
+									<div class="DetailAccountTbText">
+										<span>@Model.BusinessArea</span>
+									</div>
+								</td>
+							</tr>
+							<tr>
+								<th>
+									<span class="glyphicon glyphicon-user"></span>@_Language.Get("Division")
+								</th>
+								<td>
+									<div class="DetailAccountTbText">
+										<span>@Model.Division</span>
+									</div>
+								</td>
+							</tr>
+							<tr>
+								<th>
+									<span class="glyphicon glyphicon-user"></span>@_Language.Get("CostCenter")
+								</th>
+								<td>
+									<div class="DetailAccountTbText">
+										<span>@Model.ViewCostCenter</span>
+									</div>
+								</td>
+							</tr>
+							<tr>
+								<th>
+									<span><span class="DetailAccountTbIcon1">@_Language.Get("부서")</span></span>
+								</th>
+								<td>
+									<div class="DetailAccountTbText">
+										<span>@Model.Department.DepartmentName</span>
+									</div>
+								</td>
+							</tr>
+							<tr>
+								<th>
+									<span><span class="DetailAccountTbIcon1">@_Language.Get("그룹명")</span></span>
+								</th>
+								<td>
+									<div class="DetailAccountTbText">
+										<span>@Model.AccountGroup.AccountGroupName</span>
+									</div>
+								</td>
+							</tr>
+							<tr>
+								<th>
+									<span class="fa fa-address-card"></span>@_Language.Get("직급명")
+								</th>
+								<td>
+									<div class="DetailAccountTbText">
+										<span>@Model.Position.PositionName</span>
+									</div>
+								</td>
+							</tr>
+							<tr>
+								<th>
+									<span class="glyphicon glyphicon-user"></span>@_Language.Get("직원명")
+								</th>
+								<td>
+									<div class="DetailAccountTbText">
+										<span>@Model.AccountName</span>
+									</div>
+								</td>
+							</tr>
+							<tr>
+								<th>
+									<span class="glyphicon glyphicon-lock"></span>@_Language.Get("보안등급")
+								</th>
+								<td>
+									@{
+										var asta = Model.ApprovalSecurityTypeAccount.FirstOrDefault();
+										string securityLevel = "D";
+										if (asta != null)
+										{
+											securityLevel = asta.ApprovalSecurityType.Name;
+											if (securityLevel != "D")
+											{
+												if (asta.IsSecurity)
+												{
+													securityLevel = securityLevel + "S";
+												}
+												else
+												{
+													securityLevel = securityLevel + "C";
+												}
+											}
+										}
+									}
+									<div class="DetailAccountTbText">
+										<span>@securityLevel</span>
+									</div>
+								</td>
+							</tr>
+							<tr>
+								<th>
+									<span class="glyphicon glyphicon-lock"></span>Access Level
+								</th>
+								<td>
+									<div class="DetailAccountTbText">
+										<span>@ViewBag.StrChk</span>
+									</div>
+								</td>
+							</tr>
+						</table>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="DetailAccountAreaDiv">
+            <table>
+                <tr>
+                    <td scope="col" width="50%" class="DetailAccountAreaDivTd">
+                        <table class="DetailAccountTb">
+                            <tr>
+                                <th>
+                                    <span class="glyphicon glyphicon-envelope"></span>@_Language.Get("이메일") / ID
+                                </th>
+                                <td class="">
+                                    <div class="DetailAccountTbText">
+                                        <a href="mailto:@Model.Email"><span>@Model.Email</span></a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>
+                                    <span class="fa fa-address-card"></span>@_Language.Get("사원번호")
+                                </th>
+                                <td class="">
+                                    <div class="DetailAccountTbText">
+                                        <span>@Model.EmpCd</span>
+                                    </div>
+                                </td>
+
+                            </tr>
+                            <tr>
+                                <th>
+                                    <span class="glyphicon glyphicon-phone"></span>@_Language.Get("휴대폰번호")
+                                </th>
+                                <td>
+                                    <div class="DetailAccountTbText">
+                                        <span>@mobileNumber</span>
+                                    </div>
+                                </td>
+
+                            </tr>
+                        </table>
+                    </td>
+                    <td scope="col" width="50%" class="DetailAccountAreaDivTd">
+                        <table class="DetailAccountTb">
+                            <tr>
+                                <th scope="col" width="50%">
+                                    <span class="glyphicon glyphicon-cog"></span>@_Language.Get("사용")
+                                </th>
+
+                                <td>
+                                    <div class="DetailAccountTbText">
+                                        @if (Model.StateFlag)
+                                        {
+                                        <span><span class="glyphicon glyphicon-ok"></span>@_Language.Get("예")/@_Language.Get("아니오")</span>
+                                        }
+                                        else
+                                        {
+                                    <span>@_Language.Get("예 ")/<span class="glyphicon glyphicon-ok"></span>@_Language.Get("아니오")</span>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+
+                                <th>
+                                    <span class="fa fa-key"></span>@_Language.Get("비밀키") (@_Language.Get("중복 로그인 시 필요")
+                                </th>
+                                <td class="">
+                                    <div class="DetailAccountTbText">
+                                        <span>@Model.SecurityWord</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+
+                                <th>
+                                    <span><span class="glyphicon glyphicon-phone-alt"></span>@_Language.Get("내선번호")</span>
+                                </th>
+                                <td>
+                                    <div class="DetailAccountTbText">
+                                        <span>@extentionNumber</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="DetailAccountAreaDiv">
+            <table class="">
+                <tr>
+                    <td scope="col" width="50%" class="DetailAccountAreaDivTd">
+                        <table class="DetailAccountTb">
+                            <tr>
+                                <th>
+                                    <span class="glyphicon glyphicon-calendar"></span>@_Language.Get("양력")/@_Language.Get("음력")
+                                </th>
+                                <td>
+                                    <div class="DetailAccountTbText">
+                                        @if (Model.AccountDetail.Count() > 0)
+                                        {
+                                            var ad = Model.AccountDetail.FirstOrDefault();
+                                            if (ad.BirthdayType)
+                                            {
+                                            <span>@_Language.Get("음력") /<span class="glyphicon glyphicon-ok"></span>@_Language.Get("양력")</span>
+                                            }
+                                            else
+                                            {
+                                            <span><span class="glyphicon glyphicon-ok"></span>@_Language.Get("음력") / @_Language.Get("양력")</span>
+                                            }
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th>
+                                    <span class="fa fa-birthday-cake"></span>@_Language.Get("생년월일")
+                                </th>
+                                <td>
+                                    <div class="DetailAccountTbText">
+                                        <span>@birthday</span>
+                                    </div>
+                                </td>
+
+                            </tr>
+
+                            <tr>
+                                <th>
+                                    <span><i class="fa fa-male"></i><i class="fa fa-female"></i></span>@_Language.Get("성별")
+                                </th>
+                                <td>
+                                    <div class="DetailAccountTbText">
+                                        @if (Model.AccountDetail.Count() > 0)
+                                        {
+                                            var ad = Model.AccountDetail.FirstOrDefault();
+                                            if (ad.Gender)
+                                            {
+                                                 <span><span class="fa fa-male"></span>@_Language.Get("남")</span>
+                                            }
+                                            else
+                                            {
+                                                 <span><span class="fa fa-female"></span>@_Language.Get("여")</span>
+                                            }
+                                        }
+                                    </div>
+                                </td>
+
+                            </tr>
+                        </table>
+                    </td>
+                    <td scope="col" width="50%" class="DetailAccountAreaDivTd">
+                        <table class="DetailAccountTb">
+                            <tr>
+                                <th style="width: 25%;">
+                                    <span class="glyphicon glyphicon-map-marker"></span>@_Language.Get("우편번호")
+                                </th>
+                                <td>
+                                    <div class="DetailAccountTbText">
+                                        <span>@zipCode</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th style="width: 25%;">
+                                    <span class="glyphicon glyphicon-home"></span>@_Language.Get("주소")
+                                </th>
+                                <td>
+                                    <div class="DetailAccountTbText">
+                                        <span style="word-break:keep-all;">@address1</span>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th style="width: 25%;">
+                                    <span class="glyphicon glyphicon-info-sign"></span>@_Language.Get("상세주소")
+                                </th>
+                                <td>
+                                    <div class="DetailAccountTbText">
+                                        <span>@address2</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+
+                    </td>
+                </tr>
+            </table>
+
+        </div>
+    </div>
+    <div class="DetailAccountBtnWrap">
+        <button class="CreateAccountBtn CreateAccountBtn1" type="button" onclick="accountManagerCallAccountInfomation()">
+            @_Language.Get("닫기")
+        </button>
+    </div>
+</div>

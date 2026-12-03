@@ -1,0 +1,415 @@
+﻿
+@{
+    ViewBag.Title = _Language.Get("스케쥴관리");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+    var toDay1 = DateTime.Now;
+    var toDay4 = toDay1.AddYears(-1);
+    var toDay2 = toDay1.AddYears(1);
+    var toDay3 = toDay2.AddYears(1);
+
+    AjaxOptions scheduleManagerScheduleHolidayOpts = new AjaxOptions
+    {
+        UpdateTargetId = "scheduleManagerScheduleHolidayView",
+        Url = "/ScheduleManager/ScheduleHolidayView",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+<script>
+var head = $('head').html();
+	$('head').append("<link href='/Content/ScheduleManager/Index.css' rel='stylesheet' />");
+	$('head').append("<link href='/Content/ScheduleManager/CreateScheduleBaseHoliday.css' rel='stylesheet' />");
+</script>
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">        
+            <div class="indexWrapSection1">
+                @if (UIWidth == "1400px")
+                {
+                    //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+                <div class="windowTitle">
+                    @_Language.Get("스케쥴관리")
+                </div>
+                }
+                <div class="indexLeftAuthWrap" style="display:none;">
+                    @if (menuAuth[0])
+                    {
+                        <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>write</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>write</button>
+                    }
+
+                    @if (menuAuth[1])
+                    {
+                        <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>update</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>update</button>
+                    }
+
+                    @if (menuAuth[2])
+                    {
+                        <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>delete</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>delete</button>
+                    }
+                </div>
+            </div>
+            <div class="indexWrapSection2 clearfix">
+                <div class="ScheduleManagerLeftWrap">
+                    <div class="ScheduleManagerTopBtn clearfix">
+                        <div class="indexRightBtnWrap">
+                            <button type="button" class="IndexDefaultBtn" onclick="scheduleManagerCallScheduleBaseHolidayView()"><i class="glyphicon glyphicon-refresh"></i>@_Language.Get("조회")</button>
+                            @if (menuAuth[0])
+                            {
+                        <button type="button" class="IndexDefaultBtn" onclick="scheduleManagerCreateScheduleBaseHoliday()"><i class="glyphicon glyphicon-edit"></i>@_Language.Get("등록")</button>
+
+                            }
+                            @if (menuAuth[1])
+                            {
+                        <button type="button" class="IndexDefaultBtn" onclick="scheduleManagerEditScheduleBaseHoliday()"><i class="glyphicon glyphicon-pencil"></i>@_Language.Get("수정")</button>
+
+                            }
+                            @if (menuAuth[2])
+                            {
+                        <button type="button" class="IndexDefaultBtn" onclick="scheduleManagerDeleteScheduleBaseHoliday()"><i class="glyphicon glyphicon-trash"></i>@_Language.Get("삭제")</button>
+
+                            }
+                        </div>
+
+                    </div>
+                    <div id="scheduleManagerScheduleBaseHolidayView" class="indexContentWrapFixed" style="height:Calc(100% - 40px);">
+                        @Html.Action("ScheduleBaseHolidayView", "ScheduleManager")
+                    </div>
+                </div>
+                <div class="ScheduleManagerRightWrap">
+                    <div class="ScheduleManagerTopBtn clearfix">
+                        @using (Ajax.BeginForm(null, null, scheduleManagerScheduleHolidayOpts, new { id = "scheduleManagerScheduleHolidayFrm" }))
+                        {
+                            <div class="indexLeftBtnWrap">
+                                <div class="IndexFilteringDIV">
+
+                                    <input type="radio" id="scheduleManagerPreYear" name="selectYear" checked value="@toDay4.ToString("yyyy")" onchange="scheduleManagerCallScheduleHolidayView()" />
+                                    <label for="scheduleManagerPreYear" class="IndexFilteringFirst">
+                                        <span>@toDay4.ToString("yyyy")</span>
+                                    </label>
+                                    <input type="radio" id="scheduleManagerYear" name="selectYear" checked value="@toDay1.ToString("yyyy")" onchange="scheduleManagerCallScheduleHolidayView()" />
+                                    <label for="scheduleManagerYear">
+                                        <span>@toDay1.ToString("yyyy")</span>
+                                    </label>
+                                    <input type="radio" id="scheduleManagerNextYear" name="selectYear" value="@toDay2.ToString("yyyy")" onchange="scheduleManagerCallScheduleHolidayView()" />
+                                    <label for="scheduleManagerNextYear">
+                                        <span>@toDay2.ToString("yyyy")</span>
+                                    </label>
+                                    <input type="radio" id="scheduleManagerNextNextYear" name="selectYear" value="@toDay3.ToString("yyyy")" onchange="scheduleManagerCallScheduleHolidayView()" />
+                                    <label for="scheduleManagerNextNextYear" class="IndexFilteringlast">
+                                        <span>@toDay3.ToString("yyyy")</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="indexRightBtnWrap">
+                                <button type="submit" class="IndexDefaultBtn" id="scheduleManagerScheduleHolidaySubmitBtn"><i class="glyphicon glyphicon-refresh"></i>@_Language.Get("조회")</button>
+                                @if (menuAuth[0])
+                                {
+                            <button type="button" class="IndexDefaultBtn" onclick="scheduleManagerCreateScheduleHoliday()"><i class="glyphicon glyphicon-edit"></i>@_Language.Get("등록")</button>
+
+                                }
+                                @if (menuAuth[1])
+                                {
+                            <button type="button" class="IndexDefaultBtn" onclick="scheduleManagerEditScheduleHoliday()"><i class="glyphicon glyphicon-pencil"></i>@_Language.Get("수정")</button>
+
+                                }
+                                @if (menuAuth[2])
+                                {
+                            <button type="button" class="IndexDefaultBtn" onclick="scheduleManagerDeleteScheduleHoliday()"><i class="glyphicon glyphicon-trash"></i>@_Language.Get("삭제")</button>
+
+                                }
+                                @if (menuAuth[0])
+                                {
+                            <button type="button" class="IndexDefaultBtn" onclick="scheduleManagerCopyScheduleBaseHoliday()"><i class="glyphicon glyphicon-duplicate"></i>@_Language.Get("복사")</button>
+                                }
+                            </div>
+                        }
+                    </div>
+                    <div id="scheduleManagerScheduleHolidayView" class="indexContentWrapFixed" style="height:Calc(100% - 40px);">
+                        @Html.Action("ScheduleHolidayView", "ScheduleManager")
+                    </div>
+                </div>
+               
+            </div>
+     </div>
+</div>
+
+<script>
+    function scheduleManagerCallScheduleBaseHolidayView() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/ScheduleManager/ScheduleBaseHolidayView",
+            success: function (str) {
+                $('#scheduleManagerScheduleBaseHolidayView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function scheduleManagerCallScheduleHolidayView() {
+        $('#scheduleManagerScheduleHolidaySubmitBtn').click();
+    }
+
+
+    function scheduleManagerCopyScheduleBaseHoliday() {
+        var selectYear = $('input[name=selectYear]:checked').val();
+
+        if (confirm("@_Language.Get("휴일 및 기념일을")" + selectYear + "@_Language.Get("년도로 복사하시겠습니까?") \n @_Language.Get("날짜와 명칭이 같은날은 복사되지 않습니다")")) {
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { selectYear: selectYear},
+                url: "/ScheduleManager/CopyScheduleBaseHoliday",
+                success: function (str) {
+                    $('#loading').hide();
+                    if (str == "success") {
+                        alert("@_Language.Get("휴일 및 기념일이 복사 되었습니다")");
+                        scheduleManagerCallScheduleHolidayView();
+                    } else {
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                   alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+
+    }
+
+
+    function scheduleManagerCreateScheduleBaseHoliday() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/ScheduleManager/CreateScheduleBaseHoliday",
+            success: function (str) {
+                $('#scheduleManagerScheduleBaseHolidayView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function scheduleManagerEditScheduleBaseHoliday() {
+        var totalCheckboxes = $('input[name="scheduleBaseHolidays"]:checked').length;
+        if (totalCheckboxes == 0 || totalCheckboxes == "") {
+            alert("@_Language.Get("선택된 값이 존재하지 않습니다")");
+            return false;
+        }
+
+        if ($('input[name="scheduleBaseHolidays"]:checked').length > 1) {
+            alert("@_Language.Get("수정하려는 휴일 하나만 선택하세요")");
+            return false;
+        }
+
+        var scheduleBaseHolidayID = 0;
+        $('input[name="scheduleBaseHolidays"]:checked').each(function () {
+            scheduleBaseHolidayID = $(this).attr("value");
+        });
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { scheduleBaseHolidayID: scheduleBaseHolidayID},
+            url: "/ScheduleManager/EditScheduleBaseHoliday",
+            success: function (str) {
+                $('#scheduleManagerScheduleBaseHolidayView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function scheduleManagerDeleteScheduleBaseHoliday() {
+        var totalCheckboxes = $('input[name="scheduleBaseHolidays"]:checked').length;
+        if (totalCheckboxes == 0 || totalCheckboxes == "") {
+            alert("@_Language.Get("선택된 값이 존재하지 않습니다")");
+            return false;
+        }
+
+        var scheduleBaseHolidayIDs = [];
+        $('input[name="scheduleBaseHolidays"]:checked').each(function () {
+            scheduleBaseHolidayIDs.push($(this).attr("value"));
+        });
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { scheduleBaseHolidayIDs: scheduleBaseHolidayIDs},
+            url: "/ScheduleManager/DeleteScheduleBaseHoliday",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                   alert("@_Language.Get("삭제처리 되었습니다")");
+                    scheduleManagerCallScheduleBaseHolidayView();
+                } else {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function scheduleManagerCreateScheduleHoliday() {
+        var selectYear = $('input[name=selectYear]:checked').val();
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { selectYear: selectYear},
+            url: "/ScheduleManager/CreateScheduleHoliday",
+            success: function (str) {
+                $('#scheduleManagerScheduleHolidayView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+               alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function scheduleManagerEditScheduleHoliday() {
+
+        var totalCheckboxes = $('input[name="scheduleHolidays"]:checked').length;
+        if (totalCheckboxes == 0 || totalCheckboxes == "") {
+            alert("@_Language.Get("선택된 값이 존재하지 않습니다")");
+            return false;
+        }
+
+        if ($('input[name="scheduleHolidays"]:checked').length > 1) {
+             alert("@_Language.Get("수정하려는 휴일 하나만 선택하세요")");
+            return false;
+        }
+
+        var scheduleHolidayID = 0;
+        $('input[name="scheduleHolidays"]:checked').each(function () {
+            scheduleHolidayID = $(this).attr("value");
+        });
+
+        var selectYear = $('input[name=selectYear]:checked').val();
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { selectYear: selectYear,scheduleHolidayID: scheduleHolidayID},
+            url: "/ScheduleManager/EditScheduleHoliday",
+            success: function (str) {
+                $('#scheduleManagerScheduleHolidayView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function scheduleManagerDeleteScheduleHoliday() {
+
+        var totalCheckboxes = $('input[name="scheduleHolidays"]:checked').length;
+        if (totalCheckboxes == 0 || totalCheckboxes == "") {
+            alert("@_Language.Get("선택된 값이 존재하지 않습니다")");
+            return false;
+        }
+
+        var scheduleHolidayIDs = [];
+        $('input[name="scheduleHolidays"]:checked').each(function () {
+            scheduleHolidayIDs.push($(this).attr("value"));
+        });
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { scheduleHolidayIDs: scheduleHolidayIDs},
+            url: "/ScheduleManager/DeleteScheduleHoliday",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                     alert("@_Language.Get("삭제처리 되었습니다")");
+                    scheduleManagerCallScheduleHolidayView();
+                } else {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+
+    function checkSelectedBaseHolidayAll() {
+        if ($('#scheduleBaseHolidayAll').prop('checked')) {
+            $('input[name="scheduleBaseHolidays"]').prop('checked', true);
+        } else {
+            $('input[name="scheduleBaseHolidays"]').prop('checked', false);
+        }
+    }
+
+    function checkSelectedBaseHolidayAllOrNot() {
+        var allCount = $('input[name="scheduleBaseHolidays"]').length;
+        var checkCount = $('input[name="scheduleBaseHolidays"]:checked').length;
+        if (allCount == checkCount) {
+            $('#scheduleBaseHolidayAll').prop('checked', true);
+        } else {
+            $('#scheduleBaseHolidayAll').prop('checked', false);
+        }
+    }
+
+    function checkSelectedHolidayAll() {
+        if ($('#scheduleHolidayAll').prop('checked')) {
+            $('input[name="scheduleHolidays"]').prop('checked', true);
+        } else {
+            $('input[name="scheduleHolidays"]').prop('checked', false);
+        }
+    }
+
+    function checkSelectedHolidayAllOrNot() {
+        var allCount = $('input[name="scheduleHolidays"]').length;
+        var checkCount = $('input[name="scheduleHolidays"]:checked').length;
+        if (allCount == checkCount) {
+            $('#scheduleHolidayAll').prop('checked', true);
+        } else {
+            $('#scheduleHolidayAll').prop('checked', false);
+        }
+    }
+
+</script>

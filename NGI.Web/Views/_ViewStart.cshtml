@@ -1,0 +1,34 @@
+﻿@{
+    HttpCookie mdioptionCookie = System.Web.HttpContext.Current.Request.Cookies["_mdioption"];
+
+    if (mdioptionCookie == null)
+    {
+        Layout = null;
+    }
+    else
+    {
+        var mdioption = mdioptionCookie.Value;
+        if (mdioption == "1")
+        {
+            Layout = null;
+        }
+        else
+        {
+            if (Session["chat"] != null)
+            {
+                bool chk = (bool)Session["chat"];
+                if (chk)
+                {
+                    Layout = "~/Views/Shared/_LayoutSDISignalR.cshtml";
+                }
+                else
+                {
+                    Layout = "~/Views/Shared/_LayoutSDI.cshtml";
+                }
+            }
+        }
+    }
+
+
+
+}

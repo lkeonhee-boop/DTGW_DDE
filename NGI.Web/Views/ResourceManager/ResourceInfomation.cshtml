@@ -1,0 +1,229 @@
+﻿@model NGI.Core.Models.ResourceTarget
+@{
+    Layout = null;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+    var toDay = DateTime.Now;
+}
+
+@if (Model != null)
+{
+    var resourceType = Model.ResourceType;
+    string iconClass = resourceType.IconClass;
+    string modelNo = _Language.Get("미등록");
+    string purchaseDate = _Language.Get("미등록");
+    string memo = "";
+    string imgStr = "/Content/Images/Icon/Board/board_noImage3.png";
+    string insuranceName = "";
+    string emergencyContact = "";
+    string contactMan = "";
+    string insuranceStartDate = "";
+    string insuranceEndDate = "";
+    var detail = Model.ResourceDetail.FirstOrDefault();
+    if (detail != null)
+    {
+        modelNo = detail.ModelNo;
+        if (detail.PurchaseDate != null)
+        {
+            purchaseDate = detail.PurchaseDate.Value.ToString("yyyy-MM-dd");
+        }
+        memo = detail.Memo;
+        if (!string.IsNullOrEmpty(detail.ImagePath))
+        {
+            imgStr = detail.ImagePath + "?a=" + toDay.ToString("yyyyMMddHHmmss");
+        }
+        insuranceName = detail.InsuranceName;
+        emergencyContact = detail.EmergencyContact;
+        contactMan = detail.ContactMan;
+        if (detail.InsuranceStartDate != null)
+        {
+            insuranceStartDate = detail.InsuranceStartDate.Value.ToString("yyyy-MM-dd");
+        }
+
+        if (detail.InsuranceEndDate != null)
+        {
+            insuranceEndDate = detail.InsuranceEndDate.Value.ToString("yyyy-MM-dd");
+        }
+    }
+
+    <div class="ResourceDetailWrap">
+        <div class="ResourceDetailTop">
+            <div class="ResourceDetailTitle">
+                <span>
+                    <i class="@iconClass"></i>
+                    @resourceType.Name @_Language.Get("자원 정보")
+                </span>
+            </div>
+            @*<div class="ResourceDetailClose">
+                    <button type="button" onclick="resourceManagerCallResourceTypeInfomation()">
+                        <span class="glyphicon glyphicon-remove"></span>
+                    </button>
+                </div>*@
+        </div>
+        <div class="ResourceDetailArea">
+            <div class="ResourceDetailAreaDiv">
+                <table class="DefaultTbl">
+                    <tr>
+                        <td scope="col" width="50%" class="">
+                            <div class="ResourceDetailImg ">
+                                <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/Board/board_noImage3.png';" />
+                            </div>
+                        </td>
+                        <td scope="col" width="50%" class="">
+                            <table class="ResourceDetailTb DefaultTbl">
+                                <tr>
+                                    <th>
+                                        <span class="glyphicon glyphicon-info-sign"></span>@_Language.Get("자원명")
+                                    </th>
+                                    <td>
+                                        <div class="DetailAccountTbText">
+                                            <span>@Model.Name</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>
+                                        <span class="glyphicon glyphicon-cog"></span>@_Language.Get("사용")
+                                    </th>
+                                    <td>
+                                        <div class="DetailAccountTbText">
+                                            @if (Model.StateFlag)
+                                            {
+                                                <span><span class="glyphicon glyphicon-ok"></span>@_Language.Get("예") / @_Language.Get("아니오")</span>
+                                            }
+                                            else
+                                            {
+                                                <span>@_Language.Get("예")/ <span class="glyphicon glyphicon-ok"></span>@_Language.Get("아니오")</span>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>
+                                        <span class="glyphicon glyphicon-info-sign"></span>@_Language.Get("모델") No
+                                    </th>
+                                    <td>
+                                        <div class="">
+                                            <span>@modelNo</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>
+                                        <span class="fa fa-calendar"></span>@_Language.Get("구매일")
+                                    </th>
+                                    <td>
+                                        <div class="">
+                                            <span>@purchaseDate</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+
+            <div class="ResourceDetailAreaDiv">
+                <table class="DefaultTbl">
+                    <tr>
+                        <td scope="col" width="50%" class="DetailAccountAreaDivTd">
+                            <table class="ResourceDetailTb DefaultTbl">
+                                <tr>
+                                    <th>
+                                        <span class="fa fa-address-card"></span>@_Language.Get("보험명")
+                                    </th>
+                                    <td class="">
+                                        <div class="">
+                                            <span>@insuranceName</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>
+                                        <span class="glyphicon glyphicon-phone-alt"></span>@_Language.Get("보험사 긴급 연락처")
+                                    </th>
+                                    <td class="">
+                                        <div class="">
+                                            <span>@emergencyContact</span>
+                                        </div>
+                                    </td>
+
+                                </tr>
+                            </table>
+                        </td>
+                        <td scope="col" width="50%" class="DetailAccountAreaDivTd">
+                            <table class="ResourceDetailTb DefaultTbl">
+                                <tr>
+                                    <th>
+                                        <span class="glyphicon glyphicon-user"></span>@_Language.Get("보험사 담당자")
+                                    </th>
+                                    <td class="">
+                                        <div class="">
+                                            <span>@contactMan</span>
+                                        </div>
+                                    </td>
+
+                                </tr>
+                                <tr>
+                                    <th>
+                                        <span class="fa fa-calendar"></span>@_Language.Get("보험기간")
+                                    </th>
+                                    <td class="">
+                                        <div class="">
+                                            <span>@insuranceStartDate ~ @insuranceEndDate</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            <table class="ResourceDetailTb DefaultTbl">
+                                <tr>
+                                    <th style="width:18%;">
+                                        <span class="fa fa-pencil-square"></span>@_Language.Get("메모")
+                                    </th>
+                                    <td class="">
+                                        <span>@memo</span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        <div class="ResourceDetailBtnWrap">
+            @if (menuAuth[1])
+            {
+            <button class="IndexDefaultBtn" type="button" onclick="resourceManagerEditResource()">
+                @_Language.Get("자원 수정")
+            </button>
+            }
+
+            @if (menuAuth[2])
+            {
+        <button class="IndexDefaultBtn" type="button" onclick="resourceManagerDeleteResource()">
+            @_Language.Get("자원 삭제")
+        </button>
+            }
+
+        </div>
+    </div>
+
+}
+else
+{
+
+    <div class="EmptyListPage">
+        <div class="EmptyListPageIcon">
+        </div>
+        <div class="EmptyListPageTitle">
+            Empty List
+        </div>
+    </div>
+}
+
+

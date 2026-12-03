@@ -1,0 +1,555 @@
+﻿@using NGI.Core.Models;
+@{
+    Layout = null;
+    HttpCookie mdioptionCookie = System.Web.HttpContext.Current.Request.Cookies["_mdioption"];
+    var mdioption = mdioptionCookie.Value;
+
+    HttpCookie menuoptionCookie = System.Web.HttpContext.Current.Request.Cookies["_menuoption"];
+    var menuoption = "0";
+    if (menuoptionCookie != null)
+    {
+        menuoption = menuoptionCookie.Value;
+    }
+
+    List<Menu> menus = (List<Menu>)ViewBag.MyMenus;
+    Account account = (Account)ViewBag.Account;
+
+    var serverType = ViewBag.ServerType;
+
+    bool chk = (bool)Session["chat"];
+
+    string language = (string)ViewBag.LCookie;
+
+    string koChecked = "";
+    string enChecked = "";
+
+    switch (language)
+    {
+        case "ko-KR":
+            koChecked = "selected";
+            break;
+        case "en-US":
+            enChecked = "selected";
+            break;
+        default:
+            enChecked = "selected";
+            break;
+    }
+}
+
+<div class="WindowMenuWrap clearfix">
+    <div class="WindowMenuLeft WindowMenuLogo" style="">
+        @if (mdioption != "1")
+        {
+            <a href="/Main/SDIIndex"><img src="~/Content/Images/logo.png" /></a>
+        }
+        else
+        {
+            <span><img src="~/Content/Images/logo.png" /></span>
+        }
+    </div>
+
+    <div class="WindowMenuLeft">
+        <a href="javascript:;" id="toggle">
+            <span class="WindowMenuLeftToggle"><span></span></span>
+        </a>
+    </div>
+
+    <div class="WindowMenuLeftMenuWrap clearfix" id="PullInfomationView" style="width:215px;">
+        @Html.Action("PullInfomation", "Menu")
+    </div>
+
+    <div class="WindowMenuLeftMenuWrap clearfix">
+        <div class="WindowMenuLeftMenuTime">
+            <div class="WindowMenuLeftMenuTimeIcon">
+                <i class="glyphicon glyphicon-time"></i>
+            </div>
+            <div class="WindowMenuLeftMenuTimeDiv">
+                <div class="WindowMenuLeftMenuTimeTextIcon" onclick="setPullPlayer()">
+                    <i class="fa fa-pause" id="pullPlayerIcon"></i>
+                    @*<i class="fa fa-play"></i>*@
+                </div>
+                <div class="WindowMenuLeftMenuTimeText">
+                    <span class="font-weight-bold" id="pullCounter">180</span>
+                    <span>@_Language.Get("초")</span>
+                </div>
+                <div class="WindowMenuLeftMenuTimeBtn">
+                    <button type="button" onclick="callPullInfomation()"><i class="glyphicon glyphicon-refresh"></i></button>
+                </div>
+            </div>
+        </div>
+        <div class="WindowMenuRightMenuSwich pl-0" style="display:none;">
+            @{
+                var chkStr2 = "";
+                if (menuoption == "1")
+                {
+                    chkStr2 = "checked";
+                }
+            }
+            <span class="WindowMenuRightMenuSwichText">Slide</span>
+            <label class="switch">
+                <input type="checkbox" name="" id="menuUI" @chkStr2>
+                <span class="slider"></span>
+            </label>
+            <span class="WindowMenuRightMenuSwichText">Fixed</span>
+        </div>
+    </div>
+
+    <div class="WindowMenuRightMenuWrap">
+            @*<div class="fLeft">
+                <button type="button" class="WindowMenuRightMenuVoc" onclick="callVocSite()">VOC</button>
+            </div>*@
+        <div class="WindowMenuRightMenuSelect">
+            <select id="languageSet" onchange="setLanguage()">
+                <option value="ko-KR" @koChecked>KO</option>
+                <option value="en-US" @enChecked>EN</option>
+                @*<option value="zh-CN" @china1Checked>CH</option>
+                    <option value="ja-JP" @jpChecked>JP</option>*@
+            </select>
+        </div>
+        <div class="WindowMenuRightMenuSwich">
+            @{
+                var chkStr = "";
+                if (mdioption == "1")
+                {
+                    chkStr = "checked";
+                }
+            }
+            <span class="WindowMenuRightMenuSwichText">SDI</span>
+            <label class="switch">
+                <input type="checkbox" name="" id="viewUI" @chkStr>
+                <span class="slider"></span>
+            </label>
+            <span class="WindowMenuRightMenuSwichText">MDI</span>
+        </div>
+
+        @if (chk)
+        {
+
+            <div class="WindowMenuRightMenu" onclick="openEntView()">
+                <span class="WindowMenuRightMenuIcon1"></span>
+            </div>
+
+            <div id="inviteUsersBtn" style="display:none;">
+                <span class="fa fa-user-circle-o" style="font-size:16px;"></span>
+            </div>
+        }
+
+        @if (mdioption == "1")
+        {
+            <div class="WindowMenuRightMenu" onclick="allWindowClose()">
+                <span class="WindowMenuRightMenuIcon2"></span>
+            </div>
+            <div class="WindowMenuRightMenu" onclick="allWindowMin()">
+                <span class="WindowMenuRightMenuIcon3"></span>
+            </div>
+        }
+
+        <div class="WindowMenuRightMenu">
+            <span class="WindowMenuRightMenuIcon4" onclick="logOff()"></span>
+        </div>
+    </div>
+</div>
+
+<div id="menuTotalWrap" data-simplebar style="position:absolute;top:50px;left:0px;width:155px;height:calc(100% - 50px);background:#fff;color: #000;padding:15px 8px 40px 4px;overflow-x:hidden;overflow-y:auto;min-height:750px;box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 1px 5px 0 rgba(0, 0, 0, 0.12);z-index:999999;background:#fff;">
+
+    @if (menuoption == "1")
+    {
+
+        <div id="leftTopMenuWrap">
+            @foreach (var item in menus)
+            {
+                string menuLink = "/" + item.ControllerName + "/" + item.ActionName;
+
+                if (item.ID != 16)
+                {
+                    if (mdioption == "1")
+                    {
+                        <div class="leftMenuDivWrap" style="width:100%;height:35px;overflow:hidden;border-radius:4px;margin-bottom:4px;" onclick="createWindow('@item.ID','@menuLink', '@_Language.Get(item.MenuName)')" title="@_Language.Get(item.MenuName)">
+                            <div style="float:left;width:34px;height:100%;">
+                                <span class="menuLeftMenu_@item.ID" style="width:34px;height:100%;display:block;"></span>
+                            </div>
+                            <div style="float:right;width:105px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-top:7px;">
+                                @_Language.Get(item.MenuName)
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+
+                        var baseUrl = string.Format("{0}://{1}{2}", Request.Url.Scheme, Request.Url.Authority, Url.Content("~"));
+                        var url = Request.Url.ToString();
+                        var menuName = url.Replace(baseUrl, "");
+                        string selectClass = "";
+                        if (menuName.ToLower() == item.ControllerName.ToLower() || menuName.ToLower() == (item.ControllerName.ToLower() + "/" + item.ActionName.ToLower()))
+                        {
+                            selectClass = "selectedFixedMenu";
+                        }
+
+                        <div class="leftMenuDivWrap @selectClass" style="width:100%;height:35px;overflow:hidden;border-radius:4px;margin-bottom:4px;" onclick="window.location='@menuLink'" title="@_Language.Get(item.MenuName)">
+                            <div style="float:left;width:34px;height:100%;">
+                                <span class="menuLeftMenu_@item.ID" style="width:34px;height:100%;display:block;"></span>
+                            </div>
+                            <div style="float:right;width:105px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-top:7px;">
+                                @_Language.Get(item.MenuName)
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="leftMenuDivWrap" style="width:100%;height:35px;overflow:hidden;border-radius:4px;margin-bottom:4px;">
+                        <a href="https://voc.nware.co.kr/Account/Index" target="_blank">
+                            <div style="float:left;width:34px;height:100%;">
+                                <span class="menuLeftMenu_@item.ID" style="width:34px;height:100%;display:block;"></span>
+                            </div>
+                            <div style="float:right;width:105px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-top:7px;">
+                                @_Language.Get(item.MenuName)
+                            </div>
+                        </a>
+                    </div>
+                }
+            }
+
+            @if (mdioption == "1")
+            {
+                <div class="leftMenuDivWrap" style="width:100%;height:35px;overflow:hidden;border-radius:4px;margin-bottom:4px;" onclick="createWindow('0','/Main/DashBoard', 'DashBoard')">
+                    <div style="float:left;width:34px;height:100%;">
+                        <span class="menuLeftMenu_dashboard" style="width:34px;height:100%;display:block;"></span>
+                    </div>
+                    <div style="float:right;width:105px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-top:7px;">
+                        DashBoard
+                    </div>
+                </div>
+            }
+
+
+
+            <div class="leftMenuDivWrap" style="width:100%;height:35px;overflow:hidden;border-radius:4px;margin-bottom:4px;" onclick="callProfile()">
+                <div style="float:left;width:34px;height:100%;">
+                    <span class="menuLeftMenu_profile" style="width:34px;height:100%;display:block;"></span>
+                </div>
+                <div style="float:right;width:105px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-top:7px;">
+                    Profile
+                </div>
+            </div>
+
+        </div>
+
+        <style>
+            #leftTopMenuWrap {
+                z-index: 2;
+            }
+
+            .leftMenuDivWrap a {
+                color: rgb(103, 106, 108)
+            }
+
+            .leftMenuDivWrap:hover {
+                cursor: pointer;
+                background: #f2f2f2;
+                font-weight: bold;
+            }
+
+            .selectedFixedMenu {
+                background: #ebf0f7;
+            }
+
+            .menuLeftMenu_dashboard {
+                background: url('/Content/Images/Icon/menuLeftMenu_dashboard.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_profile {
+                background: url('/Content/Images/Icon/menuLeftMenu_profile.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_2 {
+                background: url('/Content/Images/Icon/menuLeftMenu_2.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_4 {
+                background: url('/Content/Images/Icon/menuLeftMenu_4.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_5 {
+                background: url('/Content/Images/Icon/menuLeftMenu_5.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_6 {
+                background: url('/Content/Images/Icon/menuLeftMenu_6.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_7 {
+                background: url('/Content/Images/Icon/menuLeftMenu_7.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_8 {
+                background: url('/Content/Images/Icon/menuLeftMenu_8.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_9 {
+                background: url('/Content/Images/Icon/menuLeftMenu_9.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_10 {
+                background: url('/Content/Images/Icon/menuLeftMenu_10.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_11 {
+                background: url('/Content/Images/Icon/menuLeftMenu_11.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_12 {
+                background: url('/Content/Images/Icon/menuLeftMenu_12.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_13 {
+                background: url('/Content/Images/Icon/menuLeftMenu_13.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_14 {
+                background: url('/Content/Images/Icon/menuLeftMenu_14.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_15 {
+                background: url('/Content/Images/Icon/menuLeftMenu_15.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_16 {
+                background: url('/Content/Images/Icon/menuLeftMenu_16.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_17 {
+                background: url('/Content/Images/Icon/menuLeftMenu_17.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_18 {
+                background: url('/Content/Images/Icon/menuLeftMenu_18.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_19 {
+                background: url('/Content/Images/Icon/menuLeftMenu_19.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_20 {
+                background: url('/Content/Images/Icon/menuLeftMenu_20.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_21 {
+                background: url('/Content/Images/Icon/menuLeftMenu_21.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_22 {
+                background: url('/Content/Images/Icon/menuLeftMenu_22.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_25 {
+                background: url('/Content/Images/Icon/menuLeftMenu_25.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_26 {
+                background: url('/Content/Images/Icon/menuLeftMenu_26.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_28 {
+                background: url('/Content/Images/Icon/menuLeftMenu_28.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_29 {
+                background: url('/Content/Images/Icon/menuLeftMenu_28.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_30 {
+                background: url('/Content/Images/Icon/menuLeftMenu_28.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_31 {
+                background: url('/Content/Images/Icon/menuLeftMenu_28.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_32 {
+                background: url('/Content/Images/Icon/menuLeftMenu_28.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_33 {
+                background: url('/Content/Images/Icon/menuLeftMenu_28.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_34 {
+                background: url('/Content/Images/Icon/menuLeftMenu_28.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_35 {
+                background: url('/Content/Images/Icon/menuLeftMenu_28.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_36 {
+                background: url('/Content/Images/Icon/menuLeftMenu_28.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_37 {
+                background: url('/Content/Images/Icon/menuLeftMenu_28.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_38 {
+                background: url('/Content/Images/Icon/menuLeftMenu_29.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_39 {
+                background: url('/Content/Images/Icon/menuLeftMenu_10.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_40 {
+                background: url('/Content/Images/Icon/menuLeftMenu_28.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_41 {
+                background: url('/Content/Images/Icon/menuLeftMenu_28.png') center 5px no-repeat;
+            }
+
+            .menuLeftMenu_42 {
+                background: url('/Content/Images/Icon/menuLeftMenu_profile.png') center 5px no-repeat;
+            }
+            .menuLeftMenu_43 {
+                background: url('/Content/Images/Icon/menuLeftMenu_28.png') center 5px no-repeat;
+            }
+            .menuLeftMenu_44 {
+                background: url('/Content/Images/Icon/menuLeftMenu_28.png') center 5px no-repeat;
+            }
+        </style>
+
+        <script>
+            var myElement = document.getElementById('menuTotalWrap');
+            new SimpleBar(myElement, { autoHide: true });
+        </script>
+    }
+
+</div>
+
+    @*<form action="https://voc.nware.co.kr/Account/Index" method="post" target="_blank">
+        <input type="hidden" name="companyCode" value="31" />
+        <input type="hidden" name="accountID" value="@account.ID" />
+        <input type="hidden" name="accountName" value="@account.AccountName" />
+        <input type="hidden" name="mobileNo" value="@mobileNo" />
+        <input type="hidden" name="email" value="@account.Email" />
+        <input type="hidden" name="managerType" value="@userStr" />
+        <button type="submit" id="vocSiteSubmitBtn" style="display:none;"></button>
+    </form>*@
+
+
+<script>
+    function callVocSite() {
+        $('#vocSiteSubmitBtn').click();
+    }
+
+    $("#viewUI").change(function () {
+        var mdioption = "0";
+        if ($('#viewUI').prop('checked')) {
+            mdioption = "1";
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            url: "/Main/ChangeUI",
+            data: { mdioption: mdioption }
+        }).done(function (result) {
+            $('#loading').hide();
+            window.location = "/Main";
+        });
+    });
+
+    $("#menuUI").change(function () {
+        var menuoption = "0";
+        if ($('#menuUI').prop('checked')) {
+            menuoption = "1";
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            url: "/Main/ChangeMenuUI",
+            data: { menuoption: menuoption }
+        }).done(function (result) {
+            $('#loading').hide();
+            window.location = "/Main";
+        });
+    });
+
+
+    var theToggle = document.getElementById('toggle');
+
+    function hasClass(elem, className) {
+        return new RegExp(' ' + className + ' ').test(' ' + elem.className + ' ');
+    }
+
+    function addClass(elem, className) {
+        if (!hasClass(elem, className)) {
+            elem.className += ' ' + className;
+        }
+    }
+
+    function removeClass(elem, className) {
+        var newClass = ' ' + elem.className.replace(/[\t\r\n]/g, ' ') + ' ';
+        if (hasClass(elem, className)) {
+            while (newClass.indexOf(' ' + className + ' ') >= 0) {
+                newClass = newClass.replace(' ' + className + ' ', ' ');
+            }
+            elem.className = newClass.replace(/^\s+|\s+$/g, '');
+        }
+    }
+
+    function toggleClass(elem, className) {
+        var newClass = ' ' + elem.className.replace(/[\t\r\n]/g, " ") + ' ';
+        if (hasClass(elem, className)) {
+            while (newClass.indexOf(" " + className + " ") >= 0) {
+                newClass = newClass.replace(" " + className + " ", " ");
+            }
+            elem.className = newClass.replace(/^\s+|\s+$/g, '');
+
+        } else {
+            elem.className += ' ' + className;
+        }
+    }
+
+    $("#menuTotalWrap").hover(function () {
+        if ($('#menuTotalWrap').css('width') == "50px") {
+            $('#menuTotalWrap').animate({ width: "155px" }, 150, function () {
+               
+            });
+        }
+    },
+        function () {
+            var className = $('#toggle').attr('class');
+            if (className == " on") {
+                if ($('#menuTotalWrap').css('width') == "155px") {
+                    $('#menuTotalWrap').animate({ width: "50px" }, 150, function () {
+                      //  $('.mdiMainWrap').css('padding-left:60px');
+                    });
+                }
+            }
+
+        });
+
+    theToggle.onclick = function () {
+        if ($('#menuUI').prop('checked')) {
+            if ($('#menuTotalWrap').css('width') == "50px") {
+                $('#menuTotalWrap').animate({ width: "155px" }, 150, function () {
+                    $('.mdiMainWrap').css('padding-left','160px');
+                    //$('#leftTopMenuWrap').html("");
+                });
+            } else {
+                $('#menuTotalWrap').animate({ width: "50px" }, 150, function () {
+                    //$('#leftTopMenuWrap').html("");
+                    $('.mdiMainWrap').css('padding-left', '55px');
+                });
+            }
+        } else {
+
+        }
+        toggleClass(this, 'on');
+        return false;
+    }
+</script>

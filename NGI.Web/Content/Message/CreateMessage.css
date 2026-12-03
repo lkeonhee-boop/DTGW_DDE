@@ -1,0 +1,194 @@
+﻿
+.CreateMessageWrap {
+	padding: 6px 8px 20px 0;
+}
+
+.CreateMessageTop {
+	height: 42px;
+	border-bottom: 1px solid #d1d1d1;
+}
+
+.CreateMessageTitle {
+	margin-top: 6px;
+}
+
+
+.CreateMessageClose {
+	margin-top: 0px;
+}
+
+
+
+
+
+/*받는사람*/
+.CreateMessageUser {
+	padding: 0 5px;
+}
+
+.CreateMessageUserTop {
+	margin-top: 20px;
+	margin-bottom: 10px;
+}
+
+.CreateMessageUserLeft {
+	float: left;
+	height: 30px;
+	line-height: 30px;
+}
+
+	.CreateMessageUserLeft .glyphicon {
+		margin-right: 6px;
+		font-size: 14px;
+		color: #b5b7c3;
+		top: 2px;
+	}
+
+.CreateMessageUserRight {
+	float: right;
+}
+
+
+
+.CreateMessageUserListGrid {
+	width: 100%;
+	margin-top: 10px;
+	height: 132px;
+	overflow-x: hidden;
+	overflow-y: auto;
+	padding: 5px;
+	border:1px solid #dadada;
+	background: #fff;
+}
+
+.CreateMessageUserListDiv div {
+	line-height: 1;
+}
+
+.CreateMessageUserListDiv {
+	/*height: 50px;*/
+	float: left;
+	margin: 5px;
+	border:1px solid #dadada;
+	width: 196px;
+}
+
+
+	.CreateMessageUserListDiv:hover {
+		background: #e5e5e5;
+	}
+
+	.CreateMessageUserListDiv td {
+		height: 25px;
+		vertical-align: middle;
+	}
+
+	.CreateMessageUserListDiv .TblFixed {
+		table-layout: fixed;
+	}
+
+
+
+.CreateMessageUserListDivName {
+	padding-top: 6px;
+	float: left;
+	max-width: 76%;
+	margin-right: 6px;
+	word-break: break-word;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+
+.CreateMessageUserListDivDletebtn {
+	margin-top: 7px;
+	padding: 0 6px;
+	border: 0px solid #fff;
+	background: none;
+	color: #bdbec3;
+	line-height: 1;
+}
+
+button.CreateMessageUserListDivDletebtn {
+	outline: none;
+}
+
+.BoardInfomationTbListDivRight {
+	float: right;
+}
+
+.CreateMessageUserListDivDletebtn:hover {
+	color: #5f5f61;
+}
+
+.BoardInfomationTbListDivLeft {
+	float: left;
+	min-width: 40px;
+	max-width: 79%;
+	margin-right: 6px;
+	word-break: break-word;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	height: 100%;
+	padding-top: 4px;
+}
+
+
+	.BoardInfomationTbListDivLeft .fa {
+		color: #bdbec3;
+		padding-right: 6px;
+	}
+
+
+.CreateMessageUserBtnIcon1 {
+	padding: 5px 0 0 24px;
+	display: inline-block;
+	height: 100%;
+	background: url(../Images/Icon/btn_add.png) 0 center no-repeat;
+}
+
+.CreateMessageUserBtnIcon2 {
+	padding: 5px 0 0 30px;
+	display: inline-block;
+	height: 100%;
+	background: url(../Images/Icon/btn_add2.png) 2px center no-repeat;
+}
+
+.CreateMessageUserRight .IndexDefaultBtn .glyphicon {
+	top: 3px;
+	font-size: 13px;
+}
+
+
+
+/*제목*/
+.CreateMessageEditTitle {
+	margin-top: 10px;
+	padding: 0 5px 12px 5px;
+	border-bottom:1px solid #dadada;
+	margin-bottom: 20px;
+}
+
+.CreateMessageEditTitleText {
+	margin-top: 6px;
+	width: 70%;
+	float: left;
+	height: 30px;
+	line-height: 30px;
+}
+
+	.CreateMessageEditTitleText span {
+		display: inline-block;
+		padding-left: 24px;
+		background: url('../Images/Icon/icon_message.png') 0 -74px no-repeat;
+	}
+
+
+.CreateMessageBtnIcon {
+	display: inline-block;
+	padding-left: 22px;
+	background: url('../Images/Icon/icon_message.png') -4px 7px no-repeat;
+	background-size: 24px;
+}

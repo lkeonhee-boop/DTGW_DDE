@@ -1,0 +1,170 @@
+﻿.ScheduleManagerLeftWrap {
+	width: 50%;
+	height: 100%;
+	float: left;
+	border-right: 1px solid #dadada;
+}
+
+.ScheduleManagerRightWrap {
+	width: 50%;
+	height: 100%;
+	float: left;
+}
+
+.ScheduleManagerTopBtn {
+	text-align: right;
+	padding: 4px 10px 0px 10px
+}
+.ScheduleManagerTopBtn label{padding-left:8px;padding-right:8px;}
+.ScheduleManagerTopBtn button{padding:0 6px;}
+.ScheduleManagerTopBtn i.glyphicon{margin-right:5px;font-size:12px;}
+.ScheduleBaseHolidayView {
+	width: 100%;
+	height: 100%;
+}
+
+.ScheduleBaseHolidayViewTop {
+	height: 44px;
+	position:relative;
+}
+
+.ScheduleBaseHolidayViewTitle {
+	position: absolute;
+	left: 4px;
+	bottom: 8px;
+	width: 80%;
+}
+
+	.ScheduleBaseHolidayViewTitle .glyphicon {
+		color: #b5b7c3;
+		margin-right: 4px;
+		font-size: 14px;
+		top: 2px;
+	}
+
+.ScheduleBaseHolidayViewPage {
+	position: absolute;
+	right: 4px;
+	bottom: 8px;
+	width: 20%;
+	text-align: right;
+}
+
+.ScheduleBaseHolidayViewContent {
+	width: 100%;
+	height: Calc( 100% - 44px );
+}
+
+.ScheduleBaseHolidayViewTheadDiv {
+	width: 100%;
+	height: 46px;
+	padding-right: 16px;
+	border-top: 5px solid #eee;
+	border-bottom:1px solid #dadada;
+	box-sizing: border-box;
+}
+
+.ScheduleBaseHolidayViewTbodyDiv {
+	width: 100%;
+	height: Calc( 100% - 46px );
+}
+
+.ScheduleBaseHolidayViewTbodyScroll {
+	height: 100%;
+	overflow-x: hidden;
+	overflow-y: scroll;
+}
+
+
+
+.ScheduleBaseHolidayViewHeadTR {
+	height: 40px;
+}
+
+
+	.ScheduleBaseHolidayViewHeadTR th {
+		text-align: center;
+		vertical-align: middle;
+		padding: 0 10px;
+	}
+
+.ScheduleBaseHolidayViewHeadChk input {
+	display: none;
+}
+
+.ScheduleBaseHolidayViewHeadChk label {
+	padding: 0 6px;
+	height: 26px;
+	/*width: 100%;*/
+	cursor: pointer;
+	background: #fff;
+	border:1px solid #dadada;
+	border-radius: 2px;
+	margin-bottom: 0;
+	font-weight: bold;
+	line-height: 24px;
+}
+
+.ScheduleBaseHolidayViewHeadChk input:checked + label {
+	background: #fff;
+	color: #dc3545;
+	border: 1px solid #dc3545;
+	font-weight: bold;
+	margin-bottom: 0;
+}
+
+.ScheduleBaseHolidayViewHeadChk input[type="checkbox"] {
+	width: 20px;
+	height: 20px;
+}
+
+
+.ScheduleBaseHolidayViewBodyTR {
+	height: 36px;
+	border-bottom:1px solid #dadada;
+}
+
+	.ScheduleBaseHolidayViewBodyTR td {
+		text-align: center;
+		vertical-align: middle;
+		word-break: break-all;
+		padding: 0 10px;
+	}
+
+	.ScheduleBaseHolidayViewBodyTR:hover {
+		background: #e5e5e5;
+	}
+
+
+
+.ScheduleBaseHolidayViewBodyChk {
+	height: 18px;
+}
+
+	.ScheduleBaseHolidayViewBodyChk input {
+		display: none;
+	}
+
+		.ScheduleBaseHolidayViewBodyChk input + label {
+			display: inline-block;
+			width: 18px;
+			height: 18px;
+			border-radius: 2px;
+			border:1px solid #dadada;
+			background: #fff;
+			cursor: pointer;
+			font-size: 10px;
+		}
+
+
+		.ScheduleBaseHolidayViewBodyChk input:checked + label {
+			display: inline-block;
+			border: 1px solid #929292;
+			width: 18px;
+			height: 18px;
+			background: #e5e5e5 url('../Images/Icon/btn_chk2.png') 0px 0px no-repeat;
+		}
+
+.ScheduleBaseHolidayViewTbodyDiv .EmptyListPage {
+	padding-top: 120px;
+}

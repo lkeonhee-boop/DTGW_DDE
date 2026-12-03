@@ -1,0 +1,362 @@
+﻿
+@{
+    ViewBag.Title = "Index";
+
+    bool chk = (bool)Session["chat"];
+    if (chk)
+    {
+        Layout = "~/Views/Shared/_LayoutSignalR.cshtml";
+    }
+    else
+    {
+        Layout = "~/Views/Shared/_Layout.cshtml";
+    }
+
+}
+
+@section Header{
+    <link href="~/Scripts/jqueryUI/jquery-ui.css" rel="stylesheet" />
+    <link href="~/Content/Main/Index.css" rel="stylesheet" />
+}
+
+<script>$(function () {
+        if (typeof (Storage) !== "undefined") {
+            var GWMenus = localStorage.getItem("GWMenus");
+            if (GWMenus != null && GWMenus != "null") {
+                GWMenus = JSON.parse(GWMenus);
+                //console.log(GWMenus);
+                for (i = 0; i < GWMenus.openWindows.length; i++) {
+
+                    var menuID = GWMenus.openWindows[i].id;
+                    var menuLink = GWMenus.openWindows[i].link;
+                    var menuName = GWMenus.openWindows[i].menuName;
+                    createWindow(menuID, menuLink, menuName);
+                }
+            }
+        }
+    });
+
+    function createWindow(menuID, menuLink, menuName) {
+        var checkReCreate = true;
+
+        //해당 윈도우가 열려있는지 확인
+        $(".ui-dialog").each(function () {
+            var chkID = $(this).attr('id');
+            var makeID = 'windowID_' + menuID;
+            //이미 윈도우가 열려있는 상태라면
+            if (chkID == makeID) {
+                checkReCreate = false;
+
+                //권한 체크
+                $.ajax({
+                    type: "POST",
+                    cache: false,
+                    data: { menuID: menuID },
+                    url: "/Main/CheckAuthWindow",
+                    success: function (str) {
+
+                        if (str == "false") {
+                            $('#' + makeID).remove();
+                            setLocalStorage(menuID, menuLink, menuName, 1)//0: 윈도우추가, 1: 윈도우 삭제, 2:윈도우 모두삭제
+                        } else {
+                            $('#loading').show();
+                            $.ajax({
+                                type: "GET",
+                                cache: false,
+                                url: menuLink,
+                                success: function (str) {
+                                    $('#windowID_' + menuID + ' .ui-dialog-content').html(str);
+
+                                    $('#' + chkID + ' .ui-dialog-titlebar-maximize').click();
+                                    $('#' + chkID + ' .ui-dialog-content').mousedown();
+
+                                    $('#loading').hide();
+                                },
+                                error: function (jqXHR, textStatus, errorThrown) {
+                                    $('#loading').hide();
+                                    var makeID = 'windowID_' + menuID;
+                                    $('#' + makeID).remove();
+                                    alert("@_Language.Get("에러가 발생하였습니다")");
+
+                                }
+                            });
+                        }
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        $('#loading').hide();
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                });
+
+            }
+        });
+
+        //열려있는 윈도우가 없는경우
+        if (checkReCreate) {
+            //권한 체크
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { menuID: menuID },
+                url: "/Main/CheckAuthWindow",
+                success: function (str) {
+                    if (str == "false") {
+                        setLocalStorage(menuID, menuLink, menuName, 1)//0: 윈도우추가, 1: 윈도우 삭제, 2:윈도우 모두삭제
+                    } else {
+                        openWindow(menuID, menuLink, menuName);
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    $('#loading').hide();
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            });
+
+
+        }
+    }
+
+    function openWindow(menuID, menuLink, menuName) {
+        var dialogOptions = {
+            "title": menuName,
+            "width": 1300,
+            "height": 800,
+            "modal": false,//false
+            "resizable": true,//true
+            "draggable": true,//true
+            "close": function () {
+                $(this).remove();
+                if ($('.ui-dialog').length == 0) {
+                    localStorage.GWMenus = null;
+                } else {
+                    setLocalStorage(menuID, menuLink, menuName, 1)//0: 윈도우추가, 1: 윈도우 삭제, 2:윈도우 모두삭제
+                }
+
+                //alert($('.ui-dialog').length);열린 창의 갯수를 알수 있다. => 창수 제한시 필요
+                if ($('.ui-dialog').length == 0 && $("#dialog-extend-fixed-container").length > 0) {
+                    document.getElementById("dialog-extend-fixed-container").remove();//최소화시 담아두는 컨테이너 Div 삭제
+                }
+            }
+        };
+
+        var dialogExtendOptions = {
+            "closable": true,
+            "maximizable": true,
+            "minimizable": true,
+            "minimizeLocation": 'left',
+            "collapsable": true,
+            "dblclick": 'maximize',//collapse,maximize
+            "titlebar": false
+        };
+        var dWindow = $("<div />").dialog(dialogOptions).dialogExtend(dialogExtendOptions);
+        dWindow.dialog('widget').attr('id', 'windowID_' + menuID);
+        dWindow.dialog('widget').attr('menuLink', menuLink);
+
+        $(dWindow.dialog('widget')).resize(function () {
+            var chkHeight = $('#windowID_' + menuID).height();
+            chkHeight = chkHeight - 33;
+            $('#windowID_' + menuID + ' .ui-dialog-content').css('width', '100%');
+            $('#windowID_' + menuID + ' .ui-dialog-content').css('height', chkHeight + 'px');
+        });
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: menuLink,
+            success: function (str) {
+                $('#windowID_' + menuID + ' .ui-dialog-content').html(str);
+                $('#loading').hide();
+                setLocalStorage(menuID, menuLink, menuName, 0);//0: 윈도우추가, 1: 윈도우 삭제, 2:윈도우 모두삭제
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                var makeID = 'windowID_' + menuID;
+                $('#' + makeID).remove();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+
+
+
+        $(".ui-dialog").each(function () {
+            var chkID = $(this).attr('id');
+            //var dialog = $(this).find(".ui-dialog-content");
+            //console.log($(dialog).dialogExtend("state"));현재 창의 상태를 알수 있음
+            //$(dialog).dialogExtend("maximize")//maximize
+            var top = $('#' + chkID).css("top");
+            var left = $('#' + chkID).css("left");
+            if (top == $('#windowID_' + menuID).css("top") && left == $('#windowID_' + menuID).css("left") && ('#' + chkID) != '#windowID_' + menuID) {
+                //console.log("top : " + top);
+                var topVal = top.replace('px', '');
+                var leftVal = left.replace('px', '');
+                $('#windowID_' + menuID).css("top", (parseFloat(topVal) + 25) + "px");
+                $('#windowID_' + menuID).css("left", (parseFloat(leftVal) + 25) + "px");
+            }
+        });
+
+    }
+
+
+
+    function allWindowMin() {
+        $(".ui-dialog").each(function () {
+            var chkID = $(this).attr('id');
+            $('#' + chkID + ' .ui-dialog-titlebar-minimize').click();
+        });
+    }
+
+    function allWindowClose() {
+        localStorage.GWMenus = null;
+        $(".ui-dialog").each(function () {
+            var chkID = $(this).attr('id');
+            $("#" + chkID).remove();
+            if ($('.ui-dialog').length == 0 && $("#dialog-extend-fixed-container").length > 0) {
+                document.getElementById("dialog-extend-fixed-container").remove();//최소화시 담아두는 컨테이너 Div 삭제
+            }
+        });
+    }
+
+    function setMinimumWindowContainer() {
+        //js파일에서 호출
+        //alert("container sliding logic");
+       if ($("#windowContainerSpan").hasClass('windowContainerHandleBtnDown')) {
+            $("#windowContainerSpan").removeClass('windowContainerHandleBtnDown');
+            $("#windowContainerSpan").addClass('windowContainerHandleBtnUp');
+
+            fixedContainer = $("#dialog-extend-fixed-container");
+            var chkBottom = fixedContainer.css('bottom');
+            var chkHeight = fixedContainer.css('height');
+            var height1 = parseInt(chkHeight.replace('px', ''));
+            var bottom1 = parseInt(chkBottom.replace('px', ''));
+            bottom1 = (bottom1 + height1) * -1;
+            fixedContainer.css('bottom', bottom1 + 'px');
+
+        } else {
+            $("#windowContainerSpan").removeClass('windowContainerHandleBtnUp');
+            $("#windowContainerSpan").addClass('windowContainerHandleBtnDown');
+
+            fixedContainer = $("#dialog-extend-fixed-container");
+            fixedContainer.css('bottom', '1px');
+        }
+    }
+
+    function setLocalStorage(menuID, menuLink, menuName, flag) {
+        //flag   0: 윈도우추가, 1: 윈도우 삭제
+        var existStorage = false;
+        var existOpenWindow = false;
+        if (typeof (Storage) !== "undefined") {
+            existStorage = true;
+            var GWMenus = localStorage.getItem("GWMenus");
+            if (GWMenus != null && GWMenus != "null") {
+                existOpenWindow = true;
+            }
+        }
+
+        switch (flag) {
+            case 0:
+                if (existOpenWindow) {
+                    var GWMenus = localStorage.getItem("GWMenus");
+                    GWMenus = JSON.parse(GWMenus);
+                    var anotherWindows = GWMenus.openWindows.filter(function (item) {
+                        return item.id != menuID;
+                    });
+
+                    GWMenus.openWindows = anotherWindows;
+
+                    var ow = {
+                        "id": menuID,
+                        "link": menuLink,
+                        "menuName": menuName
+                    };
+
+                    GWMenus.openWindows.push(ow);
+                    var stringOpenWindows = JSON.stringify(GWMenus);
+                    localStorage.setItem("GWMenus", stringOpenWindows);
+                } else {
+                    var ows = {
+                        "openWindows": [{
+                            "id": menuID,
+                            "link": menuLink,
+                            "menuName": menuName
+                        }]
+                    };
+
+                    var strOWs = JSON.stringify(ows);
+                    localStorage.setItem("GWMenus", strOWs);
+                }
+                break;
+            case 1:
+                if (existOpenWindow) {
+                    var GWMenus = localStorage.getItem("GWMenus");
+                    GWMenus = JSON.parse(GWMenus);
+                    var anotherWindows = GWMenus.openWindows.filter(function (item) {
+                        return item.id != menuID;
+                    });
+
+                    GWMenus.openWindows = anotherWindows;
+
+                    var stringOpenWindows = JSON.stringify(GWMenus);
+                    localStorage.setItem("GWMenus", stringOpenWindows);
+                }
+                break;
+        }
+    }
+
+
+    function reloadRelationalWindow(situation) {
+        //ChangeEmpOfGroup : 권한관리에서 그룹의 소속직원을 변경한 경우
+        //ChangeEmployeeInfo : QService 직원관리에서 직원정보를 수정한 경우
+        //ChangeAccount : QPlex 직원관리에서 직원정보 및 직원의 관리회사를 변경한 경우
+        //ChangeCompanyLicense : 회사/라이센스 관리에서 회사 및 라이센스 정보를 변경한 경우
+        $(".ui-dialog").each(function () {
+            var menuLink = $(this).attr('menuLink');
+            var chkReload = false;
+            switch (situation) {
+                case "ChangeEmpOfGroup":
+                    if (menuLink == "/EmpManager/Index") {
+                        chkReload = true;
+                    }
+                    break;
+                case "ChangeEmployeeInfo":
+                    if (menuLink == "/AuthManager/Index") {
+                        chkReload = true;
+                    }
+                    break;
+                case "ChangeAccount":
+                    if (menuLink == "/Company/Index") {
+                        chkReload = true;
+                    }
+                    break;
+                case "ChangeCompanyLicense":
+                    if (menuLink == "/AccountManager/Index" || menuLink == "/License/Index") {
+                        chkReload = true;
+                    }
+                    break;
+
+            }
+
+
+            if (chkReload) {
+                var chkID = $(this).attr('id');
+                $.ajax({
+                    type: "GET",
+                    cache: false,
+                    url: menuLink,
+                    success: function (str) {
+                        $('#' + chkID + ' .ui-dialog-content').html(str);
+                    }
+                });
+            }
+        });
+    }</script>
+
+@section Script{
+    <script src="~/Scripts/jqueryUI/jquery-ui.js"></script>
+    <script src="~/Scripts/jqueryWindow/jqueryWindow.js"></script>
+}
+
+
+
+
+

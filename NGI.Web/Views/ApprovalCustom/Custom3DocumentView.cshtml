@@ -1,0 +1,105 @@
+﻿@using NGI.Core.Models;
+@{
+    Layout = null;
+    List<ExpPurchaseRequest> eprs = (List<ExpPurchaseRequest>)ViewBag.Eprs;
+    ExpPurchaseRequestCondition eprc = (ExpPurchaseRequestCondition)ViewBag.Eprc;
+    List<ExpComCode> units = (List<ExpComCode>)ViewBag.Units;
+    int i = 1;
+    decimal totalAmo = 0;
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+}
+
+	<div class="pRL5" style="padding:0 5px 10px 5px; font-size:12px;">
+		<div class="clearfix" style="height:30px;overflow:hidden;">
+			<div class="fRight clearfix" style="float:right;">
+				<div class="fLeft mRight10 lHeight30" style="float:left;line-height:30px;margin-right:10px;">
+					<span><i class="fa fa-won DefaultIconS"></i>@_Language.Get("단위") : </span>
+					<span> @ViewBag.Currency </span>
+				</div>
+				<div style="float:left;background:#d1d1d1;width:1px;height:14px;margin-top:7px;"></div>
+				<div class="fLeft lHeight30 pLeft10" style="float:left;padding-left:10px;line-height:30px;">
+					<span><i class="fa fa-money DefaultIcon"></i>@_Language.Get("부가세") :</span>
+					<span>  @eprc.IncludeVatStr  </span>
+				</div>
+			</div>
+		</div>
+		<div class="" style="border-top: 5px solid #ddd; font-size:12px; ">
+			<table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
+				<colgroup>
+					<col width="6%" />
+					<col width="*" />
+					<col width="8%" />
+					<col width="12%" />
+					<col width="14%" />
+					<col width="14%" />
+				</colgroup>
+				<tr class="" style="height:30px;border-bottom:1px solid #ccc;font-size:12px;background:#eee">
+					<th style="text-align:center;word-break:break-all;padding:0 8px;">
+						#
+					</th>
+					<th style="text-align:center;word-break:break-all;padding:0 8px;border-left:1px solid #ccc;">
+						@_Language.Get("품명")
+					</th>
+					<th style="text-align:center;word-break:break-all;padding:0 8px;border-left:1px solid #ccc;">
+						@_Language.Get("수량")
+					</th>
+					<th style="text-align:center;word-break:break-all;padding:0 8px;border-left:1px solid #ccc;">
+						@_Language.Get("단위")
+					</th>
+					<th style="text-align:center;word-break:break-all;padding:0 8px;border-left:1px solid #ccc;">
+						@_Language.Get("단가")
+					</th>
+					<th style="text-align:center;word-break:break-all;padding:0 8px;border-left:1px solid #ccc;">
+						@_Language.Get("금액")
+					</th>
+				</tr>
+				@foreach (var item in eprs)
+				{
+					totalAmo = totalAmo + item.TotalAmo;
+					var unit = units.Where(m => m.ID == item.UnitID).FirstOrDefault();
+					string unitName = unit.ComName;
+					if (lang != "ko-KR")
+					{
+						unitName = unit.ComNameEng;
+					}
+
+					<tr class="tHover" style="height:42px;border-bottom:1px solid #ccc">
+						<td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px;">
+							@i.ToString()
+						</td>
+						<td class="tLeft" style="text-align:left;vertical-align:middle;word-break:break-all;padding:4px 10px;border-left:1px solid #ccc;">
+							@item.Name
+						</td>
+						<td class="tRight" style="text-align:right;vertical-align:middle;word-break:break-all;padding:4px 10px;border-left:1px solid #ccc;">
+							@item.Quantity.ToString("#,##0.00")
+						</td>
+						<td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px;border-left:1px solid #ccc;">
+							@unitName
+						</td>
+						<td class="tRight" style="text-align:right;vertical-align:middle;word-break:break-all;padding:4px 10px;border-left:1px solid #ccc;">
+							@item.UnitAmo.ToString("#,##0.00")
+						</td>
+						<td class="tRight" style="text-align:right;vertical-align:middle;word-break:break-all;padding:4px 10px;border-left:1px solid #ccc;">
+							@item.TotalAmo.ToString("#,##0.00")
+						</td>
+					</tr>
+					i = i + 1;
+				}
+
+				<tr class="CustomListTdTextTrBg3" style="height:30px;border-bottom:1px solid #ccc; background:#f1f4f9;">
+					<td colspan="2" style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px;">
+						@_Language.Get("총액")
+					</td>
+					<td class="tRight" style="text-align:right;vertical-align:middle;word-break:break-all;padding:4px 10px;border-left:1px solid #ccc;">
+					</td>
+					<td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px;border-left:1px solid #ccc;">
+					</td>
+					<td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px;border-left:1px solid #ccc;">
+					</td>
+					<td class="tRight" style="text-align:right;vertical-align:middle;word-break:break-all;padding:4px 10px;border-left:1px solid #ccc;">
+						@totalAmo.ToString("#,##0.00")
+					</td>
+				</tr>
+			</table>
+		</div>
+	</div>

@@ -1,0 +1,254 @@
+﻿@using NGI.Core.Models;
+@{
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+    var toDay = DateTime.Now;
+    string startDayStr = toDay.AddMonths(-1).ToString("yyyy-MM-dd");
+    string endDayStr = toDay.ToString("yyyy-MM-dd");
+
+    AjaxOptions expTaxManagerTaxBillOpts = new AjaxOptions
+    {
+        UpdateTargetId = "TaxBillListView",
+        Url = "/ExpTaxManager/TaxBillList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+
+    List<ApprovalCorporation> corpLists = (List<ApprovalCorporation>)ViewBag.CorporationLists;
+}
+<link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">
+        <div class="indexWrapSection1 clearfix">
+            @if (UIWidth == "1400px")
+            {
+                //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+                <div class="windowTitle">
+                    @_Language.Get("세금계산서 현황")
+                </div>
+            }
+            <div class="indexLeftAuthWrap" style="display:none;">
+                @if (menuAuth[0])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>write</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>write</button>
+                }
+
+                @if (menuAuth[1])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>update</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>update</button>
+                }
+
+                @if (menuAuth[2])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>delete</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>delete</button>
+                }
+            </div>
+            @using (Ajax.BeginForm(null, null, expTaxManagerTaxBillOpts, new { id = "expTaxManagerTaxBillFrm" }))
+            {
+
+                <div class="indexLeftBtnWrap">
+                    <select class="NoLineSelect" id="expTaxManagerStatus" onchange="expTaxManagerCallTaxBillList()" name="status">
+                        <option value="0">@_Language.Get("전체")</option>
+                        <option value="10">@_Language.Get("미작성")</option>
+                        <option value="20">@_Language.Get("진행중")</option>
+                        <option value="30">@_Language.Get("완료")</option>
+                    </select>
+                </div>
+                <div class="fRight">
+                    <div class="indexLeftBtnWrap mRight10">
+                        @if (menuAuth[0] || menuAuth[1] || menuAuth[2])
+                        {
+                            <button type="button" class="IndexDefaultBtn" onclick="expTaxManagerExpTaxChangeStatus(10)" id="expTaxChangeStatus10"><i class="glyphicon glyphicon-ban-circle"></i>@_Language.Get("미작성")</button>
+                            <button type="button" class="IndexDefaultBtn" onclick="expTaxManagerExpTaxChangeStatus(30)" id="expTaxChangeStatus30">
+                                <i class="glyphicon glyphicon-ok"></i>@_Language.Get("완료")
+                            </button>
+                        }
+                    </div>
+                    <div class="indexLeftBtnWrap">
+                        <select id="approvalSelectBusinessUnitID" class="NoLineSelect" style="padding-left: 20px;" onchange="expTaxManagerCallTaxBillList()" name="corp">
+                            <option selected value="0" >@_Language.Get("전체")</option>
+                            @foreach (var corp in corpLists)
+                            {
+                                var selectedStr = "";
+                                //if (corp.ID == corporationID)
+                                //{
+                                //    selectedStr = "selected";
+                                //}
+                                <option value="@corp.ID" @selectedStr>@corp.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="indexLeftBtnWrap">
+                        <div class="IndexControllCalendar" style="position: relative;">
+                            <input id="expTaxManagerStartDate" name="startDateStr" value="" type="text" class="date-picker tCenter" onkeypress="if(event.keyCode==13){return false;}" autocomplete="off">
+                            <label for="expTaxManagerStartDate">
+                                <span class="glyphicon glyphicon-calendar"></span>
+                            </label>
+                        </div>
+                        <div class="IndexControllCalendarText">
+                            ~
+                        </div>
+                        <div class="IndexControllCalendar" style="position: relative;">
+                            <input id="expTaxManagerEndDate" name="endDateStr" value="" type="text" class="date-picker tCenter" onkeypress="if(event.keyCode==13){return false;}" autocomplete="off">
+                            <label for="expTaxManagerEndDate">
+                                <span class="glyphicon glyphicon-calendar"></span>
+                            </label>
+                        </div>
+                        <div class="IndexControllCalendarBtn">
+                            <button type="button" class="IndexDefaultBtn" onclick="expTaxManagerCallTaxBillList()">
+                                <i class="glyphicon glyphicon-refresh"></i>@_Language.Get("조회")
+                            </button>
+                        </div>
+                    </div>
+                    <div class="indexLeftBtnWrap">
+                        <div class="indexSearchBoxWrap">
+                            <input class="form-control" placeholder="@_Language.Get("사업자등록번호"), @_Language.Get("구매처명")" id="expTaxManagerSearchStr" name="searchStr" type="text">
+                        </div>
+                        <div class="indexSearchIconWrap">
+                            <button class="btn btn-default" type="submit" id="expTaxManagerTaxBillListSubmitBtn">
+                                <span class="glyphicon glyphicon-search"></span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="indexLeftBtnWrap">
+                        <button type="button" class="IndexDefaultBtn" onclick="eTaxListDownloadExcel()"><i class="fa fa-download"></i>Excel</button>
+                    </div>
+                </div>
+
+            }
+
+        </div>
+
+        <div class="indexWrapSection2" id="TaxBillListView">
+            @Html.Action("TaxBillList", "ExpTaxManager")
+        </div>
+    </div>
+</div>
+
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+
+<script>
+    function expTaxManagerCallTaxBillList() {
+        $('#expTaxManagerTaxBillListSubmitBtn').click();
+    }
+
+    function eTaxListDownloadExcel() {
+        var status = $('#expTaxManagerStatus').val();
+        var startDateStr = $('#expTaxManagerStartDate').val();
+        var endDateStr = $('#expTaxManagerEndDate').val();
+        var searchStr = $('#expTaxManagerSearchStr').val();
+        var corp = $('#approvalSelectBusinessUnitID').val();
+
+        window.location.href = "/ExpTaxManager/ConvertorExcel?status=" + status + "&startDateStr=" + startDateStr + "&endDateStr=" + endDateStr + "&searchStr=" + searchStr + "&corp=" + corp;
+    }
+
+    function expTaxManagerSelectAllOrNot() {
+        if ($('#expTaxManagerSelectAll').prop('checked')) {
+            $('input[name="expTaxManagerExpTaxChk"]').prop('checked', true);
+        } else {
+            $('input[name="expTaxManagerExpTaxChk"]').prop('checked', false);
+        }
+    }
+
+    function expTaxManagerExpTaxListAllOrNot() {
+        var allCount = $('input[name="expTaxManagerExpTaxChk"]').length;
+        var checkCount = $('input[name="expTaxManagerExpTaxChk"]:checked').length;
+        if (allCount == checkCount) {
+            $('#expTaxManagerSelectAll').prop('checked', true);
+        } else {
+            $('#expTaxManagerSelectAll').prop('checked', false);
+        }
+    }
+
+    function expTaxManagerExpTaxChangeStatus(status) {
+        var totalCheckboxes = $('input[name="expTaxManagerExpTaxChk"]:checked').length;
+        if (totalCheckboxes == 0) {
+            alert("@_Language.Get("상태값을 변경할 항목을 선택하세요")");
+            return false;
+        }
+
+        var message = "";
+
+        switch (status) {
+            case 10:
+                message = "@_Language.Get("선택한 항목을 미작성 처리하시겠습니까?")";
+                break;
+            case 30:
+                message = "@_Language.Get("선택한 항목을 완료 처리하시겠습니까?")";
+                break;
+        }
+
+        if (confirm(message)) {
+            var idKey = [];
+            $('input[name="expTaxManagerExpTaxChk"]:checked').each(function () {
+                idKey.push($(this).attr("value"));
+            });
+
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { status: status, etaxIDs: idKey },
+                url: "/ExpTaxManager/ChangeStatus",
+                success: function (str) {
+                    $('#loading').hide();
+                    if (str == "success") {
+                        alert("@_Language.Get("변경처리 되었습니다")");
+                        expTaxManagerCallTaxBillList();
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    $('#loading').hide();
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            });
+        }
+
+    }
+
+    $(function () {
+        $("#expTaxManagerStartDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            maxDate: '@endDayStr',
+            date: '@startDayStr'
+        });
+
+        $("#expTaxManagerEndDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            minDate: '@startDayStr',
+            date: '@endDayStr'
+        });
+
+        $("#expTaxManagerStartDate").on("dp.change", function (e) {
+            $('#expTaxManagerEndDate').data("DateTimePicker").minDate(e.date);
+            expTaxManagerCallTaxBillList();
+        });
+        $("#expTaxManagerEndDate").on("dp.change", function (e) {
+            $('#expTaxManagerStartDate').data("DateTimePicker").maxDate(e.date);
+            expTaxManagerCallTaxBillList();
+        });
+    });
+</script>

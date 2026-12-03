@@ -1,0 +1,207 @@
+﻿
+@{
+    ViewBag.Title = "Index";
+}
+
+@section Header{
+    <link href="~/Content/Survey/Index.css" rel="stylesheet" />
+
+    <link href="~/Scripts/jqueryUI/jquery-ui.css" rel="stylesheet" />
+}
+<input type="hidden" id="surveySurveyID" name="surveyID" value="@ViewBag.FirstSurveyID" />
+
+<div class="IndexWrap">
+    <div class="clearfix bBottom w-100">
+        <div class="SurveyTab">
+            <ul class="nav nav-tabs" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active show cursorP" name="surveyTabBtn" id="surveyTabBtn_0" data-toggle="tab" onclick="surveySurveyInfomationTab(0)">@_Language.Get("설문지 정보")</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link cursorP" name="surveyTabBtn" id="surveyTabBtn_1" data-toggle="tab" onclick="surveySurveyInfomationTab(1)">@_Language.Get("설문 참여")</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link cursorP" name="surveyTabBtn" id="surveyTabBtn_2" data-toggle="tab" onclick="surveySurveyInfomationTab(2)">@_Language.Get("설문 결과")</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="SurveyIndexListWrap" id="surveyTabView">
+        @Html.Action("SurveyInfomationTab", "Survey", new { surveyId = ViewBag.FirstSurveyID })
+    </div>
+</div>
+
+@section Script{
+    <script src="~/Scripts/jqueryUI/jquery-ui.js"></script>
+}
+
+<script>
+    function surveySelectSurveyList(surveyID, viewIdentity) {
+        $("#surveySurveyID").val(surveyID);
+        $("[name=surveySuveySelectList]").removeClass("SubMenuListSelect");
+        $("#classWrap_" + viewIdentity).addClass("SubMenuListSelect");
+        //var flag = $('#surveySurveyTabNo').val();
+        //surveySurveyInfomationTab(parseInt(flag));
+
+        surveySurveyInfomationTab(0);
+        $("[name=surveyTabBtn]").removeClass("active");
+        $("[name=surveyTabBtn]").removeClass("show");
+        $("#surveyTabBtn_0").addClass("active show");
+        controllSubMenu();//선택후 서브메뉴 접기
+    }
+
+    function surveySurveyInfomationTab(flag) {
+        $('#surveySurveyTabNo').val(flag);
+        //flag : 0 설문지 정보, 1 설문 참여, 2 설문 결과
+        var url = "/Survey/SurveyInfomationTab";
+        switch (flag) {
+            case 0:
+                url = "/Survey/SurveyInfomationTab";
+                break;
+            case 1:
+                url = "/Survey/SurveyQuestionTab";
+                break;
+            case 2:
+                url = "/Survey/SurveyResultTab";
+                break;
+        }
+
+        var surveyId = $('#surveySurveyID').val();
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: {surveyId:surveyId},
+            url: url,
+            success: function (str) {
+                $('#surveyTabView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function surveySendSurvey() {
+       if (confirm("@_Language.Get("설문답변을 제출하시겠습니까?") \n @_Language.Get("이후에는 수정이 불가합니다")")) {
+            var surveyID = $("#surveySurveyID").val();
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { surveyID: surveyID },
+                url: "/Survey/SendSurvey",
+                success: function (str) {
+                    $('#loading').hide();
+                    surveySurveyInfomationTab(1);//설문참여 리로딩
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+    }
+
+    function surveySaveAnswer(chkSubject, exampleID) {
+
+        if (!$('#surveyAnswer_' + exampleID).prop('checked')) {
+            $('#surveyAnswer_' + exampleID).prop('checked', true);
+        }
+
+        var surveyID = $("#surveySurveyID").val();
+        var subjectVal = "";
+        if (chkSubject == "True") {
+            subjectVal = $('#multipleSubjectiveAnswer_' + exampleID).val();
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { surveyID:surveyID,exampleID: exampleID, subjectiveAnswer : subjectVal },
+            url: "/Survey/SaveAnswer",
+            success: function (str) {
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+
+    function surveyResultExample(isAnonymous, isSubjective, questionID, exampleID) {
+        //alert(isAnonymous+"///"+isSubjective+"///"+questionID+"///"+exampleID);
+
+        $("[name=surveyResultQuestion_" + questionID + "]").removeClass("ResultQOptionSelect");
+        $("#surveyResultQuestionExaple_" + exampleID).addClass("ResultQOptionSelect");
+        if ((isAnonymous == "False") || isSubjective == "True") {
+            var surveyID = $("#surveySurveyID").val();
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { surveyID: surveyID, surveyExampleID: exampleID },
+                url: "/Survey/SurveyExampleAnswerList",
+                success: function (str) {
+                    $('#SurveyExampleAnswerList_' + questionID).html(str);
+                    $('#loading').hide();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                   alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        } else {
+            $('#SurveyExampleAnswerList_' + questionID).html("");
+        }
+    }
+
+    function surveySaveSubjectiveAnswer(surveyQuestionID) {
+        var val = $('#suveySubjectiveAnswer_' + surveyQuestionID).val();
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { surveyQuestionID: surveyQuestionID, answer: val },
+            url: "/Survey/SaveSubjectiveAnswer",
+            success: function (str) {
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+               alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+
+    $(function () {
+		var isCurScrollPos = $(this).scrollTop();
+        if (isCurScrollPos == 0) {
+            $('#TopToBtnDivWrap').css('display', 'none');
+        } else {
+            $('#TopToBtnDivWrap').css('display', 'block');
+		}
+
+		$(window).scroll(function () {
+			var iCurScrollPos = $(this).scrollTop();
+			if (iCurScrollPos == 0) {
+				$('#TopToBtnDivWrap').css('display', 'none');
+			} else {
+                $('#TopToBtnDivWrap').css('display', 'block');
+			}
+		});
+
+		$('#scrollToTop').click(function (e) {
+			$('html, body').animate({ scrollTop: '0px' }, 150);
+        });
+
+    });
+</script>

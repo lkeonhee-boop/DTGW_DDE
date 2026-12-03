@@ -1,0 +1,209 @@
+﻿@{
+    Layout = "~/Views/Shared/_LayoutSDI.cshtml";
+}
+
+@RenderSection("Header", required: false)
+
+@RenderBody()
+
+<input type="hidden" id="addAccountsRoomID" value="" />
+<input type="hidden" id="addAccounts" value="" />
+<input type="hidden" id="callAccountID" value="" />
+
+<input type="button" id="addInviteUsersBtn" style="display:none;" />
+@section Script{
+
+    <script>
+
+        $(function () {
+
+        var login = $.connection.loginHub;
+
+        login.client.forcedLogout = function () {
+           //alert("@_Language.Get("강제 로그아웃됩니다")");
+            window.location.href = "/Account/LogOff";
+        };
+
+        login.client.refreshLoginList = function () {
+            var rt = ($(window).width() - ($('#entView').offset().left + $('#entView').outerWidth()));
+
+            if (parseInt(rt) == 0) {
+                //보고있는 텝화면에 따라 다르게 refresh
+                if ($("#LoginAccountsList").length > 0) {
+                    $.ajax({
+                        type: "GET",
+                        cache: false,
+                        url: "/Main/LoginAccountsList",
+                        success: function (str) {
+                            $('#LoginAccountsList').html(str);
+                        },
+                        error: function (jqXHR, textStatus, errorThrown) {
+                            alert("@_Language.Get("에러가 발생하였습니다")");
+                        }
+                    });
+                } else {
+                    $.ajax({
+                            type: "GET",
+                            cache: false,
+                            url: "/Main/LoginAccountsOrganization",
+                            success: function (str) {
+                                $('#messengerAccountsView').html(str);
+                            },
+                            error: function (jqXHR, textStatus, errorThrown) {
+                                alert("@_Language.Get("에러가 발생하였습니다")");
+                            }
+                        });
+                }
+            }
+        };
+
+        login.client.createRoom = function (roomID) {
+            window.open('/Main/ChatRoom?roomID=' + roomID, '_blank', 'width=860, height=750, menubar=no, status=no, toolbar=no, location=no,scrollbars=no,resizable=no');
+        };
+
+        login.client.inviteRoom = function (roomID, createName) {
+            if (confirm(createName + "@_Language.Get("님이 초대하였습니다") \n @_Language.Get("초대에 응하시겠습니까?")")) {
+                window.open('/Main/ChatRoom?roomID=' + roomID, '_blank', 'width=860, height=750, menubar=no, status=no, toolbar=no, location=no,scrollbars=no,resizable=no');
+            } else {
+                window.open('/Main/ChatRoom?accountID='+@ViewBag.USERID+'&roomID=' + roomID, '_blank', 'width=860, height=750, menubar=no, status=no, toolbar=no, location=no,scrollbars=no,resizable=no');
+            }
+        };
+
+        $.connection.hub.start().done(function () {
+            login.server.connectUser('@ViewBag.USERID');
+        });
+
+        $("#inviteUsersBtn").click(function () {
+            var totalCheckboxes = $('input[name="loginUser"]:checked').length;
+            if (totalCheckboxes == 0) {
+                alert("@_Language.Get("초대할 사람을 선택하세요")");
+                return false;
+            }
+
+            var idKey = [];
+            $('input[name="loginUser"]:checked').each(function () {
+                idKey.push($(this).attr("value"));
+            });
+
+            login.server.createRoom(idKey,'@ViewBag.USERID');
+
+            $('input[name="loginUser"]').prop('checked', false);
+
+
+        });
+
+        $("#addInviteUsersBtn").click(function () {
+                var roomID = $('#addAccountsRoomID').val();
+                var totalAccounts = $('#addAccounts').val();
+                var accountID = $('#callAccountID').val();
+                if (totalAccounts == "") {
+                    $('#addAccountsRoomID').val("");
+                    $('#addAccounts').val("");
+                    $('#callAccountID').val("");
+                    return false;
+                }
+
+                var idKey = totalAccounts.split(',');
+
+                login.server.addAccountRoom(roomID,idKey,accountID);
+                //alert(idKey);
+                $('#addAccountsRoomID').val("");
+                $('#addAccounts').val("");
+                $('#callAccountID').val("");
+        });
+
+            //push function
+            $("#pushDocumentSubmitBtn").click(function () {
+                var docID = $("#pushDocumentID").val();
+                var flag = $("#pushDocumentFlag").val();
+                login.server.pushDocument(docID, flag);
+                $("#pushDocumentID").val("");
+                $("#pushDocumentFlag").val("");
+            });
+
+            login.client.broadCastPush = function (title, content) {
+                toastr.options = {
+                    "closeButton": true,
+                    "debug": false,
+                    "newestOnTop": true,
+                    "progressBar": true,
+                    "positionClass": "toast-top-right",
+                    "preventDuplicates": false,
+                    "onclick": null,
+                    "showDuration": "300",
+                    "hideDuration": "1000",
+                    "timeOut": "10000",
+                    "extendedTimeOut": "10000",
+                    "showEasing": "swing",
+                    "hideEasing": "linear",
+                    "showMethod": "fadeIn",
+                    "hideMethod": "fadeOut"
+                };
+
+                toastr.success(content, title);
+                if (title == "@_Language.Get("전자결재")") {
+                    //전자결재 창이 열려있는 경우 좌측 박스리스트 갱신처리
+                    refreshApprovalWindowInSiteJS();
+                }
+
+            };
+
+        });
+
+        function logOff() {
+            var login = $.connection.loginHub;
+            $.connection.hub.start().done(function () {
+                login.server.logOff('@ViewBag.USERID');
+            });
+            window.location.href = "/Account/LogOff";
+        }
+
+        function inviteUsers() {
+            $('#inviteUsersBtn').click();
+        }
+
+        function inviteUser(accountID) {
+            $('input[name="loginUser"]').prop('checked', false);
+            $('#loginUser_' + accountID).prop('checked', true);
+            $('#inviteUsersBtn').click();
+        }
+
+        function addInviteAccount(roomID,arr,accountID) {
+            //alert(arr);
+            $('#addAccountsRoomID').val(roomID);
+            $('#addAccounts').val(arr);
+            $('#callAccountID').val(accountID);
+            $('#addInviteUsersBtn').click();
+        }
+
+        function openEntView() {
+            var rt = ($(window).width() - ($('#entView').offset().left + $('#entView').outerWidth()));
+
+            if (parseInt(rt) == 0) {
+                $('#entView').animate({ right: "-448px" }, 150, function () {
+                    $('#entView').html("");
+                });
+            } else {
+                $('#loading').show();
+                $.ajax({
+                    type: "GET",
+                    cache: false,
+                    url: "/Main/LoginAccountsView",
+                    success: function (str) {
+                        $('#loading').hide();
+                        $('#entView').html(str);
+                        $('#entView').animate({ right: "0px" }, 150);
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                        $('#loading').hide();
+                    }
+                });
+            }
+        }
+    </script>
+}
+
+
+
+@RenderSection("Script", required: false)

@@ -1,0 +1,11 @@
+﻿@model IEnumerable<NGI.Core.Models.ExpAccount>
+@{
+    Layout = null;
+}
+
+    <select class="LineSelect" id="expSharedUIPrepaymentExpAccountID" name="expAccountID" onchange="callPrepaymentList()">
+        @foreach (var item in Model)
+        {
+            <option value="@item.ID">@item.NameEng</option>
+        }
+    </select>

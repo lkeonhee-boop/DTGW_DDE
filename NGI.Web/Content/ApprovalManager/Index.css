@@ -1,0 +1,579 @@
+﻿.ApprovalManagerTab {
+	float: left;
+	margin-top: 11px;
+	/*margin-right:10px;*/
+	margin-left: 54px;
+}
+
+	.ApprovalManagerTab ul, ApprovalManagerTab li {
+		height: 40px;
+	}
+
+	.ApprovalManagerTab .nav-tabs .nav-item.show .nav-link, .SurveyTab .nav-tabs .nav-link.active {
+		border-color: #5bc3b9;
+		border-bottom: 1px solid #fff;
+	}
+
+	.ApprovalManagerTab .nav-tabs .nav-link:focus, .ApprovalManagerTab .nav-tabs .nav-link:hover {
+		border-color: #d1d1d1;
+		border-bottom: 1px solid #fff;
+	}
+
+	.ApprovalManagerTab .nav-tabs {
+		border-bottom: 1px solid #d1d1d1;
+	}
+
+
+		.ApprovalManagerTab .nav-tabs a.nav-link {
+			color: #666;
+		}
+
+		.ApprovalManagerTab .nav-tabs a.active {
+			color: #09a999;
+			font-weight: bold;
+			border-top: 2px solid #5bc3b9;
+		}
+	/*.ApprovalManagerTab .nav-tabs .nav-item.show .nav-link, .ApprovalManagerTab .nav-tabs .nav-link.active {
+		height: 40px;
+		line-height:40px;
+	}*/
+	.ApprovalManagerTab ul li a {
+		height: 40px !important;
+		line-height: 38px !important;
+		padding: 0 1.2rem !important;
+	}
+
+.CoporationTabWrap {
+	padding: 10px;
+	width: 100%;
+	height: 100%;
+}
+
+.CoporationTabContent {
+	width: 100%;
+	height: Calc(100% - 50px);
+}
+/*소속 직원탭*/
+.AccountControllSubTabWrap {
+	width: 100%;
+	height: 100%;
+	padding: 0 5px;
+}
+
+.AccountControllTop {
+	padding: 10px 5px 20px 5px;
+}
+
+.AccountControllTopLeft {
+	float: left;
+	max-width: 75%;
+}
+
+.AccountControllTopRight {
+	float: right;
+	margin-top: 4px;
+}
+
+.AccountControllTitle {
+	width: 100%;
+	height: 20px;
+	font-weight: bold;
+	padding-left: 2px;
+}
+
+.AccountControllInfo {
+	margin-top: 2px;
+	height: 16px;
+}
+
+	.AccountControllInfo span {
+		font-size: 11px;
+		color: #808080;
+	}
+
+.AccountControllInfoBar {
+	margin-left: 6px;
+	padding-left: 7px;
+	background: url(../Images/Icon/icon_bar.png) left center no-repeat;
+}
+/*안내문구 추가*/
+.AccountControllAlert {
+	width: 100%;
+	margin: 0px 0px 0px 0px;
+	border: 1px solid #5bc3b9;
+	border-radius: 3px;
+	background: #edf7f6;
+}
+
+
+	.AccountControllAlert table td {
+		height: 32px;
+		vertical-align: middle;
+	}
+
+.AccountControllAlertIcon {
+	float: left;
+	padding: 3px 12px 0 12px;
+	font-size: 16px;
+	color: #5bc3b9;
+}
+
+.AccountControllAlertText {
+	float: left;
+	line-height: 28px;
+}
+
+
+.AccountControllUser {
+	height: calc(100% - 114px);
+}
+
+.AccountControllListGrid {
+	width: 100%;
+	margin-top: 10px;
+	height: calc(100% - 44px);
+	overflow-x: hidden;
+	overflow-y: auto;
+	padding: 5px;
+	border:1px solid #dadada;
+	background: #fff;
+}
+/*문서 보관함 현황 탭*/
+.DocumentBoxStatusSubTabWrap {
+	padding: 20px 10px 10px 10px;
+	width: 100%;
+	height: 100%;
+}
+
+	.DocumentBoxStatusSubTabWrap .MailBoxManagerListWrap {
+		margin: 0;
+		overflow-x: hidden;
+		overflow-y: auto;
+		height: 100%;
+	}
+
+
+
+/*서식관리 탭*/
+.DocumentTabWrap {
+	width: 100%;
+	height: 100%;
+}
+
+.DocumentTabSection1 {
+	height: 100px;
+	padding-top: 4px;
+}
+
+.DocumentTabSection2 {
+	height: Calc(100% - 100px);
+}
+
+.DocumentTabTop {
+	padding-top: 10px;
+}
+
+.DocumentTabTopBtnWrap {
+	float: left;
+	width: 300px;
+}
+
+.DocumentTabTopBtn {
+	height: 40px;
+	width: 270px;
+	border-radius: 12px;
+	border:1px solid #dadada;
+	background: none;
+}
+
+	.DocumentTabTopBtn:hover {
+		background: #f8fdfd;
+		border: 1px solid #5bc3b9;
+		color: #5bc3b9;
+		font-weight: bold;
+	}
+
+		.DocumentTabTopBtn:hover i {
+			color: #5bc3b9;
+		}
+
+	.DocumentTabTopBtn i {
+		margin-right: 10px;
+		color: #b5b7c3;
+		font-size: 14px;
+	}
+
+.DocumentTabTopInfoWrap {
+	float: left;
+	width: calc(100% - 300px);
+	height: 40px;
+	line-height: 38px;
+	padding: 0 10px 0 12px;
+	border-radius: 3px;
+	border: 1px solid #ddd;
+	background: #e5e5e5;
+}
+
+	.DocumentTabTopInfoWrap i {
+		top: 2px;
+	}
+
+.DocumentListWrap {
+	width: 270px;
+	height: 100%;
+	overflow: auto;
+	padding: 5px 0;
+}
+.DocumentConfigWrap {
+	width: 100%;
+	height: 100%;
+	padding: 0 10px 20px 0;
+}
+
+.DocumentConfigInfo {
+	padding: 4px 0 16px 0;
+}
+
+.DocumentConfigAlert {
+	border: 1px solid #5bc3b9;
+	border-radius: 3px;
+	background: #edf7f6;
+}
+
+	.DocumentConfigAlert table td {
+		height: 70px;
+		vertical-align: middle;
+	}
+
+.DocumentConfigAlertIcon {
+	float: left;
+	padding: 0 20px;
+	font-size: 24px;
+	color: #5bc3b9;
+	padding-top: 1px;
+}
+
+.DocumentConfigAlertText {
+	float: left;
+	line-height: 1.6;
+}
+
+.DocumentConfigNum {
+	margin-top: 10px;
+	padding-bottom: 30px;
+}
+
+.DocumentConfigNumLeft {
+	margin-top: 10px;
+	float: left;
+	padding-right: 20px;
+}
+
+.DocumentConfigNumRight {
+	margin-top: 10px;
+	float: left;
+}
+
+.DocumentConfigNumTitle {
+	margin-bottom: 10px;
+}
+
+.DocumentConfigNumChk {
+	float: left;
+	margin-right: 10px;
+}
+
+	.DocumentConfigNumChk span {
+		display: inline-block;
+		height: 32px;
+		line-height: 30px;
+		padding: 0 20px;
+		color: #09a999;
+		border: 1px solid #4cbeb3;
+		background: #f8fdfd;
+		font-weight: bold;
+		border-radius: 5px 0px 0px 5px
+	}
+
+	.DocumentConfigNumChk button {
+		background: none;
+		height: 32px;
+		margin-left: -5px;
+		vertical-align: top;
+		width: 32px;
+		border-color: #d1d1d1;
+		border-style: solid;
+		color: #b5b7c3;
+	}
+
+.DocumentConfigNumBtn {
+	border-width: 1px 0px 1px 0px;
+}
+
+.DocumentConfigNumBtnLast {
+	border-width: 1px 1px 1px 0px;
+	border-radius: 0px 5px 5px 0px
+}
+
+.DocumentConfigNumInput {
+	border:1px solid #dadada;
+	text-align: center;
+	height: 32px;
+	width: 40px;
+	margin-left: -5px;
+}
+
+.DocumentConfigNumEx {
+	border:1px solid #dadada;
+	margin-top: 20px;
+}
+
+.DocumentConfigNumExText {
+	width: 100%;
+	padding: 16px;
+}
+
+.DocumentConfigNumExBtn {
+	border-top: 1px solid #eee;
+	height: 40px;
+}
+
+.DocumentConfigNumExBtnLeft {
+	float: left;
+	height: 100%;
+}
+
+.DocumentConfigNumExBtnRight {
+	float: right;
+	height: 100%;
+}
+
+.DocumentConfigNumExBtn button {
+	height: 100%;
+	border: none;
+	padding: 0 36px;
+	background: none;
+}
+
+.DocumentConfigNumExBtnLeft button {
+	border-right: 1px solid #eee;
+}
+
+.DocumentConfigNumExBtnRight button {
+	border-left: 1px solid #eee;
+}
+
+.DocumentConfigNumExIcon {
+	display: inline-block;
+	padding-left: 24px;
+	background: url(../Images/Icon/Board/icon_preview.png) 0 center no-repeat;
+}
+
+.DocumentConfigUser {
+	padding-top: 10px;
+	padding-bottom: 30px;
+	border-top: 1px solid #eee;
+	border-bottom:1px solid #dadada;
+}
+
+.DocumentConfigUserLeft {
+	width: 50%;
+	float: left;
+	padding-right: 10px;
+}
+
+.DocumentConfigUserRight {
+	width: 50%;
+	float: left;
+	padding-left: 10px;
+}
+
+.DocumentConfigUserApproval .CreateMessageUserListDiv {
+	width: 218px;
+}
+
+.DocumentConfigUserListGrid {
+	width: 100%;
+	margin-top: 10px;
+	height: 200px;
+	overflow-x: hidden;
+	overflow-y: auto;
+	padding: 5px;
+	border:1px solid #dadada;
+	background: #fff;
+}
+
+.DocumentConfigSign {
+	margin-top: 30px;
+}
+
+.DocumentConfigSignTitle {
+	padding-bottom: 20px;
+}
+
+.DocumentConfigSignIcon {
+	display: inline-block;
+	padding-left: 22px;
+	background: url('../Images/Icon/icon_approval.png') 0 2px no-repeat;
+}
+
+.DocumentConfigSignChk {
+	float: left;
+	margin-right: 30px;
+}
+
+.DocumentConfigSignChkImg {
+	display: inline-block;
+	width: 100px;
+	height: 74px;
+	border:1px solid #dadada;
+	margin-left: 10px;
+	text-align: center;
+	line-height: 70px;
+}
+
+	.DocumentConfigSignChkImg img {
+		max-width: 50px;
+		max-height: 50px;
+	}
+
+
+.DocumentConfigSignLine {
+	margin-top: 30px;
+}
+
+.DocumentConfigSignLineContent {
+	padding-bottom: 20px;
+}
+
+/*결재선*/
+
+.ApprovalLineForm table {
+	border:1px solid #dadada;
+}
+
+.ApprovalLineForm th, .ApprovalLineForm td {
+	text-align: center;
+	vertical-align: middle;
+}
+
+.ApprovalLineForm tr {
+	border-bottom:1px solid #dadada;
+}
+
+	.ApprovalLineForm tr:last-child {
+		border-bottom: 0px;
+	}
+
+.ApprovalLineForm th {
+	background: #f9f9f9;
+	width: 100px;
+}
+
+.ApprovalLineForm td {
+	border-left: 1px solid #eee;
+	min-width: 100px;
+}
+
+.ApprovalLineFormTd1 {
+	height: 34px;
+	background: #f9f9f9;
+}
+
+.ApprovalLineFormTd2 {
+	height: 70px;
+}
+
+.ApprovalLineFormTd3 {
+	height: 34px;
+	padding: 0 4px;
+}
+
+.ApprovalLineFormName {
+	float: left;
+	padding: 0 6px;
+	height: 26px;
+	line-height: 24px;
+	margin: 4px;
+	border-radius: 3px;
+}
+
+	.ApprovalLineFormName span:first-child {
+		padding-right: 8px;
+		margin-right: 3px;
+	}
+
+.ApprovalLineFormNameConfirm {
+	border: 1px solid #5bc3b9;
+}
+
+.ApprovalLineFormNameDefualt {
+	border:1px solid #dadada;
+}
+
+.ApprovalLineFormNameConfirm span, .ApprovalLineFormConfirmTd {
+	color: #09a999;
+}
+
+	.ApprovalLineFormNameConfirm span:first-child {
+		background: url('../Images/Icon/icon_bar2.png') right 3px no-repeat;
+	}
+
+.ApprovalLineFormNameDefualt span:first-child {
+	background: url('../Images/Icon/icon_bar.png') right 3px no-repeat;
+}
+
+.ApprovalLineFormTd2 img {
+	max-width: 50px;
+	max-height: 50px;
+}
+
+/*결재선 형식2*/
+
+
+.ApprovalLineForm2 th, .ApprovalLineForm2 td {
+	text-align: center;
+	vertical-align: middle;
+	border:1px solid #dadada;
+}
+
+.ApprovalLineForm2 th {
+	background: #f9f9f9;
+	width: 34px;
+}
+
+.ApprovalLineForm2 td {
+	border-left: 1px solid #eee;
+	min-width: 100px;
+}
+
+.ApprovalLineForm2Div {
+	margin-bottom: 10px;
+}
+
+	.ApprovalLineForm2Div table {
+		float: left;
+		margin-right: 10px;
+	}
+
+.TreeListMenuLine2 {
+	float: left;
+	width: 12px;
+	cursor: move;
+	height: 22px;
+	padding: 0px 0px 0px 0px;
+	border: 1px solid #dc3545
+}
+
+	.TreeListMenuLine2 div {
+		float: left;
+		width: 4px;
+		height: 100%;
+		background-color: #dc3545;
+		margin: 0 0px;
+	}
+
+		.TreeListMenuLine2 div:first-child {
+			margin-right: 2px;
+		}
+

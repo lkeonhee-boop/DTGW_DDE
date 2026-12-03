@@ -1,0 +1,269 @@
+﻿@model IEnumerable<NGI.Core.Models.SurveyQuestion>
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    SurveyAccount sa = (SurveyAccount)ViewBag.SurveyAccount;
+    int accountID = (Int32)ViewBag.UserID;
+    int i = 1;
+}
+
+@if (sa != null && Model.Count() > 0 && sa.Survey.StateFlag)
+{
+    string disabledCheck = "";
+    if (sa.IsParticipate)
+    {
+        disabledCheck = "disabled";
+    }
+
+    <script src="~/Scripts/chartJs/chart-2.7.1.min.js"></script>
+    <script>
+        var surveyBackgroundColorInput = ['rgba(255, 99, 132, 0.2)', 'rgba(54, 162, 235, 0.2)', 'rgba(255, 206, 86, 0.2)', 'rgba(75, 192, 192, 0.2)', 'rgba(153, 102, 255, 0.2)', 'rgba(255, 159, 64, 0.2)', 'rgba(171, 223, 179, 0.2)', 'rgba(182, 217, 147, 0.2)'];
+        var surveyBorderColorInput = ['rgba(255, 99, 132, 1)', 'rgba(54, 162, 235, 1)', 'rgba(255, 206, 86, 1)', 'rgba(75, 192, 192, 1)', 'rgba(153, 102, 255, 1)', 'rgba(255, 159, 64, 1)', 'rgba(171, 223, 179, 1)', 'rgba(182, 217, 147, 1)'];
+    </script>
+
+    <div class="SurveyQuestionTabWrap">
+        <div class="QuestionManagerAlert clearfix">
+            <div class="QuestionManagerAlertLeft">
+                <table class="DeleteAddressGroupAlertTbl">
+                    <tr>
+                        <td>
+                            <div class="QuestionManagerAlertIcon">
+                                <span class="fa fa-exclamation-triangle"></span>
+                            </div>
+                            <div class="QuestionManagerAlertText">
+                                @_Language.Get("설문에 답은 임시저장되며 최종 설문 참여시 반드시 제출 버튼을 클릭하여야 합니다")
+                            </div>
+                        </td>
+
+                    </tr>
+                </table>
+            </div>
+            <div class="QuestionManagerAlertRight">
+
+                @if (sa.IsParticipate)
+                {
+                <span class="QuestionManagerTabState"><i class="glyphicon glyphicon-ok"></i>@_Language.Get("참여완료")</span>
+                }
+                else
+                {
+                    if (sa.Survey.StateFlag)
+                    {
+            <button type="button" class="IndexDefaultBtn" onclick="surveySendSurvey()">
+                <i class="fa fa-edit"></i>@_Language.Get("제출")
+            </button>
+                    }
+                    else
+                    {
+            <span class="QuestionManagerTabState"><i class="glyphicon glyphicon-ok"></i>@_Language.Get("미참여")</span>
+                    }
+                }
+            </div>
+        </div>
+
+        <div class="QuestionManagerQuestionView" style="">
+            @foreach (var item in Model)
+            {
+                if (item.IsSubjectiveQuestion)
+                {
+                    var subjectiveAnswer = item.SurveySubjectiveAnswer.Where(m => m.SurveyAccount.AccountID == sa.AccountID).FirstOrDefault();
+
+                    string sAnswer = "";
+                    if (subjectiveAnswer != null)
+                    {
+                        sAnswer = subjectiveAnswer.SubjectiveAnswer;
+                    }
+
+                    <div class="QuestionManagerQuestion">
+                        <table class="DefaultTbl TblFixed">
+                            <tr>
+                                <td scope="col" width="5%" class="TblFixed tTop tLeft">
+                                    <span class="QuestionIcon DivEllipsis">@i</span>
+                                </td>
+                                <td scope="col" width="*" class="TblFixed tTop">
+                                    <div class="QuestionTitleDivTab">
+                                        <table class="DefaultTbl">
+                                            <tr>
+                                                <td class=" tLeft">
+                                                    <div class="">
+                                                        @Html.Raw(item.Question)
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                    <div class="QuestionTitleDiv">
+                                        <table class="DefaultTbl">
+                                            <tr>
+                                                <td class="tLeft tTop">
+                                                    <div class="QuestionListDivAnswerTab">
+                                                        <textarea cols="50" rows="3" @disabledCheck placeholder="@_Language.Get("주관식 답변")" id="suveySubjectiveAnswer_@item.ID" spellcheck="false" style="resize: none;" onblur="surveySaveSubjectiveAnswer('@item.ID')">@sAnswer</textarea>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="QuestionManagerQuestionTab">
+                        <table class="DefaultTbl TblFixed">
+                            <tr>
+                                <td scope="col" width="5%" class="TblFixed tTop tLeft">
+                                    <span class="QuestionIcon DivEllipsis">@i</span>
+                                </td>
+                                <td scope="col" width="*" class="TblFixed tTop">
+                                    <div class="QuestionTitleDivTab">
+                                        <table class="DefaultTbl">
+                                            <tr>
+                                                <td class=" tLeft">
+                                                    <div class="">
+                                                        @Html.Raw(item.Question)
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                    @{
+                                        var examples = item.SurveyExample.OrderBy(m => m.OrderNo).ToList();
+                                        int j = 1;
+                                    }
+                                    @foreach (var ex in examples)
+                                    {
+                                        string displaySubjectiveEx = "display:none;";
+                                        if (ex.IsSubjectiveExample)
+                                        {
+                                            displaySubjectiveEx = "display:inline-block;";
+                                        }
+
+                                        bool answerChk = ex.SurveyAnswer.Where(m => m.SurveyAccountID == sa.ID).Any();
+                                        string chk = "";
+                                        string multipleSubjectiveAnser = "";
+                                        //답변이 있거나, 첫번째인 경우
+                                        if (answerChk)
+                                        {
+                                            multipleSubjectiveAnser = ex.SurveyAnswer.Where(m => m.SurveyAccountID == sa.ID).Select(m => m.SubjectiveAnswer).FirstOrDefault();
+                                            chk = "checked";
+                                        }
+
+                                        <div class="QuestionListDivTab">
+                                            <table class="DefaultTbl">
+                                                <tr>
+                                                    <td class="tLeft tMiddle">
+                                                        <label class="QuestionListRadioHead">
+                                                            @*변경시 exID, 객관형인지/주관형인지 ,  *@
+                                                            <input type="radio" value="@ex.ID" @chk name="surveyAnswer_@item.ID" id="surveyAnswer_@ex.ID" @disabledCheck onchange="surveySaveAnswer('@ex.IsSubjectiveExample','@ex.ID')">
+                                                            <span class="QuestionListRadiokmark"></span>
+                                                            <span class="QuestionListDivChkNum"><span>@j</span>. @ex.Example</span>
+                                                        </label>
+                                                        <span class="QuestionListDivEtcTab" style="@displaySubjectiveEx"><input type="text" maxlength="20" placeholder="Max @_Language.Get("한글10글자")" value="@multipleSubjectiveAnser" id="multipleSubjectiveAnswer_@ex.ID" @disabledCheck onblur="surveySaveAnswer('@ex.IsSubjectiveExample','@ex.ID')" /></span>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                        j = j + 1;
+                                    }
+
+                                </td>
+                                <td scope="col" width="45%" class="tTop tCenter">
+                                    @{
+                                        //비율계산 [2/30 15%]
+                                        bool chkAnswerExist = false;
+                                        string[] exampleArray = new string[examples.Count()];
+                                        int[] answerArray = new int[examples.Count()];
+
+                                        int z = 0;
+                                        foreach (var ex in examples)
+                                        {
+                                            //답변이 저장된것중에 참여완료를 저장한 정보만으로 챠트를 그린다. m.SurveyAccount.IsParticipate
+                                            int answerCount = ex.SurveyAnswer.Where(m => m.SurveyAccount.IsParticipate).Count();
+                                            int totalCount = examples.Sum(m => m.SurveyAnswer.Where(p => p.SurveyAccount.IsParticipate).Count());
+
+                                            string percentageStr = "0%";
+                                            if (answerCount > 0)
+                                            {
+                                                double percentComplete = (double)Math.Round((double)(100 * answerCount) / totalCount);
+                                                percentageStr = percentComplete.ToString() + "%";
+                                            }
+
+                                            exampleArray[z] = ex.Example + " [ " + answerCount + " / " + totalCount + " ] (" + percentageStr + ")";
+                                            answerArray[z] = answerCount;
+                                            if (answerCount > 0)
+                                            {
+                                                chkAnswerExist = true;
+                                            }
+                                            z = z + 1;
+                                        }
+
+                                        //답변이 한개라도 있으면 그래프를 그린다
+                                        if (chkAnswerExist)
+                                        {
+                                            <canvas id="surveyChart_@item.ID" style="width:100%;height:100%;min-height:280px;min-width:250px;"></canvas>
+                                            <script>
+                                                var ctx = document.getElementById('surveyChart_@item.ID').getContext('2d');
+                                                var labelArray = @Html.Raw(Json.Encode(exampleArray));
+                                                var dataArray = @Html.Raw(Json.Encode(answerArray));
+
+                                                var data = {
+                                                    datasets: [{
+                                                        data: dataArray,
+                                                        backgroundColor: surveyBackgroundColorInput,
+                                                        borderColor: surveyBorderColorInput,
+                                                        borderWidth: 1
+                                                    }],
+                                                    labels: labelArray
+                                                };
+
+                                                new Chart(ctx, {
+                                                    type: 'pie',
+                                                    data: data
+                                                });
+                                            </script>
+                                        }
+                                    }
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                }
+
+                i = i + 1;
+            }
+        </div>
+        <div class="indexRightBtnWrap QuestionManagerBtnWrap" style="padding-bottom:20px;">
+            @if (sa.IsParticipate)
+            {
+            <span class="QuestionManagerTabState"><i class="glyphicon glyphicon-ok"></i>@_Language.Get("참여완료")</span>
+            }
+            else
+            {
+                if (sa.Survey.StateFlag)
+                {
+        <button type="button" class="IndexDefaultBtn" onclick="surveySendSurvey()">
+            <i class="fa fa-edit"></i>@_Language.Get("제출")
+        </button>
+                }
+                else
+                {
+        <span class="QuestionManagerTabState"><i class="glyphicon glyphicon-ok"></i>@_Language.Get("미참여")</span>
+                }
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="EmptyListPage">
+        <div class="EmptyListPageIcon">
+        </div>
+        <div class="EmptyListPageTitle">
+            @_Language.Get("설문참여대상이 아니거나 설문이 종료되었거나 선택된 설문지가 없습니다")
+        </div>
+    </div>
+}

@@ -1,0 +1,65 @@
+﻿
+@{
+    Layout = null;
+}
+
+<input type="hidden" id="authManagerAuthMenuMenuID" value="@ViewBag.FirstMenuID" />
+<div class="indexWrapTbl">
+    <div class="indexWrapSection2Menu">
+        <div id="AuthManagerAuthMenuMenuList" class="indexListWrapAutoSlider">
+            @Html.Action("MenuList", "AuthManager")
+        </div>
+    </div>
+    <div class="indexWrapSection2Contents">
+        <div id="AuthManagerAuthMenuMenuControllView" class="indexContentWrapFixed">
+            @Html.Action("MenuControllView", "AuthManager", new { menuID = ViewBag.FirstMenuID })
+        </div>
+    </div>
+</div>
+<script>
+    function authManagerAuthMenuCallMenuList() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/AuthManager/MenuList",
+            success: function (str) {
+                $('#AuthManagerAuthMenuMenuList').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+
+    function authManagerAuthMenuCallMenuControllView() {
+        var menuID = $("#authManagerAuthMenuMenuID").val();
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { menuID: menuID },
+            url: "/AuthManager/MenuControllView",
+            success: function (str) {
+                $('#AuthManagerAuthMenuMenuControllView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+
+    function authManagerMenuListSelect(menuID, viewIdentity) {
+        $("#authManagerAuthMenuMenuID").val(menuID);
+        $("[name=authManagerMenuListSelect]").removeClass();
+        $("[name=authManagerMenuListSelect]").addClass("OrganizationTreeFolder OrganizationTreeFolder1");
+        $("#classWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+        authManagerAuthMenuCallMenuControllView();
+    }
+</script>

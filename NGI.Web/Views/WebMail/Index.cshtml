@@ -1,0 +1,1847 @@
+﻿
+@{
+    ViewBag.Title = _Language.Get("웹메일");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+    HttpCookie mailViewCookie = System.Web.HttpContext.Current.Request.Cookies["_mailViewState"];
+    var mailView = mailViewCookie.Value;
+    string chk1 = "checked";
+    string chk2 = "";
+    if (mailView == "1")
+    {
+        chk1 = "";
+        chk2 = "checked";
+    }
+
+    AjaxOptions webMailMailListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "WebMailMailList",
+        Url = "/WebMail/MailList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST",
+        OnSuccess = "resetNotSplitUsePage()"
+    };
+
+    bool checkMailAccount = (bool)ViewBag.CheckMailAccount;
+}
+
+
+<script>
+	var head = $('head').html();
+    $('head').append("<link href='/Content/WebMail/Index.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/WebMail/CreateWebMail.css' rel='stylesheet' />");
+	$('head').append("<link href='/Content/Board/CreateEditPost.css' rel='stylesheet' />");
+     $('head').append("<link href='/Content/Board/PostView.css' rel='stylesheet' />");
+     $('head').append("<link href='/Content/SharedUI/SharedComponent.css' rel='stylesheet' />");
+     $('head').append("<link href='/Content/BoardManager/CreateBoard.css' rel='stylesheet' />");
+	$('head').append("<link href='/Content/Schedule/Index.css' rel='stylesheet' />");
+     $('head').append("<link href='/Content/WebMail/MailConfig.css' rel='stylesheet' />");
+    @if (UIWidth == "1400px") {
+    <text>
+    $('head').append("<link href='/Content/WebMail/SDIAddCss.css' rel='stylesheet' />");
+
+    </text>
+    }
+</script>
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">
+        <div class="indexWrapSection1">
+            @if (UIWidth == "1400px")
+            {
+                //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+            <div class="windowTitle">
+                @_Language.Get("웹메일")
+            </div>
+            }
+
+            <input type="hidden" id="receiveMailLoadingChk" value="0" />
+            <input type="hidden" id="webMailMailID" value="@ViewBag.FirstMailID" />
+            <input type="hidden" id="webMailViewUsePageTemp" name="page" value="" />
+            @using (Ajax.BeginForm(null, null, webMailMailListOpts, new { id = "webMailMailListFrm" }))
+            {
+                <input type="hidden" id="webMailNotSplitViewUse" name="page" value="" />
+                <input type="hidden" id="webMailBoxType" name="boxType" value="receive1" />
+                <input type="hidden" id="webMailBoxID" name="boxID" value="@ViewBag.FirstBoxID" />
+
+                <div class="indexLeftBtnWrap">
+                    <div class="IndexFilteringDIV">
+                        <input type="radio" id="webMailCount10" name="pageCount" value="10" checked onchange="callWebMailMailList()" />
+                        <label for="webMailCount10" class="IndexFilteringFirst">
+                            <span>10</span>
+                        </label>
+                        <input type="radio" id="webMailCount20" name="pageCount" value="20" onchange="callWebMailMailList()" />
+                        <label for="webMailCount20">
+                            <span>20</span>
+                        </label>
+                        <input type="radio" id="webMailCount50" name="pageCount" value="50" onchange="callWebMailMailList()" />
+                        <label for="webMailCount50" class="">
+                            <span>50</span>
+                        </label>
+                        <input type="radio" id="webMailCount100" name="pageCount" value="100" onchange="callWebMailMailList()" />
+                        <label for="webMailCount100" class="IndexFilteringlast">
+                            <span>100</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="indexLeftBtnWrap" style="">
+                    <span class="WebMailAuth">@_Language.Get("웹메일은 메뉴권한만 적용됩니다")</span>
+                </div>
+                <div class="indexRightBtnWrap">
+                    <div class="WebMailSearchOption WebMailBtnDiv" id="webMailSearchDetailView" style="display:none;">
+                        <div class="DefaultHeadChk WebMailBtnDiv">
+                            <input type="checkbox" id="webMailSearchAttachment" value="true" name="searchAttachment" />
+                            <label for="webMailSearchAttachment" class="NS">
+                                <span><i class="glyphicon glyphicon-ok"></i>@_Language.Get("첨부파일 포함")</span>
+                            </label>
+                        </div>
+                        <div class="WebMailBtnDiv">
+                            <input type="text" name="sendName" placeholder="@_Language.Get("보낸 사람")" id="webMailSendName" />
+                        </div>
+                        <div class="WebMailBtnDiv">
+                            <input type="text" name="receiveName" placeholder="@_Language.Get("받은 사람")" id="webMailReceiveName" />
+                        </div>
+                    </div>
+                    <div class="WebMailBtnDiv">
+                        <div class="indexSearchBtnWrap2" style="width:auto;">
+                            <div class="indexSearchBoxWrap" style="width:200px">
+                                <input class="form-control" placeholder="@_Language.Get("제목"), @_Language.Get("내용"), @_Language.Get("상세:첨부파일명")" name="searchStr" type="text">
+                            </div>
+                            <div class="indexSearchIconWrap">
+                                <button class="btn btn-default" type="submit" id="webMailSubmitBtn" style="border-radius:0;border-right:0px;">
+                                    <span class="glyphicon glyphicon-search"></span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="DefaultHeadChk WebMailBtnDivChk">
+                            <input type="checkbox" id="webMailDetailSearch" value="true" name="detailSearch" onchange="webMailChangeSearchDetailView()" />
+                            <label for="webMailDetailSearch" class="NS">
+                                <span><i class="glyphicon glyphicon-ok"></i>@_Language.Get("상세 검색")</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="WebMailBtnDiv">
+                        <button type="button" class="IndexDefaultBtn" onclick="callWebMailMailList()"><i class="glyphicon glyphicon-refresh"></i>@_Language.Get("조회")</button>
+                    </div>
+                    <div class="WebMailFiltering WebMailBtnDiv">
+                        <input type="radio" id="WebMailViewStateAll" name="WebMailViewState" onchange="webMailChangeViewType(0)" @chk1 />
+                        <label for="WebMailViewStateAll" class="WebMailFilteringFirst">
+                            <span></span>
+                        </label>
+                        <input type="radio" id="WebMailViewStateSplit" name="WebMailViewState" onchange="webMailChangeViewType(1)" @chk2>
+                        <label for="WebMailViewStateSplit" class="WebMailFilteringlast">
+                            <span></span>
+                        </label>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="indexWrapSection2 clearfix indexWrapSection2Sdi" style="border-width:1px 0px 0px 0px;">
+            <div class="indexWrapSection2Menu" style="width:280px;border:0px;">
+                <div id="WebMailBoxList" class="indexListWrapYAutoSlider" style="padding-left:0px;">
+                    @Html.Action("MailBoxList", "WebMail")
+                </div>
+            </div>
+            <div class="indexWrapSection2Contents" style="width:Calc(100% - 280px);">
+                @if (mailView == "1")
+                {
+                    <div id="webMailCreateMailView" class="indexListWrapYAutoSlider" style="width:100%;height:100%;padding-left:18px;display:none;"></div>
+                    <div id="webMailSplitLayout" style="width:100%;height:100%;">
+                        <div id="WebMailMailList" class="indexListWrapYAutoSlider" style="padding-left:18px;">
+                            @Html.Action("MailList", "WebMail", new { boxID = ViewBag.FirstBoxID, boxType = "receive1" })
+                        </div>
+                        <div id="WebMailMailView" class="indexListWrapYAutoSlider" style="padding-left:18px;">
+                            @Html.Action("ReadWebMail", "WebMail", new { mailID = ViewBag.FirstMailID })
+                        </div>
+                    </div>
+
+                }
+                else
+                {
+                    <div id="WebMailMailList" class="indexListWrapAutoSlider" style="padding-left:18px;">
+                        @Html.Action("MailList", "WebMail", new { boxID = ViewBag.FirstBoxID, boxType = "receive1" })
+                        @*@Html.Action("MailSearchList", "WebMail")*@
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    function callWebMailMailList() {
+        if ($('#webMailSplitLayout').length > 0) {
+            $('#webMailSplitLayout').css('display', 'block');
+            $('#webMailCreateMailView').css('display', 'none');
+            $('#webMailSplitLayout').enhsplitter('refresh');
+        }
+        $('#webMailSubmitBtn').click();
+    }
+
+    function resetNotSplitUsePage() {
+        $('#webMailNotSplitViewUse').val("");
+    }
+
+    function webMailNotSplitCallWebMailList() {
+        var page = $('#webMailViewUsePageTemp').val();
+        $('#webMailNotSplitViewUse').val(page);
+        callWebMailMailList();
+    }
+
+    function callMailBoxListWithMailList() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/WebMail/MailBoxList",
+            success: function (str) {
+                $('#WebMailBoxList').html(str);
+                $('#loading').hide();
+                var chkVal = $('#webMailBoxType').val();
+                if (chkVal == "config") {
+                    webMailSelectMailBox('config', '0');
+                } else {
+                    callWebMailMailList();
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+               alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function callMailBoxListWithPageMailList() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/WebMail/MailBoxList",
+            success: function (str) {
+                $('#WebMailBoxList').html(str);
+                $('#loading').hide();
+                webMailNotSplitCallWebMailList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+
+    function callMailBoxList() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/WebMail/MailBoxList",
+            success: function (str) {
+                $('#WebMailBoxList').html(str);
+                if ($('#webMailConfigTabNo').length) {
+                    var flag = $('#webMailConfigTabNo').val();
+                    webMailConfigChangeTabView(parseInt(flag));
+                }
+
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+
+    function webMailCancelCreateMail() {
+        var boxType = $("#webMailBoxType").val();
+        var boxID = $("#webMailBoxID").val();
+        webMailSelectMailBox(boxType,boxID);
+    }
+
+    function webMailResendWebMail(mailID, flag) {
+        @if (!checkMailAccount) {
+        <text>
+        alert("@_Language.Get("메일계정 정보가 등록되지 않았습니다")");
+        return false;
+        </text>
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { mailID: mailID, sendType: flag},
+            url: "/WebMail/ReCreateWebMail",
+            success: function (str) {
+                $('#loading').hide();
+                if ($('#webMailSplitLayout').length > 0) {
+                    $('#webMailSplitLayout').css('display', 'none');
+                    $('#webMailCreateMailView').css('display', 'block');
+                    $('#webMailCreateMailView').html(str);
+                } else {
+                    $('#WebMailMailList').html(str);
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+
+    function createWebMail() {
+
+        @if (!checkMailAccount) {
+        <text>
+       alert("@_Language.Get("메일계정 정보가 등록되지 않았습니다")");
+        return false;
+        </text>
+        }
+
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/WebMail/CreateWebMail",
+            success: function (str) {
+                $('#loading').hide();
+                if ($('#webMailSplitLayout').length > 0) {
+                    $('#webMailSplitLayout').css('display', 'none');
+                    $('#webMailCreateMailView').css('display', 'block');
+                    $('#webMailCreateMailView').html(str);
+                } else {
+                    $('#WebMailMailList').html(str);
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+               alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    //이메일 주소 정규표현식
+    function validateEmail(email) {
+      var re = /^(([^<>()[\]\\.,;:\s@@\"]+(\.[^<>()[\]\\.,;:\s@@\"]+)*)|(\".+\"))@@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+      return re.test(email);
+    }
+
+    //메일작성에서 메일주소들 삭제함수
+    function webMailRemoveReceiveAddress(id) {
+        //삭제시 자동완성이 아닌경우 email 로 DB에서 체크하고 키값이 존재하면, 키리스트에서도 삭제처리 해야함
+        var removeArr = id.split("_");
+        var flag = removeArr[0];
+        var email = $("#" + id).attr("title");
+
+        //주소록 창이 열려있는 경우 갱신[리스트 다시호출]처리 해야함
+        //직원선택 창 오픈인지, 본인건지 확인
+        var chkHeight = $('#selectMemberWindow').height();
+        var chkOpen = false;
+        if (chkHeight == 0) {
+            chkOpen = false;
+        } else {
+            var useReturnName = $('#callReturnWindow').val();
+            switch (flag) {
+                case "receive":
+                    if (useReturnName == "webMailAddressBook") {
+                        chkOpen = true;
+                    }
+                    break;
+                case "cc":
+                    if (useReturnName == "webMailAddressBookCC") {
+                        chkOpen = true;
+                    }
+                    break;
+                case "bcc":
+                    if (useReturnName == "webMailAddressBookBCC") {
+                        chkOpen = true;
+                    }
+                    break;
+            }
+
+        }
+
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { emailAddress: email },
+            url: "/WebMail/GetAddressID",
+            success: function (str) {
+                $('#loading').hide();
+                if (str != "0") {
+                    var strArr = str.split(",");
+                    switch (flag) {
+                        case "receive":
+                            switch (strArr[0]) {
+                                case "0":
+                                    reData = $('#webMailAddressBookIDs0').val();
+                                    var array = eval("[" + reData + "]");
+                                    var newArr = [];
+                                    for (var i = 0; i < array.length; i++){
+                                        if (array[i] != strArr[1]) {
+                                            newArr.push(array[i]);
+                                        }
+                                    }
+                                    $('#webMailAddressBookIDs0').val(newArr);
+                                    if (chkOpen) {
+                                        callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+                                    }
+                                    break;
+                                case "1":
+                                    reData = $('#webMailAddressBookIDs1').val();
+                                    var array = eval("[" + reData + "]");
+                                    var newArr = [];
+                                    for (var i = 0; i < array.length; i++){
+                                        if (array[i] != strArr[1]) {
+                                            newArr.push(array[i]);
+                                        }
+                                    }
+                                    $('#webMailAddressBookIDs1').val(newArr);
+                                    if (chkOpen) {
+                                        callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+                                    }
+                                    break;
+                                case "2":
+                                    reData = $('#webMailAddressBookIDs2').val();
+                                    var array = eval("[" + reData + "]");
+                                    var newArr = [];
+                                    for (var i = 0; i < array.length; i++){
+                                        if (array[i] != strArr[1]) {
+                                            newArr.push(array[i]);
+                                        }
+                                    }
+                                    $('#webMailAddressBookIDs2').val(newArr);
+                                    if (chkOpen) {
+                                        callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+                                    }
+                                    break;
+                            }
+                            break;
+                        case "cc":
+                            switch (strArr[0]) {
+                                case "0":
+                                    reData = $('#webMailAddressBookCCIDs0').val();
+                                    var array = eval("[" + reData + "]");
+                                    var newArr = [];
+                                    for (var i = 0; i < array.length; i++){
+                                        if (array[i] != strArr[1]) {
+                                            newArr.push(array[i]);
+                                        }
+                                    }
+                                    $('#webMailAddressBookCCIDs0').val(newArr);
+                                    if (chkOpen) {
+                                        callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+                                    }
+                                    break;
+                                case "1":
+                                    reData = $('#webMailAddressBookCCIDs1').val();
+                                    var array = eval("[" + reData + "]");
+                                    var newArr = [];
+                                    for (var i = 0; i < array.length; i++){
+                                        if (array[i] != strArr[1]) {
+                                            newArr.push(array[i]);
+                                        }
+                                    }
+                                    $('#webMailAddressBookCCIDs1').val(newArr);
+                                    if (chkOpen) {
+                                        callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+                                    }
+                                    break;
+                                case "2":
+                                    reData = $('#webMailAddressBookCCIDs2').val();
+                                    var array = eval("[" + reData + "]");
+                                    var newArr = [];
+                                    for (var i = 0; i < array.length; i++){
+                                        if (array[i] != strArr[1]) {
+                                            newArr.push(array[i]);
+                                        }
+                                    }
+                                    $('#webMailAddressBookCCIDs2').val(newArr);
+                                    if (chkOpen) {
+                                        callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+                                    }
+                                    break;
+                            }
+                            break;
+                        case "bcc":
+                            switch (strArr[0]) {
+                                case "0":
+                                    reData = $('#webMailAddressBookBCCIDs0').val();
+                                    var array = eval("[" + reData + "]");
+                                    var newArr = [];
+                                    for (var i = 0; i < array.length; i++){
+                                        if (array[i] != strArr[1]) {
+                                            newArr.push(array[i]);
+                                        }
+                                    }
+                                    $('#webMailAddressBookBCCIDs0').val(newArr);
+                                    if (chkOpen) {
+                                        callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+                                    }
+                                    break;
+                                case "1":
+                                    reData = $('#webMailAddressBookBCCIDs1').val();
+                                    var array = eval("[" + reData + "]");
+                                    var newArr = [];
+                                    for (var i = 0; i < array.length; i++){
+                                        if (array[i] != strArr[1]) {
+                                            newArr.push(array[i]);
+                                        }
+                                    }
+                                    $('#webMailAddressBookBCCIDs1').val(newArr);
+                                    if (chkOpen) {
+                                        callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+                                    }
+                                    break;
+                                case "2":
+                                    reData = $('#webMailAddressBookBCCIDs2').val();
+                                    var array = eval("[" + reData + "]");
+                                    var newArr = [];
+                                    for (var i = 0; i < array.length; i++){
+                                        if (array[i] != strArr[1]) {
+                                            newArr.push(array[i]);
+                                        }
+                                    }
+                                    $('#webMailAddressBookBCCIDs2').val(newArr);
+                                    if (chkOpen) {
+                                        callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+                                    }
+                                    break;
+                            }
+                            break;
+                    }
+
+
+
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+        $("#" + id).remove();
+    }
+
+    function webMailSendWebMail(mailID) {
+        //CopySharedUIReferenceRoomFileList("WebMail", mailID);
+        //자료실 파일이 있으면 카피하고,
+        //메일송부(보낸메일함일때만, 임시보관함일때는 메일을 보내지 않음)
+        var referFileIDs = $('#referFileIDs_WebMail').val();
+        if (referFileIDs != "" && mailID != null && mailID != "") {
+            var inIDs = [];
+            $('input[name="shareUIInContentFile_WebMail"]:checked').each(function () {
+                inIDs.push($(this).attr("value"));
+            });
+
+            $.ajax({
+                type: "POST",
+                cache: false,
+                traditional: true,
+                data: { appName: "WebMail", docID: mailID, referFileIDs: referFileIDs, includeContentIDs: inIDs },
+                url: "/SharedUI/CopySharedUIReferenceRoomFileList",
+                success: function (str) {
+                    if (str != "success") {
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    } else {
+
+                        $('#loading').show();
+                        $.ajax({
+                            type: "POST",
+                            cache: false,
+                            data: { mailID: mailID },
+                            url: "/WebMail/SendWebMail",
+                            success: function (str) {
+                                $('#loading').hide();
+                                if ($('#webMailSplitLayout').length > 0) {
+                                    $('#webMailCreateMailView').html(str);
+                                } else {
+                                    $('#WebMailMailList').html(str);
+                                }
+                            },
+                            error: function (jqXHR, textStatus, errorThrown) {
+                                alert("@_Language.Get("에러가 발생하였습니다")");
+                                $('#loading').hide();
+                            }
+                        });
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            });
+        } else {
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { mailID: mailID },
+                url: "/WebMail/SendWebMail",
+                success: function (str) {
+                    $('#loading').hide();
+                    if ($('#webMailSplitLayout').length > 0) {
+                        $('#webMailCreateMailView').html(str);
+                    } else {
+                        $('#WebMailMailList').html(str);
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+    }
+
+    //임시보관함 메일을 전송처리하기
+    function webMailSendTempMail(mailID) {
+
+        @if (!checkMailAccount) {
+        <text>
+        alert("@_Language.Get("메일계정 정보가 등록되지 않았습니다")");
+        return false;
+        </text>
+        }
+
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { mailID: mailID , reSend : "reSend"},
+            url: "/WebMail/SendWebMail",
+            success: function (str) {
+                $('#loading').hide();
+                if ($('#webMailSplitLayout').length > 0) {
+                    $('#webMailSplitLayout').css('display', 'none');
+                    $('#webMailCreateMailView').css('display', 'block');
+                    $('#webMailCreateMailView').html(str);
+                } else {
+                    $('#WebMailMailList').html(str);
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    //BCC메일주소 직원선택(주소록) 콜백함수
+    function webMailAddressBookBCC_receiveWindow(flag, accountIDs) {
+        //flag : 0:조직도 , 1:개인주소록, 2:공유주소록
+        //직원리스트를 받아서 사용하는 곳에서 DB정보 갱신
+        //추가된 주소록의 이메일주소 존재여부
+        var array = eval("[" + accountIDs + "]");
+        var oriArr;
+        var idKey = [];
+        switch (parseInt(flag)) {
+            case 0:
+                var chkVal = $('#webMailAddressBookBCCIDs0').val();
+                oriArr = eval("[" + chkVal + "]");
+                break;
+            case 1:
+                var chkVal = $('#webMailAddressBookBCCIDs1').val();
+                oriArr = eval("[" + chkVal + "]");
+                break;
+            case 2:
+                var chkVal = $('#webMailAddressBookBCCIDs2').val();
+                oriArr = eval("[" + chkVal + "]");
+                break;
+        }
+
+        for (var i = 0; i < array.length; i++) {
+            var dupChk = false;
+            for (var j = 0; j < oriArr.length; j++) {
+                if (array[i] == oriArr[j]) {
+                    dupChk = true;
+                }
+            }
+            if (!dupChk) {
+                idKey.push(array[i]);
+            }
+        }
+
+        if (idKey.length > 0) {
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { flag: flag, idKey: idKey },
+                url: "/WebMail/GetEmailAddressByIDs",
+                success: function (str) {
+                    $('#loading').hide();
+                    var addressNoExist = false;
+                    if (str != "") {
+                        var chkArr = str.split(",");
+                        for (var i = 0; i < chkArr.length; i++) {
+                            if (chkArr[i] == "") {
+                                //해당 키값은 저장되면 안된다.
+                                addressNoExist = true;
+                            } else {
+                                var createArr = chkArr[i].split("/");//createArr[0] = email, createArr[1] = name
+                                //0,1,1,조중현,ynju0917@ngitech.co.kr
+                                var selectVal = flag + "/" + idKey[i] + "/" + createArr[1] + "/" + createArr[0];
+                                $("#webMailHiddenMailAddress_bcc").val(selectVal);
+                                webMailAddEmailAddress("bcc");
+                            }
+                        }
+
+                    } else {
+                        addressNoExist = true;
+                    }
+
+                    if (addressNoExist) {
+                        alert("@_Language.Get("메일주소가 없는 주소록은 선택할 수 없습니다")");
+                        callSelectAccountList();//이메일주소가 존재하지 않는 키값이 있는경우 직원선택 리셋
+                    }
+
+
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+
+    }
+
+    //BCC메일 직원선택(주소록) 재사용UI 호출
+    function webMailbccCallAddressBookSharedUI() {
+        @*@Html.Action("SelectAccountWindow", "SharedUI", new { viewTypeSharedUI = "true,false,false", returnWindow = "boardManagerUseAccount" , returnManuName = "게시판 사용자선택" })*@
+        @*viewTypeSharedUI[true/false,true/false,true/false] : 텝(임직원,개인,공유)을 보이는 방법*@
+        @*returnWindow + "_receiveWindow(flag, accountIDs[배열-전체선택시 필요])"*@
+        //이미 열려있는 경우, 다른 사용으로 열려 있는 경우, 닫혀있는 경우
+        //창 열기/닫기 함수 site.js openSelectMemberWindow(viewTypeSharedUI,returnWindow,returnManuName), closeSelectMemberWindow()
+
+        var viewTypeSharedUI = "true,true,true";//직원 사용,개인주소록 사용안함, 공유주소록 사용안함
+        var returnWindow = "webMailAddressBookBCC";//existCheck_webMailAddressBookBCC 명칭수정시 찾아서 같이변경해야함, webMailAddressBookBCCIDs0, webMailAddressBookBCCIDs1, webMailAddressBookBCCIDs2
+        var returnManuName ="@_Language.Get("숨은참조 주소록")";
+        openSelectMemberWindow(viewTypeSharedUI, returnWindow, returnManuName);
+    }
+
+    //CC메일주소 직원선택(주소록) 콜백함수
+    function webMailAddressBookCC_receiveWindow(flag, accountIDs) {
+        //flag : 0:조직도 , 1:개인주소록, 2:공유주소록
+        //직원리스트를 받아서 사용하는 곳에서 DB정보 갱신
+        //추가된 주소록의 이메일주소 존재여부
+        var array = eval("[" + accountIDs + "]");
+        var oriArr;
+        var idKey = [];
+        switch (parseInt(flag)) {
+            case 0:
+                var chkVal = $('#webMailAddressBookCCIDs0').val();
+                oriArr = eval("[" + chkVal + "]");
+                break;
+            case 1:
+                var chkVal = $('#webMailAddressBookCCIDs1').val();
+                oriArr = eval("[" + chkVal + "]");
+                break;
+            case 2:
+                var chkVal = $('#webMailAddressBookCCIDs2').val();
+                oriArr = eval("[" + chkVal + "]");
+                break;
+        }
+
+        for (var i = 0; i < array.length; i++) {
+            var dupChk = false;
+            for (var j = 0; j < oriArr.length; j++) {
+                if (array[i] == oriArr[j]) {
+                    dupChk = true;
+                }
+            }
+            if (!dupChk) {
+                idKey.push(array[i]);
+            }
+        }
+
+        if (idKey.length > 0) {
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { flag: flag, idKey: idKey },
+                url: "/WebMail/GetEmailAddressByIDs",
+                success: function (str) {
+                    $('#loading').hide();
+                    var addressNoExist = false;
+                    if (str != "") {
+                        var chkArr = str.split(",");
+                        for (var i = 0; i < chkArr.length; i++) {
+                            if (chkArr[i] == "") {
+                                //해당 키값은 저장되면 안된다.
+                                addressNoExist = true;
+                            } else {
+                                var createArr = chkArr[i].split("/");//createArr[0] = email, createArr[1] = name
+                                //0,1,1,조중현,ynju0917@ngitech.co.kr
+                                var selectVal = flag + "/" + idKey[i] + "/" + createArr[1] + "/" + createArr[0];
+                                $("#webMailHiddenMailAddress_cc").val(selectVal);
+                                webMailAddEmailAddress("cc");
+                            }
+                        }
+
+                    } else {
+                        addressNoExist = true;
+                    }
+
+                    if (addressNoExist) {
+                        alert("@_Language.Get("메일주소가 없는 주소록은 선택할 수 없습니다")");
+                        callSelectAccountList();//이메일주소가 존재하지 않는 키값이 있는경우 직원선택 리셋
+                    }
+
+
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+
+    }
+
+    //CC메일 직원선택(주소록) 재사용UI 호출
+    function webMailccCallAddressBookSharedUI() {
+        @*@Html.Action("SelectAccountWindow", "SharedUI", new { viewTypeSharedUI = "true,false,false", returnWindow = "boardManagerUseAccount" , returnManuName = "게시판 사용자선택" })*@
+        @*viewTypeSharedUI[true/false,true/false,true/false] : 텝(임직원,개인,공유)을 보이는 방법*@
+        @*returnWindow + "_receiveWindow(flag, accountIDs[배열-전체선택시 필요])"*@
+        //이미 열려있는 경우, 다른 사용으로 열려 있는 경우, 닫혀있는 경우
+        //창 열기/닫기 함수 site.js openSelectMemberWindow(viewTypeSharedUI,returnWindow,returnManuName), closeSelectMemberWindow()
+
+        var viewTypeSharedUI = "true,true,true";//직원 사용,개인주소록 사용안함, 공유주소록 사용안함
+        var returnWindow = "webMailAddressBookCC";//existCheck_webMailAddressBookCC 명칭수정시 찾아서 같이변경해야함, webMailAddressBookCCIDs0, webMailAddressBookCCIDs1, webMailAddressBookCCIDs2
+        var returnManuName = "@_Language.Get("참조 주소록")";
+        openSelectMemberWindow(viewTypeSharedUI, returnWindow, returnManuName);
+    }
+
+    //받는사람 직원선택(주소록) 콜백함수
+    function webMailAddressBook_receiveWindow(flag, accountIDs) {
+        //flag : 0:조직도 , 1:개인주소록, 2:공유주소록
+        //직원리스트를 받아서 사용하는 곳에서 DB정보 갱신
+        //추가된 주소록의 이메일주소 존재여부
+        var array = eval("[" + accountIDs + "]");
+        var oriArr;
+        var idKey = [];
+        switch (parseInt(flag)) {
+            case 0:
+                var chkVal = $('#webMailAddressBookIDs0').val();
+                oriArr = eval("[" + chkVal + "]");
+                break;
+            case 1:
+                var chkVal = $('#webMailAddressBookIDs1').val();
+                oriArr = eval("[" + chkVal + "]");
+                break;
+            case 2:
+                var chkVal = $('#webMailAddressBookIDs2').val();
+                oriArr = eval("[" + chkVal + "]");
+                break;
+        }
+
+        for (var i = 0; i < array.length; i++) {
+            var dupChk = false;
+            for (var j = 0; j < oriArr.length; j++) {
+                if (array[i] == oriArr[j]) {
+                    dupChk = true;
+                }
+            }
+            if (!dupChk) {
+                idKey.push(array[i]);
+            }
+        }
+
+        if (idKey.length > 0) {
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { flag: flag, idKey: idKey },
+                url: "/WebMail/GetEmailAddressByIDs",
+                success: function (str) {
+                    $('#loading').hide();
+                    var addressNoExist = false;
+                    if (str != "") {
+                        var chkArr = str.split(",");
+                        for (var i = 0; i < chkArr.length; i++) {
+                            if (chkArr[i] == "") {
+                                //해당 키값은 저장되면 안된다.
+                                addressNoExist = true;
+                            } else {
+                                var createArr = chkArr[i].split("/");//createArr[0] = email, createArr[1] = name
+                                //0,1,1,조중현,ynju0917@ngitech.co.kr
+                                var selectVal = flag + "/" + idKey[i] + "/" + createArr[1] + "/" + createArr[0];
+                                $("#webMailHiddenMailAddress_receive").val(selectVal);
+                                webMailAddEmailAddress("receive");
+                            }
+                        }
+
+                    } else {
+                        addressNoExist = true;
+                    }
+
+                    if (addressNoExist) {
+                         alert("@_Language.Get("메일주소가 없는 주소록은 선택할 수 없습니다")");
+                        callSelectAccountList();//이메일주소가 존재하지 않는 키값이 있는경우 직원선택 리셋
+                    }
+
+
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+
+    }
+
+    //받는사람 직원선택(주소록) 재사용UI 호출
+    function webMailReceivesCallAddressBookSharedUI() {
+        @*@Html.Action("SelectAccountWindow", "SharedUI", new { viewTypeSharedUI = "true,false,false", returnWindow = "boardManagerUseAccount" , returnManuName = "게시판 사용자선택" })*@
+        @*viewTypeSharedUI[true/false,true/false,true/false] : 텝(임직원,개인,공유)을 보이는 방법*@
+        @*returnWindow + "_receiveWindow(flag, accountIDs[배열-전체선택시 필요])"*@
+        //이미 열려있는 경우, 다른 사용으로 열려 있는 경우, 닫혀있는 경우
+        //창 열기/닫기 함수 site.js openSelectMemberWindow(viewTypeSharedUI,returnWindow,returnManuName), closeSelectMemberWindow()
+
+        var viewTypeSharedUI = "true,true,true";//직원 사용,개인주소록 사용안함, 공유주소록 사용안함
+        var returnWindow = "webMailAddressBook";//existCheck_webMailAddressBook 명칭수정시 찾아서 같이변경해야함, ~IDs0, ~IDs1, ~IDs2
+        var returnManuName = "@_Language.Get("받는사람 주소록")";
+        openSelectMemberWindow(viewTypeSharedUI, returnWindow, returnManuName);
+    }
+
+
+    //양식선택 콜백함수
+    function webMailUseDocument_receiveWindow() {
+        if ($('#webMailCreateMailContent').length) {
+            var html = $('#sharedUIDocumentHtml').html();
+            CKEDITOR.instances['webMailCreateMailContent'].setData(html);
+        }
+    }
+    //양식선택 재사용UI 호출
+    function webMailCallSaveDocumentSharedUI() {
+        @*@Html.Action("SelectDocumentWindow", "SharedUI", new { returnWindow = "boardUseDocument" , returnManuName = "게시글 양식선택" })*@
+        @*returnWindow + "_receiveWindow(flag, long id) 0:게시판글, 1:웹메일, 2:전자결재 "*@
+        //이미 열려있는 경우, 다른 사용으로 열려 있는 경우, 닫혀있는 경우
+        //창 열기/닫기 함수 site.js openSelectDocumentWindow(returnWindow,returnManuName), closeSelectDocumentWindow()
+
+        var returnWindow = "webMailUseDocument";
+        var returnManuName = "@_Language.Get("웹메일 양식선택")";
+        openSelectDocumentWindow(returnWindow, returnManuName);
+    }
+
+    //메일태그CUD
+    function webMailCreateTag() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/WebMail/CreateTag",
+            success: function (str) {
+                layOutView();
+                $('#popUpLayer3').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    function webMailEditTag(tagID) {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { tagID: tagID },
+            url: "/WebMail/EditTag",
+            success: function (str) {
+                layOutView();
+                $('#popUpLayer3').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    function webMailDeleteTag(tagID) {
+        if (!confirm("@_Language.Get("선택하신 태그를 삭제하시겠습니까?") \n @_Language.Get("삭제시 메일에 부여된 태그도 삭제됩니다")")) {
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tagID: tagID },
+            url: "/WebMail/DeleteTag",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    callMailBoxListWithMailList();
+                } else {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    //사용자 메일함 CUD
+    function webMailCreateMailBox() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/WebMail/CreateMailBox",
+            success: function (str) {
+                layOutView();
+                $('#popUpLayer3').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+               alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    function webMailEditMailBox(boxID) {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { boxID: boxID },
+            url: "/WebMail/EditMailBox",
+            success: function (str) {
+                layOutView();
+                $('#popUpLayer3').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    function webMailDeleteMailBox(boxID) {
+       if (!confirm("@_Language.Get("선택하신 메일함을 삭제하시겠습니까?") \n @_Language.Get("삭제시 메일함에 있는 메일은 받은메일함으로 이동됩니다")")) {
+            return false;
+        }
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { boxID: boxID },
+            url: "/WebMail/DeleteMailBox",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    callMailBoxListWithMailList();
+                } else {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function webMailResetViewAfterEvent() {
+        if ($('#webMailSplitLayout').length > 0) {
+            $('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                data: { mailID: 0 },
+                url: "/WebMail/ReadWebMail",
+                success: function (str) {
+                    $('#loading').hide();
+                    $('#WebMailMailView').html(str);
+                    callMailBoxListWithMailList();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        } else {
+            callMailBoxListWithMailList();
+        }
+    }
+    //메일리스트 : 중요메일, 삭제, 읽음처리, 스팸처리, 메일이동 관련함수들
+    function webMailChangeTagMail(mailID,tagID, idKey) {
+        var isTag = false;
+        if ($('#' + idKey).prop('checked')) {
+            isTag = true;
+        }
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { mailID: mailID,tagID: tagID, isTag: isTag },
+            url: "/WebMail/WebMailChangeTagMail",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    //split화면인 경우 리스트 page로 리로드, mailBox 리로드
+                    //아닌경우 mailBox만 리로드
+                    if ($('#webMailSplitLayout').length > 0) {
+                        callMailBoxListWithPageMailList();
+                    } else {
+                        callMailBoxList();
+                    }
+                } else {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    function webMailDeleteWebMail(boxName, mailID) {
+        if (boxName == "휴지통" || boxName == "스팸메일함" || boxName == "임시보관함") {
+            if (!confirm("@_Language.Get("메일을 삭제하시겠습니까?") \n @_Language.Get("휴지통/스팸메일함/임시보관함 메일은 삭제시 복구되지 않습니다")")) {
+                return false;
+            }
+        } else {
+           if (!confirm("@_Language.Get("메일을 삭제하시겠습니까?") \n @_Language.Get("삭제시 메일은 휴지통으로 이동됩니다")")) {
+                return false;
+            }
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { mailID: mailID },
+            url: "/WebMail/WeasteOneWebMail",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    webMailResetViewAfterEvent();//스플릿뷰인 경우 빈페이지후 메일함리스트/메일리스트 재호출
+                } else {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    function webMailChageWebMailImportanceOrNot(mailID,idKey) {
+        var importance = 0;
+        if ($('#' + idKey).prop('checked')) {
+            importance = 2;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { mailID: mailID, importance:importance },
+            url: "/WebMail/WebMailImportanceOrNot",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    if ($('#importanceMail_webMail_' + mailID).length > 0) {
+                        if (importance == 2) {
+                            $('#importanceMail_webMail_' + mailID).prop('checked', true);
+                        } else {
+                            $('#importanceMail_webMail_' + mailID).prop('checked', false);
+                        }
+                    }
+
+                    if ($('#ReadMailImportance_' + mailID).length > 0) {
+                        if (importance == 2) {
+                            $('#ReadMailImportance_' + mailID).prop('checked', true);
+                        } else {
+                            $('#ReadMailImportance_' + mailID).prop('checked', false);
+                        }
+                    }
+
+
+                    callMailBoxList();
+                } else {
+                   alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    function webMailChageWebMailReadOrNot(mailID,idKey) {
+        var isRead = false;
+        if ($('#' + idKey).prop('checked')) {
+            isRead = true;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { mailID: mailID, isRead:isRead },
+            url: "/WebMail/WebMailReadOrNot",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    if ($('#readMail_webMail_' + mailID).length > 0) {
+                        $('#readMail_webMail_' + mailID).prop('checked', isRead);
+                    }
+
+                    if ($('#ReadMailcheckbox_' + mailID).length > 0) {
+                        $('#ReadMailcheckbox_' + mailID).prop('checked', isRead);
+                    }
+
+                    callMailBoxList();
+                } else {
+                   alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+  function webMailDeleteSpamBox() {
+        if (!confirm("@_Language.Get("스팸메일함에서 삭제처리되는 경우") \n @_Language.Get("메일은 완전히 삭제되어 복구되지 않습니다")")) {
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            url: "/WebMail/DeleteSpamBox",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    callMailBoxListWithMailList();
+                } else {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    function webMailDeleteWeasteBox() {
+          if (!confirm("@_Language.Get("휴지통에서 삭제처리되는 경우") \n @_Language.Get("메일은 완전히 삭제되어 복구되지 않습니다")")) {
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            url: "/WebMail/DeleteWeasteBox",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    callMailBoxListWithMailList();
+                } else {
+                   alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+    function webMailSpamMail(mailID) {
+        if (!confirm("@_Language.Get("스팸메일로 처리되는 경우") \n @_Language.Get("보낸메일주소가 자동으로 스팸메일함에 등록됩니다")")) {
+            return false;
+        }
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { mailID: mailID },
+            url: "/WebMail/SpamMail",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    webMailResetViewAfterEvent();//스플릿뷰인 경우 빈페이지후 메일함리스트/메일리스트 재호출
+                } else {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    function webMailSpamWebMail() {
+        var totalCheckboxes = $('input[name="selectWebMail"]:checked').length;
+        if (totalCheckboxes == 0) {
+            alert("@_Language.Get("스팸 처리할 메일을 선택하세요")");
+            return false;
+        }
+
+       if (!confirm("@_Language.Get("스팸메일로 처리되는 경우") \n @_Language.Get("보낸메일주소가 자동으로 스팸메일함에 등록됩니다")")) {
+            return false;
+        }
+
+        var idKey = [];
+        var checkViewMail = false;
+        var viewMailID = $('#webMailMailID').val();
+        $('input[name="selectWebMail"]:checked').each(function () {
+            var mailID = $(this).attr("value");
+            idKey.push(mailID);
+            if (viewMailID == mailID) {
+                checkViewMail = true;
+            }
+        });
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { idKey: idKey },
+            url: "/WebMail/SpamWebMail",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    //보던 메일이 리스트에서 삭제/스팸/이동한 경우 메일뷰를 비우기
+                    if (checkViewMail && $('#webMailSplitLayout').length > 0) {
+                        webMailResetViewAfterEvent();
+                    } else {
+                        callMailBoxListWithMailList();
+                    }
+                } else {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+    function webMailMoveViewMail(mailID) {
+        var boxID = $('#webMailViewMoveBox').val();
+        if (boxID == "" || boxID == "0") {
+            alert("@_Language.Get("이동할 메일함을 선택하세요")");
+            return false;
+        }
+
+       if (!confirm("@_Language.Get("스팸메일함에서 이동하는 경우") \n @_Language.Get("메일주소가 자동으로 스팸주소록에서 삭제됩니다")")) {
+            return false;
+        }
+
+        var viewMailID = $('#webMailMailID').val();
+        var checkViewMail = false;
+        if (viewMailID == mailID) {
+            checkViewMail = true;
+        }
+        var idKey = [];
+        idKey.push(mailID);
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { idKey: idKey, boxID: boxID },
+            url: "/WebMail/MoveSelectMail",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    //보던 메일이 리스트에서 삭제/스팸/이동한 경우 메일뷰를 비우기
+                    if (checkViewMail && $('#webMailSplitLayout').length > 0) {
+                        webMailResetViewAfterEvent();
+                    } else {
+                        callMailBoxListWithMailList();
+                    }
+                } else {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+               alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+    function webMailMoveSelectMail() {
+        var totalCheckboxes = $('input[name="selectWebMail"]:checked').length;
+        if (totalCheckboxes == 0) {
+           alert("@_Language.Get("이동할 메일함을 선택하세요")");
+            return false;
+        }
+
+        var boxID = $('#webMailMoveBox').val();
+        if (boxID == "" || boxID == "0") {
+           alert("@_Language.Get("이동할 메일함을 선택하세요")");
+            return false;
+        }
+
+                if (!confirm("@_Language.Get("자동으로 보낸메일은 보낸메일함에만") \n @_Language.Get("받은메일은 받은메일함 또는 사용자 메일함에만 이동됩니다") \n @_Language.Get("스팸메일함에서 이동하는 경우 자동으로 스팸주소록에서 삭제됩니다")")) {
+            return false;
+        }
+
+
+        var idKey = [];
+        var checkViewMail = false;
+        var viewMailID = $('#webMailMailID').val();
+        $('input[name="selectWebMail"]:checked').each(function () {
+            var mailID = $(this).attr("value");
+            idKey.push(mailID);
+            if (viewMailID == mailID) {
+                checkViewMail = true;
+            }
+        });
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { idKey: idKey, boxID: boxID },
+            url: "/WebMail/MoveSelectMail",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    //보던 메일이 리스트에서 삭제/스팸/이동한 경우 메일뷰를 비우기
+                    if (checkViewMail && $('#webMailSplitLayout').length > 0) {
+                        webMailResetViewAfterEvent();
+                    } else {
+                        callMailBoxListWithMailList();
+                    }
+                } else {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+    function webMailWeasteWebMail() {
+        var totalCheckboxes = $('input[name="selectWebMail"]:checked').length;
+        if (totalCheckboxes == 0) {
+           alert("@_Language.Get("삭제 처리할 메일을 선택하세요")");
+            return false;
+        }
+
+       if (!confirm("@_Language.Get("휴지통/스팸메일함/임시보관함에서 삭제처리되는 경우") \n @_Language.Get("메일은 완전히 삭제되어 복구되지 않습니다")")) {
+            return false;
+        }
+
+        var idKey = [];
+        var checkViewMail = false;
+        var viewMailID = $('#webMailMailID').val();
+        $('input[name="selectWebMail"]:checked').each(function () {
+            var mailID = $(this).attr("value");
+            idKey.push(mailID);
+            if (viewMailID == mailID) {
+                checkViewMail = true;
+            }
+        });
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { idKey: idKey },
+            url: "/WebMail/WeasteWebMail",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    //보던 메일이 리스트에서 삭제/스팸/이동한 경우 메일뷰를 비우기
+                    if (checkViewMail && $('#webMailSplitLayout').length > 0) {
+                        webMailResetViewAfterEvent();
+                    } else {
+                        callMailBoxListWithMailList();
+                    }
+                } else {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                 alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    function webMailChangeReadMail() {
+        var totalCheckboxes = $('input[name="selectWebMail"]:checked').length;
+        if (totalCheckboxes == 0) {
+            alert("@_Language.Get("읽음 처리할 메일을 선택하세요")");
+            return false;
+        }
+
+        var idKey = [];
+        $('input[name="selectWebMail"]:checked').each(function () {
+            idKey.push($(this).attr("value"));
+        });
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { idKey: idKey },
+            url: "/WebMail/ChangeReadMail",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    $('input[name="selectWebMail"]:checked').each(function () {
+                        var mailID = $(this).attr("value");
+                        if ($('#readMail_webMail_' + mailID).length > 0) {
+                            $('#readMail_webMail_' + mailID).prop('checked', true);
+                        }
+
+                        if ($('#ReadMailcheckbox_' + mailID).length > 0) {
+                            $('#ReadMailcheckbox_' + mailID).prop('checked', true);
+                        }
+                    });
+                    $('input[name="selectWebMail"]').prop('checked', false);
+                    $('#MailListAllchkbox').prop('checked', false);
+
+                    callMailBoxList();
+                } else {
+                   alert("@_Language.Get("에러가 발생하였습니다")");
+              
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    function webMailReadWebMail(mailID) {
+        $('#webMailMailID').val(mailID);
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { mailID: mailID },
+            url: "/WebMail/ReadWebMail",
+            success: function (str) {
+                if ($('#webMailSplitLayout').length > 0) {
+                    $('#WebMailMailView').html(str);
+                    if ($('#readMail_webMail_' + mailID).length > 0) {
+                        $('#readMail_webMail_' + mailID).prop('checked', true);
+                    }
+                } else {
+                    $('#WebMailMailList').html(str);
+                }
+                 callMailBoxList();
+
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+               alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    //메일상세검색관련함수
+    function webMailChangeSearchDetailView() {
+        if ($('#webMailDetailSearch').prop('checked')) {
+            $('#webMailSearchDetailView').css('display', 'block');
+        } else {
+            $('#webMailSearchDetailView').css('display', 'none');
+            $('#webMailSearchAttachment').prop('checked', false);
+            $('#webMailSendName').val("");
+            $('#webMailReceiveName').val("");
+        }
+    }
+
+    //메일함 선택
+    function webMailSelectMailBox(flag, boxID) {
+        $("[name=mailBox]").removeClass();
+        $("[name=mailBox]").addClass("MailBoxListMenu2Depth clearfix");
+        $("#mailBox_config").removeClass();
+        $("#mailBox_config").addClass("MailBoxListMenu MailBoxListMenu2");
+
+        //중요메일함 : important, 안읽은메일함 : notRead, 상단받은메일함 : receive1, 태그 : tag / mailBox_tag_tag.ID, 하단받은메일함 : receive2,
+        // 사용자받은메일함 : childBox / mailBox_receive_item.ID, 그외메일함 : mailBox / mailBox_mailBox_item.ID, 웹메일 설정 : config / mailBox_config
+        $("#webMailBoxType").val(flag);
+        $("#webMailBoxID").val(boxID);
+        switch (flag) {
+            case "important":
+                $("#mailBox_important").addClass("MailBoxListMenuSelect");
+                break;
+            case "notRead":
+                $("#mailBox_notRead").addClass("MailBoxListMenuSelect");
+                break;
+            case "receive1":
+                $("#mailBox_receive1").addClass("MailBoxListMenuSelect");
+                break;
+            case "receive2":
+                $("#mailBox_receive2").addClass("MailBoxListMenuSelect");
+                break;
+            case "tag":
+                $("#mailBox_tag_" + boxID).addClass("MailBoxListMenuSelect");
+                break;
+            case "childBox":
+                $("#mailBox_receive_" + boxID).addClass("MailBoxListMenuSelect");
+                break;
+            case "mailBox":
+                $("#mailBox_mailBox_" + boxID).addClass("MailBoxListMenuSelect");
+                break;
+            case "config":
+                $("#mailBox_config").addClass("MailBoxListMenuSelect");
+                break;
+        }
+
+        if (flag == "config") {
+            $('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                url: "/WebMail/MailConfig",
+                success: function (str) {
+                    $('#loading').hide();
+                    if ($('#webMailSplitLayout').length > 0) {
+                        $('#webMailSplitLayout').css('display', 'none');
+                        $('#webMailCreateMailView').css('display', 'block');
+                        $('#webMailCreateMailView').html(str);
+                    } else {
+                        $('#WebMailMailList').html(str);
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        } else {
+            callWebMailMailList();
+        }
+    }
+
+    //메일받기관련
+    function webMailReceiveMail() {
+        @if (!checkMailAccount) { 
+        <text>
+        alert("@_Language.Get("메일계정 정보가 등록되지 않았습니다")");
+        return false;
+        </text>
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/WebMail/GetCountReceiveMail",
+            success: function (str) {
+                $('#loading').hide();
+                var arr = str.split('?');
+                if (arr[0] == "success") {
+                    var totalCount = parseInt(arr[1]);
+
+                    if (totalCount == 0) {
+                         alert("@_Language.Get("받을 메일이 존재하지 않습니다")");
+                    } else {
+                        $('#receiveMailLoadingChk').val(1);
+                        $.ajax({
+                            type: "GET",
+                            cache: false,
+                            data: { ing: 1, total: totalCount, callFunction: "cancelReceiveMail()" },
+                            url: "/SharedUI/LoadingInfomationView",
+                            success: function (view) {
+                                mailLayOutView2();
+                                $('#popUpLayer3').html(view);
+                                loadingReceiveMail(1, totalCount);//메일은 최초순번이 0이 아니라 1임
+                            },
+                            error: function (jqXHR, textStatus, errorThrown) {
+                                alert("@_Language.Get("에러가 발생하였습니다")");
+                                $('#popUpLayer3').html("");
+                            }
+                        });
+                    }
+                } else {
+                    alert(arr[1]);
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    function cancelReceiveMail() {
+        var chkVal = $('#receiveMailLoadingChk').val();
+        if (parseInt(chkVal) == 1) {
+            alert("@_Language.Get("메일받기를 취소합니다")");
+            $('#popUpLayer3').html("");
+            mailLayerCloseMain2();
+            callMailBoxListWithMailList();
+        } else {
+            alert("@_Language.Get("조회중일때만 취소가 가능합니다")");
+        }
+        $('#receiveMailLoadingChk').val(0);
+    }
+    function loadingReceiveMail(callInt, totalCount) {
+        var chkVal = $('#receiveMailLoadingChk').val();
+        if (parseInt(chkVal) == 1 && totalCount > 0) {
+
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { callInt: callInt },
+                url: "/WebMail/ReceiveMail",
+                success: function (str) {
+                    var arr = str.split('?');
+                    if (arr[0] == "success") {
+                        if (callInt < totalCount) {
+                            callInt = callInt + 1;
+                            loadingReceiveMail(callInt, totalCount);
+                            $('#mainLoadingIng').text(callInt);
+                            $('#mainLoadingTotal').text(totalCount);
+                        } else {
+                            $('#receiveMailLoadingChk').val(0);//조회중 상태값을 조회중이 아닌것으로 변경
+                            $('#popUpLayer3').html("");
+                            mailLayerCloseMain2();
+                            callMailBoxListWithMailList();
+                        }
+                    } else {
+                        $('#receiveMailLoadingChk').val(0);//조회중 상태값을 조회중이 아닌것으로 변경
+                        $('#popUpLayer3').html("");
+                        mailLayerCloseMain2();
+                        alert(arr[1]);
+                        callMailBoxListWithMailList();
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                     alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#receiveMailLoadingChk').val(0);//조회중 상태값을 조회중이 아닌것으로 변경
+                    $('#popUpLayer3').html("");
+                    layerCloseMain2();
+                    callMailBoxListWithMailList();
+                }
+            });
+
+        } else {
+            $('#popUpLayer3').html("");
+        }
+    }
+    function mailLayOutView2() {
+        var height = document.getElementsByTagName("HTML")[0].scrollHeight;
+        $('#all_body2').css("display", "block");
+        $('#all_body2').css("height", height);
+    }
+    function mailLayerCloseMain2() {
+        $('#all_body2').css("display", "none");
+        $('#all_body2').css("z-index", 10001);
+    }
+
+    function webMailSelectMailAll() {
+        if ($('#MailListAllchkbox').prop('checked')) {
+            $('input[name="selectWebMail"]').prop('checked', true);
+        } else {
+            $('input[name="selectWebMail"]').prop('checked', false);
+        }
+    }
+    function webMailSelectMailAllOrNot() {
+        var allCount = $('input[name="selectWebMail"]').length;
+        var checkCount = $('input[name="selectWebMail"]:checked').length;
+        if (allCount == checkCount) {
+            $('#MailListAllchkbox').prop('checked', true);
+        } else {
+            $('#MailListAllchkbox').prop('checked', false);
+        }
+    }
+
+    //spliter
+    $(function () {
+        if ($('#webMailSplitLayout').length > 0) {
+            $('#webMailSplitLayout').enhsplitter({ minSize: 200, vertical: false, position: '70%' });
+        }
+    });
+    //spliter
+    function webMailResizeWindow() {
+        if ($('#webMailSplitLayout').length > 0) {
+            $('#webMailSplitLayout').enhsplitter('refresh');
+        }
+    }
+    //메일리스트 보기옵션 : 한화면/분할화면
+    function webMailChangeViewType(flag) {
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { viewState: flag },
+            url: "/WebMail/WebMailChangeView",
+            success: function (str) {
+                $('#loading').hide();
+
+                if (str = "success") {
+                    @if (UIWidth == "1400px") {
+                        <text>
+                            window.location.reload();
+                        </text>
+                    }
+                    else {
+                        <text>
+                        $('#loading').show();
+                        $.ajax({
+                        type: "GET",
+                        cache: false,
+                        url: "/WebMail/Index",
+                        success: function (str) {
+                            $('#windowID_8 .ui-dialog-content').html(str);
+                            $('#loading').hide();
+                            }
+                        });
+                        </text>
+                    }
+
+                }
+
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                 alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    //메일 뷰
+    function webMailTagListView() {
+        if ($("#webMailTagViewBtn").hasClass("fa fa-plus-square")) {
+            $("#webMailTagViewBtn").removeClass();
+            $("#webMailTagViewBtn").addClass("fa fa-minus-square");
+            $('#webMailTagView').css('display','block');
+        } else {
+            $("#webMailTagViewBtn").removeClass();
+            $("#webMailTagViewBtn").addClass("fa fa-plus-square");
+            $('#webMailTagView').css('display','none');
+        }
+    }
+
+
+</script>

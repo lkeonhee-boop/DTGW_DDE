@@ -1,0 +1,854 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\packages\EntityFramework.6.4.0\build\EntityFramework.props" Condition="Exists('..\packages\EntityFramework.6.4.0\build\EntityFramework.props')" />
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\TypeScript\Microsoft.TypeScript.Default.props" Condition="Exists('$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\TypeScript\Microsoft.TypeScript.Default.props')" />
+  <Import Project="..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props" Condition="Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" />
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>
+    </ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{74A89987-26A7-42F5-AAD9-ED51E2390CC9}</ProjectGuid>
+    <ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>NGI.Mobile</RootNamespace>
+    <AssemblyName>NGI.Mobile</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <MvcBuildViews>false</MvcBuildViews>
+    <UseIISExpress>true</UseIISExpress>
+    <Use64BitIISExpress />
+    <IISExpressSSLPort />
+    <IISExpressAnonymousAuthentication />
+    <IISExpressWindowsAuthentication />
+    <IISExpressUseClassicPipelineMode />
+    <UseGlobalApplicationHostFile />
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+    <TypeScriptToolsVersion>Latest</TypeScriptToolsVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <TypeScriptTarget>ES5</TypeScriptTarget>
+    <TypeScriptJSXEmit>React</TypeScriptJSXEmit>
+    <TypeScriptModuleKind />
+    <TypeScriptCompileOnSaveEnabled>True</TypeScriptCompileOnSaveEnabled>
+    <TypeScriptNoImplicitAny>False</TypeScriptNoImplicitAny>
+    <TypeScriptRemoveComments>False</TypeScriptRemoveComments>
+    <TypeScriptOutFile />
+    <TypeScriptOutDir />
+    <TypeScriptGeneratesDeclarations>False</TypeScriptGeneratesDeclarations>
+    <TypeScriptNoEmitOnError>True</TypeScriptNoEmitOnError>
+    <TypeScriptSourceMap>True</TypeScriptSourceMap>
+    <TypeScriptMapRoot />
+    <TypeScriptSourceRoot />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.4.0\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.4.0\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
+    <Reference Include="ICSharpCode.SharpZipLib, Version=1.2.0.246, Culture=neutral, PublicKeyToken=1b03e6acf1164f73, processorArchitecture=MSIL">
+      <HintPath>..\packages\SharpZipLib.1.2.0\lib\net45\ICSharpCode.SharpZipLib.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNet.SignalR.Core, Version=2.4.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.SignalR.Core.2.4.1\lib\net45\Microsoft.AspNet.SignalR.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNet.SignalR.SystemWeb, Version=2.4.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.SignalR.SystemWeb.2.4.1\lib\net45\Microsoft.AspNet.SignalR.SystemWeb.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="Microsoft.IdentityModel.Clients.ActiveDirectory, Version=5.2.6.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.IdentityModel.Clients.ActiveDirectory.5.2.6\lib\net45\Microsoft.IdentityModel.Clients.ActiveDirectory.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin, Version=2.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Owin.2.1.0\lib\net45\Microsoft.Owin.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Host.SystemWeb, Version=2.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Owin.Host.SystemWeb.2.1.0\lib\net45\Microsoft.Owin.Host.SystemWeb.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security, Version=2.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Owin.Security.2.1.0\lib\net45\Microsoft.Owin.Security.dll</HintPath>
+    </Reference>
+    <Reference Include="NETS.SSO.Client.AuthCheck, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>bin\NETS.SSO.Client.AuthCheck.dll</HintPath>
+    </Reference>
+    <Reference Include="NETS.SSO.Client.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=8230bb1ad77cf36a, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>bin\NETS.SSO.Client.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="NETS.SSO.Client.Common.Crypto, Version=1.0.0.0, Culture=neutral, PublicKeyToken=8230bb1ad77cf36a, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>bin\NETS.SSO.Client.Common.Crypto.dll</HintPath>
+    </Reference>
+    <Reference Include="NETS.SSO.MVC.Client.Web, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>bin\NETS.SSO.MVC.Client.Web.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=12.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.12.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="OpenPop, Version=2.0.6.1120, Culture=neutral, PublicKeyToken=6bdb97f144b7efc8, processorArchitecture=MSIL">
+      <HintPath>..\packages\OpenPop.NET.2.0.6.1120\lib\net40\OpenPop.dll</HintPath>
+    </Reference>
+    <Reference Include="Owin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=f0ebd12fd5e55cc5, processorArchitecture=MSIL">
+      <HintPath>..\packages\Owin.1.0\lib\net40\Owin.dll</HintPath>
+    </Reference>
+    <Reference Include="PagedList, Version=1.17.0.0, Culture=neutral, PublicKeyToken=abbb863e9397c5e1, processorArchitecture=MSIL">
+      <HintPath>..\packages\PagedList.1.17.0.0\lib\net40\PagedList.dll</HintPath>
+    </Reference>
+    <Reference Include="PagedList.Mvc, Version=4.5.0.0, Culture=neutral, PublicKeyToken=abbb863e9397c5e1, processorArchitecture=MSIL">
+      <HintPath>..\packages\PagedList.Mvc.4.5.0.0\lib\net40\PagedList.Mvc.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.Composition" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.IdentityModel" />
+    <Reference Include="System.IO, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.IO.4.3.0\lib\net462\System.IO.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Net.Http, Version=4.1.1.3, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Net.Http.4.3.4\lib\net46\System.Net.Http.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Net.Http.Formatting, Version=5.2.7.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebApi.Client.5.2.7\lib\net45\System.Net.Http.Formatting.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.4.3.0\lib\net462\System.Runtime.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=4.0.4.1, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.4.5.2\lib\netstandard2.0\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Security.Cryptography.Algorithms, Version=4.2.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.Algorithms.4.3.0\lib\net463\System.Security.Cryptography.Algorithms.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.Encoding, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.Encoding.4.3.0\lib\net46\System.Security.Cryptography.Encoding.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.Primitives, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.Primitives.4.3.0\lib\net46\System.Security.Cryptography.Primitives.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.X509Certificates, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.X509Certificates.4.3.0\lib\net461\System.Security.Cryptography.X509Certificates.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.ServiceModel" />
+    <Reference Include="System.Web.DynamicData" />
+    <Reference Include="System.Web.Entity" />
+    <Reference Include="System.Web.ApplicationServices" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Web.Http, Version=5.2.7.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebApi.Core.5.2.7\lib\net45\System.Web.Http.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Web.Abstractions" />
+    <Reference Include="System.Web.Routing" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Web.Services" />
+    <Reference Include="System.EnterpriseServices" />
+    <Reference Include="Microsoft.Web.Infrastructure, Version=1.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.Web.Infrastructure.1.0.0.0\lib\net40\Microsoft.Web.Infrastructure.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Net.Http.WebRequest">
+    </Reference>
+    <Reference Include="System.Web.Helpers, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.7\lib\net45\System.Web.Helpers.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Mvc, Version=5.2.7.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.AspNet.Mvc.5.2.7\lib\net45\System.Web.Mvc.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Optimization">
+      <HintPath>..\packages\Microsoft.AspNet.Web.Optimization.1.1.3\lib\net40\System.Web.Optimization.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.AspNet.Razor.3.2.7\lib\net45\System.Web.Razor.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.WebPages, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.7\lib\net45\System.Web.WebPages.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.WebPages.Deployment, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.7\lib\net45\System.Web.WebPages.Deployment.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.WebPages.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.7\lib\net45\System.Web.WebPages.Razor.dll</HintPath>
+    </Reference>
+    <Reference Include="Unity.Abstractions, Version=5.11.4.0, Culture=neutral, PublicKeyToken=489b6accfaf20ef0, processorArchitecture=MSIL">
+      <HintPath>..\packages\Unity.5.11.4\lib\net47\Unity.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Unity.Container, Version=5.11.5.0, Culture=neutral, PublicKeyToken=489b6accfaf20ef0, processorArchitecture=MSIL">
+      <HintPath>..\packages\Unity.5.11.4\lib\net47\Unity.Container.dll</HintPath>
+    </Reference>
+    <Reference Include="Unity.Mvc5, Version=1.4.0.0, Culture=neutral, PublicKeyToken=43da31bc42a85347, processorArchitecture=MSIL">
+      <HintPath>..\packages\Unity.Mvc5.1.4.0\lib\net45\Unity.Mvc5.dll</HintPath>
+    </Reference>
+    <Reference Include="Unity.WebApi, Version=5.4.0.0, Culture=neutral, PublicKeyToken=43da31bc42a85347, processorArchitecture=MSIL">
+      <HintPath>..\packages\Unity.WebAPI.5.4.0\lib\net45\Unity.WebApi.dll</HintPath>
+    </Reference>
+    <Reference Include="WebGrease">
+      <Private>True</Private>
+      <HintPath>..\packages\WebGrease.1.6.0\lib\WebGrease.dll</HintPath>
+    </Reference>
+    <Reference Include="Antlr3.Runtime">
+      <Private>True</Private>
+      <HintPath>..\packages\Antlr.3.5.0.2\lib\Antlr3.Runtime.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform">
+      <HintPath>..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\lib\net45\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="App_Start\BundleConfig.cs" />
+    <Compile Include="App_Start\FilterConfig.cs" />
+    <Compile Include="App_Start\RouteConfig.cs" />
+    <Compile Include="App_Start\UnityConfig.cs" />
+    <Compile Include="Connected Services\DTIRWebService\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
+    <Compile Include="Controllers\AccountController.cs" />
+    <Compile Include="Controllers\ApprovalController.cs" />
+    <Compile Include="Controllers\ApprovalCustomController.cs" />
+    <Compile Include="Controllers\ApprovalLinkController.cs" />
+    <Compile Include="Controllers\BaseController.cs" />
+    <Compile Include="Controllers\BoardController.cs" />
+    <Compile Include="Controllers\HurdlesController.cs" />
+    <Compile Include="Controllers\MainController.cs" />
+    <Compile Include="Controllers\SharedUIController.cs" />
+    <Compile Include="Controllers\SurveyController.cs" />
+    <Compile Include="Filters\AjaxOnlyAttribute.cs" />
+    <Compile Include="Filters\AuditTrail.cs" />
+    <Compile Include="Filters\LoginCheck.cs" />
+    <Compile Include="Global.asax.cs">
+      <DependentUpon>Global.asax</DependentUpon>
+    </Compile>
+    <Compile Include="Hubs\LoginHub.cs" />
+    <Compile Include="Models\HomeIndexViewModel.cs" />
+    <Compile Include="Models\LogonViewModel.cs" />
+    <Compile Include="OutConfig\ClientConfiguration.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Startup.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\DTIRWebService\Arrays1.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\DTIRWebService\configuration91.svcinfo" />
+    <None Include="Connected Services\DTIRWebService\configuration.svcinfo" />
+    <Content Include="App1_Offline.htm" />
+    <Content Include="Connected Services\DTIRWebService\NGI.Mobile.DTIRWebService.CreateEALedgerjournalTableResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <Content Include="Connected Services\DTIRWebService\NGI.Mobile.DTIRWebService.CreateEALedgerjournalTransResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <Content Include="Connected Services\DTIRWebService\NGI.Mobile.DTIRWebService.CreateEAPaymentJournalApprovalResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <Content Include="Connected Services\DTIRWebService\NGI.Mobile.DTIRWebService.CreateLedgerjournalResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <Content Include="Connected Services\DTIRWebService\NGI.Mobile.DTIRWebService.CreateVendorBankAccountResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <Content Include="Connected Services\DTIRWebService\NGI.Mobile.DTIRWebService.CreateVendorResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <Content Include="Connected Services\DTIRWebService\NGI.Mobile.DTIRWebService.Infolog.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <Content Include="Connected Services\DTIRWebService\NGI.Mobile.DTIRWebService.CheckVendorAndBankAccountResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <None Include="Connected Services\DTIRWebService\datacontracts1.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\DTIRWebService\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+    <Content Include="Content\ApprovalLink\ApprovalCustom.css" />
+    <Content Include="Content\ApprovalLink\ApprovqlDocLine.css" />
+    <Content Include="Content\ApprovalLink\Index.css" />
+    <Content Include="Content\ApprovalLink\SharedComponent.css" />
+    <Content Include="Content\Approval\ApprovalCustom.css" />
+    <Content Include="Content\Approval\ApprovqlDocLine.css" />
+    <Content Include="Content\Approval\index.css" />
+    <Content Include="Content\Board\Index.css" />
+    <Content Include="Content\bootstrap-grid.css" />
+    <Content Include="Content\bootstrap-grid.min.css" />
+    <Content Include="Content\bootstrap-reboot.css" />
+    <Content Include="Content\bootstrap-reboot.min.css" />
+    <Content Include="Content\bootstrap.css" />
+    <Content Include="Content\bootstrap.min.css" />
+    <Content Include="Content\font-awesome\css\font-awesome.css" />
+    <Content Include="Content\font-awesome\css\font-awesome.min.css" />
+    <Content Include="Content\font-awesome\fonts\fontawesome-webfont.svg" />
+    <Content Include="Content\Hurdles\Error.css" />
+    <Content Include="Content\Images\Account\id.png" />
+    <Content Include="Content\Images\Account\key.png" />
+    <Content Include="Content\Images\Account\login.png" />
+    <Content Include="Content\Images\Account\login2.png" />
+    <Content Include="Content\Images\Account\login_chk_.png" />
+    <Content Include="Content\Images\Account\pw.png" />
+    <Content Include="Content\Images\board\big_file.png" />
+    <Content Include="Content\Images\board\Board\board_image.png" />
+    <Content Include="Content\Images\board\Board\board_noImage.png" />
+    <Content Include="Content\Images\board\Board\board_noImage2.png" />
+    <Content Include="Content\Images\board\Board\board_noImage3.png" />
+    <Content Include="Content\Images\board\Board\board_select.png" />
+    <Content Include="Content\Images\board\Board\board_select_w.png" />
+    <Content Include="Content\Images\board\Board\board_slider.png" />
+    <Content Include="Content\Images\board\Board\icon_notice.png" />
+    <Content Include="Content\Images\board\Board\icon_notice_b.png" />
+    <Content Include="Content\Images\board\Board\icon_preview.png" />
+    <Content Include="Content\Images\board\board_empty.png" />
+    <Content Include="Content\Images\board\board_file.png" />
+    <Content Include="Content\Images\board\board_icon.png" />
+    <Content Include="Content\Images\board\board_noimg.png" />
+    <Content Include="Content\Images\board\board_notice.png" />
+    <Content Include="Content\Images\board\board_photobox.png" />
+    <Content Include="Content\Images\board\board_postadd.png" />
+    <Content Include="Content\Images\board\board_reply2.png" />
+    <Content Include="Content\Images\board\csv.png" />
+    <Content Include="Content\Images\board\csv2.png" />
+    <Content Include="Content\Images\board\hwp.png" />
+    <Content Include="Content\Images\board\hwp2.png" />
+    <Content Include="Content\Images\board\mp3.png" />
+    <Content Include="Content\Images\board\mp32.png" />
+    <Content Include="Content\Images\board\nonefile.png" />
+    <Content Include="Content\Images\board\nonefile2.png" />
+    <Content Include="Content\Images\board\pdf.png" />
+    <Content Include="Content\Images\board\pdf2.png" />
+    <Content Include="Content\Images\board\ppt.png" />
+    <Content Include="Content\Images\board\ppt2.png" />
+    <Content Include="Content\Images\board\txt.png" />
+    <Content Include="Content\Images\board\txt2.png" />
+    <Content Include="Content\Images\board\wmv.png" />
+    <Content Include="Content\Images\board\wmv2.png" />
+    <Content Include="Content\Images\board\word.png" />
+    <Content Include="Content\Images\board\word2.png" />
+    <Content Include="Content\Images\board\xls.png" />
+    <Content Include="Content\Images\board\xls2.png" />
+    <Content Include="Content\Images\board\zip.png" />
+    <Content Include="Content\Images\board\zip2.png" />
+    <Content Include="Content\Images\cover.jpg" />
+    <Content Include="Content\Images\Etc\error.png" />
+    <Content Include="Content\Images\Etc\error2.png" />
+    <Content Include="Content\Images\Etc\error3.png" />
+    <Content Include="Content\Images\Etc\error4.png" />
+    <Content Include="Content\Images\Etc\errpage.png" />
+    <Content Include="Content\Images\Icon\Board\board_image.png" />
+    <Content Include="Content\Images\Icon\Board\board_noImage.png" />
+    <Content Include="Content\Images\Icon\Board\board_noImage2.png" />
+    <Content Include="Content\Images\Icon\Board\board_noImage3.png" />
+    <Content Include="Content\Images\Icon\Board\board_select.png" />
+    <Content Include="Content\Images\Icon\Board\board_select_w.png" />
+    <Content Include="Content\Images\Icon\Board\board_slider.png" />
+    <Content Include="Content\Images\Icon\Board\icon_notice.png" />
+    <Content Include="Content\Images\Icon\Board\icon_notice_b.png" />
+    <Content Include="Content\Images\Icon\Board\icon_preview.png" />
+    <Content Include="Content\Images\Icon\icon_anonymous.png" />
+    <Content Include="Content\Images\Icon\icon_answer.png" />
+    <Content Include="Content\Images\Icon\icon_approval_sign1.png" />
+    <Content Include="Content\Images\Icon\icon_approval_sign2.png" />
+    <Content Include="Content\Images\Icon\icon_approval_sign3.png" />
+    <Content Include="Content\Images\Icon\icon_approval_sign4.png" />
+    <Content Include="Content\Images\Icon\icon_approval_sign5.png" />
+    <Content Include="Content\Images\Icon\icon_approval_sign6.png" />
+    <Content Include="Content\Images\Icon\icon_bar.png" />
+    <Content Include="Content\Images\Icon\icon_bar2.png" />
+    <Content Include="Content\Images\Icon\icon_empty2.png" />
+    <Content Include="Content\Images\Icon\icon_expand.png" />
+    <Content Include="Content\Images\Icon\icon_question.png" />
+    <Content Include="Content\Images\Icon\icon_user.png" />
+    <Content Include="Content\Images\Icon\icon_userGroup_b.png" />
+    <Content Include="Content\Images\Icon\icon_user_notUse.png" />
+    <Content Include="Content\Images\Icon\image_attach.png" />
+    <Content Include="Content\Images\Icon\profile.png" />
+    <Content Include="Content\Images\Icon\profile2.png" />
+    <Content Include="Content\Images\loader.gif" />
+    <Content Include="Content\Images\loading.gif" />
+    <Content Include="Content\Images\logo.png" />
+    <Content Include="Content\Images\Logo\logo.png" />
+    <Content Include="Content\Images\mail_logo.png" />
+    <Content Include="Content\Images\tree\icon_adress.png" />
+    <Content Include="Content\Images\tree\icon_adress_notUse.png" />
+    <Content Include="Content\Images\tree\icon_answer_notUse.png" />
+    <Content Include="Content\Images\tree\icon_answer_use.png" />
+    <Content Include="Content\Images\tree\icon_company_notUse.png" />
+    <Content Include="Content\Images\tree\icon_company_use.png" />
+    <Content Include="Content\Images\tree\icon_faq_notUse.png" />
+    <Content Include="Content\Images\tree\icon_faq_use.png" />
+    <Content Include="Content\Images\tree\icon_folder.png" />
+    <Content Include="Content\Images\tree\icon_folder_notUse.png" />
+    <Content Include="Content\Images\tree\icon_gallery_chk.png" />
+    <Content Include="Content\Images\tree\icon_gallery_notUse.png" />
+    <Content Include="Content\Images\tree\icon_gallery_use.png" />
+    <Content Include="Content\Images\tree\icon_game_notUse.png" />
+    <Content Include="Content\Images\tree\icon_game_use.png" />
+    <Content Include="Content\Images\tree\icon_help_notUse.png" />
+    <Content Include="Content\Images\tree\icon_help_use.png" />
+    <Content Include="Content\Images\tree\icon_license_chk.png" />
+    <Content Include="Content\Images\tree\icon_license_notUse.png" />
+    <Content Include="Content\Images\tree\icon_license_use.png" />
+    <Content Include="Content\Images\tree\icon_license_use_w.png" />
+    <Content Include="Content\Images\tree\icon_m.png" />
+    <Content Include="Content\Images\tree\icon_menu.png" />
+    <Content Include="Content\Images\tree\icon_organization.png" />
+    <Content Include="Content\Images\tree\icon_p.png" />
+    <Content Include="Content\Images\tree\icon_project.png" />
+    <Content Include="Content\Images\tree\icon_project_notUse.png" />
+    <Content Include="Content\Images\tree\icon_question.png" />
+    <Content Include="Content\Images\tree\icon_question_notUse.png" />
+    <Content Include="Content\Images\tree\icon_share.png" />
+    <Content Include="Content\Images\tree\icon_user.png" />
+    <Content Include="Content\Images\tree\icon_userGroup.png" />
+    <Content Include="Content\Images\tree\icon_userGroup_notUse.png" />
+    <Content Include="Content\Images\tree\icon_user_notUse.png" />
+    <Content Include="Content\Images\tree\lnavi-home.gif" />
+    <Content Include="Content\Images\tree\tree_arrow01.png" />
+    <Content Include="Content\Images\tree\tree_arrow02.png" />
+    <Content Include="Content\Images\tree\utizen_nonephoto.png" />
+    <Content Include="Content\Login\Login.css" />
+    <Content Include="Content\Main\Main.css" />
+    <Content Include="Content\PagedList.css" />
+    <Content Include="Content\Shared\fonts\glyphicons-halflings-regular.svg" />
+    <Content Include="Content\Shared\Glypicon.css" />
+    <Content Include="Content\Shared\_Layout.css" />
+    <Content Include="Content\Shared\_LayoutLogin.css" />
+    <Content Include="Content\ShareUI\SharedComponent.css" />
+    <Content Include="Content\Survey\Index.css" />
+    <Content Include="favicon.ico" />
+    <Content Include="Global.asax" />
+    <Content Include="Content\Site.css" />
+    <Content Include="Scripts\bootstrap-datetimepicker\dist\css\bootstrap-datetimepicker.min.css" />
+    <Content Include="Scripts\bootstrap-datetimepicker\dist\js\bootstrap-datetimepicker.min.js" />
+    <Content Include="Scripts\bootstrap.bundle.js" />
+    <Content Include="Scripts\bootstrap.bundle.min.js" />
+    <Content Include="Scripts\bootstrap.js" />
+    <Content Include="Scripts\bootstrap.min.js" />
+    <Content Include="Scripts\chartJs\chart-2.7.1.js" />
+    <Content Include="Scripts\chartJs\chart-2.7.1.min.js" />
+    <Content Include="Scripts\CheckConnection.js" />
+    <Content Include="Scripts\esm\popper-utils.js" />
+    <Content Include="Scripts\esm\popper-utils.min.js" />
+    <Content Include="Scripts\esm\popper.js" />
+    <Content Include="Scripts\esm\popper.min.js" />
+    <Content Include="Scripts\esm\popper.min.js.map" />
+    <Content Include="Scripts\esm\popper.js.map" />
+    <Content Include="Scripts\esm\popper-utils.min.js.map" />
+    <Content Include="Scripts\esm\popper-utils.js.map" />
+    <Content Include="Scripts\bootstrap.min.js.map" />
+    <Content Include="Scripts\bootstrap.js.map" />
+    <Content Include="Scripts\bootstrap.bundle.min.js.map" />
+    <Content Include="Scripts\bootstrap.bundle.js.map" />
+    <Content Include="Content\bootstrap.min.css.map" />
+    <Content Include="Content\bootstrap.css.map" />
+    <Content Include="Content\bootstrap-reboot.min.css.map" />
+    <Content Include="Content\bootstrap-reboot.css.map" />
+    <Content Include="Content\bootstrap-grid.min.css.map" />
+    <Content Include="Content\bootstrap-grid.css.map" />
+    <Content Include="Content\Shared\fonts\glyphicons-halflings-regular.eot" />
+    <Content Include="Content\Shared\fonts\glyphicons-halflings-regular.ttf" />
+    <Content Include="Content\Shared\fonts\glyphicons-halflings-regular.woff" />
+    <Content Include="Content\Shared\fonts\glyphicons-halflings-regular.woff2" />
+    <Content Include="Content\font-awesome\fonts\fontawesome-webfont.eot" />
+    <Content Include="Content\font-awesome\fonts\fontawesome-webfont.ttf" />
+    <Content Include="Content\font-awesome\fonts\fontawesome-webfont.woff" />
+    <Content Include="Content\font-awesome\fonts\fontawesome-webfont.woff2" />
+    <Content Include="Content\font-awesome\fonts\FontAwesome.otf" />
+    <None Include="Connected Services\DTIRWebService\service1.wsdl" />
+    <None Include="Connected Services\DTIRWebService\service1.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\DTIRWebService\tempuri.org1.wsdl" />
+    <None Include="Connected Services\DTIRWebService\tempuri.org1.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Properties\PublishProfiles\FolderProfile.pubxml" />
+    <None Include="Scripts\jquery-3.4.1.intellisense.js" />
+    <Content Include="Scripts\jquery-3.4.1.js" />
+    <Content Include="Scripts\jquery-3.4.1.min.js" />
+    <Content Include="Scripts\jquery-3.4.1.slim.js" />
+    <Content Include="Scripts\jquery-3.4.1.slim.min.js" />
+    <Content Include="Scripts\jquery.form.js" />
+    <Content Include="Scripts\jquery.form.min.js" />
+    <Content Include="Scripts\jquery.form.min.js.map" />
+    <None Include="Scripts\jquery.validate-vsdoc.js" />
+    <Content Include="Scripts\jquery.signalR-2.4.1.js" />
+    <Content Include="Scripts\jquery.signalR-2.4.1.min.js" />
+    <Content Include="Scripts\jquery.unobtrusive-ajax.js" />
+    <Content Include="Scripts\jquery.unobtrusive-ajax.min.js" />
+    <Content Include="Scripts\jquery.validate.js" />
+    <Content Include="Scripts\jquery.validate.min.js" />
+    <Content Include="Scripts\jquery.validate.unobtrusive.js" />
+    <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
+    <Content Include="Scripts\jqueryUI\AUTHORS.txt" />
+    <Content Include="Scripts\jqueryUI\external\jquery\jquery.js" />
+    <Content Include="Scripts\jqueryUI\images\ui-icons_444444_256x240.png" />
+    <Content Include="Scripts\jqueryUI\images\ui-icons_555555_256x240.png" />
+    <Content Include="Scripts\jqueryUI\images\ui-icons_777620_256x240.png" />
+    <Content Include="Scripts\jqueryUI\images\ui-icons_777777_256x240.png" />
+    <Content Include="Scripts\jqueryUI\images\ui-icons_cc0000_256x240.png" />
+    <Content Include="Scripts\jqueryUI\images\ui-icons_ffffff_256x240.png" />
+    <Content Include="Scripts\jqueryUI\index.html" />
+    <Content Include="Scripts\jqueryUI\jquery-ui.css" />
+    <Content Include="Scripts\jqueryUI\jquery-ui.js" />
+    <Content Include="Scripts\jqueryUI\jquery-ui.min.css" />
+    <Content Include="Scripts\jqueryUI\jquery-ui.min.js" />
+    <Content Include="Scripts\jqueryUI\jquery-ui.structure.css" />
+    <Content Include="Scripts\jqueryUI\jquery-ui.structure.min.css" />
+    <Content Include="Scripts\jqueryUI\jquery-ui.theme.css" />
+    <Content Include="Scripts\jqueryUI\jquery-ui.theme.min.css" />
+    <Content Include="Scripts\jqueryUI\LICENSE.txt" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-af.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-ar-DZ.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-ar.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-az.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-be.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-bg.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-bs.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-ca.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-cs.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-cy-GB.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-da.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-de.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-el.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-en-AU.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-en-GB.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-en-NZ.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-eo.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-es.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-et.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-eu.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-fa.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-fi.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-fo.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-fr-CA.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-fr-CH.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-fr.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-gl.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-he.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-hi.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-hr.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-hu.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-hy.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-id.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-is.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-it-CH.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-it.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-ja.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-ka.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-kk.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-km.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-ko.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-ky.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-lb.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-lt.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-lv.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-mk.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-ml.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-ms.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-nb.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-nl-BE.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-nl.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-nn.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-no.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-pl.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-pt-BR.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-pt.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-rm.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-ro.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-ru.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-sk.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-sl.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-sq.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-sr-SR.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-sr.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-sv.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-ta.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-th.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-tj.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-tr.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-uk.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-vi.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-zh-CN.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-zh-HK.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-zh-TW.js" />
+    <Content Include="Scripts\jwplayer-7.4.4\jwplayer.flash.swf" />
+    <Content Include="Scripts\jwplayer-7.4.4\jwplayer.js" />
+    <Content Include="Scripts\jwplayer-7.4.4\polyfills.base64.js" />
+    <Content Include="Scripts\jwplayer-7.4.4\polyfills.promise.js" />
+    <Content Include="Scripts\jwplayer-7.4.4\provider.cast.js" />
+    <Content Include="Scripts\jwplayer-7.4.4\provider.caterpillar.js" />
+    <Content Include="Scripts\jwplayer-7.4.4\provider.shaka.js" />
+    <Content Include="Scripts\jwplayer-7.4.4\provider.youtube.js" />
+    <Content Include="Scripts\jwplayer-7.4.4\skins\beelden.css" />
+    <Content Include="Scripts\jwplayer-7.4.4\skins\bekle.css" />
+    <Content Include="Scripts\jwplayer-7.4.4\skins\five.css" />
+    <Content Include="Scripts\jwplayer-7.4.4\skins\glow.css" />
+    <Content Include="Scripts\jwplayer-7.4.4\skins\roundster.css" />
+    <Content Include="Scripts\jwplayer-7.4.4\skins\seven.css" />
+    <Content Include="Scripts\jwplayer-7.4.4\skins\six.css" />
+    <Content Include="Scripts\jwplayer-7.4.4\skins\stormtrooper.css" />
+    <Content Include="Scripts\jwplayer-7.4.4\skins\vapor.css" />
+    <Content Include="Scripts\modernizr-2.8.3.js" />
+    <Content Include="Scripts\moment\js\moment-locale-en.js" />
+    <Content Include="Scripts\moment\js\moment-locale-ja.js" />
+    <Content Include="Scripts\moment\js\moment-locale-ko.js" />
+    <Content Include="Scripts\moment\js\moment-locale-zh.js" />
+    <Content Include="Scripts\moment\js\moment-with-locales.js" />
+    <Content Include="Scripts\moment\js\moment-with-locales.min.js" />
+    <Content Include="Scripts\moment\js\moment.js" />
+    <Content Include="Scripts\moment\js\moment.min.js" />
+    <Content Include="Scripts\popper-utils.js" />
+    <Content Include="Scripts\popper-utils.min.js" />
+    <Content Include="Scripts\popper.js" />
+    <Content Include="Scripts\popper.min.js" />
+    <Content Include="Scripts\site-en.js" />
+    <Content Include="Scripts\site-ja.js" />
+    <Content Include="Scripts\site-ko.js" />
+    <Content Include="Scripts\site-zh.js" />
+    <Content Include="Scripts\umd\popper-utils.js" />
+    <Content Include="Scripts\umd\popper-utils.min.js" />
+    <Content Include="Scripts\umd\popper.js" />
+    <Content Include="Scripts\umd\popper.min.js" />
+    <Content Include="UploadResource\MemberImages\강민정_3.jpg" />
+    <Content Include="UploadResource\MemberImages\민선주_5.jpeg" />
+    <Content Include="UploadResource\MemberImages\민선주_5.jpg" />
+    <Content Include="UploadResource\MemberImages\조중현_2.jpg" />
+    <Content Include="UploadResource\MemberSigns\강민정_3.jpg" />
+    <Content Include="UploadResource\MemberSigns\민선주_5.jpg" />
+    <Content Include="UploadResource\MemberSigns\선주_5.jpg" />
+    <Content Include="UploadResource\MemberSigns\조중현_2.gif" />
+    <Content Include="Web.config" />
+    <Content Include="ConnectionStrings.config" Condition="Exists('ConnectionStrings.config')" />
+    <Content Include="AppSettings.Secrets.config" Condition="Exists('AppSettings.Secrets.config')" />
+    <None Include="ConnectionStrings.config.example" />
+    <None Include="AppSettings.Secrets.config.example" />
+    <Content Include="Web.Debug.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </Content>
+    <Content Include="Web.Release.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </Content>
+    <Content Include="Views\Web.config" />
+    <Content Include="Views\_ViewStart.cshtml" />
+    <Content Include="Views\Shared\_Layout.cshtml" />
+    <Content Include="Scripts\umd\popper.min.js.map" />
+    <Content Include="Scripts\umd\popper.js.map" />
+    <Content Include="Scripts\umd\popper-utils.min.js.map" />
+    <Content Include="Scripts\umd\popper-utils.js.map" />
+    <Content Include="Scripts\README.md" />
+    <Content Include="Scripts\popper.min.js.map" />
+    <Content Include="Scripts\popper.js.map" />
+    <Content Include="Scripts\popper-utils.min.js.map" />
+    <Content Include="Scripts\popper-utils.js.map" />
+    <Content Include="Scripts\jwplayer-7.4.4\jw-icons.ttf" />
+    <Content Include="Scripts\jwplayer-7.4.4\jw-icons.woff" />
+    <Content Include="Views\Hurdles\Error.cshtml" />
+    <Content Include="Views\Shared\_LayoutError.cshtml" />
+    <Content Include="Views\Account\Login.cshtml" />
+    <Content Include="Views\Shared\_LayoutLogin.cshtml" />
+    <Content Include="Views\Account\CheckLogin.cshtml" />
+    <Content Include="Views\Approval\Index.cshtml" />
+    <Content Include="Views\Main\HeaderMenu.cshtml" />
+    <Content Include="Views\Main\Footer.cshtml" />
+    <Content Include="Views\Board\Index.cshtml" />
+    <Content Include="Views\Survey\Index.cshtml" />
+    <Content Include="Views\Approval\SubMenu.cshtml" />
+    <Content Include="Views\Board\SubMenu.cshtml" />
+    <Content Include="Views\Survey\SubMenu.cshtml" />
+    <Content Include="Views\Board\BoardTypeList.cshtml" />
+    <Content Include="Views\Board\GallaryList.cshtml" />
+    <Content Include="Views\Board\PostList.cshtml" />
+    <Content Include="Views\Board\BoardCategorySelect.cshtml" />
+    <Content Include="Views\Board\PostView.cshtml" />
+    <Content Include="Views\SharedUI\SharedUIAttachment.cshtml" />
+    <Content Include="Views\SharedUI\SharedUIComment.cshtml" />
+    <Content Include="Views\SharedUI\SharedUIReadingAccountList.cshtml" />
+    <Content Include="Views\SharedUI\SharedUICommentList.cshtml" />
+    <Content Include="Views\Board\PostChildList.cshtml" />
+    <Content Include="Views\Approval\ApprovalDocumentList.cshtml" />
+    <Content Include="Views\Approval\ApprovalDocumentView.cshtml" />
+    <Content Include="Views\Approval\ApprovalLineView.cshtml" />
+    <Content Include="Views\Approval\ApprovalLineFormat.cshtml" />
+    <Content Include="Views\Approval\ApprovalComment.cshtml" />
+    <Content Include="Views\Approval\ApprovalAttachmentDoc.cshtml" />
+    <Content Include="Views\Approval\ApprovalAttachmentFile.cshtml" />
+    <Content Include="Views\Approval\ApprovedDocumentView.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom1DocumentView.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom2DocumentView.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom3DocumentView.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom4DocumentView.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom5DocumentView.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom6DocumentView.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom7DocumentView.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom8DocumentView.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom9DocumentView.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom9DetailList.cshtml" />
+    <Content Include="Views\Approval\ApprovalAllDocumentList.cshtml" />
+    <Content Include="Views\SharedUI\SharedUIViewer.cshtml" />
+    <Content Include="Views\Survey\SurveyInfomationTab.cshtml" />
+    <Content Include="Views\Survey\SurveyQuestionTab.cshtml" />
+    <Content Include="Views\Survey\SurveyResultTab.cshtml" />
+    <Content Include="Scripts\jqueryUI\package.json" />
+    <Content Include="Views\Survey\SurveyExampleAnswerList.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom10DocumentView.cshtml" />
+    <Content Include="Views\ApprovalLink\ApprovalDocumentView.cshtml" />
+    <Content Include="Views\ApprovalLink\ApprovedDocumentView.cshtml" />
+    <Content Include="Views\ApprovalLink\ApprovalComment.cshtml" />
+    <Content Include="Views\ApprovalLink\ApprovalAttachmentDoc.cshtml" />
+    <Content Include="Views\ApprovalLink\ApprovalAttachmentFile.cshtml" />
+    <Content Include="Views\ApprovalLink\ApprovalLineView.cshtml" />
+    <Content Include="Views\ApprovalLink\ApprovalLineFormat.cshtml" />
+    <Content Include="Views\ApprovalLink\SharedUIComment.cshtml" />
+    <Content Include="Views\ApprovalLink\SharedUICommentList.cshtml" />
+    <Content Include="Views\ApprovalLink\Index.cshtml" />
+    <Content Include="Views\ApprovalCustom\TrafficAccountView.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom20DocumentView.cshtml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="App_Data\" />
+    <Folder Include="UploadResource\ApprovalTemp\" />
+    <Folder Include="UploadResource\Approval\" />
+    <Folder Include="UploadResource\BoardTemp\" />
+    <Folder Include="UploadResource\Board\" />
+    <Folder Include="UploadResource\ChatRoom\" />
+    <Folder Include="UploadResource\MessageTemp\" />
+    <Folder Include="UploadResource\Message\" />
+    <Folder Include="UploadResource\ProjectTemp\" />
+    <Folder Include="UploadResource\Project\" />
+    <Folder Include="UploadResource\ReferenceRoomTemp\" />
+    <Folder Include="UploadResource\ReferenceRoom\" />
+    <Folder Include="UploadResource\ResourceImages\" />
+    <Folder Include="UploadResource\SurveyTemp\" />
+    <Folder Include="UploadResource\Survey\" />
+    <Folder Include="UploadResource\WebMailTemp\" />
+    <Folder Include="UploadResource\WebMail\" />
+    <Folder Include="Views\Base\" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+    <Content Include="Scripts\jquery-3.4.1.slim.min.map" />
+    <Content Include="Scripts\jquery-3.4.1.min.map" />
+  </ItemGroup>
+  <ItemGroup>
+    <TypeScriptCompile Include="Scripts\index.d.ts" />
+  </ItemGroup>
+  <ItemGroup>
+    <Service Include="{4A0DDDB5-7A95-4FBF-97CC-616D07737A77}" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NGI.Common\NGI.Common.csproj">
+      <Project>{1e8e73e4-7659-4be7-9683-52a2fe19b533}</Project>
+      <Name>NGI.Common</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\NGI.Core\NGI.Core.csproj">
+      <Project>{b0644857-b837-4dd3-bd9c-4d74708b4356}</Project>
+      <Name>NGI.Core</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <WCFMetadata Include="Connected Services\" />
+  </ItemGroup>
+  <ItemGroup>
+    <WCFMetadataStorage Include="Connected Services\DTIRWebService\" />
+  </ItemGroup>
+  <PropertyGroup>
+    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
+    <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
+  </PropertyGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\TypeScript\Microsoft.TypeScript.targets" Condition="Exists('$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\TypeScript\Microsoft.TypeScript.targets')" />
+  <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
+  <Target Name="MvcBuildViews" AfterTargets="AfterBuild" Condition="'$(MvcBuildViews)'=='true'">
+    <AspNetCompiler VirtualPath="temp" PhysicalPath="$(WebProjectOutputDir)" />
+  </Target>
+  <ProjectExtensions>
+    <VisualStudio>
+      <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
+        <WebProjectProperties>
+          <UseIIS>True</UseIIS>
+          <AutoAssignPort>True</AutoAssignPort>
+          <DevelopmentServerPort>7134</DevelopmentServerPort>
+          <DevelopmentServerVPath>/</DevelopmentServerVPath>
+          <IISUrl>http://localhost:7088/</IISUrl>
+          <NTLMAuthentication>False</NTLMAuthentication>
+          <UseCustomServer>False</UseCustomServer>
+          <CustomServerUrl>
+          </CustomServerUrl>
+          <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
+        </WebProjectProperties>
+      </FlavorProperties>
+    </VisualStudio>
+  </ProjectExtensions>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>이 프로젝트는 이 컴퓨터에 없는 NuGet 패키지를 참조합니다. 해당 패키지를 다운로드하려면 NuGet 패키지 복원을 사용하십시오. 자세한 내용은 http://go.microsoft.com/fwlink/?LinkID=322105를 참조하십시오. 누락된 파일은 {0}입니다.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props'))" />
+    <Error Condition="!Exists('..\packages\EntityFramework.6.4.0\build\EntityFramework.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.4.0\build\EntityFramework.props'))" />
+    <Error Condition="!Exists('..\packages\EntityFramework.6.4.0\build\EntityFramework.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.4.0\build\EntityFramework.targets'))" />
+  </Target>
+  <Import Project="..\packages\EntityFramework.6.4.0\build\EntityFramework.targets" Condition="Exists('..\packages\EntityFramework.6.4.0\build\EntityFramework.targets')" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it.
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target> -->
+</Project>

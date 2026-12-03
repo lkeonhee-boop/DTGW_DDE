@@ -1,0 +1,102 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.Survey>
+@using PagedList.Mvc;
+@{
+    Layout = null;
+    string searchingStr = (string)ViewBag.SearchStr;
+    string idKey = "";
+    int totalCount = 0;
+}
+
+<div class="SurveyListWrap">
+    @foreach (var item in Model)
+    {
+        idKey = "surveyManagerSurveyList_" + item.ID;
+        string iconClass = "fa fa-hourglass-end";
+        if (item.StateFlag)
+        {
+            iconClass = "fa fa-hourglass";
+        }
+
+        if (!item.IsParticipateAll)
+        {
+            totalCount = item.SurveyAccount.Count();
+        }
+        else { 
+            totalCount = (Int32)ViewBag.TotalParticipateCount;
+        }
+
+        int participateCount = item.SurveyAccount.Where(m => m.IsParticipate).Count();
+
+        <div class="SurveyListTreeWrap">
+            <table>
+                <tr>
+                    <td class="OrganizationTreeIcon" style="padding-top:0px;">
+                        <div id="imgOpen_@idKey" style="display:none;">
+                            <a href="/SurveyManager/SurveyQuestionList?surveyID=@item.ID" id="view_@idKey" data-ajax-update="#@idKey" data-ajax-mode="replace" data-ajax-loading="#loading" data-ajax="true" data-ajax-begin="changeSurveyTreeSurveyAllow('@idKey','0')">
+                                <img id="plusImg_@idKey" src="~/Content/Images/tree/tree_arrow01.png" alt="">
+                            </a>
+                        </div>
+                        <div id="imgClose_@idKey" style="display:block;">
+                            <a href="/SurveyManager/Clear" id="clear_@idKey" data-ajax-update="#@idKey" data-ajax-mode="replace" data-ajax-loading="#loading" data-ajax="true" data-ajax-begin="changeSurveyTreeSurveyAllow('@idKey','1')">
+                                <img id="minusImg_@idKey" src="~/Content/Images/tree/tree_arrow02.png" alt="">
+                            </a>
+                        </div>
+                    </td>
+                    <td>
+                        <table>
+
+                            <tr class="OrganizationTreeFolder OrganizationTreeFolder1" name="surveyManagerTreeSelect" id="classWrap_@idKey" onclick="surveyManagerGetSurveyInfoView('@item.ID', '@idKey')">
+                                <td class="folder" style="padding-top:2px;">
+                                    <i class="@iconClass"></i>
+                                </td>
+                                <td class="OrganizationTreeMenu tdEllipsis" style="max-width:252px; padding-left:6px; padding-top:0px;">
+                                    [<span id="surveyAnswerCountLabel_@item.ID">@participateCount</span>/<span id="surveyTotalCountLabel_@item.ID">@totalCount</span>]
+                                    @if (!string.IsNullOrEmpty(searchingStr))
+                                    {
+                                        @Html.Raw(item.Subject.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                                    }
+                                    else
+                                    {
+                                        @item.Subject
+                                    }
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+            <div class="OrganizationTreeNextDepth" id="@idKey">
+                @Html.Action("SurveyQuestionList", "SurveyManager", new { surveyID = item.ID })
+            </div>
+        </div>
+    }
+
+
+    @if (Model.Count() == 0)
+    {
+        <div class="EmptyListList">
+            <div class="EmptyListListIcon">
+            </div>
+            <div class="EmptyListListTitle">
+                Empty List
+            </div>
+        </div>
+    }
+
+
+    <div class="pageRap" style="width:100%;text-align:center;margin:25px 0px 0px 0px;padding:0px;">
+        @Html.PagedListPager(Model, page => Url.Action("SurveyList", new { page, stateFlag = ViewBag.StateFlag, searchStr = ViewBag.SearchStr }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "surveyManagerSurveyList", LoadingElementId = "loading" }))
+    </div>
+
+</div>
+
+
+<script>
+    var surveyID = $("#surveyManagerSurveyID").val();
+    if (surveyID != null && surveyID != "0") {
+        var viewIdentity = "surveyManagerSurveyList_" + surveyID;
+        $("[name=surveyManagerTreeSelect]").removeClass();
+        $("[name=surveyManagerTreeSelect]").addClass("OrganizationTreeFolder OrganizationTreeFolder1");
+        $("#classWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+    }
+</script>

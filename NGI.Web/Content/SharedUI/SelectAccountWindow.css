@@ -1,0 +1,919 @@
+﻿
+/*SharedUIViewer*/
+.SharedUIViewerWrap {
+	width: 100%;
+	height: 100%;
+	border: 1px solid #242B5E;
+	border-radius: 0 0 5px 5px
+	/*background: #343436;*/
+}
+
+.SharedUIWindowWrap {
+	width: 100%;
+	/*min-height: 550px;*/
+	border: 1px solid #242B5E;
+	border-radius: 0 0 5px 5px
+	/*background: #fff;*/
+}
+
+.SharedUIWindowTop {
+	height: 50px;
+	background: #242B5E;
+}
+
+.SharedUIWindowTitleWrap { /*검색창 없음*/
+	float: left;
+	width: Calc(100% - 50px);
+	height: 100%;
+	background: #242B5E;
+}
+
+.SharedUIWindowTitleWrapS { /*검색창 있음*/
+	float: left;
+	width: Calc(100% - 345px);
+	height: 100%;
+	background: #242B5E;
+}
+
+.SharedUIWindowBtnWrap {
+	float: right;
+	padding: 10px 10px 0 0;
+}
+
+.SharedUIWindowTitle {
+	float: left;
+	margin-left: 12px;
+	line-height: 48px;
+}
+
+/*.SharedUIWindowTitle {
+	float: left;
+	margin-left: 12px;
+	line-height: 48px;
+}*/
+.SharedUIWindowTitleText {
+	font-size: 16px;
+	font-weight: bold;
+	color: #fff;
+}
+
+.SharedUIWindowTitleIcon {
+	color: #fff; /*fa, glyphicon 사용시*/
+	font-size: 16px;
+	margin-right: 8px;
+	font-weight: normal;
+}
+
+.SharedUIWindowTitleIconAdd {
+	background: url('../Images/Icon/icon_add.png') 0 center no-repeat;
+	padding-left: 26px;
+}
+
+.SharedUIWindowSliderTitleIcon {
+	background: url('../Images/Icon/board/board_slider.png') 0 12px no-repeat;
+	padding-left: 26px;
+}
+
+.SharedUIWindowTitle2:before {
+	content: "";
+	float: left;
+	width: 1px;
+	height: 16px;
+	background: #8be1d9;
+	margin: 17px 10px 0 12px;
+}
+
+.SharedUIWindowTitle2 {
+	float: left;
+	/*padding: 13px 0px 0px 10px;*/
+	color: #fff;
+	line-height: 48px;
+}
+
+	.SharedUIWindowTitle2 span {
+		font-size: 12px;
+		margin-right: 4px;
+	}
+
+.SharedUIWindowTitle2MenuName {
+	font-weight: bold;
+	color: #ff3737;
+	display: inline-block;
+	padding-left: 22px;
+	background: url('../Images/tree/icon_license_use_w.png') 0px center no-repeat;
+}
+
+.SharedUIWindowTitle2Text {
+	color: #fff;
+}
+
+button.SharedUIWindowDownBtn {
+	margin-right: 6px;
+}
+
+.SharedUIWindowCloseBtn {
+	width: 30px;
+	height: 30px;
+	border: none;
+	background: none;
+}
+
+	.SharedUIWindowCloseBtn:hover {
+		border: 1px solid #8be1d9;
+		border-radius: 5px;
+		background: #7781C8;
+	}
+
+	.SharedUIWindowCloseBtn span {
+		color: #fff;
+		font-size: 12px;
+	}
+/*뷰어 컨텐츠*/
+.SharedUIViewerContentWrap {
+	width: 100%;
+	padding: 10px;
+	background: #343436;
+	border-radius: 0 0 5px 5px
+}
+
+.SharedUIViewerImg {
+	text-align: center;
+	height: 580px;
+	line-height: 580px;
+}
+
+	.SharedUIViewerImg img {
+		max-width: 100%;
+		max-height: 100%;
+	}
+
+.SharedUIViewerText {
+	width: 100%;
+	background: #fff;
+	overflow: auto;
+	padding: 10px;
+}
+	.SharedUIViewerText ul, .SharedUIViewerText ol {
+		margin: 1em !important;
+		padding-left: 40px !important;
+		padding-right: 40px !important;
+		line-height: 1.6;
+	}
+.SharedUIViewerContentTitle {
+	width: 100%;
+	height: 40px;
+	color: #fff;
+	text-align: center;
+	font-size: 16px;
+	padding-top: 8px;
+}
+/*기본*/
+.SharedUIWindowContentWrap {
+	width: 100%; /*left메뉴 없을 때*/
+	padding: 5px;
+	background: #fff;
+	border-radius: 0 0 5px 5px
+}
+
+.SharedUIWindowContentsWrap {
+	width: 100%; /*left메뉴 있을 때*/
+	background: #fff;
+	border-radius: 0 0 5px 5px
+}
+
+.SharedUIWindowLeft {
+	width: 300px;
+	height: 500px;
+	border-right: 1px solid #242B5E;
+	float: left;
+	padding: 3px; /*-----------------------------*/
+}
+
+.SharedUIWindowLeftMenu {
+	border: 1px solid #242B5E;
+	width: 100%;
+	height: Calc(100% - 45px);
+	border-top: 0px;
+	border-bottom-left-radius: 5px;
+}
+
+.SharedUIWindowLeftMenuList {
+	width: 100%;
+	height:100%;
+	overflow: auto;
+	padding: 5px;
+}
+
+.SharedUIWindowRight {
+	width: calc(100% - 300px);
+	height: 500px;
+	float: left;
+	padding: 3px;
+}
+
+.SharedUIWindowRightContent {
+	/*width: 540px;*/
+	overflow: hidden;
+	height: 500px;
+}
+
+
+/*SelectDocumentWindow 추가*/
+
+.SelectDocumentListWrap .glyphicon-edit {
+	padding: 0 2px;
+	color: #929292;
+	font-size: 14px;
+	width: 16px;
+	height: 16px;
+}
+
+.SelectDocumentListWrap {
+	border: 1px solid #242B5E;
+	width: 100%;
+	height: 100%;
+	overflow-y: auto;
+	overflow-x: auto;
+}
+
+.SelectDocumentListTbl {
+	width: 100%;
+}
+
+.SelectDocumentListTblTd {
+	padding: 10px;
+}
+
+.SelectDocumentListWrap .OrganizationTreeMenu {
+	line-height: 16px;
+}
+
+.SharedUIWindowCursorMove {
+	cursor: default;
+}
+
+/*드림타워*/
+/*20200316 추가 MDI SDI 공통*/
+
+.cursorP {cursor: pointer}
+
+.yScroll {overflow-y: auto;	overflow-x: hidden;}
+.xScroll {overflow-y: hidden;	overflow-x: auto;}
+.xyScroll {overflow: auto;}
+.yScroll100 {overflow-y: auto;	overflow-x: hidden; width:100%;height:100%;}
+.xScroll100 {overflow-y: hidden;	overflow-x: auto;width:100%;height:100%;}
+.xyScroll100 {overflow: auto;width:100%;height:100%;}
+
+.fLeft {float: left;}
+.fRight {float: right;}
+
+.mLeft10 {margin-left:10px!important;;}
+.mRight10 {margin-right: 10px!important;;}
+.mTop10{margin-top:10px!important;;}
+.mBottom10{margin-bottom:10px!important;;}
+
+.mLeft5 {margin-left:5px!important;;}
+.mRight5 {margin-right: 5px!important;;}
+.mTop5{margin-top:5px!important;;}
+.mBottom5{margin-bottom:5px!important;;}
+
+.pLeft10 {padding-left:10px!important;;}
+.pRight10 {padding-right: 10px!important;;}
+.pTop10{padding-top:10px!important;;}
+.pBottom10{padding-bottom:10px!important;;}
+.pTRBL10{padding:10px!important;;}
+
+.pLeft5 {padding-left:5px!important;;}
+.pRight5 {padding-right: 5px!important;;}
+.pTop5{padding-top:5px!important;;}
+.pBottom5{padding-bottom:5px!important;;}
+.pTRBL5{padding:5px!important;;}
+
+
+.tFixed {table-layout:fixed;}
+.TblDefault {width:100%;}
+
+.tLeft, tr td.tLeft,tr th.tLeft {text-align: left;}
+.tCenter, tr td.tCenter,tr th.tCenter{text-align: center;}
+.tRight,tr td.tRight,tr th.tRight {text-align: right;}
+
+.vTop {vertical-align: top!important;}
+.vMiddle {vertical-align: middle!important;}
+.vBottom {vertical-align: bottom!important;}
+
+.bBottom{border-bottom:1px solid #ddd!important;}
+.bTop {border-top:1px solid #ddd!important;}
+.bLeft{border-left:1px solid #ddd!important;}
+.bRight{border-right:1px solid #ddd!important;}
+.bTBRL {border: 1px solid #ddd!important;}
+
+.bBottomE{border-bottom:1px solid #ccc!important;}
+.bTopE {border-top:1px solid #eee!important;}
+.bLeftE{border-left:1px solid #eee!important;}
+.bRightE{border-right:1px solid #eee!important;}
+.bTBRLE {border:1px solid #ccc!important;;}
+
+.bBottomC{border-bottom:1px solid #ccc}
+.bTopC {border-top:1px solid #ccc}
+.bLeftC{border-left:1px solid #ccc}
+.bRightC{border-right:1px solid #ccc}
+.bTBRLC{border: 1px solid #ccc;}
+
+.tEllipsis {max-width: 0;overflow: hidden;text-overflow: ellipsis;white-space: nowrap;}
+.DivEllipsis {white-space: nowrap;overflow: hidden;text-overflow: ellipsis;}
+
+.lHeight30 {line-height:30px;}
+.lHeight26 {line-height: 26px;}
+
+
+/*탭*/
+.DefaultTabTline {
+	float: left;
+	height: 100%;
+	padding-top: 4px;
+}
+
+	.DefaultTabTline a {
+		line-height: 44px;
+		padding: 0 20px;
+	}
+
+	.DefaultTabTline .nav-tabs .nav-item.show .nav-link, .DefaultTabTline .nav-tabs .nav-link.active {
+		border-color: #242B5E;
+		border-bottom: 1px solid #fff;
+		border-left: 1px solid #dadada;
+		border-right: 1px solid #dadada;
+		font-weight: bold;
+	}
+
+	.DefaultTabTline .nav-tabs .nav-link:focus, .DefaultTabTline .nav-tabs .nav-link:hover {
+		border-bottom: 1px solid #fff;
+	}
+
+	.DefaultTabTline .nav-tabs {
+		border-bottom: none;
+	}
+
+		.DefaultTabTline .nav-tabs a.nav-link {
+			color: #666;
+		}
+
+		.DefaultTabTline .nav-tabs a.active {
+			color: #09a999;
+			border-top: 2px solid #242B5E;
+		}
+			   
+
+/*리스트*/
+.TbListInfo {
+	padding: 0 2px 2px 2px;
+}
+
+.TbListInfoSearch {
+	float: left;
+	padding: 2px 0 8px 0;
+	/*padding-left: 8px;*/
+	/*max-width: 60%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	line-height: 30px;*/
+}
+
+
+.TbListInfoSearchIcon {
+	border-left: 2px solid #ddd;
+	padding: 0 4px 0 10px;
+}
+
+	.TbListInfoSearchIcon span {
+		color: #424244;
+		font-size: 10px;
+		top: 0px;
+	}
+
+
+.TbListInfoPage {
+	padding-top: 0px;
+	float: right;
+	/*line-height: 30px;*/
+	padding: 2px 0 8px 0;
+}
+
+.TbListInfoTitle {
+	padding: 6px 0 14px 2px;
+}
+
+.TbListBox {
+	border-top: 5px solid #eee;
+}
+
+.TbListBoxTHeadTR {
+	height: 30px;
+	border-bottom:1px solid #ccc;
+}
+.TbListBoxTHeadTR40 {
+	height: 40px;
+	border-bottom:1px solid #ccc;
+}
+
+	.TbListBoxTHeadTR th, .TbListBoxTHeadTR40 th {
+		text-align: center;
+		word-break: break-word;
+		padding: 0 8px;
+	}
+
+
+.TbListBoxTBodyTR {
+	height: 50px;
+	border-bottom:1px solid #ccc;
+}
+
+	.TbListBoxTBodyTR > td {
+		text-align: center;
+		vertical-align: middle;
+		padding: 4px 10px;
+		word-break: break-word
+	}
+.TbListBoxTFootTR {
+	height: 30px;
+	border-bottom: 1px solid #ccc;
+}
+	.TbListBoxTFootTR > td {
+		text-align: center;
+		vertical-align: middle;
+		padding: 4px 10px;
+		word-break: break-word
+	}
+
+.tHover:hover {
+	background: #e5e5e5 !important;
+}
+
+.TbListBoxTBodyTRSelect {
+	background: #e4ebf6;
+}
+span.Sorting {
+	padding: 4px 18px 4px 8px;
+	display: inline-block;
+	cursor: pointer;
+	background: url('../Images/Icon/tb_iconSorting.png') right center no-repeat;
+}
+
+span.SortingUp {
+	padding: 4px 18px 4px 8px;
+	cursor: pointer;
+	display: inline-block;
+	background: url('../Images/Icon/tb_iconSortingUp.png') right center no-repeat;
+}
+
+span.SortingDown {
+	padding: 4px 18px 4px 8px;
+	cursor: pointer;
+	display: inline-block;
+	background: url('../Images/Icon/tb_iconSortingDown.png') right center no-repeat;
+}
+
+.TbListBoxTBodyTRBg {
+	background: #f1f4f9;
+}
+
+
+.TbListBoxTHeadTRNoLine {
+	height: 30px;
+}
+
+	.TbListBoxTHeadTRNoLine th {
+		text-align: center;
+		word-break: break-word;
+		padding: 0 8px;
+	}
+
+
+.TbListBoxTBodyTRNoLine {
+	height: 42px;
+}
+
+	.TbListBoxTBodyTRNoLine > td {
+		text-align: center;
+		vertical-align: middle;
+		padding: 4px 10px;
+		word-break: break-word
+	}
+
+
+.TbListBoxTFootTRNoLine {
+	height: 30px;
+}
+
+	.TbListBoxTFootTRNoLine > td {
+		text-align: center;
+		vertical-align: middle;
+		padding: 4px 10px;
+		word-break: break-word
+	}
+.TbListBoxTBodyTREmpty {
+	height: 80px;
+	border-bottom:1px solid #ccc;
+}
+
+.TbListBoxTBodyTREmptyNoLine {
+	height: 80px;
+}
+
+.TbListBoxTBodyTREmpty > td {
+	text-align: center;
+	vertical-align: middle;
+}
+
+.TbListBoxTBodyTREmptyNoLine > td {
+	text-align: center;
+	vertical-align: middle;
+}
+
+.tSelect {
+	cursor: pointer;
+}
+
+	.tSelect:hover {
+		font-weight: bold;
+		color: #09a999;
+		text-decoration: underline;
+	}
+
+
+
+.dCreateTop {
+	height: 50px;
+	border-bottom: 1px solid #ddd;
+	padding: 0 4px 0 8px;
+}
+
+.dCreateTitle {
+	float: left;
+	line-height: 50px;
+	font-weight: bold;
+}
+	.dCreateTitle span {
+		font-weight: bold;
+		border-left: 2px solid #5f5f61;
+		padding-left: 10px;
+	}
+		.dCreateClose {
+	float: right;
+	padding-top: 10px;
+}
+
+.dCreateCloseBtn {
+	width: 30px;
+	height: 30px;
+	font-size: 14px;
+	border: 1px solid #fff;
+	background: none;
+	border-radius: 5px;
+}
+
+	.dCreateCloseBtn:hover {
+		background: #e5e5e5;
+		border: 1px solid #ddd;
+	}
+
+.dCreateTitleIcon {
+	color: #808080;
+	margin-right: 6px;
+	font-weight: bold;
+	font-size: 12px;
+}
+
+
+/*드림타워 ShareUI*/
+.ExpSharedUiListTop {
+	padding:0 8px;
+	margin-top:10px;
+}
+.ExpSharedUiListWrap {
+	margin-top:8px;
+	padding:0 5px 10px 5px;
+	height: 520px;
+	overflow-y: auto;
+	overflow-x: hidden;
+}
+
+.ExpSharedUiListWrap2 {
+	margin-top: 8px;
+	padding: 0 5px 10px 5px;
+	height: 540px;
+	overflow-y: auto;
+	overflow-x: hidden;
+}
+
+.ExpSharedUiBtn {
+	text-align:right;
+	padding:20px 13px;
+}
+
+button.DefaultBtnNoline, button.DefaultBtnNoline2 {
+	padding: 0 8px;
+	height: 30px;
+	border: 0px;
+	background: transparent;
+	border-radius: 5px;
+	-moz-user-select: none; /* Firefox */
+	-ms-user-select: none; /* Internet Explorer */
+	-khtml-user-select: none; /* KHTML browsers (e.g. Konqueror) */
+	-webkit-user-select: none; /* Chrome, Safari, and Opera */
+	-webkit-touch-callout: none; /* Disable Android and iOS callouts*/
+	outline: none;
+}
+.DefaultBtnNoline i, .DefaultBtnNoline2 i {
+	font-size: 12px;
+	color: #b5b7c3;
+	line-height: 28px;
+}
+.DefaultBtnNoline .glyphicon, .DefaultBtnNoline2 .glyphicon {
+	top: 0px;
+}
+	.DefaultBtnNoline:hover {
+		background: #fff;
+	}
+
+	.DefaultBtnNoline:active {
+		background: #f2f2f2;
+	}
+
+.DefaultBtnNoline2:hover {
+	background: #e5e5e5;
+}
+
+.DefaultBtnNoline2:active {
+	background: #f2f2f2;
+}
+.mLeft4 {
+	margin-left:4px
+}
+.pLeft4 {
+	padding-left: 4px
+}
+.pRL5 {
+	padding: 0 5px;
+}
+
+.pTop5 {
+	padding-top: 5px;
+}
+
+.mTop5 {
+	margin-top: 5px;
+}
+.SelectCenter {
+	text-align-last: center;
+}
+
+.DivisionLine {
+	position:relative;
+}
+.DivisionLine:before{
+	position:absolute;
+	content:"";
+	display:block;
+	width:1px;
+	height:14px;
+	top:50%;
+	left:0;
+	margin-top:-7px;
+	background:#ddd;
+}
+
+/*이미지*/
+
+.AccountInfomationTbImg img {
+	width: 32px;
+	height: 32px;
+	border-radius: 16px;
+}
+
+
+.BoardInfomationTbListDivImg img {
+	width: 32px;
+	height: 32px;
+	border-radius: 16px;
+}
+
+.CreateAccountTbl2Tb1Img img {
+	width: 136px;
+	height: 158px;
+}
+
+
+.ApprovalDocViewReplyProfileImg {
+	width: 32px;
+	height: 32px;
+	margin: 3px auto 8px auto;
+	border-radius: 50%;
+	background: #808080;
+	line-height: 32px;
+	text-align: center;
+}
+
+	.ApprovalDocViewReplyProfileImg img {
+		width: 100%;
+		height: 100%;
+		border-radius: 50%;
+		vertical-align: top;
+		border: 1px solid #fff;
+	}
+
+.ApprovalLineFormTd2 img {
+	max-width: 50px;
+	max-height: 50px;
+}
+
+td.CreateDocumentDocAttatchImg img {
+	width: 36px;
+	height: 36px;
+	margin-left: -6px;
+}
+
+.DocumentConfigSignChkImg img {
+	max-width: 50px;
+	max-height: 50px;
+}
+
+.GallaryListContentImg img {
+	max-width: 100%;
+	max-height: 305px;
+}
+
+
+.PostInfomationBodyImgTr2 td {
+	padding-bottom: 5px; /**/
+}
+
+.PostInfomationBodyImg img {
+	width: 32px;
+	height: 32px;
+	border-radius: 16px;
+}
+
+.ChatOrganizationListImg img {
+	width: 36px;
+	height: 36px;
+	border-radius: 50%;
+}
+
+.LoginAccountsListDivImg img {
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+}
+
+.ChatRoomMessageViewProfileImg img {
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	vertical-align: top;
+}
+
+.ChatRoomMessageViewCotainerText img {
+	max-width: 290px;
+}
+
+.ShareOrganizationAccountImg img {
+	width: 32px;
+	height: 32px;
+	border-radius: 16px;
+}
+
+.MessageBoxAllProfileImg img {
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	vertical-align: top;
+}
+
+.ProjectViewProfileChk input + label img {
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+}
+
+.EventViewAttachFileImg img {
+	width: 20px;
+}
+
+.EventViewAttachImgView img {
+	max-width: 100%;
+	max-height: 75%;
+}
+
+.EventViewProfile img {
+	width: 26px;
+	height: 26px;
+	border-radius: 50%;
+}
+
+.FileListListDivImg img {
+	width: 40px;
+	height: 40px;
+	border-radius: 5px;
+	cursor: pointer;
+}
+
+.FileGridDivImg {
+	width: 100%;
+	height: 104px;
+	/*background: #e5e5e5;*/
+	line-height: 104px;
+	text-align: center;
+	cursor: pointer
+}
+
+	.FileGridDivImg img {
+		max-width: 100%;
+		max-height: 100%;
+	}
+
+.ResourceListMenu2DepthImg img {
+	max-width: 65px;
+	max-height: 48px;
+	border-radius: 5px;
+}
+
+.ResourceSchaduleImg {
+	margin-top: 10px;
+	width: 182px;
+	height: 136px;
+	border:1px solid #dadada;
+	background: #e5e5e5;
+	text-align: center;
+	line-height: 136px;
+	overflow: hidden;
+}
+
+	.ResourceSchaduleImg img {
+		max-width: 100%;
+		max-height: 134px;
+	}
+
+
+
+.CreateResourceImg {
+	margin-top: 10px;
+	width: 259px;
+	height: 194px;
+	margin: 0 auto;
+	border:1px solid #dadada;
+	background: #e5e5e5;
+	text-align: center;
+	line-height: 194px;
+	overflow: hidden;
+}
+
+	.CreateResourceImg img {
+		max-width: 100%;
+		max-height: 194px;
+	}
+
+.ResourceDetailImg {
+	width: 259px;
+	height: 194px;
+	margin: 0 auto;
+	border:1px solid #dadada;
+	background: #e5e5e5;
+	text-align: center;
+	line-height: 194px;
+	overflow: hidden;
+}
+
+	.ResourceDetailImg img {
+		max-width: 100%;
+		max-height: 192px;
+	}
+
+
+.ResourceInfomationBodyImg img {
+	width: 65px;
+	height: 48px;
+	border-radius: 5px;
+}
+
+
+.LineSelect {
+	width: 200px;
+	height: 30px;
+	border:1px solid #dadada;
+	border-radius: 5px;
+	padding-left: 6px;
+	/* 	-webkit-appearance: none; 네이티브 외형 감추기 */
+	/*-moz-appearance: none;
+	appearance: none;
+	background: url('../Images/Icon/Board/board_select.png') 95% 48% no-repeat; 화살표 모양의 이미지 */
+	outline-color: #d1d1d1;
+}
+	/* IE 10, 11의 네이티브 화살표 숨기기 */
+
+	/*.LineSelect::-ms-expand {
+		display: none;
+	}*/
+
+

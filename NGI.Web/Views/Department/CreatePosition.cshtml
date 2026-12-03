@@ -1,0 +1,84 @@
+﻿@model NGI.Core.Models.Position
+@{
+    Layout = null;
+    AjaxOptions ajaxCreateDepartmentOpts = new AjaxOptions
+    {
+        UpdateTargetId = "positionManagerPositionList",
+        Url = "/Department/CreatePosition",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+@using (Ajax.BeginForm(ajaxCreateDepartmentOpts))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.OrderNo)
+    @Html.HiddenFor(m => m.ViewState)
+    @Html.HiddenFor(m => m.IsFixed)
+
+    <div class="PositionCreateWrap">
+        <div class="PositionCreateTop">
+            <div class="PositionCreateTitle">
+				<span>@_Language.Get("직급 추가")</span>
+            </div>
+            <div class="PositionCreateClose">
+                <button type="button" onclick="positionManagerGetList()">
+					<span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="PositionCreateArea">
+            <table>
+				<tbody>
+					<tr>
+						<th><span class="PositionCreateC">*</span>@Html.DisplayNameFor(model => model.PositionName)</th>
+					</tr>
+					<tr>
+						<td class="">
+							<div class="PositionCreateAreaInput">
+								@Html.EditorFor(model => model.PositionName, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+							</div>
+							<div class="PositionCreateAreaErrText">@Html.ValidationMessageFor(model => model.PositionName, "", new { @class = "text-danger" })</div>
+						</td>
+					</tr>
+					<tr>
+						<th>@Html.DisplayNameFor(model => model.StateFlag)</th>
+					</tr>
+					<tr>
+						<td class="">
+							@{
+								string chk1 = "";
+								string chk2 = "checked";
+								if (Model.StateFlag)
+								{
+									chk1 = "checked";
+									chk2 = "";
+								}
+							}
+							<div class="PositionCreateUse">
+								<label>
+									<input type="radio" value="true" name="StateFlag" @chk1 />
+									<span class="PositionCreateUsechk">@_Language.Get("예")</span>
+								</label>
+								<label>
+									<input type="radio" value="false" name="StateFlag" @chk2 />
+									<span class="PositionCreateUsechk">@_Language.Get("아니오")</span>
+								</label>
+							</div>
+						</td>
+					</tr>
+				</tbody>
+            </table>
+        </div>
+        <div class="PositionCreateBtnWrap">
+			<button class="PositionCreateBtn PositionCreateBtn1" type="submit">
+				@_Language.Get("추가")
+			</button>
+			<button class="PositionCreateBtn PositionCreateBtn2" type="button" onclick="positionManagerGetList()">
+				@_Language.Get("취소")
+			</button>
+        </div>
+    </div>
+
+
+}

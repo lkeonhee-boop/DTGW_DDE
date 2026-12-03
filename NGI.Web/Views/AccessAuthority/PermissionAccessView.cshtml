@@ -1,0 +1,23 @@
+﻿@model IEnumerable<NGI.Core.Models.DepartmentAuthority>
+@{
+    Layout = null;
+}
+
+<div class="AccessTreeSelectViewTop">
+    <i class="fa fa-info-circle DefaultIcon"></i>@_Language.Get("부서권한")
+</div>
+<div class="AccessTreeSelectList">
+    @foreach (var item in Model)
+    {
+        <div class="AccessTreeSelectListBox">
+            <img src="~/Content/Images/tree/icon_userGroup.png" />
+            <span>
+                @item.Department.DepartmentName
+            </span>
+            <button type="button" onclick="accessAuthorityDeleteAuthorityOnPermissionView('@item.DepartmentID')">
+                <i class="glyphicon glyphicon-trash"></i>
+            </button>
+        </div>
+    }
+
+</div>

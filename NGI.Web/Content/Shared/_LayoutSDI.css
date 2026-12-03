@@ -1,0 +1,325 @@
+﻿@charset "utf-8";
+/* CSS Document */
+
+@import url(https://fonts.googleapis.com/earlyaccess/nanumgothic.css);
+
+
+* {
+    margin: 0;
+    /*padding: 0;*/
+    box-sizing: border-box;
+    font-size: 12px;
+}
+
+html {
+    width: 100%;
+    height: 100%;
+    color: #000;
+}
+
+body {
+    font-family: Malgun Gothic,Arial,Verdana,STXihei,Osaka,宋体,SimSun,华文细黑,NanumGothic,Nanum Gothic;
+    width: 100%;
+    height: 100%;
+    color: #000;
+}
+
+
+/*.bodyTbl {
+    width: 100%;
+    height: 100%;
+}
+
+.bodyTblTD {
+    width: 100%;
+    height: 100%;
+    vertical-align: top;
+    text-align: left;
+}*/
+.bodyAllWrap {
+    width: 100%;
+    height: 100%;
+}
+
+.MainBodyWrap {
+    width: 100%;
+    height: 100%;
+    min-width: 1400px;
+    min-height: 600px;
+}
+
+.MainMenuWrap {
+    width: 100%;
+    height: 50px;
+    /*border-top:1px solid #e1e1e1;*/
+    /*	border-top: 1px solid #09a999;
+	border-bottom: 1px solid #09a999;*/
+}
+
+.MainContentsWrap {
+    vertical-align: top;
+    width: 100%;
+    background: #f7f8f9; /* fallback for old browsers */
+    /*  background: -webkit-linear-gradient(to right,#556270, #4cbeb3));  Chrome 10-25, Safari 5.1-6 */
+    /*background: linear-gradient(to right,#556270, #4cbeb3);  W3C, IE 10+/ Edge, Firefox 16+, Chrome 26+, Opera 12+, Safari 7+ */
+    /*background: #afafb2 url('../Images/bgcolor2.png') repeat;
+    background: #5f5f61;*/
+    height: calc(100% - 52px);
+    min-height: 750px;
+    margin-top:2px;
+}
+
+
+
+/*
+.mdiMainWrap {
+    width: 100%;
+  padding: 10px;
+    max-width: 1200px;
+    margin: 0 auto;
+    background: #fff;
+    border: 8px solid #58b6d3;
+}*/
+.text-danger {
+    font-size: 12px !important;
+    color: #DE2910;
+}
+
+
+.SearchList {
+    color: #f00f00;
+    font-weight: bold;
+}
+
+
+
+#loading {
+    display: none;
+    position: fixed;
+    top: 40%;
+    left: 45%;
+    width: 100px;
+    height: 100px;
+    z-index: 1000003;
+}
+
+    #loading img {
+        width: 100px;
+        height: 100px;
+    }
+
+
+
+#all_body {
+    position: fixed;
+    z-index: 1000001;
+    display: block;
+    filter: alpha(opacity=70);
+    opacity: 0.7;
+    -moz-opacity: 0.7;
+    background: #000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
+
+#all_body2 {
+    position: fixed;
+    z-index: 1000001;
+    display: block;
+    filter: alpha(opacity=70);
+    opacity: 0.7;
+    -moz-opacity: 0.7;
+    background: #000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
+
+
+
+.switch input {
+    display: none;
+}
+
+.switch {
+    display: inline-block;
+    width: 50px;
+    height: 20px;
+    transform: translateY(50%);
+    position: relative;
+}
+
+.slider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-radius: 20px;
+    box-shadow: 0 0 0 2px #fff, 0 0 4px #fff;
+    cursor: pointer;
+    border: 4px solid transparent;
+    overflow: hidden;
+    transition: .4s;
+}
+
+    .slider:before {
+        position: absolute;
+        content: "";
+        width: 100%;
+        height: 100%;
+        background: #fff;
+        border-radius: 30px;
+        transform: translateX(-30px);
+        transition: .4s;
+    }
+
+input:checked + .slider:before {
+    transform: translateX(30px);
+    background: #fff;
+}
+
+input:checked + .slider {
+    box-shadow: 0 0 0 2px #fff,0 0 2px #fff;
+}
+
+
+
+.Depth1MainMenus.select {
+    background: #2d2d2d;
+    border: 1px solid #7c9bbe;
+    height: auto;
+    width: auto;
+    cursor: pointer;
+}
+
+.Depth1MainMenus:hover {
+    background: #7c9bbe;
+    border: 1px solid #7c9bbe;
+    height: auto;
+    width: auto;
+    cursor: pointer;
+}
+
+
+.btn-default {
+    border: 1px solid #ccc;
+}
+
+
+
+
+
+.pagination {
+    display: inline-block !important;
+    padding-left: 0 !important;
+    margin: 0px 0 !important;
+    border-radius: 4px !important;
+    padding-top: 0px !important;
+}
+
+    .pagination > li > a,
+    .pagination > li > span {
+        position: relative !important;
+        float: left !important;
+        padding: 3px 8px !important;
+        /*margin-left: -1px;*/
+        line-height: 1.428571429 !important;
+        text-decoration: none !important;
+        background-color: #ffffff !important;
+        border: 1px solid #dddddd !important;
+        color: #646464 !important;
+    }
+
+
+    .pagination > .active > a, .pagination > .active > span, .pagination > .active > a:hover, .pagination > .active > span:hover, .pagination > .active > a:focus, .pagination > .active > span:focus {
+        background-color: #646464 !important;
+        border-color: #646464 !important;
+        color: #fff !important;
+    }
+
+
+.SharedEmpthWrap {
+    width: 100%;
+    height: 36px;
+    text-align: center;
+    padding-top: 10px;
+}
+
+
+.SharedEmpthWrapIcon {
+    font-size: 12px;
+    display: inline-block;
+    padding-left: 22px;
+    height: 20px;
+    background: url('../Images/Icon/empty.png') 0 1px no-repeat;
+    background-size: 16px;
+}
+button{font-weight:bold!important}
+
+
+
+/*popUpLayer5 전자결재 팝업*/
+.ProgressStepWrap {
+    text-align: center;
+}
+
+    .ProgressStepWrap > div {
+        display: inline-block;
+        width: 30%;
+        padding: 20px 0 20px 0;
+        position: relative;
+        text-align: center;
+        vertical-align: top;
+    }
+
+        .ProgressStepWrap > div:before {
+            width: 36px;
+            height: 36px;
+            border: 2px solid #d1d1d1;
+            display: block;
+            margin: 0 auto 10px auto;
+            border-radius: 50%;
+            line-height: 32px;
+            background: #fff;
+            color: #b5b7c3;
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+.ProgressStep1:before {
+    content: "1";
+}
+
+.ProgressStep2:before {
+    content: "2";
+}
+
+.ProgressStep3:before {
+    content: "3";
+}
+
+.ProgressStepWrap div.ProgressStepChk:before {
+    content: "\f00c";
+    border: 2px solid #5bc3b9;
+    background: #5bc3b9;
+    color: #fff;
+    font-weight: normal;
+}
+
+.ProgressStepWrap div.ProgressStepChk:after {
+    background: #5bc3b9;
+}
+
+.ProgressStepWrap > div span {
+    line-height: 1.4;
+}
+.ApprovalDocViewContent table {
+    border-collapse: initial !important;
+}

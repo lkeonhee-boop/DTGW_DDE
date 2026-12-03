@@ -1,0 +1,154 @@
+﻿@using NGI.Core.Models;
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <link href='/Content/SharedUI/SelectAccountWindow.css' rel='stylesheet' />
+</head>
+<body>
+    <div class="SharedUIWindowWrap">
+        <div class="SharedUIWindowTop">
+            <div id="selectMemberMove" class="SharedUIWindowTitleWrap">
+                <div class="SharedUIWindowTitle">
+                    <span class="SharedUIWindowTitleText SharedUIWindowSliderTitleIcon">@ViewBag.Caller</span>
+                </div>
+            </div>
+            <div class="SharedUIWindowBtnWrap">
+                <button type="button" class="SharedUIWindowCloseBtn" onclick="layerCloseMain()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="SharedUIViewerContentWrap">
+            <div id="sliderList_container" style="position:relative;top:0px;left:0px;width:980px;height:620px;overflow: hidden;">
+                <div u="slides" style="cursor:pointer;position:absolute;left:0px;top:0px;width:980px;height:620px;overflow:hidden;">
+                    @{
+                        switch ((string)ViewBag.Caller)
+                        {
+                            case "Gallay Board":
+                                var post = (BoardPost)ViewBag.Post;
+
+                                var files = post.BoardAttachment.ToList();
+                                int i = 1;
+                                foreach (var file in files)
+                                {
+                                    string firstImg = "";
+                                    string fileName = file.FileName;
+                                    string[] chk = fileName.Split('.');
+                                    bool isMp4 = false;
+                                    if (chk[1] != null)
+                                    {
+                                        if (chk[1].ToLower() == "mp4")
+                                        {
+                                            isMp4 = true;
+                                        }
+                                    }
+                                    if (file != null)
+                                    {
+                                        firstImg = file.FilePath;
+                                    }
+
+                                    if (isMp4)
+                                    {
+                                        <div style="width:980px;height:620px;">
+                                            <div style="width:980px;height:580px;text-align:center;" id="playerGallaryListView_@file.ID">
+                                            </div>
+                                            <div style="width:980px;height:40px;color:#fff;text-align:center;font-size:16px;padding-top:8px;">
+                                                @post.Title [ @i / Total : @files.Count() ] : @file.FileName
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div style="width:980px;height:620px;">
+                                            <div style="width:980px;height:580px;text-align:center;line-height:580px;">
+                                                <img src="@firstImg" style="max-width: 100%;
+		max-height:580px;margin:auto auto;" onerror="this.onerror=null;this.src='/Content/Images/Icon/board_noImage2.png';" />
+                                            </div>
+                                            <div style="width:980px;height:40px;color:#fff;text-align:center;font-size:16px;padding-top:8px;">
+                                                @post.Title [ @i / Total : @files.Count() ] : @file.FileName
+                                            </div>
+                                        </div>
+                                    }
+                                    i = i + 1;
+
+                                }
+                                break;
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+<script src="~/Scripts/jssorSlider/jssor.utils.js"></script>
+<script src="~/Scripts/jssorSlider/jssor.core.js"></script>
+<script src="~/Scripts/jssorSlider/jssor.slider.js"></script>
+
+
+<script>
+    $(function () {
+        var options = {
+            $AutoPlay: true,                                    //[Optional] Whether to auto play, to enable slideshow, this option must be set to true, default value is false
+            $AutoPlaySteps: 1,                                  //[Optional] Steps to go for each navigation request (this options applys only when slideshow disabled), the default value is 1
+            $AutoPlayInterval: 3000
+        };
+
+    var jssor_sliderList = new $JssorSlider$("sliderList_container", options);
+
+        @switch ((string)ViewBag.Caller) {
+            case "Gallay Board":
+                var post = (BoardPost)ViewBag.Post;
+                var files = post.BoardAttachment.ToList();
+
+                foreach (var file in files) {
+                    string firstImg = "";
+                    string fileName = file.FileName;
+                    string[] chk = fileName.Split('.');
+                    bool isMp4 = false;
+                    if (chk[1] != null)
+                    {
+                        if (chk[1].ToLower() == "mp4")
+                        {
+                            isMp4 = true;
+                        }
+                    }
+                    if (file != null)
+                    {
+                        firstImg = file.FilePath;
+                    }
+
+                    if (isMp4) {
+                        <text>
+                        jwplayer('playerGallaryListView_@file.ID').setup({
+                            file: '@firstImg',
+                            title: '@fileName',
+                            width: '980px',
+                            height: '580px',
+                            autostart: false,
+                            logo: {
+                                file: '/Content/Images/logo.png'
+                            },
+                            mute: false,
+                            repeat: false,
+                            skin: {
+                                name: "six"
+                            },
+                            aspectratio: '4:3'
+
+                        });
+                        </text>
+                    }
+
+                }
+
+                break;
+        }
+
+    });
+</script>
+

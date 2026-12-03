@@ -1,0 +1,39 @@
+﻿@model IEnumerable<NGI.Core.Models.Board>
+@{
+    Layout = null;
+}
+<div class="SubMenu">
+    <div class="SubMenuTitle DivEllipsis">
+        @_Language.Get("게시판")
+    </div>
+    <div class="SubMenuList">
+        @foreach (var item in Model)
+        {
+            string idKey = "boardBoardList_" + item.ID;
+            //SubMenuListSelect
+        <div class="SubMenuListText" name="boardBoardListSelect" id="classWrap_@idKey" onclick="boardBoardListSelect('@item.ID','@idKey')">
+            @if (item.BoardType)
+            {
+                <i class="fa fa-list-ul DefaultIcon"></i>
+                @item.BoardName
+            }
+            else
+            {
+                <i class="glyphicon glyphicon-picture DefaultIcon"></i>
+                @item.BoardName
+            }
+        </div>
+        }
+
+    </div>
+</div>
+
+
+<script>
+    var boardID = $("#boardBoardID").val();
+    if (boardID != "" && boardID != "0") {
+        var viewIdentity = "boardBoardList_" + boardID;
+        $("[name=boardBoardListSelect]").removeClass("SubMenuListSelect");
+        $("#classWrap_" + viewIdentity).addClass("SubMenuListSelect");
+    }
+</script>

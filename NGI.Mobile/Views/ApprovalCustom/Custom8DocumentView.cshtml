@@ -1,0 +1,262 @@
+﻿@model NGI.Core.Models.ApprovalDocument
+
+@{
+    Layout = null;
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    decimal sumDebere = 0;
+    decimal sumCredere = 0;
+    var esh = Model.ExpSeparateHead.FirstOrDefault();
+
+    var accountingDate = esh.SeparateDate;
+    if (esh.AccountingDate != null)
+    {
+        accountingDate = esh.AccountingDate.Value;
+    }
+}
+
+<div class="DocContentCustom" style="padding:10px 5px 10px 5px;">
+	<div class="clearfix" style="height:30px;overflow:hidden;">
+		<div class="fLeft lHeight30" style="float:left;line-height:30px; font-size:12px;">
+			<i class="fa fa-list DefaultIcon"></i>@_Language.Get("분개유형")
+		</div>
+	</div>
+	<div class=" " id="" style="border-top: 5px solid #ddd; font-size:12px; ">
+		<table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
+            <colgroup>
+                <col width="15%" />
+                <col width="15%" />
+                <col width="*" />
+                <col width="10%" />
+                <col width="15%" />
+            </colgroup>
+            <tr style="height:30px; border-bottom:1px solid #ccc;background:#f0f0f0;">
+                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;">
+                    @_Language.Get("회계일자")
+                </th>
+                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;">
+                    @_Language.Get("증빙일자")
+                </th>
+                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;">
+                    @_Language.Get("분개유형")
+                </th>
+                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;">
+                    @_Language.Get("통화")
+                </th>
+                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;">
+                    @_Language.Get("환율")
+                </th>
+            </tr>
+            <tr style="height:30px;border-bottom:1px solid #ccc;">
+                <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;">
+                    @accountingDate.ToString("yyyy-MM-dd")
+                </td>
+                <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;">
+                    @esh.SeparateDate.ToString("yyyy-MM-dd")
+                </td>
+                <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;">
+                    @esh.SeparationName
+                </td>
+                <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;">
+                    @esh.ExpCurrency.Code
+                </td>
+                <td class="tRight" style="text-align:right;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;">
+                    @esh.ExchangeRate.ToString("#,##0.00000")
+                </td>
+            </tr>
+		</table>
+	</div>
+
+	<div class="clearfix mTop5" style="height:30px;margin-top:5px; overflow:hidden;">
+		<div class="fLeft lHeight30" style="float:left;line-height:30px; font-size:12px;">
+			<i class="fa fa-list DefaultIcon"></i>@_Language.Get("신청내역")
+		</div>
+	</div>
+
+	<div class="Custom1ListWrap" id="" style="margin-top: 6px; font-size:12px;">
+
+
+		<div style="border-top: 5px solid #ddd; font-size:12px;">
+			<table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
+				<colgroup>
+					<col width="*" />
+					<col width="15%" />
+					<col width="15%" />
+					<col width="15%" />
+				</colgroup>
+				<tr style="border-bottom:1px solid #ccc;background:#f0f0f0;">
+					<th>
+						<table class="TblDefault " style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px; ">
+							<colgroup>
+								<col width="10%" />
+								<col width="30%" />
+								<col width="30%" />
+								<col width="*" />
+							</colgroup>
+							<tr style="height:30px; border-bottom:1px solid #ccc;">
+								<th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;">
+									#
+								</th>
+								<th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;">
+									@_Language.Get("적요")
+								</th>
+								<th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;">
+									@_Language.Get("계정과목명")
+								</th>
+								<th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;">
+									@_Language.Get("업체")
+								</th>
+							</tr>
+							<tr style="height:30px;">
+								<th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;">
+									@_Language.Get("삭제")
+								</th>
+								<th colspan="2" style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;">
+									@_Language.Get("비고")
+								</th>
+								<th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px; border-left:1px solid #ccc;">
+									@_Language.Get("코스트센터")
+								</th>
+							</tr>
+						</table>
+					</th>
+					<th class="pRL5 tCenter" style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;">
+						@_Language.Get("차변")
+					</th>
+					<th class="pRL5 tCenter" style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;">
+						@_Language.Get("대변")
+					</th>
+					<th class="pRL5 tCenter" style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;">
+						@_Language.Get("원화환산금액")
+					</th>
+				</tr>
+				@{
+					var esfps = Model.ExpSeparateFinancialPosition.OrderBy(m => m.ID).ToList();
+					int i = 1;
+				}
+				@foreach (var item in esfps)
+				{
+
+					sumDebere = sumDebere + item.Debere;
+					sumCredere = sumCredere + item.Debere;
+
+
+					<tr class=" tHover" style="border-bottom:2px solid #aaa;">
+						<td>
+							<table class="TblDefault " style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
+								<colgroup>
+									<col width="10%" />
+									<col width="30%" />
+									<col width="30%" />
+									<col width="*" />
+								</colgroup>
+								<tr style="height:42px;">
+									<td rowspan="2" style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;">
+										@i.ToString()
+									</td>
+									<td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+										@item.StandRemark
+									</td>
+									<td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+										@if (lang == "ko-KR")
+										{
+											<span>@item.ExpAccount.Name</span>
+										}
+										else
+										{
+											<span>@item.ExpAccount.NameEng</span>
+										}
+									</td>
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                        @if (item.CorporationNecessary)
+                                        {
+                                            <span>@item.ExpCustomer.VendName</span>
+                                        }
+                                    </td>
+								</tr>
+								<tr style="height:42px;">
+									<td colspan="2" class="tLeft" style="text-align: left; vertical-align: middle; word-break: break-all; padding: 4px 10px; font-size: 12px; border-left: 1px solid #ccc;">
+										@item.Memo
+									</td>
+									<td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;">
+										@item.ExpCostCenter.Name
+									</td>
+								</tr>
+							</table>
+						</td>
+                        <td class="pLeft10 pRight10 " style="text-align:right;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;">
+                            @if (esh.ExpCurrency.Code == "KRW")
+                            {
+                                @item.Debere.ToString("#,##0")
+                            }
+                            else
+                            {
+                                @item.Debere.ToString("#,##0.00")
+                            }
+                        </td>
+                        <td class="pLeft10 pRight10 " style="text-align:right;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;">
+                            @if (esh.ExpCurrency.Code == "KRW")
+                            {
+                                @item.Credere.ToString("#,##0")
+                            }
+                            else
+                            {
+                                @item.Credere.ToString("#,##0.00")
+                            }
+                        </td>
+						<td class="pLeft10 pRight10 " style="text-align:right;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;">
+							@item.KRWAmo.ToString("#,##0")
+						</td>
+					</tr>
+
+					i = i + 1;
+				}
+
+
+				<tr class="CustomListTdTextTrBg3" style="background: #f1f4f9;">
+					<td colspan="4">
+						<table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
+							<colgroup>
+								<col width="*" />
+								<col width="15%" />
+								<col width="15%" />
+								<col width="15%" />
+							</colgroup>
+							<tr style="height: 30px;border-bottom: 1px solid #ccc;">
+								<td class="tCenter" style="text-align: center;vertical-align: middle;word-break: break-all;padding: 4px 10px;">
+									@_Language.Get("합계")
+								</td>
+                                <td class="tRight" style="text-align: right;vertical-align: middle;word-break: break-all;padding: 4px 10px; border-left:1px solid #ccc;">
+                                    @if (esh.ExpCurrency.Code == "KRW")
+                                    {
+                                        @sumDebere.ToString("#,##0")
+                                    }
+                                    else
+                                    {
+                                        @sumDebere.ToString("#,##0.00")
+                                    }
+                                </td>
+                                <td class="tRight" style="text-align: right;vertical-align: middle;word-break: break-all;padding: 4px 10px; border-left:1px solid #ccc;">
+                                    @if (esh.ExpCurrency.Code == "KRW")
+                                    {
+                                        @sumCredere.ToString("#,##0")
+                                    }
+                                    else
+                                    {
+                                        @sumCredere.ToString("#,##0.00")
+                                    }
+                                </td>
+								<td style="text-align: center;vertical-align: middle;word-break: break-all;padding: 4px 10px; border-left:1px solid #ccc;">
+									-
+								</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+
+
+			</table>
+		</div>
+
+
+	</div>
+</div>

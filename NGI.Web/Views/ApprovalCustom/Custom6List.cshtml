@@ -1,0 +1,491 @@
+﻿@model IEnumerable<NGI.Core.Models.ExpETaxBillTemp>
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+
+    decimal suplySumAmt = 0;
+    decimal vatSumAmt = 0;
+    decimal totalSumAmt = 0;
+    int i = 1;
+
+    List<MonthDueDateManage> nowPayment = (List<MonthDueDateManage>)ViewBag.PaymentDateNow;
+}
+
+<link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+
+<div class="CustomDocTbListBox">
+    <table class="TblDefault">
+        <colgroup>
+            <col width="*" />
+        </colgroup>
+        <tr class="bBottomC">
+            <th>
+                <table class="TblDefault">
+                    <colgroup>
+                        <col width="6%" />
+                        <col width="11%" />
+                        <col width="*" />
+                        <col width="16%" />
+                        <col width="15%" />
+                        <col width="13%" />
+                        <col width="13%" />
+                        <col width="13%" />
+                    </colgroup>
+                    <tr class="CustomTHeadTR">
+                        <th class="">
+                            #
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("회계일자")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("사용자")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("적요")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("비용계정과목")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("공급가액")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("부가세")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("출금액")
+                        </th>
+                    </tr>
+                    <tr class="CustomTHeadTRNoLine">
+                        <th class="">
+                            @_Language.Get("삭제")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("증빙일자")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("코스트센터")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("구매처")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("세금계산서발행번호")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("업종")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("비고")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("지급요청일")
+                        </th>
+                    </tr>
+                </table>
+            </th>
+        </tr>
+        @foreach (var item in Model)
+        {
+
+            var taxBill = item.ExpTaxList;
+
+            var standRemarkC = item.ExpAccount;
+            string standRemarkCName = _Language.Get("선택");
+            int srCID = 0;
+            if (standRemarkC != null)
+            {
+                srCID = standRemarkC.ID;
+                if (lang == "ko-KR")
+                {
+                    standRemarkCName = standRemarkC.Name;
+                }
+                else
+                {
+                    standRemarkCName = standRemarkC.NameEng;
+                }
+            }
+
+            suplySumAmt = suplySumAmt + taxBill.SupplyAmt;
+            vatSumAmt = vatSumAmt + taxBill.Vat;
+            totalSumAmt = totalSumAmt + taxBill.TotalAmt;
+
+            string accountName = item.Account.AccountName;
+
+            //회계일자 : 필수값이지만 null 허용 되어 있음
+            var accountingDate = taxBill.WriteDateTime;
+            if (item.AccountingDate != null)
+            {
+                accountingDate = item.AccountingDate.Value.Date;
+            }
+
+            //지급요청일 : 필수값이지만 null 허용 되어 있음 2021-12-30
+            var dueDate = "";
+            if (item.DueDate != null)
+            {
+                dueDate = item.DueDate.Value.ToString("yyyy-MM-dd");
+            }
+
+            List<DateTime> pDueDate = new List<DateTime>();
+            var sel = nowPayment.Where(m => m.PerMonth >= accountingDate && m.UseYn).OrderBy(m => m.PerMonth).ToList();
+            int Cnt = 0;
+            foreach (var pDate in sel)
+            {
+                if (pDate.DueDate1 != null)
+                {
+                    if (pDate.DueDate1 > AddWorkDays(accountingDate,7))
+                    {
+                        if (Cnt < 6)
+                        {
+                            pDueDate.Add(Convert.ToDateTime(pDate.DueDate1));
+                            Cnt++;
+                        }
+                    }
+                }
+                if (pDate.DueDate2 != null)
+                {
+                    if (pDate.DueDate2 > AddWorkDays(accountingDate, 7))
+                    {
+                        if (Cnt < 6)
+                        {
+                            pDueDate.Add(Convert.ToDateTime(pDate.DueDate2));
+                            Cnt++;
+                        }
+                    }
+                }
+                if (pDate.DueDate3 != null)
+                {
+                    if (pDate.DueDate3 > AddWorkDays(accountingDate, 7))
+                    {
+                        if (Cnt < 6)
+                        {
+                            pDueDate.Add(Convert.ToDateTime(pDate.DueDate3));
+                            Cnt++;
+                        }
+                    }
+                }
+                if (pDate.DueDate4 != null)
+                {
+                    if (pDate.DueDate4 > AddWorkDays(accountingDate, 7))
+                    {
+                        if (Cnt < 6)
+                        {
+                            pDueDate.Add(Convert.ToDateTime(pDate.DueDate4));
+                            Cnt++;
+                        }
+                    }
+                }
+                if (pDate.DueDate5 != null)
+                {
+                    if (pDate.DueDate5 > AddWorkDays(accountingDate, 7))
+                    {
+                        if (Cnt < 6)
+                        {
+                            pDueDate.Add(Convert.ToDateTime(pDate.DueDate5));
+                            Cnt++;
+                        }
+                    }
+                }
+                if (pDate.DueDate6 != null)
+                {
+                    if (pDate.DueDate6 > AddWorkDays(accountingDate, 7))
+                    {
+                        if (Cnt < 6)
+                        {
+                            pDueDate.Add(Convert.ToDateTime(pDate.DueDate6));
+                            Cnt++;
+                        }
+                    }
+                }
+                if (pDate.DueDate7 != null)
+                {
+                    if (pDate.DueDate7 > AddWorkDays(accountingDate, 7))
+                    {
+                        if (Cnt < 6)
+                        {
+                            pDueDate.Add(Convert.ToDateTime(pDate.DueDate7));
+                            Cnt++;
+                        }
+                    }
+                }
+                if (pDate.DueDate8 != null)
+                {
+                    if (pDate.DueDate8 > AddWorkDays(accountingDate, 7))
+                    {
+                        if (Cnt < 6)
+                        {
+                            pDueDate.Add(Convert.ToDateTime(pDate.DueDate8));
+                            Cnt++;
+                        }
+                    }
+                }
+                if (pDate.DueDate9 != null)
+                {
+                    if (pDate.DueDate9 > AddWorkDays(accountingDate, 7))
+                    {
+                        if (Cnt < 6)
+                        {
+                            pDueDate.Add(Convert.ToDateTime(pDate.DueDate9));
+                            Cnt++;
+                        }
+                    }
+                }
+                if (pDate.DueDate10 != null)
+                {
+                    if (pDate.DueDate10 > AddWorkDays(accountingDate, 7))
+                    {
+                        if (Cnt < 6)
+                        {
+                            pDueDate.Add(Convert.ToDateTime(pDate.DueDate10));
+                            Cnt++;
+                        }
+                    }
+                }
+            }
+            string idKey = "custom6DocExpETaxBill_" + item.ID;
+
+            <tr class="bBottomA tHover CustomListTdTextTrBg1">
+                <td>
+                    <table class="TblDefault">
+                        <colgroup>
+                            <col width="6%" />
+                            <col width="11%" />
+                            <col width="*" />
+                            <col width="16%" />
+                            <col width="15%" />
+                            <col width="13%" />
+                            <col width="13%" />
+                            <col width="13%" />
+                        </colgroup>
+                        <tr class="CustomTBodyTR">
+                            <td class="tCenter" style="padding: 0px 3px;">
+                                <div style="float:left;">
+                                    <div class="DefaultBodyChk">
+                                        <input type="checkbox" name="custom6StandRemarkSelect" value="@item.ID" id="custom6StandRemarkSelect_@item.ID" onchange="custom6SelectedStandRemarkListAllOrNot()">
+                                        <label for="custom6StandRemarkSelect_@item.ID">
+                                        </label>
+                                        <span>@i.ToString()</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="bLeftC">
+                                <div class="CustomListTdDate">
+                                    <input id="accountingDate_@idKey" name="" value="@accountingDate.ToString("yyyy-MM-dd")" type="text" class="CustomListTdDateInput" style="text-align:left;" autocomplete="off" onkeypress="if(event.keyCode==13){return false;}">
+                                    <label class="CustomListTdDateLabel" for="accountingDate_@idKey">
+                                        <span class="fa fa-calendar"></span>
+                                    </label>
+                                    <script>
+                                        $(function () {
+                                            $("#accountingDate_@idKey").datetimepicker({
+                                                locale: 'kr',
+                                                format: 'YYYY-MM-DD',
+                                                date: '@accountingDate.ToString("yyyy-MM-dd")'
+                                            });
+
+                                            $("#accountingDate_@idKey").on("dp.change", function (e) {
+                                                var value = $("#accountingDate_@idKey").val();
+                                                custom6DocChangeAccountingDate(value,'@item.ID');
+                                            });
+                                        });
+                                    </script>
+                                </div>
+                            </td>
+                            <td class="bLeftC">
+                                <div class="CustomListTdText">
+                                    <span class="">@accountName</span>
+                                </div>
+                                <div class="fRight">
+                                    <button type="button" class="DefaultBtnNoline" onclick="custom6DocSelectAccount('@item.ID')" tabindex="-1">
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                    <input type="hidden" value="@item.UserID" id="expSharedUI_custom6Doc_@item.ID" />
+
+                                    <input type="hidden" value="@item.ExpTaxListID" id="expSharedUI_custom6Doc_expTaxListID_@item.ID" />
+                                </div>
+                            </td>
+                            <td class="bLeftC">
+                                <div class="CustomListTdText">
+                                    @{
+                                        string expStandRemarkClass = "";
+                                        if (item.ExpStandRemarkID == 1)
+                                        {
+                                            expStandRemarkClass = "text-danger";
+                                        }
+                                    }
+                                    @if (lang == "ko-KR")
+                                    {
+                                        <span class="@expStandRemarkClass">@item.ExpStandRemark.Name</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="@expStandRemarkClass">@item.ExpStandRemark.NameEng</span>
+                                    }
+                                </div>
+                                <div class="fRight">
+                                    <button type="button" class="DefaultBtnNoline" onclick="custom6DocSelectExpStandRemark('@item.ID')" tabindex="-1">
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                    <input type="hidden" value="@item.ExpStandRemarkID" id="expSharedUI_custom6DocStandRemark_0_@item.ID" />
+                                </div>
+                            </td>
+                            <td class="bLeftC">
+                                <div class="CustomListTdText">
+                                    @{
+                                        string standRemarkCClass = "";
+                                        if (item.ExpAccountID == 1)
+                                        {
+                                            standRemarkCClass = "text-danger";
+                                        }
+                                    }
+                                    <span class="@standRemarkCClass">@standRemarkCName</span>
+                                </div>
+                                <div class="fRight">
+                                    <input type="hidden" value="@srCID" id="expStandRemarkCharCode_custom6DocExpAccount_@item.ID" />
+                                    <button type="button" class="DefaultBtnNoline" onclick="custom6DocSelectExpAccount('@item.ID')" tabindex="-1">
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                </div>
+                            </td>
+                            <td class="tRight bLeftC">
+                                @taxBill.SupplyAmt.ToString("#,##0.00")
+                            </td>
+                            <td class="tRight bLeftC">
+                                @taxBill.Vat.ToString("#,##0.00")
+                            </td>
+                            <td class="tRight bLeftC">
+                                @taxBill.TotalAmt.ToString("#,##0.00")
+                            </td>
+                        </tr>
+                        <tr class="TbListBoxTBodyTRNoLine">
+                            <td class="">
+                                <button type="button" class="DefaultBtnNoline" onclick="custom6DocDeleteExpTaxBillTemp('@item.ID')" tabindex="-1">
+                                    <i class="glyphicon glyphicon-trash "></i>
+                                </button>
+                            </td>
+                            <td class="bLeftC">
+                                @taxBill.WriteDateTime.ToString("yyyy-MM-dd")
+                            </td>
+                            <td class="bLeftC">
+                                <div class="CustomListTdText">
+                                    @{
+                                        var costCenter = item.ExpCostCenter;
+
+                                        string costCenterClass = "";
+                                        if (item.ExpCostCenterID == 1)
+                                        {
+                                            costCenterClass = "text-danger";
+                                        }
+                                    }
+                                    <span class="@costCenterClass">@costCenter.Name</span>
+                                </div>
+                                <div class="fRight">
+                                    <button type="button" class="DefaultBtnNoline" onclick="custom6DocSelectCostCenter('@item.ID')" tabindex="-1">
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                    <input type="hidden" value="@item.ExpCostCenterID" id="expSharedUI_custom6DocCostCenter_@item.ID" />
+                                </div>
+                            </td>
+                            <td class="bLeftC">
+                                @taxBill.InvoicerCorpName
+                            </td>
+                            <td class="bLeftC">
+                                @taxBill.NTSSendKey
+                            </td>
+                            <td class="bLeftC">
+                                @taxBill.InvoicerBizType
+                            </td>
+                            <td class="bLeftC tLeft">
+                                @{
+                                    string memoKey = "custom6DocMemo_" + item.ID;
+                                    //법인/개인 카드인지 0, 일반입력 인지 1
+                                }
+                                <input type="text" class="CustomListTdInput" id="@memoKey" placeholder="@_Language.Get("비고")" onfocus="this.select();" value="@item.Memo" onchange="custom6DocChangeMemo('@memoKey','@item.ID')" onkeypress="if(event.keyCode==13){return false;}" maxlength="100" />
+                            </td>
+                            <td class="bLeftC">
+                                @if (pDueDate.Count() > 0)
+                                {
+                                    <select class="CustomListTdInput SelectCenter" id="DueDate_@idKey" onchange="ChangeDueDateDate('@item.ID','@idKey')">
+                                        @foreach (var dt in pDueDate)
+                                        {
+                                            string selectedStr = "";
+                                            if (Convert.ToDateTime(item.DueDate).ToShortDateString() == dt.ToShortDateString())
+                                            {
+                                                selectedStr = "selected";
+                                            }
+
+                                            <option value="@dt.ToShortDateString()" @selectedStr>@dt.ToShortDateString()</option>
+                                        }
+                                    </select>
+                                }
+                                else
+                                {
+                                    @dueDate
+                                }
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            i = i + 1;
+        }
+
+
+        <tr class="bBottomC CustomListTdTextTrBg3">
+            <td>
+                <table class="TblDefault">
+                    <colgroup>
+                        <col width="*" />
+                        <col width="13%" />
+                        <col width="13%" />
+                        <col width="13%" />
+                    </colgroup>
+                    <tr class="TbListBoxTFootTRNoLine">
+                        <td class="tCenter">
+                            @_Language.Get("합계")
+                        </td>
+                        <td class="tRight bLeftC">
+                            @suplySumAmt.ToString("#,##0.00")
+                        </td>
+                        <td class="tRight bLeftC">
+                            @vatSumAmt.ToString("#,##0.00")
+                        </td>
+                        <td class="tRight bLeftC">
+                            @totalSumAmt.ToString("#,##0.00")
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+
+    </table>
+</div>
+
+
+<script>
+    $('#custom6SelectStandRemarkAll').prop('checked', false);
+</script>
+@functions{
+    public static DateTime AddWorkDays(DateTime date, int workingDays)
+    {
+        int direction = workingDays < 0 ? -1 : 1;
+        DateTime newDate = date;
+        while (workingDays != 0)
+        {
+            newDate = newDate.AddDays(direction);
+            if (newDate.DayOfWeek != DayOfWeek.Saturday &&
+                newDate.DayOfWeek != DayOfWeek.Sunday)
+            {
+                workingDays -= direction;
+            }
+        }
+        return newDate;
+    }
+}

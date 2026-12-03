@@ -1,0 +1,79 @@
+﻿@model IEnumerable<NGI.Core.Models.AccountVocManager>
+@{
+    Layout = null;
+    int[] useAccountIDs = new int[] { };
+    useAccountIDs = Model.Select(m => m.AccountID).ToArray();
+}
+<input type="hidden" id="vocManagerAddAccountToVocManagerIDs0" value="" />
+<script>
+        var stringArray = @Html.Raw(Json.Encode(useAccountIDs));
+        $('#vocManagerAddAccountToVocManagerIDs0').val(stringArray);
+</script>
+<div id="existCheck_vocManagerAddAccountToVocManager"></div>
+@if (Model.Count() > 0)
+{
+
+    foreach (var item in Model)
+    {
+        string idKey = "approvalCorporationAccount_" + item.AccountID;
+        var account = item.Account;
+        string imgStr = "/Content/Images/Icon/profile.png";
+
+        if (account.AccountDetail.Count() > 0)
+        {
+            var accoutDetail = account.AccountDetail.FirstOrDefault();
+            if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+            {
+                imgStr = accoutDetail.ImagePath;
+            }
+        }
+
+        <div class="CreateMessageUserListDiv">
+            <table class="DefaultTbl TblFixed">
+                <tbody>
+                    <tr>
+                        <td scope="col" width="50px">
+                            <div class="PostInfomationBodyImg">
+                                <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                            </div>
+                        </td>
+                        <td scope="col" width="*">
+                            <table class="TblFixed DefaultTbl">
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <div class="CreateMessageUserListDivName">
+                                                @account.AccountName
+                                            </div>
+                                            <div class="BoardInfomationTbListDivRight">
+                                                <button type="button" class="CreateMessageUserListDivDletebtn" onclick="vocManagerDeleteManager(@item.ID)">
+                                                    <span class="glyphicon glyphicon-trash"><span>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div class="BoardInfomationTbListDivLeft">
+                                                @account.Department.DepartmentName
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    }
+}
+else
+{
+    <div class="EmptyListPage">
+        <div class="EmptyListPageIcon"></div>
+        <div class="EmptyListPageTitle">
+            @_Language.Get("등록된 관리자가 없습니다")
+        </div>
+    </div>
+}

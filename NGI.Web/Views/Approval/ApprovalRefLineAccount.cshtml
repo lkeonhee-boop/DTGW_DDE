@@ -1,0 +1,103 @@
+﻿@model IEnumerable<NGI.Core.Models.Account>
+
+@{
+    Layout = null;
+
+    int meID = (Int32)ViewBag.USERID;
+    bool meChk = Model.Where(m => m.ID == meID).Any();
+
+
+    int[] accountIDArrays = new int[] { };
+    accountIDArrays = Model.Where(m => m.ID != meID).Select(m => m.ID).ToArray();
+}
+
+<input type="hidden" id="approvalRefLineSetIDs0" value="" />
+<script>
+    var stringArray = @Html.Raw(Json.Encode(accountIDArrays));
+    $('#approvalRefLineSetIDs0').val(stringArray);
+</script>
+
+@foreach (var account in Model)
+{
+    if (meID != account.ID)
+    {
+        string refAccountName = account.AccountName + " " + account.Position.PositionName;
+        string imgStr = "/Content/Images/Icon/profile.png";
+        if (account.AccountDetail.Count() > 0)
+        {
+            var accoutDetail = account.AccountDetail.FirstOrDefault();
+            if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+            {
+                imgStr = accoutDetail.ImagePath;
+            }
+        }
+
+        <input type="hidden" name="appLineRefAccounts" value="@account.ID" />
+
+        <div class="CreateMessageUserListDiv">
+            <table class="DefaultTbl TblFixed">
+                <tbody>
+                    <tr>
+                        <td scope="col" width="50px">
+                            <div class="PostInfomationBodyImg">
+                                <input type="hidden" name="appRefLineAccounts" value="@account.ID" />
+                                <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                            </div>
+                        </td>
+                        <td scope="col">
+                            <table class="TblFixed DefaultTbl">
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <div class="CreateMessageUserListDivName">
+                                                @account.AccountName
+                                            </div>
+                                            <div class="BoardInfomationTbListDivRight">
+                                                <button type="button" class="CreateMessageUserListDivDletebtn" onclick="apporvalDeleteApprovalRefLineSet(@account.ID)"><span class="glyphicon glyphicon-trash"></span></button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div class="BoardInfomationTbListDivLeft">
+                                                @account.Department.DepartmentName
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    }
+
+}
+
+
+<script>
+    @if (meChk) {
+        <text>
+            alert("@_Language.Get("본인은 참조자가 될수 없습니다")");
+
+        var chkHeight = $('#selectMemberWindow').height();
+        var chkOpen = false;
+        if (chkHeight == 0) {
+            chkOpen = false;
+        } else {
+            var useReturnName = $('#callReturnWindow').val();
+            if (useReturnName == "approvalRefLineSet") {
+                chkOpen = true;
+            }
+        }
+
+        if (chkOpen) {
+            callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+        }
+        </text>
+    }
+
+
+
+</script>

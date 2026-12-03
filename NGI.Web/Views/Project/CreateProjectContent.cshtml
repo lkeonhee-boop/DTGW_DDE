@@ -1,0 +1,194 @@
+﻿@model NGI.Core.Models.ProjectContent
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    AjaxOptions ajaxCreateProjectContentOpts = new AjaxOptions
+    {
+        UpdateTargetId = "projectEventListView",
+        Url = "/Project/CreateProjectContent",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+
+    List<ProjectAccount> members = (List<ProjectAccount>)ViewBag.ProjectMembers;
+    int accountID = (Int32)ViewBag.USERID;
+}
+
+@using (Ajax.BeginForm(ajaxCreateProjectContentOpts))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.ProjectID)
+    @Html.HiddenFor(m => m.EventStatus)
+
+    <div class="CreateEventEditorWrap">
+        <div class="CreateTop CreateProjectTop clearfix">
+            <div class="CreateTitle CreateProjectTitle">
+                <span>@_Language.Get("게시글 등록")</span>
+            </div>
+            <div class="CreateCloseBtn CreateProjectCloseBtn">
+                <button type="button" onclick="projectCallEventListView()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="CreateEventEditorArea">
+            <table class="DefaultTbl">
+                <tbody>
+                    <tr class="MyScheduleTblTr">
+                        <th>
+                            <span class="glyphicon glyphicon-user"></span>@_Language.Get("추가 담당자 선택") [@_Language.Get("작성자 기본선택")]
+                        </th>
+                    </tr>
+                    <tr class="CreateEventEditorTblTr">
+                        <td>
+                            <div class="ProjectViewProfile">
+                                <div class="ProjectViewProfileChk">
+                                    @foreach (var member in members)
+                                    {
+                                        if (accountID != member.AccountID)
+                                        {
+                                            var account = member.Account;
+                                            string idKey = "contentMember_" + account.ID;
+                                            string accountName = account.AccountName + " " + account.Position.PositionName;
+                                            string imgStr = "/Content/Images/Icon/profile.png";
+                                            if (account.AccountDetail.Count() > 0)
+                                            {
+                                                var accoutDetail = account.AccountDetail.FirstOrDefault();
+                                                if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                                                {
+                                                    imgStr = accoutDetail.ImagePath;
+                                                }
+                                            }
+
+                                            <input type="checkbox" id="@idKey" disabled name="contentMember" value="@account.ID" />
+                                            <label for="@idKey" title="@accountName" onclick="projectCheckMember('@idKey')">
+                                                <span><img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" /></span>
+                                            </label>
+                                        }
+
+                                    }
+                                </div>
+
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <th>
+                            <span class="glyphicon glyphicon-star"></span>@_Language.Get("태그 컬러")
+                        </th>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <td class="CreateEventEditorTd">
+                            <label class="MyScheduleRadioHead">
+                                <input type="radio" checked value="#f4f4f4" name="TagColor">
+                                <span class="Radiochkmark"></span>
+                                <span class="CreateEventTagText">@_Language.Get("태그 없음")</span>
+                            </label>
+                            <label class="MyScheduleRadioHead">
+                                <input type="radio" value="#f60300" name="TagColor">
+                                <span class="Radiochkmark"></span>
+                                <span class="CreateEventTagIcon" style="color:#f60300;"><i class="fa fa-square"></i></span>
+                            </label>
+                            <label class="MyScheduleRadioHead">
+                                <input type="radio" value="#ff6301" name="TagColor">
+                                <span class="Radiochkmark"></span>
+                                <span class="CreateEventTagIcon" style="color:#ff6301;"><i class="fa fa-square"></i></span>
+                            </label>
+                            <label class="MyScheduleRadioHead">
+                                <input type="radio" value="#ffc700" name="TagColor">
+                                <span class="Radiochkmark"></span>
+                                <span class="CreateEventTagIcon" style="color:#ffc700;"><i class="fa fa-square"></i></span>
+                            </label>
+                            <label class="MyScheduleRadioHead">
+                                <input type="radio" value="#fff600" name="TagColor">
+                                <span class="Radiochkmark"></span>
+                                <span class="CreateEventTagIcon" style="color:#fff600;"><i class="fa fa-square"></i></span>
+                            </label>
+                            <label class="MyScheduleRadioHead">
+                                <input type="radio" value="#a7d210" name="TagColor">
+                                <span class="Radiochkmark"></span>
+                                <span class="CreateEventTagIcon" style="color:#a7d210;"><i class="fa fa-square"></i></span>
+                            </label>
+                            <label class="MyScheduleRadioHead">
+                                <input type="radio" value="#0a8e00" name="TagColor">
+                                <span class="Radiochkmark"></span>
+                                <span class="CreateEventTagIcon" style="color:#0a8e00;"><i class="fa fa-square"></i></span>
+                            </label>
+                            <label class="MyScheduleRadioHead">
+                                <input type="radio" value="#5bc3b9" name="TagColor">
+                                <span class="Radiochkmark"></span>
+                                <span class="CreateEventTagIcon" style="color:#5bc3b9;"><i class="fa fa-square"></i></span>
+                            </label>
+                            <label class="MyScheduleRadioHead">
+                                <input type="radio" value="#0093b2" name="TagColor">
+                                <span class="Radiochkmark"></span>
+                                <span class="CreateEventTagIcon" style="color:#0093b2;"><i class="fa fa-square"></i></span>
+                            </label>
+                            <label class="MyScheduleRadioHead">
+                                <input type="radio" value="#0266ba" name="TagColor">
+                                <span class="Radiochkmark"></span>
+                                <span class="CreateEventTagIcon" style="color:#0266ba;"><i class="fa fa-square"></i></span>
+                            </label>
+                            <label class="MyScheduleRadioHead">
+                                <input type="radio" value="#2c338d" name="TagColor">
+                                <span class="Radiochkmark"></span>
+                                <span class="CreateEventTagIcon" style="color:#2c338d;"><i class="fa fa-square"></i></span>
+                            </label>
+                            <label class="MyScheduleRadioHead">
+                                <input type="radio" value="#713697" name="TagColor">
+                                <span class="Radiochkmark"></span>
+                                <span class="CreateEventTagIcon" style="color:#713697;"><i class="fa fa-square"></i></span>
+                            </label>
+                            <label class="MyScheduleRadioHead">
+                                <input type="radio" value="#c6037e" name="TagColor">
+                                <span class="Radiochkmark"></span>
+                                <span class="CreateEventTagIcon" style="color:#c6037e;"><i class="fa fa-square"></i></span>
+                            </label>
+                        </td>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <th>
+                            <i class="glyphicon glyphicon-edit"></i>@_Language.Get("내용 작성")
+                        </th>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="">
+                                <div style="width:100%;height:506px;border:1px solid #6fc5bd;">
+                                    @Html.Action("SharedEditor", "SharedUI", new { widthStr = "100%", heightStr = "400px", idName = "projectCreateProjectContent", tagName = "Content", placeHolder = "", filePath = "ProjectTemp", intID = 0, longID = 0 })
+                                    @*widthStr : 100% , heightStr : 100%:wrap div 보다 106px 작게 , idName = form에서 사용하는 이름, placeHolder : 최초표시값, filePath : 이미지파일 임시저장경로 *@
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+        <div class="CreateEventEditorBtnWrap">
+            <button class="IndexDefaultBtn" type="button" onclick="projectCheckContentValue()">
+                <i class="glyphicon glyphicon-edit"></i>@_Language.Get("등록")
+            </button>
+            <input type="submit" style="display:none;" id="projectCreateProjectContentSubmitBtn" />
+            <button class="IndexDefaultBtn" type="button" onclick="projectCallEventListView()">
+                <i class="fa fa-ban"></i>@_Language.Get("취소")
+            </button>
+        </div>
+    </div>
+}
+
+<script>
+    function projectCheckContentValue() {
+        var data = CKEDITOR.instances['projectCreateProjectContent'].getData();
+            var checkString = data.replace(/<br\s*[\/]?>/gi, '');
+            checkString = checkString.replace(/&nbsp;/gi, '');
+            checkString = checkString.replace(/\s/g, '');
+            if (checkString == "") {
+                alert("@_Language.Get("내용을 입력해 주세요")");
+                return false;
+            }
+
+        $("[name=contentMember]").removeAttr("disabled");
+        $('#projectCreateProjectContentSubmitBtn').click();
+    }
+</script>

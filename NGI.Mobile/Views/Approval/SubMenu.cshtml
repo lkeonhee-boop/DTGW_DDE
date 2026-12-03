@@ -1,0 +1,45 @@
+﻿
+@{
+    Layout = null;
+}
+<div class="SubMenu">
+    <div class="SubMenuTitle DivEllipsis">
+        @_Language.Get("전자결재")
+    </div>
+    <div class="SubMenuList">
+        <div class="SubMenuListText" name="approvalBoxListSelect" id="classWrap_approval_ing" onclick="approvalBoxListSelect('ing','approval_ing')">
+            <i class="fa fa-hourglass-half DefaultIcon"></i>[@ViewBag.ApprovalIngCount] [@_Language.Get("상신")] @_Language.Get("진행중인문서")
+        </div>
+        <div class="SubMenuListText" name="approvalBoxListSelect" id="classWrap_approval_return" onclick="approvalBoxListSelect('return','approval_return')">
+            <i class="fa fa-times DefaultIcon"></i>[@ViewBag.ApprovalReturnBoxCount] [@_Language.Get("상신")] @_Language.Get("반려문서")
+        </div>
+        <div class="SubMenuListText" name="approvalBoxListSelect" id="classWrap_approval_end" onclick="approvalBoxListSelect('end','approval_end')">
+            <i class="glyphicon glyphicon-ok DefaultIcon"></i> [@_Language.Get("상신")] @_Language.Get("결재완료문서")
+        </div>
+        <div class="SubMenuListText SubMenuListSelect" name="approvalBoxListSelect" id="classWrap_approval_myBox" onclick="approvalBoxListSelect('myBox','approval_myBox')">
+            <i class="fa fa-clipboard DefaultIcon"></i>[@ViewBag.MyBoxCount] [@_Language.Get("수신")] @_Language.Get("승인/반려하기")
+        </div>
+        <div class="SubMenuListText" name="approvalBoxListSelect" id="classWrap_approval_ing2" onclick="approvalBoxListSelect('ing2','approval_ing2')">
+            <i class="fa fa-hourglass-half DefaultIcon"></i>[@ViewBag.ApprovalIngCount2] [@_Language.Get("수신")] @_Language.Get("진행중인문서")
+        </div>
+        <div class="SubMenuListText" name="approvalBoxListSelect" id="classWrap_approval_end" onclick="approvalBoxListSelect('end2','approval_end2')">
+            <i class="glyphicon glyphicon-ok DefaultIcon"></i> [@_Language.Get("수신")] @_Language.Get("결재완료문서")
+        </div>
+        <div class="SubMenuListText" name="approvalBoxListSelect" id="classWrap_approval_refference" onclick="approvalBoxListSelect('refference','approval_refference')">
+            <i class="glyphicon glyphicon-share DefaultIcon"></i> [@_Language.Get("수신")] @_Language.Get("참조 문서")
+        </div>
+        <div class="SubMenuListText" name="approvalBoxListSelect" id="classWrap_approval_total" onclick="approvalBoxListSelect('total','approval_total')">
+            <i class="fa fa-inbox DefaultIcon"></i> @_Language.Get("전체문서")
+        </div>
+    </div>
+</div>
+
+
+<script>
+    var approvalBoxName = $("#approvalBoxName").val();
+    if (approvalBoxName != "") {
+        var viewIdentity = "approval_" + approvalBoxName;
+        $("[name=approvalBoxListSelect]").removeClass("SubMenuListSelect");
+        $("#classWrap_" + viewIdentity).addClass("SubMenuListSelect");
+    }
+</script>

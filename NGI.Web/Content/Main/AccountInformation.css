@@ -1,0 +1,337 @@
+﻿.ChatLoginAccountsViewWrap {
+	width: 100%;
+	height: 100%;
+}
+
+.ChatLoginAccountsViewTop {
+	background: #5bc3b9;
+	height: 36px;
+	padding: 0 5px 0 6px;
+}
+
+.ChatLoginAccountsViewTitle {
+	float: left;
+}
+
+	.ChatLoginAccountsViewTitle span {
+		display: inline-block;
+		padding-left: 26px;
+		height: 100%;
+		background: url('../Images/Icon/icon_chat.png') 0 4px no-repeat;
+		color: #fff;
+		font-weight: bold;
+		margin-top: 7px;
+	}
+
+.ChatLoginAccountsViewClose button {
+	float: right;
+	border: 1px solid #5bc3b9;
+	background: #5bc3b9;
+	border-radius: 5px;
+	width: 26px;
+	height: 26px;
+	color: #fff;
+	margin-top: 5px
+}
+
+	.ChatLoginAccountsViewClose button:hover {
+		border: 1px solid #fff;
+	}
+
+.ChatTab {
+	height: 40px;
+	background: #5bc3b9;
+	padding: 0 2px;
+}
+
+	.ChatTab ul.nav {
+		flex-wrap: nowrap;
+		height: 40px;
+	}
+
+	.ChatTab ul li {
+		margin: 0 2px;
+		/*width: 218px;*/
+		width: calc(50% - 4px);
+		height: 40px;
+	}
+
+	.ChatTab .nav-tabs {
+		border: 0px;
+	}
+
+	.ChatTab ul li a.nav-link {
+		height: 40px;
+		line-height: 40px;
+		padding: 0px;
+		text-align: center;
+		border-radius: 5px 5px 0px 0px;
+		background: #4caea5;
+		color: #f0f0f0;
+		border: 0px;
+	}
+
+		.ChatTab ul li a.nav-link:hover {
+			background: #46a39a;
+			color: #e5e5e5;
+			font-weight: bold;
+		}
+
+	.ChatTab ul li .nav-link.active {
+		color: #09a999;
+		font-weight: bold;
+	}
+
+		.ChatTab ul li .nav-link.active:hover {
+			color: #15897d;
+			background: #f8fdfd;
+		}
+
+
+.ChatTabLoginCount {
+	margin-left: 4px;
+	padding: 0 4px 1px 4px;
+	border-radius: 3px;
+	border: 1px solid #dc3545;
+	color: #dc3545;
+	font-weight: bold;
+}
+
+.ChatTab ul li .nav-link.active .ChatTabLoginCount {
+	border: 1px solid #e87c87;
+	color: #e87c87;
+}
+
+
+/*접속자*/
+
+.LoginAccountsWrap {
+	width: 100%;
+	height: 100%;
+}
+
+	.LoginAccountsWrap div {
+		line-height: 1;
+	}
+
+.LoginAccountsSearch {
+	height: 50px;
+	padding: 10px;
+	border-bottom:1px solid #dadada;
+}
+
+.LoginAccountsList {
+	width: 100%;
+	height: 510px;
+	padding: 10px 10px 0px 10px;
+	background: #fff;
+}
+
+.LoginAccountsListScroll {
+	width: 100%;
+	height: 100%;
+	overflow-y: auto;
+	border-bottom:1px solid #dadada;
+}
+
+.LoginAccountsBtn {
+	width: 100%;
+	height: 62px;
+	padding: 16px 10px;
+	text-align: right;
+}
+
+.LoginAccountsListDiv {
+	width: 100%;
+	height: 50px;
+	border:1px solid #dadada;
+	margin-bottom: 10px;
+	padding: 0 6px 0 10px;
+}
+
+.LoginAccountsListDivImg {
+	display: inline-block;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	background: #b5b7c3;
+	text-align: center;
+	margin-top: 4px;
+}
+
+.ChatOrganizationListImg {
+	display: inline-block;
+	width: 36px;
+	height: 36px;
+	border-radius: 50%;
+	background: #b5b7c3;
+	text-align: center;
+}
+
+.LoginAccountsListDivImg img {
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+}
+
+.ChatOrganizationListImg img {
+	width: 36px;
+	height: 36px;
+	border-radius: 50%;
+}
+
+.LoginAccountsListDivChk {
+	float: left;
+}
+
+.LoginAccountsListDivChkNone {
+	float: left;
+	margin-left: 28px;
+}
+
+.LoginAccountsListDivChk input {
+	display: none;
+}
+
+	.LoginAccountsListDivChk input + label {
+		cursor: pointer;
+		margin-bottom: 0px;
+	}
+
+		.LoginAccountsListDivChk input + label .LoginAccountsListDivChkBox {
+			display: inline-block;
+			width: 18px;
+			height: 18px;
+			border-radius: 2px;
+			border:1px solid #dadada;
+			background: #fff;
+			font-size: 10px;
+			vertical-align: middle;
+			margin-right: 6px;
+		}
+
+
+	.LoginAccountsListDivChk input:checked + label .LoginAccountsListDivChkBox {
+		display: inline-block;
+		border: 1px solid #929292;
+		width: 18px;
+		height: 18px;
+		background: #e5e5e5 url('../Images/Icon/btn_chk2.png') 0px 0px no-repeat;
+	}
+
+.LoginAccountsListDivText {
+	width: Calc(100% - 70px);
+	float: left;
+	height: 50px;
+}
+
+	.LoginAccountsListDivText tr td:first-child {
+		height: 24px;
+		padding-left: 10px;
+	}
+
+.LoginAccountsListDivText1 {
+	float: left;
+	max-width: 47%;
+	margin-right: 6px;
+	padding-top: 5px;
+}
+
+.LoginAccountsListDivText2 {
+	max-width: 100%;
+	padding-bottom: 5px;
+}
+
+.LoginAccountsListDivTextName {
+	cursor: pointer;
+}
+
+.LoginAccountsListDivTextEmail a {
+	color: #000;
+	text-decoration: none;
+}
+
+.LoginAccountsListDivTextName:hover {
+	color: #09a999;
+	font-weight: bold;
+}
+
+	.LoginAccountsListDivTextEmail:hover a, .LoginAccountsListDivTextEmail:hover .glyphicon, .LoginAccountsListDivTextName:hover .glyphicon {
+		color: #09a999;
+	}
+
+.LoginAccountsListDivText td .glyphicon, .LoginAccountsListDivText td .fa {
+	margin-right: 2px;
+	color: #b5b7c3;
+}
+
+.LoginAccountsListDivTextBtn {
+	width: 30px;
+	height: 30px;
+	border: 0px;
+	background: url('../Images/Icon/icon_chat.png?a=1') center -33px no-repeat;
+	background-color: transparent;
+	border: 1px solid transparent;
+}
+
+	.LoginAccountsListDivTextBtn:hover {
+		background-position: center -75px
+	}
+
+.LoginAccountsBtn button {
+	padding: 0 20px;
+}
+
+	.LoginAccountsBtn button:hover {
+		color: #09a999;
+		border: 1px solid #5bc3b9;
+		font-weight: bold;
+	}
+
+.LoginAccountsBtn span {
+	display: inline-block;
+	padding-left: 26px;
+	height: 100%;
+	line-height: 28px;
+	background: #fff url('../Images/Icon/icon_chat.png?a=1') 0 -33px no-repeat;
+}
+
+.LoginAccountsBtn button:hover span {
+	background-position: 0 -75px
+}
+
+/*조직도*/
+
+.LoginAccountsOrganizationList {
+	width: 100%;
+	height: 560px;
+	background: #fff;
+	padding: 15px 0px 0px 15px;
+}
+
+.LoginAccountsListDivOrganization {
+	width: calc(100% - 16px);
+	height: 50px;
+	border-top: 1px solid #eee;
+	padding: 0 6px 0 10px;
+	margin-left: 16px;
+}
+
+.LoginAccountsListOrganizationAccountDepth {
+	margin: 6px 0;
+}
+
+	.LoginAccountsListOrganizationAccountDepth div:first-child {
+		border-top: 0px;
+	}
+
+.LoginAccountsListDivNotLogin {
+	display: inline-block;
+}
+
+	.LoginAccountsListDivNotLogin .glyphicon {
+		font-size: 18px;
+		color: #b5b7c3;
+		margin-right: 6px;
+		top: 6px;
+	}

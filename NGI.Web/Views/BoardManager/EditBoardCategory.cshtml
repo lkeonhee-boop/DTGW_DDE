@@ -1,0 +1,81 @@
+﻿@model NGI.Core.Models.BoardCategory
+
+@{
+    Layout = null;
+    AjaxOptions ajaxCreateBoardCategoryOpts = new AjaxOptions
+    {
+        UpdateTargetId = "boardInformationBoardCategoryView",
+        Url = "/BoardManager/EditBoardCategory",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+@using (Ajax.BeginForm(ajaxCreateBoardCategoryOpts))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.ID)
+    @Html.HiddenFor(m => m.BoardID)
+    @Html.HiddenFor(m => m.OrderNo)
+
+    <div class="CreateBoardCategoryWrap">
+        <div class="CreateBoardCategoryTop">
+            <div class="CreateBoardCategoryTitle">
+                <span>@_Language.Get("분류명 수정")</span>
+            </div>
+            <div class="CreateBoardCategoryClose">
+                <button type="button" onclick="callBoardInformationBoardCategoryView()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="CreateBoardCategoryArea">
+
+            <table>
+                <tbody>
+                    <tr>
+                        <th scope="col" width="50%">
+                            <span class="asterisk-danger">*</span>@Html.DisplayNameFor(model => model.BoardCategoryName)
+                        </th>
+                        <th scope="col" width="50%">@_Language.Get("사용여부")</th>
+                    </tr>
+                    <tr>
+                        <td scope="col" width="50%">
+                            <div class="CreateBoardCategoryCAreaInput">
+                                @Html.EditorFor(model => model.BoardCategoryName, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                            </div>
+                            <div class="CreateBoardCategoryErrText">
+                                @Html.ValidationMessageFor(model => model.BoardCategoryName, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                        <td scope="col" width="50%">
+                            @{
+                                string chk1 = "";
+                                string chk2 = "checked";
+                                if (Model.StateFlag)
+                                {
+                                    chk1 = "checked";
+                                    chk2 = "";
+                                }
+                            }
+                            <div class="CreateBoardCategoryUse">
+                                <label>
+                                    <input type="radio" name="StateFlag" value="true" @chk1 />
+                                    <span class="CreateBoardCategoryUsechk NS">@_Language.Get("예")</span>
+                                </label>
+                                <label>
+                                    <input type="radio" name="StateFlag" value="false" @chk2 />
+                                    <span class="CreateBoardCategoryUsechk NS">@_Language.Get("아니오")</span>
+                                </label>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="CreateBoardCategoryBtnWrap">
+            <button class="IndexDefaultBtn2C" type="submit">@_Language.Get("수정")</button>
+            <button class="IndexDefaultBtn2" type="button" onclick="callBoardInformationBoardCategoryView()">@_Language.Get("취소")</button>
+        </div>
+    </div>
+}

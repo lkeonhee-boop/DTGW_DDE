@@ -1,0 +1,394 @@
+﻿
+@{
+    ViewBag.Title = _Language.Get("자원예약");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+    AjaxOptions resourceSchaduleListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "resourceSchaduleList",
+        Url = "/Resource/ResourceSchaduleList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+<script>
+var head = $('head').html();
+$('head').append("<link href='/Content/Resource/Index.css' rel='stylesheet' />");
+$('head').append("<link href='/Content/ResourceManager/Index.css' rel='stylesheet' />");
+</script>
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <table class="indexWrapTbl" style="min-height:730px;">
+        <tr>
+            <td colspan="2" class="indexWrapSection1">
+                @if (UIWidth == "1400px")
+                {
+                    //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+                <div class="windowTitle">
+                    @_Language.Get("자원예약")
+                </div>
+                }
+            <div class="indexLeftAuthWrap" style="display:none;">
+                @if (menuAuth[0])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>write</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>write</button>
+                }
+
+                @if (menuAuth[1])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>update</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>update</button>
+                }
+
+                @if (menuAuth[2])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>delete</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>delete</button>
+                }
+            </div>
+
+                <input type="hidden" id="resourceResourceTypeID" name="resourceTypeID" value="@ViewBag.FirstTypeID" />
+                @using (Ajax.BeginForm(null, null, resourceSchaduleListOpts, new { id = "resourceSchaduleListOptsFrm" }))
+                {
+                    <input type="hidden" id="resourceResourceID" name="resourceID" value="@ViewBag.FirstID" />
+
+                    <div class="indexRightBtnWrap">
+                        <button type="submit" id="resourceSchaduleSubmitBtn" class="IndexDefaultBtn"><i class="glyphicon glyphicon-refresh"></i>@_Language.Get("조회")</button>
+                        <button type="button" class="IndexDefaultBtn" onclick="resourceCallResourceDetailView()"><i class="glyphicon glyphicon-info-sign"></i>@_Language.Get("자원 상세 정보")</button>
+                        @if (menuAuth[0])
+                        {
+                    <button type="button" class="IndexDefaultBtn" onclick="resourceCallResourceSchadule()"><i class="fa fa-edit ResourceBtnIcon"></i>@_Language.Get("자원 예약 등록")</button>
+                        }
+                    </div>
+                }
+            </td>
+        </tr>
+        <tr>
+            <td class="indexWrapSection2" style="width:300px; border-width: 1px 0px 0px 0px; ">
+                <div id="resourceResourceList" class="indexContentWrapFixed" style="padding-left:0px;">
+                    @Html.Action("ResourceTypeList", "Resource")
+                </div>
+            </td>
+            <td class="indexWrapSection2" style="width:Calc(100%-300px); border-width: 1px 0px 0px 0px;">
+                <div id="resourceSchaduleList" style="width:100%;height:100%;padding:15px 15px 15px 10px;">
+                    @Html.Action("ResourceSchaduleList", "Resource", new { resourceID = ViewBag.FirstID })
+                </div>
+            </td>
+        </tr>
+    </table>
+</div>
+
+<script>
+    var resourceCreateAuth = false;
+    var resourceUpdateAuth = false;
+    var resourceDeleteAuth = false;
+    @if (menuAuth[0]){
+    <text>
+    resourceCreateAuth = true;
+    </text>
+    }
+
+    @if (menuAuth[1]){
+    <text>
+    resourceUpdateAuth = true;
+    </text>
+    }
+
+    @if (menuAuth[2]){
+    <text>
+    resourceDeleteAuth = true;
+    </text>
+    }
+
+
+    function resourceCallResourceList() {
+        var chkHeight = $('#resourceScheduleWindow').height();
+        if (chkHeight > 0) {
+            $('#resourceScheduleWindow').html("");
+        }
+        $('#resourceSchaduleSubmitBtn').click();
+    }
+
+    function resourceCallResourceSchadule(start, end) {
+        var resourceID = $('#resourceResourceID').val();
+        if (resourceID == "" || resourceID == "0" || resourceID == null) {
+            alert("@_Language.Get("자원예약을 등록할 자원분류를 선택하세요")");
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { resourceID: resourceID,startDate: start,endDate: end},
+            url: "/Resource/ResourceSchadule",
+            success: function (str) {
+                $('#resourceScheduleWindow').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+
+    function closeResourceSchaduleWindow() {
+        $('#resourceScheduleWindow').html("");
+        $('#resourceCalendarDiary').fullCalendar('refetchEvents');
+        $('#resourceCalendarDiary').fullCalendar('unselect');
+    }
+
+    //카렌더 관련 메서드들
+
+    function resourceReloadCalendar(msg) {
+        $('#resourceScheduleWindow').find('.field-validation-error').text('');
+        alert(msg);
+        $('#resourceCalendarDiary').fullCalendar('refetchEvents');
+        $('#resourceCalendarDiary').fullCalendar('unselect');
+    }
+
+    function resourceChangeAllDay() {
+        if ($('#resourceAllDay').prop('checked')) {
+            var chkSDate = new Date($('#resourceStartDate').val());
+            var chkEDate = new Date($('#resourceEndDate').val());
+            chkSDate.setHours(0);
+            chkSDate.setMinutes(0);
+            chkSDate.setSeconds(1);
+            chkEDate.setDate(chkSDate.getDate());
+            chkEDate.setHours(23);
+            chkEDate.setMinutes(59);
+            chkEDate.setSeconds(59);
+            $('#resourceStartDate').val(moment(chkSDate).format('YYYY-MM-DD HH:mm'));
+            $('#resourceEndDate').val(moment(chkEDate).format('YYYY-MM-DD HH:mm'));
+        }
+    }
+
+    function resourceDeleteSchadule(reservationID) {
+        if (!resourceDeleteAuth) {
+             alert("@_Language.Get("자원예약 삭제권한이 없습니다")");
+            return false;
+        }
+
+        if (confirm("@_Language.Get("해당 자원예약을 삭제하시겠습니까?")")) {
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { reservationID: reservationID},
+                url: "/Resource/ResourceDeleteSchadule",
+                success: function (str) {
+                    $('#loading').hide();
+                    if (str == "success") {
+                        $('#resourceScheduleWindow').html("");
+                         resourceReloadCalendar("@_Language.Get("예약정보가 삭제되었습니다")");
+                    } else {
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("에러입니다");
+                    $('#loading').hide();
+                }
+            });
+        }
+
+    }
+
+    function resourceCalculatorDate(start,end,allDay,id) {
+        if (allDay) {
+            var sDate = new Date(start);
+            var eDate = new Date(end);
+            if (end == "Invalid date") {
+                eDate = new Date(start);
+            }
+            eDate.setHours(23);
+            eDate.setMinutes(59);
+            eDate.setSeconds(59);
+            end = moment(eDate).format('YYYY-MM-DD HH:mm');
+        } else {
+            if (end == "Invalid date") {
+                var sDate = new Date(start);
+                sDate.setHours(sDate.getHours() + 1);
+                end = moment(sDate).format('YYYY-MM-DD HH:mm');
+            }
+        }
+
+        resourceCallMyScheduleEdit(id, start, end);
+    }
+
+    function resourceCallMyScheduleEdit(reservationID,start, end) {
+        if (!resourceUpdateAuth) {
+             alert("@_Language.Get("자원예약 수정권한이 없습니다")");
+            return false;
+        }
+
+        var resourceID = $('#resourceResourceID').val();
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { resourceID: resourceID,reservationID: reservationID, startDate : start, endDate: end},
+            url: "/Resource/ResourceSchadule",
+            success: function (str) {
+                $('#loading').hide();
+                $('#resourceScheduleWindow').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+
+    }
+
+    function resourceCallMyScheduleCreate(start, end) {
+        if (!resourceCreateAuth) {
+            alert("@_Language.Get("자원예약 수정권한이 없습니다")");
+            return false;
+        }
+
+        var chkHeight = $('#resourceScheduleWindow').height();
+        var chkEdit = false;
+        if ($('#resourceScheduleWindow').find('#ID').val() > 0) {
+            chkEdit = true;
+        }
+
+        if (chkHeight > 0 && !chkEdit) {
+            var chkSdate = new Date(start);
+            var chkEdate = new Date(end);
+            if (chkSdate.getHours() == 0 && chkSdate.getMinutes() == 0 && chkSdate.getSeconds() == 0 && chkEdate.getHours() == 0 && chkEdate.getMinutes() == 0 && chkEdate.getSeconds() == 0) {
+                chkSdate.setSeconds(1);
+                chkEdate.setDate(chkEdate.getDate() - 1);
+                chkEdate.setHours(23);
+                chkEdate.setMinutes(59);
+                chkEdate.setSeconds(59);
+
+                if (chkSdate.getDate() == chkEdate.getDate()) {
+                    $('#resourceAllDay').prop('checked', true)
+                } else {
+                    $('#resourceAllDay').prop('checked', false)
+                }
+            } else {
+                $('#resourceAllDay').prop('checked', false)
+            }
+
+            returnStr1 = moment(chkSdate).format('YYYY-MM-DD HH:mm:ss');
+            returnStr2 = moment(chkEdate).format('YYYY-MM-DD HH:mm:ss');
+
+            $("#resourceStartDate").datetimepicker.date = returnStr1;
+            $("#resourceEndDate").datetimepicker.date = returnStr2;
+
+            $('#resourceStartDate').val(moment(chkSdate).format('YYYY-MM-DD HH:mm'));
+            $('#resourceEndDate').val(moment(chkEdate).format('YYYY-MM-DD HH:mm'));
+            $('#resourceEndDate').data("DateTimePicker").minDate(moment(chkSdate));
+            $('#resourceStartDate').data("DateTimePicker").maxDate(moment(chkEdate));
+
+        } else {
+            var chkSdate = new Date(start);
+            var chkEdate = new Date(end);
+            if (chkSdate.getHours() == 0 && chkSdate.getMinutes() == 0 && chkSdate.getSeconds() == 0 && chkEdate.getHours() == 0 && chkEdate.getMinutes() == 0 && chkEdate.getSeconds() == 0) {
+                chkSdate.setSeconds(1);
+                chkEdate.setDate(chkEdate.getDate() - 1);
+                chkEdate.setHours(23);
+                chkEdate.setMinutes(59);
+                chkEdate.setSeconds(59);
+                start = moment(chkSdate).format('YYYY-MM-DD HH:mm');
+                end = moment(chkEdate).format('YYYY-MM-DD HH:mm');
+            }
+
+            resourceCallResourceSchadule(start, end);
+        }
+    }
+
+
+    //자원예약 뷰관련 메서드들
+    function resourceCallResourceDetailView() {
+        var resourceID = $('#resourceResourceID').val();
+        if (resourceID == null || resourceID == "0" || resourceID == "") {
+            alert("@_Language.Get("선택된 자원이 없습니다") \n @_Language.Get("좌측에서 자원을 선택하세요")");
+            return false;
+        }
+
+        layOutView();
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: {resourceID: resourceID},
+            url: "/Resource/ResourceDetailView",
+            success: function (str) {
+                $('#popUpLayer2').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+               alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function resourceTargetSelect(resourceTypeID, resourceID, viewIdentity) {
+        $('#resourceResourceTypeID').val(resourceTypeID);
+        $('#resourceResourceID').val(resourceID);
+        $("[name=resourceTargetWrap]").removeClass();
+        $("[name=resourceTargetWrap]").addClass("ResourceListMenu2Depth clearfix");
+        $('#TargetWrap_' + viewIdentity).addClass("ResourceListMenu2DepthSelect");
+        resourceCallResourceList();
+    }
+
+    function resourceTypeSelect(resourceTypeID, viewIdentity) {
+        var chkHeight = $('#typeChild_' + viewIdentity).height();
+        if (chkHeight > 0) {
+        } else {
+            $("[name=resourceTypeChildView]").html("");
+            $("[name=resourceTypeChildView]").css('height','0px');
+            $("[name=resourceTypeListWrap]").removeClass();
+            $("[name=resourceTypeIconWrap]").removeClass();
+            $("[name=resourceTypeListWrap]").addClass("ResourceListMenu");
+            $("[name=resourceTypeIconWrap]").addClass("glyphicon glyphicon-chevron-right ResourceListMenuIconArrow");
+            $('#TypeWrap_' + viewIdentity).addClass("ResourceListMenuSelect");
+            $('#icon_' + viewIdentity).removeClass();
+            $('#icon_' + viewIdentity).addClass("glyphicon glyphicon-chevron-down ResourceListMenuIconArrowSelect");
+
+            $('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                data: { resourceTypeID: resourceTypeID},
+                url: "/Resource/ResourceList",
+                success: function (str) {
+                    $('#typeChild_' + viewIdentity).css('height', '0px');
+                    $('#typeChild_' + viewIdentity).html(str);
+                    $('#loading').hide();
+                    var chkChildHeight = $('.ResourceListMenu2DepthWrap').height();
+                    $('#typeChild_' + viewIdentity).animate({height:chkChildHeight+"px"}, 350);
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+
+
+        }
+    }
+
+
+
+</script>

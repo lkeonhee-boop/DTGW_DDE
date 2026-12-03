@@ -1,0 +1,52 @@
+﻿
+@{
+    Layout = null;
+    string caller = (string)ViewBag.Caller;
+    string updateTargetID = caller + "SharedUIComment";
+
+    AjaxOptions ajaxControlCommentOpts = new AjaxOptions
+    {
+        UpdateTargetId = updateTargetID,
+        Url = "/ApprovalLink/ControlComment",
+        LoadingElementId = "loading",
+        HttpMethod = "POST",
+        OnComplete = "cancelComment('" + caller + "')"
+    };
+}
+<div class="CommentTitle">
+    <span class="CommentTitleC"><i class="fa fa-commenting"></i>@_Language.Get("댓글") (<span id="sharedCommentCount_@caller">0</span>)</span>
+</div>
+<div class="CommentWrite">
+    @using (Ajax.BeginForm(ajaxControlCommentOpts))
+    {
+        @Html.AntiForgeryToken()
+        <div class="CommentForm">
+            <input type="hidden" name="id" value="@ViewBag.IntID" />@*부모아이디*@
+            <input type="hidden" name="longID" value="@ViewBag.LongID" />@*부모아이디*@
+            <input type="hidden" name="caller" value="@ViewBag.Caller" />
+            <input type="hidden" name="editIntID" id="editIntID_@caller" value="0" />
+            <input type="hidden" name="editLongID" id="editLongID_@caller" value="0" />
+            <input type="hidden" name="controlType" id="controlType_@caller" value="add" />@*add/edit/delete*@
+            <textarea cols="50" rows="3" name="comment" id="contorlComment_@caller" placeholder="@_Language.Get("댓글을 입력해주세요")" onkeyup="checkCommentContentsSize('@caller')" spellcheck="false" style="resize: none;"></textarea>
+        </div>
+        <div class="CommentTool clearfix">
+            <div class="CommentToolLeft"><span id="contorlCommentSize_@caller">0</span>/300</div>
+            <div class="CommentToolRight fSize0">
+                <button type="submit" class="CommentBtn white-space">
+                    <i class="fa fa-edit"></i><span id="contorlCommentBtn_@caller">@_Language.Get("등록")</span>
+                </button>
+                <button type="button" class="CommentBtn white-space" onclick="cancelComment('@caller')">
+                    <i class="fa fa-remove"></i>@_Language.Get("취소")
+                </button>
+            </div>
+        </div>
+    }
+</div>
+<div class="CommentList" id="@updateTargetID">
+    @Html.Action("SharedUICommentList", "ApprovalLink", new { caller = caller, id = ViewBag.IntID, longID = ViewBag.LongID })
+</div>
+
+
+
+
+

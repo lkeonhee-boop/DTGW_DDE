@@ -1,0 +1,249 @@
+﻿
+@{
+    Layout = null;
+
+    AjaxOptions expApprovalDocumentBoxOpts = new AjaxOptions
+    {
+        UpdateTargetId = "expApprovalApprovalListView",
+        Url = "/ExpApproval/ApprovalList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+<div class="pTRBL10 yScroll100">
+    @using (Ajax.BeginForm(null, null, expApprovalDocumentBoxOpts, new { id = "expApprovalDocumentBoxFrm" }))
+    {
+        <input type="hidden" name="sorting" id="expApprovalDocumentBoxSorting" value="" />
+        <input type="hidden" name="page" id="expApprovalDocumentBoxPage" value="" />
+
+        <div class="clearfix">
+            <div class="fLeft">
+                <div class="IndexFilteringDIV">
+                    <input type="radio" id="expApprovalDocumentList10" name="pageCount" value="10" checked onchange="expApprovalCallApprovalDocumentList()" />
+                    <label for="expApprovalDocumentList10" class="IndexFilteringFirst">
+                        <span>10</span>
+                    </label>
+                    <input type="radio" id="expApprovalDocumentList20" name="pageCount" value="20" onchange="expApprovalCallApprovalDocumentList()" />
+                    <label for="expApprovalDocumentList20">
+                        <span>20</span>
+                    </label>
+                    <input type="radio" id="expApprovalDocumentList50" name="pageCount" value="50" onchange="expApprovalCallApprovalDocumentList()" />
+                    <label for="expApprovalDocumentList50" class="">
+                        <span>50</span>
+                    </label>
+                    <input type="radio" id="expApprovalDocumentList100" name="pageCount" value="100" onchange="expApprovalCallApprovalDocumentList()" />
+                    <label for="expApprovalDocumentList100" class="IndexFilteringlast">
+                        <span>100</span>
+                    </label>
+                </div>
+            </div>
+            <div class="fRight mLeft10">
+                <button type="button" class="IndexDefaultBtn m-0" onclick="expApprovalCallApprovalDocumentList()"><i class="glyphicon glyphicon-refresh"></i>@_Language.Get("조회")</button>
+            </div>
+
+            <div class="fRight">
+                <div class="indexSearchBtnWrap2">
+                    <div class="indexSearchBoxWrap">
+                        <input class="form-control" placeholder="@_Language.Get("문서번호"),@_Language.Get("제목"),@_Language.Get("내용"),@_Language.Get("작성자"),@_Language.Get("결재자")" name="searchStr" type="text" onkeypress="if(event.keyCode==13){return false;}">
+                    </div>
+                    <div class="indexSearchIconWrap">
+                        <button class="btn btn-default" type="button" onclick="expApprovalCallApprovalDocumentList()">
+                            <span class="glyphicon glyphicon-search"></span>
+                        </button>
+                        <button type="submit" id="expApprovalDocumentListSubmitBtn" style="display:none;"></button>
+                    </div>
+                </div>
+            </div>
+            <div class="fRight">
+                <div class="IndexFilteringDIV">
+                    <input type="radio" id="expApprovalSecurityTypeAll" name="isSecurity" value="all" checked onchange="expApprovalCallApprovalDocumentList()" />
+                    <label for="expApprovalSecurityTypeAll" class="IndexFilteringFirst">
+                        <span>@_Language.Get("전체")</span>
+                    </label>
+                    <input type="radio" id="expApprovalSecurityTrue" name="isSecurity" value="0" onchange="expApprovalCallApprovalDocumentList()" />
+                    <label for="expApprovalSecurityTrue">
+                        <span>@_Language.Get("일반")</span>
+                    </label>
+                    <input type="radio" id="expApprovalSecurityFalse" name="isSecurity" value="1" onchange="expApprovalCallApprovalDocumentList()" />
+                    <label for="expApprovalSecurityFalse">
+                        <span>@_Language.Get("보안")</span>
+                    </label>
+                    <input type="radio" id="expApprovalSecuritysecret" name="isSecurity" value="2" onchange="expApprovalCallApprovalDocumentList()" />
+                    <label for="expApprovalSecuritysecret" class="IndexFilteringlast">
+                        <span>@_Language.Get("비밀")</span>
+                    </label>
+                </div>
+            </div>
+            <div class="fRight mRight10 CreateAccountAreaSelect" style="width:200px;">
+                @Html.DropDownList("CorporationID", (IEnumerable<SelectListItem>)ViewBag.CorporationLists, new { onchange = "expApprovalCallApprovalDocumentList()" })
+            </div>
+            <div class="fRight" style="margin-right:5px; margin-top:7px;">
+                사업부 :
+            </div>
+        </div>
+    }
+    <input type="hidden" id="expApprovalDocumentBoxTempPage" value="" />
+    <div class="pTop5" id="expApprovalApprovalListView">
+        @Html.Action("ApprovalList", "ExpApproval")
+    </div>
+</div>
+
+    <script>
+    function expApprovalCallApprovalDocumentList() {
+        $('#expApprovalDocumentBoxPage').val("");
+        $('#expApprovalDocumentListSubmitBtn').click();
+    }
+
+    function expApprovalCallApprovalDocumentListWithPage() {
+        var page = $('#expApprovalDocumentBoxTempPage').val();
+        $('#expApprovalDocumentBoxPage').val(page);
+        $('#expApprovalDocumentListSubmitBtn').click();
+    }
+
+    function expApprovalSelectApprovalDocument(docID) {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { docID: docID, boxType: "refference"},
+            url: "/ExpApproval/ApprovalDocumentView",
+            success: function (str) {
+                $('#expApprovalApprovalListView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function approvalChangeApprovalLineTabRead(flag, docID) {
+        //flag : 0 그룹권한, 1 메뉴권한
+        var url = "/Approval/ApprovalLineView";
+        switch (flag) {
+            case "0":
+                url = "/Approval/ApprovalLineView";
+                break;
+            case "1":
+                url = "/Approval/ApprovalLineFormat";
+                break;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: url,
+            data: {docID: docID},
+            success: function (str) {
+                $('#approvalCreateApprovalLineTabView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function sortExpApprovalDocumentListChangeClass() {
+        var sort = $('#expApprovalDocumentBoxSorting').val();
+        $('[name=expApprovalBoxSort]').removeClass();
+        $('[name=expApprovalBoxSort]').addClass('Sorting');
+        switch (sort) {
+            case "docNo":
+                $('#expApprovalBoxSortDocNo').removeClass('Sorting');
+                $('#expApprovalBoxSortDocNo').addClass('SortingUp');
+                break;
+            case "docNo_desc":
+                $('#expApprovalBoxSortDocNo').removeClass('Sorting');
+                $('#expApprovalBoxSortDocNo').addClass('SortingDown');
+                break;
+            case "docType":
+                $('#expApprovalBoxSortDocType').removeClass('Sorting');
+                $('#expApprovalBoxSortDocType').addClass('SortingUp');
+                break;
+            case "docType_desc":
+                $('#expApprovalBoxSortDocType').removeClass('Sorting');
+                $('#expApprovalBoxSortDocType').addClass('SortingDown');
+                break;
+            case "title":
+                $('#expApprovalBoxSortTitle').removeClass('Sorting');
+                $('#expApprovalBoxSortTitle').addClass('SortingUp');
+                break;
+            case "title_desc":
+                $('#expApprovalBoxSortTitle').removeClass('Sorting');
+                $('#expApprovalBoxSortTitle').addClass('SortingDown');
+                break;
+            case "account":
+                $('#expApprovalBoxSortAccount').removeClass('Sorting');
+                $('#expApprovalBoxSortAccount').addClass('SortingUp');
+                break;
+            case "account_desc":
+                $('#expApprovalBoxSortAccount').removeClass('Sorting');
+                $('#expApprovalBoxSortAccount').addClass('SortingDown');
+                break;
+            case "regDate":
+                $('#expApprovalBoxSortRegDate').removeClass('Sorting');
+                $('#expApprovalBoxSortRegDate').addClass('SortingUp');
+                break;
+            case "regDate_desc":
+                $('#expApprovalBoxSortRegDate').removeClass('Sorting');
+                $('#expApprovalBoxSortRegDate').addClass('SortingDown');
+                break;
+        }
+    }
+
+    function expApprovalBoxSort(sort) {
+        var chkClass = $('#' + sort).attr('class');
+        switch (sort) {
+            case "expApprovalBoxSortDocNo":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#expApprovalDocumentBoxSorting').val("docNo");
+                } else if (chkClass == "SortingUp") {
+                    $('#expApprovalDocumentBoxSorting').val("docNo_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#expApprovalDocumentBoxSorting').val("");
+                }
+                break;
+            case "expApprovalBoxSortDocType":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#expApprovalDocumentBoxSorting').val("docType");
+                } else if (chkClass == "SortingUp") {
+                    $('#expApprovalDocumentBoxSorting').val("docType_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#expApprovalDocumentBoxSorting').val("");
+                }
+                break;
+            case "expApprovalBoxSortTitle":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#expApprovalDocumentBoxSorting').val("title");
+                } else if (chkClass == "SortingUp") {
+                    $('#expApprovalDocumentBoxSorting').val("title_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#expApprovalDocumentBoxSorting').val("");
+                }
+                break;
+            case "expApprovalBoxSortAccount":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#expApprovalDocumentBoxSorting').val("account");
+                } else if (chkClass == "SortingUp") {
+                    $('#expApprovalDocumentBoxSorting').val("account_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#expApprovalDocumentBoxSorting').val("");
+                }
+                break;
+            case "expApprovalBoxSortRegDate":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#expApprovalDocumentBoxSorting').val("regDate");
+                } else if (chkClass == "SortingUp") {
+                    $('#expApprovalDocumentBoxSorting').val("regDate_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#expApprovalDocumentBoxSorting').val("");
+                }
+                break;
+        }
+        expApprovalCallApprovalDocumentList();
+    }
+    </script>

@@ -1,0 +1,220 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.ExpCard>
+@using PagedList.Mvc;
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+
+    string searchingStr = (string)ViewBag.SearchStr;
+    List<ExpCustomer> custs = (List<ExpCustomer>)ViewBag.Custs;
+}
+
+<div class="TbListInfo clearfix">
+
+    <div class="TbListInfoSearch">
+        @if (!string.IsNullOrEmpty(searchingStr))
+        {
+            <span class="">
+                <span class="glyphicon glyphicon-search"></span>
+            </span>
+            <span class="">
+                @_Language.Get("조회 결과"):
+                <span> @ViewBag.totalCount </span>
+                @_Language.Get("개")
+            </span>
+            <span>
+                @_Language.Get("조회 단어"):
+                <span class="SearchList">
+                    @searchingStr
+                </span>
+            </span>
+        }
+    </div>
+
+
+    <div class="TbListInfoPage">
+        <span>
+            Total :
+            <span> @ViewBag.totalCount </span>
+        </span>
+        <span>
+            [
+            <span>@ViewBag.page</span>
+            page /
+            <span>@ViewBag.MaxPage</span>
+            page ]
+        </span>
+    </div>
+</div>
+<div class="TbListBox">
+    <table class="TblDefault">
+        <colgroup>
+            <col width="8%" />
+            <col width="10%" />
+            <col width="8%" />
+            <col width="8%" />
+            <col width="8%" />
+            <col width="8%" />
+            <col width="6%" />
+            <col width="6%" />
+            <col width="9%" />
+            <col width="8%" />
+            <col width="10%" />
+            <col width="*" />
+        </colgroup>
+        <thead>
+            <tr class="TbListBoxTHeadTR">
+                <th>
+                    <span class="Sorting" name="expCardManagerCardListSort" id="expCardManagerCom" onclick="expCardManagerCardListSort('expCardManagerCom')">@_Language.Get("카드사")</span>
+                </th>
+                <th>
+                    <span class="Sorting" name="expCardManagerCardListSort" id="expCardManagerCardNo" onclick="expCardManagerCardListSort('expCardManagerCardNo')"> @_Language.Get("카드번호")</span>
+                </th>
+                <th>
+                    <span class="Sorting" name="expCardManagerCardListSort" id="expCardManagerOwner" onclick="expCardManagerCardListSort('expCardManagerOwner')"> @_Language.Get("소유주")</span>
+                </th>
+                <th>
+                    <span class="Sorting" name="expCardManagerCardListSort" id="expCardManagerIssueDate" onclick="expCardManagerCardListSort('expCardManagerIssueDate')">@_Language.Get("발급일자")</span>
+                </th>
+                <th>
+                    <span class="Sorting" name="expCardManagerCardListSort" id="expCardManagerValidity" onclick="expCardManagerCardListSort('expCardManagerValidity')">@_Language.Get("유효기간")</span>
+                </th>
+                <th>
+                    <span class="Sorting" name="expCardManagerCardListSort" id="expCardManagerLimit" onclick="expCardManagerCardListSort('expCardManagerLimit')">@_Language.Get("이용한도")</span>
+                </th>
+                <th>
+                    <span class="Sorting" name="expCardManagerCardListSort" id="expCardManagerAppDate" onclick="expCardManagerCardListSort('expCardManagerAppDate')">@_Language.Get("결재일")</span>
+                </th>
+                <th>
+                    <span class="">@_Language.Get("사용여부")</span>
+                </th>
+                <th>
+                    <span class="">@_Language.Get("소유자사원번호")</span>
+                </th>
+                <th>
+                    <span class="">@_Language.Get("소유자사원명")</span>
+                </th>
+                <th>
+                    <span class="">@_Language.Get("지급거래처")</span>
+                </th>
+                <th>
+                    <span class="">@_Language.Get("지급계좌")</span>
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                var cardNumber = item.CardNo;
+
+                string cardNum = cardNumber;
+
+                string userName = _Language.Get("미등록");
+                string userNumber = _Language.Get("미등록");
+                //0: 소유자, 1: 사용자, 2: 작성자
+                var user = item.ExpCardUser.Where(m => m.UserType == 0).FirstOrDefault();
+                if (user != null) {
+                    userName = user.Account.AccountName;
+                    userNumber = user.Account.EmpCd;
+                }
+
+                string paymentName = _Language.Get("미등록");
+                string paymentNumber = _Language.Get("미등록");
+
+                var cust = item.ExpCardCustomer.FirstOrDefault();
+                if (cust != null) {
+                    paymentName = cust.ExpCustomer.VendName;
+
+                    try
+                    {
+                        paymentNumber = @Encrypts.DecryptByAES256(cust.ExpCustomer.BankAccountNum);
+                    }
+                    catch
+                    {
+                        paymentNumber = cust.ExpCustomer.BankAccountNum;
+                    }                   
+                }
+
+                string cardComName = item.ExpComCode.ComNameEng;
+                string ownerName = item.NameEng;
+                if (lang == "ko-KR")
+                {
+                    cardComName = item.ExpComCode.ComName;
+                    ownerName = item.Name;
+                }
+
+                var idKey = "expCardManagerCardList_" + item.ID;
+
+                //TbListBoxTBodyTRSelect
+                <tr class="TbListBoxTBodyTR tHover cursorP" id="classWrap_@idKey" name="expCardManagerCardList" onclick="expCardManagerSelectCard('@idKey','@item.ID')">
+                    <td>
+                        @cardComName
+                    </td>
+                    <td class="tLeft">
+                        @cardNum
+                    </td>
+                    <td>
+                        @ownerName
+                    </td>
+                    <td>
+                        @item.IssueDate
+                    </td>
+                    <td>
+                        @item.ExprTrm
+                    </td>
+                    <td>
+                        @item.CardLmtAmt.Value.ToString("#,##0")
+                    </td>
+                    <td>
+                        @item.ApprDate
+                    </td>
+                    <td>
+                        @item.UseYnFlagStr
+                    </td>
+                    <td>
+                        @userNumber
+                    </td>
+                    <td>
+                        @userName
+                    </td>
+                    <td>
+                        @paymentName
+                    </td>
+                    <td>
+                        @paymentNumber
+                    </td>
+                </tr>
+            }
+
+            @if (Model.Count() == 0)
+            {
+                <tr class="TbListBoxTBodyTREmpty">
+                    <td colspan="12">
+                        <i class="fa fa-inbox DefaultIcon"></i> Empty List
+                    </td>
+                </tr>
+            }
+
+        </tbody>
+    </table>
+    <div class="pageRap" style="width:100%;text-align:center;margin:25px 0px 0px 0px;padding:0px;">
+        @Html.PagedListPager(Model, page => Url.Action("ExpCardList", new { page, useType = ViewBag.UseType, searchStr = ViewBag.SearchStr, sorting = ViewBag.Sorting }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "ExpCardListView", LoadingElementId = "loading" }))
+    </div>
+</div>
+
+
+<script>
+    var cardID = $('#expCardManagerCardID').val();
+    if (cardID != null && cardID != "0") {
+        var viewIdentity = "expCardManagerCardList_" + cardID;
+        $("[name=expCardManagerCardList]").removeClass("TbListBoxTBodyTRSelect");
+        $("#classWrap_" + viewIdentity).addClass("TbListBoxTBodyTRSelect");
+    }
+
+    if (typeof this["expCardManagerCardListChangeClass"] != "undefined") {
+        expCardManagerCardListChangeClass();
+    }
+
+    $('#expCardManagerTempPage').val("@ViewBag.page");
+
+</script>

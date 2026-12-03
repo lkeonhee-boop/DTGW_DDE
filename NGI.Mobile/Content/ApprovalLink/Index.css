@@ -1,0 +1,1322 @@
+﻿html,body{font-size:62.5%;/*62.5%=10px=1rem*/
+	 color:#000;
+	 font-family: 'Nanum Gothic', sans-serif;
+	 -webkit-text-size-adjust:none;
+     width:100%;
+}
+body {
+    min-height: 100%;
+    background: #f7f8f9;
+}
+
+ul{list-style:none;}
+img{border:none;}
+a:link,a:visited{text-decoration:none;
+			     color:#000;}
+a:hover,a:active{text-decoration:none;
+				 color:#000;}
+
+
+
+
+.cursorP {cursor: pointer}
+
+.yScroll {overflow-y: auto;	overflow-x: hidden;}
+.xScroll {overflow-y: auto;	overflow-x: scroll;}
+.xyScroll {overflow: auto;}
+.yScroll100 {overflow-y: auto;	overflow-x: hidden; width:100%;height:100%;}
+.xScrollWY100 {overflow-y: auto;	overflow-x: scroll;width:100%;height:100%;}
+.xyScroll100 {overflow: auto;width:100%;height:100%;}
+
+.fLeft {float: left;}
+.fRight {float: right;}
+
+.mLeft10 {margin-left:10px;}
+.mRight10 {margin-right: 10px;}
+.mTop10{margin-top:10px;}
+.mBottom10{margin-bottom:10px;}
+
+.mLeft5 {margin-left:5px;}
+.mRight5 {margin-right: 5px;}
+.mTop5{margin-top:5px;}
+.mBottom5{margin-bottom:5px;}
+
+.pLeft10 {padding-left:10px;}
+.pRight10 {padding-right: 10px;}
+.pTop10{padding-top:10px;}
+.pBottom10{padding-bottom:10px;}
+.pTRBL10{padding:10px;}
+
+
+.pLeft5 {padding-left:5px;}
+.pRight5 {padding-right: 5px;}
+.pTop5{padding-top:5px;}
+.pBottom5{padding-bottom:5px;}
+.pTRBL5{padding:5px;}
+
+.tFixed {table-layout:fixed;}
+.TblDefault {width:100%;}
+.TblFixed{table-layout:fixed;}
+
+.tLeft, tr td.tLeft,tr th.tLeft {text-align: left!important;}
+.tCenter, tr td.tCenter,tr th.tCenter{text-align: center!important;}
+.tRight,tr td.tRight,tr th.tRight {text-align: right!important;}
+
+.tTop {vertical-align: top!important;}
+.tMiddle {vertical-align: middle!important;}
+.tBottom {vertical-align: bottom!important;}
+
+.bBottom{border-bottom:1px solid #ddd}
+.bTop {border-top:1px solid #ddd}
+.bLeft{border-left:1px solid #ddd}
+.bRight{border-right:1px solid #ddd}
+.bTBRL {border: 1px solid #ddd;}
+
+.bBottomC{border-bottom:1px solid #ccc}
+.bTopC {border-top:1px solid #ccc}
+.bLeftC{border-left:1px solid #ccc}
+.bRightC{border-right:1px solid #ccc}
+.bTBRLC {border: 1px solid #ccc;}
+
+.bBottomE{border-bottom:1px solid #eee}
+.bTopE {border-top:1px solid #eee}
+.bLeftE{border-left:1px solid #eee}
+.bRightE{border-right:1px solid #eee}
+.bTBRLE {border: 1px solid #eee;}
+
+.tdEllipsis {max-width: 0;overflow: hidden;text-overflow: ellipsis;white-space: nowrap;}
+.DivEllipsis {white-space: nowrap;overflow: hidden;text-overflow: ellipsis;}
+
+.lHeight30{line-height:30px;}
+.fSize0{font-size:0;}
+
+
+
+.DefaultIcon {
+    font-size: 12px;
+    margin-right: 6px;
+    color: #b5b7c3;
+}
+.DefaultIcon14 {
+    font-size: 14px;
+    margin-right: 6px;
+    color: #b5b7c3;
+}
+.DefaultEndIcon {
+    font-size: 12px;
+    margin-right: 6px;
+    color: #dc3545;
+}
+.DefaultIngIcon {
+    font-size: 12px;
+    margin-right: 6px;
+    color: #7c9bbe;
+}
+
+.DefaultIconN {
+    font-size: 12px;
+    color: #b5b7c3;
+}
+
+
+.DefaultIconN14 {
+    font-size:14px;
+    color: #b5b7c3;
+}
+
+
+
+/*검색창*/
+
+.DefaultSearchInput {
+    width: 263px;
+    height: 30px;
+    padding-left: 8px;
+    ime-mode: active;
+    border: solid #d1d1d1;
+    border-width: 1px 0px 1px 1px;
+    border-radius: 5px 0px 0px 5px;
+}
+
+.DefaultSearchBtn {
+    height: 30px;
+    padding: 5px 10px;
+    border: solid #ddd;
+    border-width: 1px 1px 1px 0px;
+    border-radius: 0px 5px 5px 0px;
+    background: #fff;
+}
+
+    .DefaultSearchBtn i {
+        color: #aaa;
+    }
+/*버튼*/
+.DefaultBtnWrap {
+    font-size: 0;
+    letter-spacing: 0;
+    word-spacing: 0;
+}
+
+.DefaultBtn {
+    padding: 0 10px;
+    height: 30px;
+    line-height: 28px;
+    border: 1px solid #dadada;
+    background: #fff;
+    border-radius: 5px;
+    /*position: relative;
+	overflow: hidden;*/
+    font-size: 12px;
+    -moz-user-select: none; /* Firefox */
+    -ms-user-select: none; /* Internet Explorer */
+    -khtml-user-select: none; /* KHTML browsers (e.g. Konqueror) */
+    -webkit-user-select: none; /* Chrome, Safari, and Opera */
+    -webkit-touch-callout: none; /* Disable Android and iOS callouts*/
+}
+
+.DefaultBtn2 {
+    padding: 0 10px;
+    height: 26px;
+    line-height: 24px;
+    border: 1px solid #dadada;
+    background: #fff;
+    border-radius: 3px;
+    /*position: relative;
+	overflow: hidden;*/
+    font-size: 12px;
+    -moz-user-select: none; /* Firefox */
+    -ms-user-select: none; /* Internet Explorer */
+    -khtml-user-select: none; /* KHTML browsers (e.g. Konqueror) */
+    -webkit-user-select: none; /* Chrome, Safari, and Opera */
+    -webkit-touch-callout: none; /* Disable Android and iOS callouts*/
+}
+
+    .DefaultBtn:hover, .DefaultBtn2:hover {
+        background: #e5e5e5;
+    }
+
+    .DefaultBtn:active, .DefaultBtn2:active {
+        background: #f2f2f2;
+    }
+
+.DefaultBtnNoline {
+    padding: 0 8px;
+    height: 30px;
+    line-height: 30px;
+    border: 0px;
+    background: #fff;
+    font-size: 12px;
+    outline: none;
+    border-radius: 5px;
+    -moz-user-select: none; /* Firefox */
+    -ms-user-select: none; /* Internet Explorer */
+    -khtml-user-select: none; /* KHTML browsers (e.g. Konqueror) */
+    -webkit-user-select: none; /* Chrome, Safari, and Opera */
+    -webkit-touch-callout: none; /* Disable Android and iOS callouts*/
+}
+
+    .DefaultBtnNoline:hover {
+        background: #e5e5e5;
+    }
+
+    .DefaultBtnNoline:active {
+        background: #f2f2f2;
+    }
+
+/*셀렉트*/
+.NoLineSelect {
+    width: 100%;
+    height: 30px;
+    border: 0px;
+    border-radius: 5px;
+    padding-left: 6px;
+    -webkit-appearance: none; /* 네이티브 외형 감추기 */
+    -moz-appearance: none;
+    appearance: none;
+    background: url('../Images/Icon/select_arrow.png') right center no-repeat; /* 화살표 모양의 이미지 */
+    outline: none;
+}
+    /* IE 10, 11의 네이티브 화살표 숨기기 */
+
+    .NoLineSelect::-ms-expand {
+        display: none;
+    }
+.LineSelect {
+    width: 100%;
+    height: 30px;
+    border: 1px solid #dadada;
+    border-radius: 5px;
+    padding-left: 6px;
+    outline: #d1d1d1;
+}
+
+
+
+/*index 달력*/
+.DefaultCalendar {
+    float: left;
+    margin-bottom: 0;
+    position: relative;
+    font-size: 0;
+}
+
+    .DefaultCalendar input {
+        border: 1px solid #dadada;
+        height: 30px;
+        line-height: 28px;
+        padding: 0px 6px;
+        color: #808080;
+        border-radius: 5px 0px 0px 5px;
+        width: 85px;
+        font-size: 12px;
+        border-right: 0px;
+        outline: none;
+    }
+
+    .DefaultCalendar label {
+        width: 30px;
+        height: 30px;
+        padding: 3px 0 0 1px;
+        text-align: center;
+        vertical-align: top;
+        border-radius: 0px 5px 5px 0px;
+        background-color: #fff;
+        border: 1px solid #dadada;
+        color: #b5b7c3;
+        font-size: 12px;
+        cursor: pointer;
+        border-left: 0px;
+        margin-bottom: 0px;
+    }
+
+
+        .DefaultCalendar label:hover {
+            background: #e5e5e5;
+            color: #929292;
+        }
+
+    .DefaultCalendar .glyphicon {
+        font-size: 14px;
+        top: 4px;
+    }
+
+.DefaultCalendarText {
+    float: left;
+    margin: 0 8px;
+    line-height: 30px;
+}
+
+.IndexControllCalendarBtn {
+    float: left;
+    margin: 0 10px 0 4px;
+}
+
+
+
+.divisionLineR, .divisionLineL {
+    position: relative;
+}
+
+.divisionLineR:after {
+    content:"";
+    position:absolute;
+    width:1px;
+    height:14px;
+    top:50%;
+    margin-top:-7px;
+    right:0;
+    background:#d1d1d1;
+}
+    .divisionLineL:after {
+        content: "";
+        position: absolute;
+        width: 1px;
+        height: 14px;
+        top: 50%;
+        margin-top: -7px;
+        left: 0;
+        background: #d1d1d1;
+    }
+
+/*Main css*/
+
+.IndexWrap {
+    padding: 20px 15px;
+    font-size: 1.2rem;
+    height: 100%;
+}
+
+
+.IndexTop {
+    padding: 10px 10px 0 0px;
+    background: #fafafa;
+    border: 1px solid #dadada;
+}
+.IndexListWrap {
+    /*margin-top: 20px;
+    border-top: 5px solid #f4f5f7;*/
+    min-height: calc(100% - 82px); /*100% 크게 -10*/
+    padding: 15px 20px 55px 20px;
+    background: #fff;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+@media all and (max-width:650px) {
+    .IndexListWrap {
+        min-height: calc(100% - 122px); /*100% 크게 -10*/
+    }
+}
+/*게시글 버튼*/
+
+button.PostBtn {
+    border: none;
+    background: none;
+    padding: 0 12px;
+    height: 30px;
+    outline: none;
+    font-size: 1.2rem;
+    -moz-user-select: none; /* Firefox */
+    -ms-user-select: none; /* Internet Explorer */
+    -khtml-user-select: none; /* KHTML browsers (e.g. Konqueror) */
+    -webkit-user-select: none; /* Chrome, Safari, and Opera */
+    -webkit-touch-callout: none; /* Disable Android and iOS callouts*/
+}
+
+.PostBtn:active {
+    background: #e5e5e5;
+}
+
+
+.ListTbodyEmpty {
+    width: 100%;
+    text-align: center;
+    font-size: 1.2rem;
+    height: 100px;
+    line-height: 100px;
+}
+
+    .ListTbodyEmpty i {
+        font-size: 14px;
+    }
+
+
+
+.EmptyListPage {
+    padding-top: 80px;
+}
+
+.EmptyListPageIcon {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    margin: 0 auto;
+    background: #e5e5e5 url('../Images/Icon/icon_empty2.png') center center no-repeat;
+    background-size: 68px
+}
+
+.EmptyListPageTitle {
+    width: 100%;
+    text-align: center;
+    margin: 20px auto 0 auto;
+    text-align: center;
+    font-size: 16px;
+    font-weight: normal;
+    color: #aaa;
+}
+
+
+/*index css*/
+
+.PostListSelect select {
+    width: 296px;
+}
+
+
+.PostListTb {
+    width: 100%;
+    display: table;
+    table-layout: fixed;
+}
+
+    .PostListTb > div {
+        display: table-row;
+        width: 100%;
+    }
+
+        .PostListTb > div > div {
+            border-bottom: 1px solid #dadada;
+            text-align: center;
+            vertical-align: middle;
+            display: table-cell;
+            font-size: 1.2rem;
+            color: #555;
+            height: 46px;
+            padding: 0px 5px;
+        }
+
+.PostListThead > div {
+    font-weight: bold;
+}
+
+.ThApprovalNum {
+    width: 14%;
+}
+
+.ThApprovalType {
+    width: 14%;
+}
+
+.ThApprovalTitle {
+    width: 16%;
+}
+
+.ThApprovalName {
+    width: 14%;
+}
+
+.ThApprovalDept {
+    width: 14%;
+}
+
+.ThApprovalDate {
+    width: 14%;
+}
+
+.ThApprovalDate2 {
+    width: 14%;
+}
+
+.PostListTb > div > div.ThApprovalMDivide, .ThApprovalDateMText {
+    display: none;
+}
+
+.ThApprovalAllTitle {
+    width: 26%;
+}
+
+.ThApprovalAllName {
+    width: 18%;
+}
+/*전자결재 view*/
+.DocType {
+    text-align: center;
+    font-size: 1.6rem;
+    font-weight: bold;
+    padding: 10px 5px 0 5px;
+}
+
+/*탭*/
+.DocTab {
+    float: right;
+    height: 100%;
+}
+
+    .DocTab .nav-tabs {
+        border-bottom: 0px;
+        height: 100%;
+    }
+
+    .DocTab li, .MailConfigTab li a {
+        height: 100%;
+    }
+
+    .DocTab li {
+        padding: 0 10px;
+    }
+
+        .DocTab li a {
+            padding: 0 10px;
+            line-height: 36px;
+        }
+
+    .DocTab .nav-tabs .nav-link {
+        color: #495057;
+        border: none;
+    }
+
+        .DocTab .nav-tabs .nav-link:focus, .DocTab .nav-tabs .nav-link:hover, .DocTab .nav-tabs .nav-link.active {
+            border-bottom: 2px solid #242b5e;
+            /* color: #09a999;*/
+            color: #121733;
+        }
+
+        .DocTab .nav-tabs .nav-link.active {
+            font-weight: bold;
+        }
+
+.DocLineContent {
+    padding: 10px 10px 0 10px;
+    width: 100%;
+    overflow-x: auto;
+}
+
+.DocInfoBox {
+    border: 1px solid #dadada;
+    padding: 5px;
+    background: #fefefe;
+    font-size: 0;
+}
+
+    .DocInfoBox > div > div {
+        display: inline-block;
+        font-size: 1.2rem;
+        padding: 0 5px;
+        height: 30px;
+        line-height: 30px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis
+    }
+
+.DocInfoHead {
+    width: 15%;
+}
+
+.DocInfoBody {
+    width: 34%;
+}
+
+.DocInfoBodyAll {
+    width: 84%
+}
+
+.DocTitle {
+    font-size: 1.4rem;
+    font-weight: bold;
+    padding: 10px 5px 10px 10px;
+}
+
+.DocContent {
+    width: 100%;
+    overflow-x: auto;
+    min-height: 200px;
+    min-height: 100px;
+    padding: 10px 0;
+    word-break: break-word;
+    font-size: 1.2rem;
+}
+/*custom*/
+.DocContentCustom {
+    min-width: 1000px;
+}
+
+.DocAttach {
+    padding: 10px 5px;
+}
+
+.DocAttachTab {
+    border-bottom:1px solid #dadada;
+}
+
+    .DocAttachTab .nav-tabs {
+        border: none;
+    }
+
+        .DocAttachTab .nav-tabs .nav-item.show .nav-link, .DocAttachTab .nav-tabs .nav-link.active {
+            color: #121733;
+            border-color: #242b5e #dadada #f9f9f9 #dadada;
+            background: #f9f9f9;
+            border-width: 2px 1px 1px 1px;
+            font-weight: bold;
+        }
+
+        .DocAttachTab .nav-tabs .nav-link:focus, .DocAttachTab .nav-tabs .nav-link:hover {
+            border-color: #fff #fff #fff;
+        }
+
+        .DocAttachTab .nav-tabs .nav-link.active:hover {
+            border-color: #242b5e #dadada #f9f9f9 #dadada;
+            border-width: 2px 1px 1px 1px;
+            font-weight: bold;
+        }
+
+    .DocAttachTab a {
+        line-height: 36px;
+        padding: 0 20px;
+    }
+
+/*전달사항, 관련문서, 첨부파일*/
+
+.DocAttachContent {
+    width: 100%;
+    padding: 10px 10px 0px 10px;
+    border: solid #dadada;
+    border-width: 0px 1px 1px 1px;
+    background: #f9f9f9;
+}
+
+.ApprovalDocViewAttachTitle {
+    line-height: 30px;
+}
+
+.ApprovalDocViewAttachMark span {
+	display: inline-block;
+	height: 16px;
+	line-height: 16px;
+	padding: 0 3px;
+	font-size: 11px;
+	margin-left: 4px;
+	font-weight: bold;
+	border-width:0 0 0 5px;
+	border-style: solid
+}
+
+.ApprovalDocViewAttachMark1 {
+	border-color: #5b7dc3; /*결재*/
+}
+
+.ApprovalDocViewAttachMark2 {
+    border-color: #009d00; /*합의*/
+}
+
+.ApprovalDocViewAttachMark3 {
+	border-color: #dc3545; /*반려*/
+}
+
+.ApprovalDocViewAttachContent1 {
+    padding-top: 10px;
+}
+
+.ApprovalDocViewAttachContent2 {
+    padding-top: 6px; /*버튼 없는 경우(완료문서)*/
+}
+
+/*전달*/
+.ApprovalDocViewReplyDiv {
+    flex-flow: row wrap;
+    width: 100%;
+    margin-bottom: 20px !important;
+}
+
+.ApprovalDocViewReplyProfile {
+    width: 60px;
+}
+
+.ApprovalDocViewReplyProfileImg {
+    width: 32px;
+    height: 32px;
+    margin: 3px auto 8px auto;
+    border-radius: 50%;
+    background: #808080;
+    line-height: 32px;
+    text-align: center;
+}
+
+.ApprovalDocViewReplyProfileImg1 {
+    border: 4px solid #5b7dc3 /*결재*/
+}
+
+.ApprovalDocViewReplyProfileImg2 {
+    border: 4px solid #009d00 /*합의*/
+}
+
+.ApprovalDocViewReplyProfileImg3 {
+    border: 4px solid #dc3545 /*반려*/
+}
+
+
+.ApprovalDocViewReplyProfileImg img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    vertical-align: top;
+    border: 1px solid #fff;
+}
+
+.ApprovalDocViewReplyProfileText {
+    width: 58px;
+    text-align: center;
+}
+
+.ApprovalDocViewReplyCotainer {
+    margin-top: 0px;
+    /*margin-bottom: ;*/
+    border-radius: 5px;
+    background-color: #fff;
+    border: 1px solid #dadada;
+    padding: 20px;
+    position: relative;
+    max-width: calc(100% - 70px);
+    min-width: 200px;
+    box-shadow: 0px 2px 6px 0 rgba(191,191,191,0.1);
+}
+
+.ApprovalDocViewReplyCotainerR {
+    margin-left: 10px; /*받은*/
+}
+
+.ApprovalDocViewReplyCotainerS {
+    margin-right: 10px; /*보낸*/
+}
+
+.ApprovalDocViewReplyCotainerText {
+    overflow-x: auto;
+    /*overflow-y: auto;*/
+    width: 100%;
+    /*max-height: 300px;*/
+}
+
+.ApprovalDocViewReplyDate {
+    width: 100%;
+    padding-left: 72px;
+    margin-top: 4px;
+}
+
+.ApprovalDocViewReplyDateSend {
+    width: 100%;
+    margin-top: 4px;
+    margin-right: 12px;
+    text-align: right;
+}
+
+    .ApprovalDocViewReplyDate span, .ApprovalDocViewReplyDateSend span {
+        font-size: 11px;
+        color: #808080;
+    }
+
+.ApprovalDocViewReplyDateBar {
+    display: inline-block;
+    background: url('../Images/Icon/icon_bar.png') right 2px no-repeat;
+    padding-right: 9px;
+    margin-right: 2px;
+}
+
+.ApprovalDocViewReplyCotainerR:before {
+    content: ' ';
+    position: absolute;
+    width: 0;
+    height: 0;
+    left: -20px;
+    right: auto;
+    top: 10px;
+    bottom: auto;
+    border: 10px solid;
+    border-color: transparent #dadada transparent transparent;
+}
+
+.ApprovalDocViewReplyCotainerR:after {
+    content: ' ';
+    position: absolute;
+    width: 0;
+    height: 0;
+    left: -18.5px;
+    right: auto;
+    top: 10px;
+    bottom: auto;
+    border: 10px solid;
+    border-color: transparent #fff transparent transparent;
+}
+
+
+.ApprovalDocViewReplyCotainerS:before {
+    content: ' ';
+    position: absolute;
+    width: 0;
+    height: 0;
+    left: auto;
+    right: -19px;
+    top: 10px;
+    bottom: auto;
+    border: 10px solid;
+    border-color: transparent transparent transparent #dadada;
+}
+
+.ApprovalDocViewReplyCotainerS:after {
+    content: ' ';
+    position: absolute;
+    width: 0;
+    height: 0;
+    left: auto;
+    right: -17px;
+    top: 10px;
+    bottom: auto;
+    border: 10px solid;
+    border-color: transparent transparent transparent #fff;
+}
+
+/*관련문서*/
+
+.EventViewBtn button {
+    height: 30px;
+    border: none;
+    background: #fff;
+    outline: none;
+    color: #b5b7c3;
+    box-shadow: 0px 2px 8px 0 rgba(191,191,191,0.2);
+}
+
+.EventViewAttachBtn button {
+    width: 100%;
+    margin: 5px 0 17px 0;
+}
+
+.EventViewBtn button:hover {
+    color: #5bc3b9;
+}
+
+
+.EventViewAttachBox {
+    margin: 0 10px 10px 0;
+    width: 100%;
+    max-width: 300px;
+    float: left;
+}
+
+.EventViewTblSection1 {
+    width: Calc(100% - 6px);
+    background: #fff;
+    padding: 10px 10px 0 10px;
+    -webkit-box-shadow: 0px 2px 8px 0 rgba(191,191,191,0.2);
+    box-shadow: 0px 2px 8px 0 rgba(191,191,191,0.2);
+}
+
+.EventViewAttachTitle {
+    padding-bottom: 10px;
+}
+
+.EventViewAttachTitleM {
+    height: 106px
+}
+
+.EventViewProfile {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #808080;
+    float: left;
+    margin: 4px;
+}
+
+    .EventViewProfile img {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+    }
+
+.EventViewAttachProfile {
+    margin: 0px;
+}
+
+.EventViewAttachFileImg {
+    float: left;
+    line-height: 24px;
+    margin-left: 4px;
+}
+
+    .EventViewAttachFileImg img {
+        width: 20px;
+    }
+
+.EventViewAttachFileName {
+    width: calc(100% - 72px);
+    float: left;
+    line-height: 26px;
+    padding-left: 4px;
+}
+
+.EventViewAttachImgFileName {
+    width: calc(100% - 46px);
+    float: left;
+    line-height: 26px;
+    padding-left: 5px;
+}
+
+.EventViewAttachFileBtn {
+    margin-top: 2px;
+}
+
+.EventViewInfoBtn {
+    float: right;
+}
+
+    .EventViewInfoBtn button {
+        width: 20px;
+        height: 20px;
+        border: 1px solid transparent;
+        background-color: transparent;
+        color: #b5b7c3;
+        border-radius: 3px;
+        vertical-align: top;
+        padding: 0;
+    }
+
+        .EventViewInfoBtn button:active {
+            border: 1px solid #dadada;
+            background-color: #fff;
+        }
+
+.EventViewInfoBtnWindow {
+    background: url('../Images/Icon/icon_expand.png') center center no-repeat;
+    background-size: 14px;
+}
+
+.EventViewInfoDate {
+    float: left;
+    line-height: 20px;
+    font-size: 11px;
+    color: #808080;
+    padding-left: 2px;
+}
+
+    .EventViewInfoDate i {
+        margin-right: 6px;
+        color: #b5b7c3;
+    }
+
+.EventViewAttachImgView {
+    min-height: 60px;
+    padding-bottom: 10px;
+    text-align: center;
+    line-height: 60px;
+}
+
+    .EventViewAttachImgView img {
+        max-width: 100%;
+        max-height: 75%;
+    }
+
+.EventViewAttachInfoWrap {
+    padding: 6px 0 5px 0;
+    border-top: 1px solid #dadada;
+}
+
+
+/*버튼 공통*/
+.ApprovalBtn1 {
+    border: 1px solid #5b7dc3; /*결재*/
+    color: #5b7dc3;
+}
+
+    .ApprovalBtn1 i {
+        color: #5b7dc3;
+    }
+
+.ApprovalBtn2 {
+    border: 1px solid #5bc3b9; /*합의, 첨부*/
+    color: #0da293;
+}
+
+    .ApprovalBtn2 i {
+        color: #5bc3b9;
+    }
+
+.ApprovalBtn3 {
+    border: 1px solid #dc3545; /*반려*/
+    color: #dc3545;
+}
+
+    .ApprovalBtn3 i {
+        color: #dc3545;
+    }
+
+
+.ApprovalBtnIcon1 {
+    display: inline-block;
+    padding-left: 24px;
+    background: url(../Images/Icon/icon_message.png?a=1) -2px -185px no-repeat;
+    background-size: 24px; /*결재 아이콘*/
+}
+
+.ApprovalBtnIcon2 {
+    display: inline-block;
+    padding-left: 24px;
+    background: url(../Images/Icon/icon_message.png) -2px -35px no-repeat;
+    background-size: 24px; /*첨부 아이콘*/
+}
+
+/*첨부파일*/
+
+.DocReply {
+    padding: 5px;
+}
+
+.ApprovalDocViewReply {
+    width: 100%;
+    border-radius: 5px;
+    border: 1px solid #dadada;
+    padding: 10px 10px 6px 10px;
+}
+
+.ApprovalDocViewReplyTitle {
+    float: left;
+    padding: 4px 0px;
+    font-size: 0;
+}
+
+    .ApprovalDocViewReplyTitle span {
+        font-size: 12px;
+    }
+.ApprovalDocViewReplyCount {
+    float: right;
+}
+
+.ApprovalDocViewReplyForm {
+    width: 100%;
+    height: 50px;
+    padding-top: 6px;
+}
+
+    .ApprovalDocViewReplyForm textarea {
+        width: 100%;
+        height: 100%;
+        border: none;
+        outline: none;
+        padding: 2px 0 0 2px;
+    }
+
+/*전달, 관련문서, 첨부파일 empty */
+
+.ApprovalEmptyList {
+    padding: 10px 0 20px 0;
+}
+
+.ApprovalEmptyListTitle {
+    width: 100%;
+    text-align: center;
+    font-size: 14px;
+    color: #808080;
+}
+
+
+
+/*드림타워 제목 추가*/
+.CreatePostTitleSub {
+    padding: 0 5px;
+    margin-bottom: 5px;
+}
+
+.CreatePostTitleSubBox {
+    border: 1px solid #dadada;
+    padding: 10px;
+    word-break: break-word;
+}
+
+.CreatePostTitleSubHeader {
+    text-align: center;
+    padding-bottom: 10px;
+}
+
+    .CreatePostTitleSubHeader span {
+        font-weight: bold;
+        font-size: 13px;
+    }
+
+        .CreatePostTitleSubHeader span:before {
+            content: "< "
+        }
+
+        .CreatePostTitleSubHeader span:after {
+            content: " >"
+        }
+
+.DocComment {
+    padding: 5px 5px 0 5px;
+}
+/* 모바일 */
+@media all and (max-width:700px) {
+    .PostListThead {
+        display: none !important;
+    }
+
+    .PostListTb > div > div {
+        float: left;
+        border-right: 0;
+        font-size: 16px;
+        color: #555;
+        font-weight: 500;
+        border: 0px;
+        text-align: left;
+        display: block;
+        position: relative;
+    }
+
+
+    div.PostListTbody {
+        width: 100%;
+        display: block;
+        border-bottom: 1px solid #dadada;
+        padding: 10px 5px;
+    }
+
+    .PostListTb > div .ThApprovalNum {
+        font-size: 1.2rem;
+        color: #09a999;
+        width: auto !important;
+        max-width: 50% !important;
+        padding: 0;
+        height: 20px;
+    }
+
+    .PostListTb > div .ThApprovalType {
+        font-size: 1.2rem;
+        color: #09a999;
+        width: auto !important;
+        max-width: 50% !important;
+        padding: 0;
+        height: 20px;
+    }
+
+        .PostListTb > div .ThApprovalType:before {
+            content: ",";
+            padding-right: 2px;
+        }
+
+    .PostListTb > div .ThApprovalTitle, .PostListTb > div .ThApprovalAllTitle {
+        font-size: 1.4rem;
+        color: #000;
+        width: 100% !important;
+        padding: 2px 0 0 0;
+        height: 30px;
+        font-weight: bold;
+    }
+
+
+    .ThApprovalTitle div {
+        padding-top: 2px;
+    }
+
+    .PostListTb > div .ThApprovalName {
+        font-size: 1.2rem;
+        color: #000;
+        width: auto !important;
+        max-width: 50% !important;
+        padding: 0;
+        height: 20px;
+        padding: 0 8px 0 0;
+        position: relative;
+    }
+
+    /*전체문서함*/
+    .PostListTb > div .ThApprovalAllName {
+        font-size: 1.2rem;
+        color: #000;
+        width: 100% !important;
+        padding: 0;
+        height: 20px;
+        padding: 0 8px 0 0;
+        position: relative;
+    }
+
+    .PostListTb > div .ThApprovalDept {
+        font-size: 1.2rem;
+        color: #000;
+        width: auto !important;
+        max-width: 50% !important;
+        padding: 0;
+        height: 20px;
+        padding: 0 0 0 8px;
+        text-align: center;
+        position: relative;
+    }
+
+    .PostListTb > div > div.ThApprovalMDivide {
+        display: block;
+        font-size: 0;
+        width: 100% !important;
+        padding: 0;
+        height: 1px;
+    }
+
+    .PostListTb > div .ThApprovalDate {
+        font-size: 1.2rem;
+        color: #000;
+        width: auto !important;
+        max-width: 50% !important;
+        padding: 0;
+        height: 19px;
+        padding: 0 8px 0 0;
+        position: relative;
+    }
+
+    .PostListTb > div .ThApprovalDate2 {
+        font-size: 1.2rem;
+        color: #000;
+        width: auto !important;
+        max-width: 50% !important;
+        padding: 0;
+        height: 19px;
+        padding: 0 0 0 8px;
+        position: relative;
+    }
+
+    .ThApprovalDateMText {
+        display: inline-block
+    }
+
+    .ThdivisionLine:after {
+        content: "";
+        position: absolute;
+        width: 1px;
+        height: 14px;
+        top: 50%;
+        right: 0;
+        margin-top: -7px;
+        background: #d1d1d1;
+    }
+
+
+    .DocInfoBox > div > div {
+        height: 26px;
+        line-height: 26px;
+    }
+
+    .DocInfoHead {
+        width: 30%;
+    }
+
+    .DocInfoBody, .DocInfoBodyAll {
+        width: 69%;
+    }
+
+    .DocInfoHead i {
+        display: none;
+    }
+}
+
+.ApprovalLinkErrWrap {
+   display:flex;
+   align-items:center;
+   justify-content:center;
+   flex-direction:column;
+   width:100%;
+   height:100%;
+   padding-bottom:80px;
+}
+.ApprovalLinkErrImg {
+    width: 140px;
+    height: 140px;
+    margin: 0 auto;
+    background: url('../Images/Etc/errpage.png') center center no-repeat;
+}
+.ApprovalLinkErrText {
+    width: 100%;
+    text-align: center;
+    padding-bottom: 25px;
+    font-size: 18px;
+    font-weight: bold;
+    color: #000;
+}
+.ApprovalLinkErrBtn {
+    width:100%;
+    text-align:center;
+    padding-top:10px;
+}
+.ApprovalLinkErrBtn button{
+    padding:10px 20px;
+    border:none;
+    background:#5bc3b9;
+    color:#fff;
+    border-radius:20px;
+    outline:none;
+    font-size:13px;
+}
+.ApprovalLinkErrBtn button:hover {
+    background:#09a990;
+}
+.ApprovalLinkErrBtn button:active {
+    background: #0bba9f;
+}
+.ApprovalDocViewContent table {
+    border-collapse: initial !important;
+}

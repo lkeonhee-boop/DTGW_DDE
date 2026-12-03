@@ -1,0 +1,383 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.BoardPost>
+@using PagedList.Mvc;
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+    List<bool> boardAuths = (List<bool>)ViewBag.BoardAuths;
+
+    var board = (Board)ViewBag.Board;
+    var option = board.BoardOption.FirstOrDefault();
+
+    var topPosts = (List<BoardPost>)ViewBag.topPosts;
+
+    bool useCategory = option.UseCategory;
+    bool managerApproval = option.ManagerApproval;
+    bool useReply = option.UseReply;
+    bool useComment = option.UseComment;
+    bool useAttachments = option.UseAttachments;
+    string searchingStr = (string)ViewBag.SearchStr;
+    int boardWaitingPost = (Int32)ViewBag.BoardWaitingPost;
+    string waitingApprovalChk = "";
+    if (boardWaitingPost == 1)
+    {
+        waitingApprovalChk = "checked";
+    }
+
+    string select1 = "";
+    string select2 = "";
+    string select3 = "";
+    string select4 = "";
+    switch ((string)ViewBag.Sorting)
+    {
+        case "":
+            select1 = "selected";
+            select2 = "";
+            select3 = "";
+            select4 = "";
+            break;
+        case "title":
+            select1 = "";
+            select2 = "selected";
+            select3 = "";
+            select4 = "";
+            break;
+        case "name":
+            select1 = "";
+            select2 = "";
+            select3 = "selected";
+            select4 = "";
+            break;
+        case "regDate":
+            select1 = "";
+            select2 = "";
+            select3 = "";
+            select4 = "selected";
+            break;
+    }
+
+    //게시글 수정/삭제권한
+    //1. 메니져인경우 : 옵션의 메니져 수정/삭제 권한 체크하고 TRUE 이면 내글이 아니더라도 수정/삭제 가능
+    //2. 메니져가 아닌경우 : 내 수정/삭제 권한 체크하고 TRUE 이면 내글은 수정/삭제 가능
+    bool isManager = (bool)ViewBag.IsManager;
+    int _accountID = (Int32)ViewBag.USERID;
+}
+    <div class="PostInfomationWrap">
+        <div class="PostInfomationTopBtn clearfix">
+            @if (useCategory)
+            {
+            <div class="indexLeftBtnWrap" style="padding-top:6px;">
+                @_Language.Get("게시글 분류") :
+            </div>
+                <div class="indexLeftBtnWrap" style="margin-right:20px;">
+                    @Html.DropDownList("BoardCategoryID", (IEnumerable<SelectListItem>)ViewBag.BoardCategoryLists, new { onchange = "boardCallPostList()", style = "border:0px;" })
+                </div>
+            }
+
+        <div class="indexLeftBtnWrap" style="padding-top:6px;">
+            @_Language.Get("정렬"):
+        </div>
+            <div class="indexLeftBtnWrap">
+                <select id="boardGallaryPostSort" onchange="boardCallGallaryPostSort()">
+                    <option value="" @select1>@_Language.Get("최신순")</option>
+                    <option value="title" @select2>@_Language.Get("제목순")</option>
+                    <option value="name" @select3>@_Language.Get("작성자 이름순")</option>
+                    <option value="regDate" @select4>@_Language.Get("등록순")</option>
+                </select>
+            </div>
+
+            @*메뉴에 쓰기권한 & 게시판에 쓰기권한*@
+            @if (menuAuth[0] && boardAuths[0])
+            {
+                <div class="indexRightBtnWrap">
+                    <button type="button" class="IndexDefaultBtn" onclick="boardCreateBoardPost(1,0)"><i class="fa fa-edit"></i>@_Language.Get("게시글 등록")</button>
+                </div>
+            }
+
+            @*관리자승인 사용 : 관리자면 모든 승인요청글 / 일반사용자면 자신이 신청한 승인요청글*@
+            @if (managerApproval)
+            {
+                <div class="indexRightBtnWrap">
+                    <div class="PostInfomationChk" style="">
+                        <input type="checkbox" id="boardWaitingApprovalChk" @waitingApprovalChk onchange="boardCallPostList()" value="true" />
+                        <label for="boardWaitingApprovalChk" class="NS"><i class="fa fa-spinner"></i>@_Language.Get("승인대기 리스트")</label>
+                    </div>
+                </div>
+            }
+
+        </div>
+        <div class="PostInfomationTop">
+            <div class="PostInfomationTopTitle">
+                <span>
+                    <i class="glyphicon glyphicon-picture"></i>
+                </span>
+                <span class="">@board.BoardName</span>
+                @if (boardWaitingPost == 1)
+                {
+            <span style="margin-left:5px;color: #4cbeb3;"><i class="fa fa-spinner"></i>@_Language.Get("승인대기 게시글 리스트")</span>
+                }
+            </div>
+
+
+            @if (!string.IsNullOrEmpty(searchingStr))
+            {
+                <div class="PostInfomationTopSearch" style="margin-right:20px;">
+                    <span class="PostInfomationTopSearcIcon">
+                        <span class="glyphicon glyphicon-search"></span>
+                    </span>
+                    <span class="">
+                        @_Language.Get("조회 결과") :
+                        <span>@ViewBag.totalCount</span>
+                        @_Language.Get("개")
+                    </span>
+                    <span>
+                        @_Language.Get("조회단어") :
+                        <span class="SearchList">
+                            @searchingStr
+                        </span>
+                    </span>
+                </div>
+            }
+
+            <div class="PostInfomationTopPage">
+                <span>
+                    Total :
+                    <span> @ViewBag.totalCount</span>
+                </span>
+                <span>
+                    [
+                    <span>@ViewBag.page</span>
+                    page /
+                    <span>@ViewBag.MaxPage</span>
+                    page ]
+                </span>
+            </div>
+        </div>
+        <div class="GallaryListContent clearfix">
+            @foreach (var item in Model)
+            {
+                var account = item.Account;
+                string imgStr = "/Content/Images/Icon/profile.png";
+                if (account.AccountDetail.Count() > 0)
+                {
+                    var accoutDetail = account.AccountDetail.FirstOrDefault();
+                    if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                    {
+                        imgStr = accoutDetail.ImagePath;
+                    }
+                }
+
+                //게시글 수정/삭제권한
+                //1. 메니져인경우 : 옵션의 메니져 수정/삭제 권한 체크하고 TRUE 이면 내글이 아니더라도 수정/삭제 가능
+                //2. 메니져가 아닌경우 : 내(전체직원/선택직원) 수정/삭제 권한 체크하고 TRUE 이면 내글은 수정/삭제 가능
+                //bool isManager = (bool)ViewBag.IsManager;
+                bool updateAuth = false;
+                bool deleteAuth = false;
+                bool isMine = false;
+                if (_accountID == item.AccountID)
+                {
+                    isMine = true;
+                }
+
+                if (isManager)
+                {
+                    updateAuth = option.ManagerEdit;
+                    deleteAuth = option.ManagerDelete;
+                }
+
+                if (option.AllUse)
+                {//전체직원
+                    if (isMine && option.UpdateAuth && !updateAuth)
+                    {
+                        updateAuth = true;
+                    }
+                    if (isMine && option.DeleteAuth && !deleteAuth)
+                    {
+                        deleteAuth = true;
+                    }
+                }
+                else
+                {
+                    //선택직원
+                    var boradAccount = board.BoardAccount.Where(m => m.BoardID == board.ID && m.AccountID == _accountID).FirstOrDefault();
+                    if (boradAccount != null)
+                    {
+                        if (isMine && boradAccount.UpdateAuth && !updateAuth)
+                        {
+                            updateAuth = true;
+                        }
+                        if (isMine && boradAccount.DeleteAuth && !deleteAuth)
+                        {
+                            deleteAuth = true;
+                        }
+                    }
+                }
+
+                <div class="GallaryListContentDiv">
+                    <div class="GallaryListContentImg">
+                        @if (item.BoardAttachment.Count() > 0)
+                        {
+                            var file = item.BoardAttachment.OrderBy(m => m.ID).FirstOrDefault();
+                            string firstImg = "";
+                            string fileName = file.FileName;
+                            string[] chk = fileName.Split('.');
+                            bool isMp4 = false;
+                            if (chk[1] != null)
+                            {
+                                if (chk[1].ToLower() == "mp4")
+                                {
+                                    isMp4 = true;
+                                }
+                            }
+                            if (file != null)
+                            {
+                                firstImg = file.FilePath;
+                            }
+
+                            if (isMp4)
+                            {
+                                <div id="playerListView_@item.ID" style="clear:both;margin:20px auto;text-align:center;"></div>
+                                <script>
+                            $(function () {
+                                jwplayer('playerListView_@item.ID').setup({
+                                    file: '@firstImg',
+                                    title: '@fileName',
+                                    width: '407px',
+                                    height: '305px',
+                                    autostart: false,
+                                    logo: {
+                                        file: '/Content/Images/logo.png'
+                                    },
+                                    mute: false,
+                                    repeat: false,
+                                    skin: {
+                                        name: "six"
+                                    },
+                                    aspectratio: '4:3'
+
+                                });
+                            });
+                                </script>
+                            }
+                            else
+                            {
+                                <img src="@firstImg" onerror="this.onerror=null;this.src='/Content/Images/Icon/Board/board_noImage.png';" />
+                            }
+                        }
+                        else
+                        {
+                            <img src="~/Content/Images/Icon/Board/board_noImage.png" />
+                        }
+                    </div>
+                    <div class="GallaryListContentText">
+                        <table class="GallaryListContentTextTb">
+
+                            <tr class="GallaryListContentTextInfoTr">
+                                <td>
+                                    <table class="PostInfomationBodyImgTb">
+                                        <tr class="PostInfomationBodyImgTr1">
+                                            <td rowspan="2" scope="col" width="32px">
+                                                <div class="PostInfomationBodyImg">
+                                                    <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                                </div>
+                                            </td>
+                                            <td scope="col" width="*" class="tLeft">
+                                                <div class="PostInfomationBodyImgTdText">@account.Department.DepartmentName</div>
+                                            </td>
+                                        </tr>
+                                        <tr class="PostInfomationBodyImgTr2">
+                                            <td class="tLeft">
+                                                <div class="PostInfomationBodyImgTdText">
+                                                    @if (!string.IsNullOrEmpty(searchingStr))
+                                                    {
+                                                        @Html.Raw(account.AccountName.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                                                    }
+                                                    else
+                                                    {
+                                                        @account.AccountName
+                                                    }
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                                <td scope="col" width="40%" class="tRight GallaryListContentTextInfoText ">
+                                    <span>@item.RegDate.ToString("yyyy.MM.dd") <br /> @item.RegDate.ToString("HH:mm:ss")</span>
+                                </td>
+                            </tr>
+                            <tr class="GallaryListContentTitleTr">
+                                <td colspan="2">
+                                    <table class="GallaryListContentTitleTb">
+                                        <tr>
+                                            <td style="cursor:pointer;" onclick="boardCallBoardPostView('1','@item.ID','@searchingStr')">
+                                                @if (!string.IsNullOrEmpty(searchingStr))
+                                                {
+                                                    @Html.Raw(item.Title.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                                                }
+                                                else
+                                                {
+                                                    @item.Title
+                                                }
+                                            </td>
+                                            <td class="tRight">
+                                                <div class="GallaryListContentTitleBtn">
+                                                    <button type="button" class="IndexDefaultBtn" title=title="@_Language.Get("슬라이드쇼")" onclick="boardCallGallarySliderView('@item.ID')">
+                                                        <img src="~/Content/Images/Icon/Board/board_image.png" />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr class="GallaryListContentBtnTr">
+                                <td colspan="2">
+                                    <div class="GallaryListContentBtnLeft">
+                                        @if (useComment)
+                                        {
+                                            <span><i class="fa fa-commenting" style="color: #4cbeb3;"></i> @item.BoardComment.Count()</span>
+                                        }
+
+                                    <span>@_Language.Get("조회수") @item.BoardPostAccount.Count()</span>
+                                    </div>
+                                    <div class="indexRightBtnWrap">
+                                        @if (boardWaitingPost == 1 && isManager)
+                                        {
+                                        <button type="button" class="IndexDefaultBtn2" onclick="boardApprovalBoardPost(@item.ID)">@_Language.Get("승인")</button>
+                                        }
+
+                                        @*메뉴에 수정권한 & 게시판이 아닌 게시글에 대한 수정권한 : 수정권한 있는 메니져 또는 내글이고 수정권한이 있을때*@
+                                        @if (menuAuth[1] && updateAuth)
+                                        {
+                                               <button type="button" class="IndexDefaultBtn2" onclick="boardEditBoardPost(1,'@item.ID')">@_Language.Get("수정")</button>
+                                        }
+                                        @*메뉴에 삭제권한 & 게시판이 아닌 게시글에 대한 삭제권한 : 삭제권한 있는 메니져 또는 내글이고 삭제권한이 있을때*@
+                                        @if (menuAuth[2] && deleteAuth)
+                                        {
+                                        <button type="button" class="IndexDefaultBtn2" onclick="boardDeleteBoardPost(@item.ID)">@_Language.Get("삭제")</button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+
+                        </table>
+                    </div>
+                </div>
+            }
+
+            @if (Model.Count() == 0)
+            {
+                <div class="EmptyListPage">
+                    <div class="EmptyListPageIcon">
+                    </div>
+                    <div class="EmptyListPageTitle">
+                        Empty List
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="pageRap" style="width:100%;text-align:center;position:absolute;bottom:10px;">
+            @Html.PagedListPager(Model, page => Url.Action("GallaryList", new { page, pageCount = ViewBag.PageCount, boardID = ViewBag.BoardID, boardCategoryID = ViewBag.BoardCategoryID, boardWaitingPost = ViewBag.BoardWaitingPost, startDateStr = ViewBag.StartDateStr, endDateStr = ViewBag.EndDateStr, searchStr = ViewBag.SearchStr, sorting = ViewBag.Sorting }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "boardPostInfomation", LoadingElementId = "loading" }))
+        </div>
+    </div>

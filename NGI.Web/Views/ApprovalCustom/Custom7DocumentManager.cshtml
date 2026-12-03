@@ -1,0 +1,447 @@
+﻿
+@{
+    Layout = null;
+}
+
+<div class="CustomDocManagerWrap">
+    <div class="clearfix">
+        <div class="fLeft lHeight30">
+            <i class="fa fa-list DefaultIcon"></i>@_Language.Get("신청내역")
+        </div>
+        <div class="fRight">
+            <div class="fLeft">
+                <button type="button" class="IndexDefaultBtn" onclick="approvalCustom7AddExpPrepayment()"><i class="fa fa-plus DefaultIcon"></i>@_Language.Get("추가")</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="Custom1ListWrap" id="Custom7ListView">
+        @Html.Action("Custom7List", "ApprovalCustom")
+    </div>
+    <div class="Custom1SubListWrap" id="Custom7SubListView">
+        @Html.Action("Custom7SubList", "ApprovalCustom")
+    </div>
+</div>
+<input type="hidden" id="custom7DocOldCorpID" value="0" />
+<input type="hidden" id="custom7DocDefaultCorpID" value="0" />
+
+<script>
+    var docID = @ViewBag.DocID;
+    if (docID != 0) { //docID == 0 create
+        var corpID = $('#approvalCorporationID').val();
+        $('#custom7DocDefaultCorpID').val(corpID);
+        $('#custom7DocOldCorpID').val(corpID);
+    }
+    function approvalCustomChangeCorporation() {
+        //2021-05-04 : 추가개발건 = 전자결재문서의 법인[사업부]가 변경된 경우 => 카드정보는 모두 삭제처리하고, 일반은 코스트센터를 선택[1]으로 모두 변경 처리한다.
+
+        var corpID = $('#approvalCorporationID').val();
+        var oldCorpID = $('#custom7DocOldCorpID').val();
+
+        if (oldCorpID != "0") {
+            if (!confirm("@_Language.Get("사업부 변경 시 입력 된 세부내역은 모두 삭제됩니다. 계속 진행하시겠습니까?")")) {
+                $('#approvalCorporationID').val(oldCorpID);
+                return false;
+            }
+        }
+
+        $('#custom7DocOldCorpID').val(corpID);
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            url: "/ApprovalCustom/Custom7DocChangeCorporation",
+            success: function (str) {
+                $('#loading').hide();
+                approvalCustomCallCustom7ListWithCustom7SubList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+
+    }
+
+     function approvalEditCustomChangeCorporation() {
+        //2021-05-04 : 추가개발건 = 전자결재문서의 법인[사업부]가 변경된 경우 => 카드정보는 모두 삭제처리하고, 일반은 코스트센터를 선택[1]으로 모두 변경 처리한다.
+
+        var corpID = $('#approvalCorporationID').val();
+        var oldCorpID = $('#custom7DocOldCorpID').val();
+        if (oldCorpID != corpID) {
+            if (!confirm("@_Language.Get("사업부 변경 시 입력 된 세부내역은 모두 삭제됩니다. 계속 진행하시겠습니까?")")) {
+                $('#approvalCorporationID').val(oldCorpID);
+                return false;
+            }
+         }
+        var defaultCorpID = $('#custom7DocDefaultCorpID').val();
+        var docIDVal = docID;
+         if (corpID != defaultCorpID) {
+             docIDVal = null;
+         }
+          $('#custom7DocOldCorpID').val(corpID);
+             $('#loading').show();
+             $.ajax({
+                 type: "POST",
+                 cache: false,
+                 //data: { docID: docIDVal },
+                 url: "/ApprovalCustom/Custom7DocChangeCorporation",
+                 success: function (str) {
+                     $('#loading').hide();
+                     approvalCustomCallCustom7ListWithCustom7SubList();
+                 },
+                 error: function (jqXHR, textStatus, errorThrown) {
+                     $('#loading').hide();
+                     alert("@_Language.Get("에러가 발생하였습니다")");
+                 }
+             });
+    }
+
+    function custom7DocChangeAmount(idKey, tempID) {
+        var val = $("#" + idKey).val();
+
+        if (val.indexOf(',') > -1) {
+            val = val.replace(/,/gi, "")
+        }
+
+        if (isNaN(val) || val == "") {
+            val = 0;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID, amo: val},
+            url: "/ApprovalCustom/Custom7DocChangeAmount",
+            success: function (str) {
+                $('#loading').hide();
+                approvalCustomCallCustom7ListWithCustom7SubList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom7DocSelectCostCenter(id) {
+
+        var corpID = $('#approvalCorporationID').val();
+        if (corpID == "" || corpID == "0") {
+            alert("@_Language.Get("사업부를 먼저 입력해 주십시오")");
+            return false;
+        }
+
+        layOutView();
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { caller: "custom7DocCostCenter_" + id, id: id, corpID: corpID},
+            url: "/ExpSharedUI/SelectCostCenter",
+            success: function (str) {
+                $('#popUpLayer1').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom7DocSelectExpAccount(tempID) {
+        var caller = "custom7DocExpAccount_" + tempID;
+
+            layOutView();
+
+            $('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                url: "/ApprovalCustom/GetCorporationInfo",
+                success: function (str) {
+                    var arr = str.split("_");
+
+                    $.ajax({
+                        type: "POST",
+                        cache: false,
+                        data: { useType: false, caller: caller, corID: arr[0], corName: arr[1], id: tempID},
+                        url: "/ExpSharedUI/SelectExpAccountView",
+                        success: function (str) {
+                            $('#popUpLayer1').html(str);
+                            $('#loading').hide();
+                        },
+                        error: function (jqXHR, textStatus, errorThrown) {
+                            $('#loading').hide();
+                            alert("@_Language.Get("에러가 발생하였습니다")");
+                        }
+                    });
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    $('#loading').hide();
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            });
+    }
+
+    function custom7DocSelectExpStandRemark(id) {
+        layOutView();
+        var corpID = $('#approvalCorporationID').val();
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { caller: "custom7DocStandRemark_" + id, id: id, corpID: corpID},
+            url: "/ExpSharedUI/SelectExpStandRemark",
+            success: function (str) {
+                $('#popUpLayer1').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom7DocChangeReqeustReason(memoKey, tempID) {
+        var requestReason = $("#" + memoKey).val();
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID, requestReason: requestReason},
+            url: "/ApprovalCustom/Custom7DocChangeRequestReason",
+            success: function (str) {
+                $('#loading').hide();
+                custom7DocCallCustom7List();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom7DocChangeMemo(memoKey, tempID) {
+        var memo = $("#" + memoKey).val();
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID : tempID, memo:memo},
+            url: "/ApprovalCustom/Custom7DocChangeMemo",
+            success: function (str) {
+                $('#loading').hide();
+                custom7DocCallCustom7List();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom7DocChangeAccountingDate(accountingDate, tempID) {
+        //alert(accountingDate+"//"+tempID);
+
+        if (accountingDate == "") {
+            accountingDate = "@DateTime.Now.ToString("yyyy-MM-dd")";
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID, accountingDate: accountingDate},
+            url: "/ApprovalCustom/Custom7DocChangeAccountingDate",
+            success: function (str) {
+                $('#loading').hide();
+                custom7DocCallCustom7List();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom7DocChangeDueDate(dueDate, tempID) {
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID, dueDate: dueDate},
+            url: "/ApprovalCustom/Custom7DocChangeDueDate",
+            success: function (str) {
+                $('#loading').hide();
+                custom7DocCallCustom7List();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom7DocSelectAccount(id) {
+
+        var corpID = $('#approvalCorporationID').val();
+        if (corpID == "" || corpID == "0") {
+            alert("@_Language.Get("사업부를 먼저 입력해 주십시오")");
+            return false;
+        }
+
+        layOutView();
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { caller: "custom7Doc_" + id, corpID: corpID, id : id},
+            url: "/ExpSharedUI/SelectUser",
+            success: function (str) {
+                $('#popUpLayer1').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom7DocChangeCurrency(tempID, idKey) {
+        var curID = $('#currency_' + idKey).val();
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID, curID: curID },
+            url: "/ApprovalCustom/Custom7DocChangeCurrency",
+            success: function (str) {
+                $('#loading').hide();
+                approvalCustomCallCustom7ListWithCustom7SubList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom7DocChangePayType(tempID, idKey) {
+        var payType = $('#payType_' + idKey).val();
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID, payType: payType },
+            url: "/ApprovalCustom/Custom7DocChangePayType",
+            success: function (str) {
+                $('#loading').hide();
+                approvalCustomCallCustom7ListWithCustom7SubList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom7DocDeleteExpPrepaymentTemp(tempID) {
+        $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { tempID: tempID},
+                url: "/ApprovalCustom/Custom7DocDeleteExpPrepaymentTemp",
+                success: function (str) {
+                    $('#loading').hide();
+                    approvalCustomCallCustom7ListWithCustom7SubList();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+    }
+
+    function approvalCustom7AddExpPrepayment() {
+
+        var corpID = $('#approvalCorporationID').val();
+        if (corpID == "" || corpID == "0") {
+            alert("@_Language.Get("사업부를 먼저 입력해 주십시오")");
+            return false;
+        }
+
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { corpID: corpID },
+            url: "/ApprovalCustom/Custom7AddExpPrepaymentTemp",
+            success: function (str) {
+                $('#loading').hide();
+                custom7DocCallCustom7List();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+	}
+
+	function custom7DocCallCustom7List() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/ApprovalCustom/Custom7List",
+            success: function (str) {
+                $('#loading').hide();
+                $('#Custom7ListView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function approvalCustomCallCustom7ListWithCustom7SubList() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/ApprovalCustom/Custom7List",
+            success: function (str) {
+                $('#Custom7ListView').html(str);
+
+                $.ajax({
+                    type: "GET",
+                    cache: false,
+                    url: "/ApprovalCustom/Custom7SubList",
+                    success: function (str) {
+                        $('#Custom7SubListView').html(str);
+                        $('#loading').hide();
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        $('#loading').hide();
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                });
+
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+</script>

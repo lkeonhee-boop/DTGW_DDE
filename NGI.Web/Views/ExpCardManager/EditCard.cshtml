@@ -1,0 +1,252 @@
+﻿@model NGI.Core.ViewModels.ExpCardVM
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    AjaxOptions ajaxEditExpCardOpts = new AjaxOptions
+    {
+        UpdateTargetId = "expCardManagerExpCardView",
+        Url = "/ExpCardManager/EditCard",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+
+    var item = (ExpCard)ViewBag.Card;
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+}
+
+@using (Ajax.BeginForm(ajaxEditExpCardOpts))
+{
+
+    var cardNumber = item.CardNo;
+
+    string cardNum = cardNumber;
+
+    string userName = _Language.Get("미등록");
+    //0: 소유자, 1: 사용자, 2: 작성자
+    var user = item.ExpCardUser.Where(m => m.UserType == 0).FirstOrDefault();
+    if (user != null) {
+        userName = user.Account.AccountName;
+    }
+
+    string paymentName = _Language.Get("미등록");
+
+    var cust = item.ExpCardCustomer.FirstOrDefault();
+    if (cust != null) {
+        paymentName = cust.ExpCustomer.VendName;
+    }
+
+    string cardComName = item.ExpComCode.ComNameEng;
+    string ownerName = item.NameEng;
+    if (lang == "ko-KR")
+    {
+        cardComName = item.ExpComCode.ComName;
+        ownerName = item.Name;
+    }
+
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.ExpCardID)
+
+    <div class="CreateStandRemarkWrap">
+        <div class="dCreateTop  clearfix">
+            <div class="dCreateTitle ">
+                <span>@_Language.Get("수정")</span>
+            </div>
+            <div class="dCreateClose ">
+                <button type="button" class="dCreateCloseBtn" onclick="expCardManagerPageWithCallStandRemarkList()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="CreateStandRemarkArea">
+            <table class="DefaultTbl ">
+                <colgroup>
+                    <col width="25%" />
+                    <col width="25%" />
+                    <col width="25%" />
+                    <col width="25%" />
+                </colgroup>
+                <tbody>
+                    <tr class="MyScheduleTblTr">
+                        <th>
+                            <span class="fa fa-building"></span>@_Language.Get("카드사")
+                        </th>
+                        <th>
+                            <span class="fa fa-credit-card-alt"></span>@_Language.Get("카드번호")
+                        </th>
+                        <th>
+                            <span class="fa fa-user"></span>@_Language.Get("소유주")
+                        </th>
+                        <th>
+                            <span class="fa fa-calendar"></span>@_Language.Get("발급일자")
+                        </th>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <td>
+                            <div class="clearfix">
+                                <div class="ExpCardUserInfoBox">
+                                    @cardComName
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="clearfix">
+                                <div class="ExpCardUserInfoBox">
+                                    @cardNum
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="clearfix">
+                                <div class="ExpCardUserInfoBox">
+                                    @ownerName
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="clearfix">
+                                <div class="ExpCardUserInfoBox">
+                                    @item.IssueDate
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <th>
+                            <span class="fa fa-calendar"></span>@_Language.Get("유효기간")
+                        </th>
+                        <th>
+                            <span class="fa fa-money"></span>@_Language.Get("이용한도")
+                        </th>
+                        <th>
+                            <span class="fa fa-calendar-check-o"></span>@_Language.Get("결제일자")
+                        </th>
+                        <th>
+                            <span class="glyphicon glyphicon-ok"></span>@_Language.Get("사용여부")
+                        </th>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <td>
+                            <div class="clearfix">
+                                <div class="ExpCardUserInfoBox">
+                                    @item.ExprTrm
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="clearfix">
+                                <div class="ExpCardUserInfoBox">
+                                    @item.CardLmtAmt.Value.ToString("#,##0")
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="clearfix">
+                                <div class="ExpCardUserInfoBox">
+                                    @item.ApprDate
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            @{
+                                string useYn1 = "";
+                                string useYn2 = "checked";
+                                if (Model.UseYn)
+                                {
+                                    useYn1 = "checked";
+                                    useYn2 = "";
+                                }
+                            }
+                            <div class="MyScheduleChk">
+                                <input type="radio" id="expCardManagerEditCardUseYes" value="true" name="UseYn" @useYn1>
+                                <label for="expCardManagerEditCardUseYes" class="NS MyScheduleChkLabel">
+                                    <span class=""><i class="glyphicon glyphicon-ok"></i>@_Language.Get("사용")</span>
+                                </label>
+                            </div>
+                            <div class="MyScheduleChk">
+                                <input type="radio" id="expCardManagerEditCardUseNo" value="false" name="UseYn" @useYn2>
+                                <label for="expCardManagerEditCardUseNo" class="NS MyScheduleChkLabel">
+                                    <span class=""><i class="glyphicon glyphicon-ban-circle"></i>@_Language.Get("미사용")</span>
+                                </label>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+
+                        <th colspan="2">
+                            <span class="fa fa-info-circle "></span>@_Language.Get("소유자사원명")
+                            <span class="asterisk-danger">*</span>
+                        </th>
+                        <th colspan="2">
+                            <span class="fa fa-user"></span>@_Language.Get("현재 소유자사원명")
+                        </th>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <td colspan="2">
+                            <div class="clearfix CreateStandRemarkInputWrap">
+                                <div class="CreateStandRemarkInput">
+                                    <input type="text" value="@Model.OwnerName" name="OwnerName" id="expSharedUI_cardAccountName"  readonly>
+                                    <input type="hidden" value="@Model.AccountID" name="AccountID" id="expSharedUI_cardAccountID">
+                                </div>
+                                <div class="CreateStandRemarkInputBtn">
+                                    <button type="button" onclick="expCardManagerSelectAccount('cardAccountID')">@_Language.Get("등록")</button>
+                                </div>
+                            </div>
+                            <div class="MyScheduleInputErrText">
+                                @Html.ValidationMessageFor(model => model.OwnerName, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                        <td colspan="2">
+                            <div class="clearfix">
+                                <div class="ExpCardUserInfoBox">
+                                    @userName
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <th colspan="2">
+                            <span class="fa fa-info-circle "></span>@_Language.Get("지급거래처")
+                            <span class="asterisk-danger">*</span>
+                        </th>
+                        <th colspan="2">
+                            <span class="fa fa-info-circle"></span>@_Language.Get("현재 지급거래처")
+                        </th>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <td colspan="2">
+                            <div class="clearfix CreateStandRemarkInputWrap">
+                                <div class="CreateStandRemarkInput">
+                                    <input type="text" value="@Model.CustomerName" name="CustomerName" id="expSharedUI_cardCustomerName" readonly>
+                                    <input type="hidden" value="@Model.CustomerID" name="CustomerID" id="expSharedUI_cardCustomerID">
+                                </div>
+                                <div class="CreateStandRemarkInputBtn">
+                                    <button type="button" onclick="expCardManagerSelectCustomer('cardCustomerID')">@_Language.Get("등록")</button>
+                                </div>
+                            </div>
+                            <div class="MyScheduleInputErrText">
+                                @Html.ValidationMessageFor(model => model.CustomerName, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                        <td colspan="2">
+                            <div class="clearfix">
+                                <div class="ExpCardUserInfoBox">
+                                    @paymentName
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="CreateStandRemarkBtn">
+            <button class="IndexDefaultBtn" type="submit">
+                @_Language.Get("수정")
+            </button>
+            <button type="button" class="IndexDefaultBtn" onclick="expCardManagerPageWithCallStandRemarkList()">
+                @_Language.Get("취소")
+            </button>
+        </div>
+    </div>
+}
+

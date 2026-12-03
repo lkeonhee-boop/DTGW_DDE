@@ -1,0 +1,130 @@
+﻿@using NGI.Core.Models;
+@{
+    Layout = null;
+    //사용자 그룹핑
+    List<ExpGeneralCardDetailTemp> egcdts = (List<ExpGeneralCardDetailTemp>)ViewBag.Egcdts;
+    List<ExpGeneralTemp> egts = (List<ExpGeneralTemp>)ViewBag.Egts;
+    var cIDs = egts.GroupBy(m => m.UserID).Select(m => m.Key).ToList();
+
+    var cardIDs = egcdts.GroupBy(m => m.ExpGeneralCardTemp.ExpCardApvList.ExpCardID).Select(m => m.Key).ToList();
+    int i = 1;
+    decimal totalAmo = 0;
+}
+<div class="TbListInfoTitle">
+    <i class="fa fa-info-circle DefaultIcon"></i> @_Language.Get("지급정보")
+</div>
+<div class="CustomDocTbListBox">
+    <table class="TblDefault CustomDocTb">
+        <colgroup>
+            <col width="6%" />
+            <col width="32%" />
+            <col width="32%" />
+            <col width="*" />
+        </colgroup>
+        <tr class="TbListBoxTHeadTRNoLine bBottomC">
+            <th>
+                #
+            </th>
+            <th class="bLeftC">
+                @_Language.Get("카드번호") /  @_Language.Get("사용자")
+            </th>
+            <th class="bLeftC">
+                @_Language.Get("지급계좌")
+            </th>
+            <th class="bLeftC">
+                @_Language.Get("지급금액")
+            </th>
+        </tr>
+        @foreach (var id in cardIDs)
+        {
+            var cardInfo = egcdts.Where(m => m.ExpGeneralCardTemp.ExpCardApvList.ExpCardID == id).Select(m => m.ExpGeneralCardTemp.ExpCardApvList.ExpCard).FirstOrDefault();
+
+            string cardNum = cardInfo.CardNo;
+
+            //2020-05-15 개인형일 경우 카드번호 / 소유주명
+            if (cardInfo.CardDiv != "A")
+            {
+                cardNum = cardNum + " / " + cardInfo.Name;
+            }
+
+
+            string custAccountNo = "";
+            var cust = cardInfo.ExpCardCustomer.FirstOrDefault();
+            if (cust != null) {
+                try
+                {
+                    custAccountNo = @Encrypts.DecryptByAES256(cust.ExpCustomer.BankAccountNum);
+                }
+                catch
+                {
+                    custAccountNo = cust.ExpCustomer.BankAccountNum;
+                }                
+            }
+
+            //2020-05-15 법인형일 경우 계좌정보 표시하지 않는다.
+            if (cardInfo.CardDiv == "A")
+            {
+                custAccountNo = "";
+            }
+            var cardAmt = egcdts.Where(m => m.ExpGeneralCardTemp.ExpCardApvList.ExpCardID == id).Sum(m => m.TotalAmt);
+            totalAmo = totalAmo + cardAmt;
+
+            <tr class="TbListBoxTBodyTRNoLine bBottomC tHover">
+                <td>
+                    @i.ToString()
+                </td>
+                <td class="tLeft bLeftC">
+                    [@cardInfo.CardBrandName] @cardNum
+                </td>
+                <td class="tLeft bLeftC">
+                    @custAccountNo
+                </td>
+                <td class="tRight bLeftC">
+                    @cardAmt.ToString("#,##0.00")
+                </td>
+            </tr>
+            i = i+1;
+        }
+
+        @foreach (var id in cIDs)
+        {
+            var cust = egts.Where(m => m.UserID == id).FirstOrDefault();
+
+            var amt = egts.Where(m => m.UserID == id).Sum(m => m.TotalAmt);
+            totalAmo = totalAmo + amt;
+
+            <tr class="TbListBoxTBodyTRNoLine bBottomC tHover">
+                <td>
+                    @i.ToString()
+                </td>
+                <td class="tLeft bLeftC">
+                    @cust.Account.AccountName
+                </td>
+                <td class="tLeft bLeftC">
+                    @try
+                    {
+                        @cust.BankName @Encrypts.DecryptByAES256(cust.BankAccount)
+                    }
+                    catch
+                    {
+                        @cust.BankName @cust.BankAccount
+                    }                    
+                </td>
+                <td class="tRight bLeftC">
+                    @amt.ToString("#,##0.00")
+                </td>
+            </tr>
+            i = i+1;
+        }
+
+        <tr class="TbListBoxTFootTRNoLine bBottomC CustomListTdTextTrBg3">
+            <td colspan="3">
+                @_Language.Get("지급 총액")
+            </td>
+            <td class="tRight bLeftC">
+                @totalAmo.ToString("#,##0.00")
+            </td>
+        </tr>
+    </table>
+</div>
+

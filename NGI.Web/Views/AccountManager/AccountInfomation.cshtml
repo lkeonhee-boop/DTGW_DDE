@@ -1,0 +1,169 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.Account>
+@using PagedList.Mvc;
+@{
+    Layout = null;
+    string searchingStr = (string)ViewBag.SearchStr;
+    var toDay = DateTime.Now;
+}
+
+<div class="AccountInfomationWrap">
+    <div class="AccountInfomationTop">
+        <div class="AccountInfomationTopTitle">
+            <span><img src="~/Content/Images/tree/icon_userGroup.png" /></span>
+            <span class="AccountInfomationTopTitleText">@ViewBag.DeptName @ViewBag.DeptFixed</span>
+        </div>
+        @if (!string.IsNullOrEmpty(searchingStr))
+        {
+            <div class="AccountInfomationTopSearch">
+                <span class="AccountInfomationTopSearcIcon">
+                    <span class="glyphicon glyphicon-search"></span>
+                </span>
+                <span class="">
+                    @_Language.Get("조회 결과"):
+                    <span> @ViewBag.totalCount </span>
+                    @_Language.Get("개")
+                </span>
+                <span>
+                    @_Language.Get("조회 단어"):
+                    <span class="SearchList">
+                        @searchingStr
+                    </span>
+                </span>
+            </div>
+        }
+
+        <div class="AccountInfomationTopPage">
+            <span>
+                Total :
+                <span> @ViewBag.totalCount </span>
+            </span>
+            <span>
+                [
+                <span>@ViewBag.page</span>
+                page /
+                <span>@ViewBag.MaxPage</span>
+                page ]
+            </span>
+        </div>
+    </div>
+    <div class="AccountInfomationContent">
+        <table class="AccountInfomationTb">
+            <thead>
+                <tr class="AccountInfomationHeadTR">
+                    <th scope="col" width="56px">@_Language.Get("사진")</th>
+                    <th scope="col" width="20%">@_Language.Get("직원명")</th>
+                    <th scope="col" width="10%">@_Language.Get("직급")</th>
+                    <th scope="col" width="12%">@_Language.Get("권한그룹")</th>
+                    <th scope="col" width="*">@_Language.Get("이메일")</th>
+                    <th scope="col" width="7%">@_Language.Get("사용")</th>
+                    <th scope="col" width="9%">@_Language.Get("보안등급")</th>
+                    <th scope="col" width="8%">@_Language.Get("성별")</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    string imgStr = "/Content/Images/Icon/profile.png";
+                    string mobileNo = _Language.Get("미등록");
+                    string gender = _Language.Get("미등록");
+
+                    if (item.AccountDetail.Count() > 0)
+                    {
+                        var accoutDetail = item.AccountDetail.FirstOrDefault();
+                        if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                        {
+                            imgStr = accoutDetail.ImagePath+"?m="+toDay.ToString("yyyyMMddHHmmss");
+                        }
+
+                        mobileNo = accoutDetail.MobileNumber;
+                        gender = accoutDetail.GenderStr;
+                    }
+                    //AccountInfomationBodyTRSelect
+
+                    var idKey = "accountManagerAccount_" + item.ID;
+
+                    var asta = item.ApprovalSecurityTypeAccount.FirstOrDefault();
+                    string securityLevel = "D";
+                    if (asta != null) {
+                        securityLevel = asta.ApprovalSecurityType.Name;
+                        if (securityLevel != "D") {
+                            if (asta.IsSecurity)
+                            {
+                                securityLevel = securityLevel + "S";
+                            }
+                            else {
+                                securityLevel = securityLevel + "C";
+                            }
+                        }
+                    }
+
+                    <tr class="AccountInfomationBodyTR" id="accountList_@idKey" name="accountManagerAccountList" ondblclick="accountManagerDetailView('@item.ID')" onclick="accountManagerSelectAccount('@idKey','@item.ID')">
+                        <td>
+                            <div class="AccountInfomationTbImg">
+                                <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                            </div>
+                        </td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(searchingStr))
+                            {
+                                <span>@Html.Raw(item.AccountName.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+                            }
+                            else
+                            {
+                                <span>@item.AccountName</span>
+                            }
+                        </td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(searchingStr))
+                            {
+                                <span>@Html.Raw(item.Position.PositionName.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+                            }
+                            else
+                            {
+                                <span>@item.Position.PositionName</span>
+                            }
+                        </td>
+                        <td>
+                            @item.AccountGroup.AccountGroupName
+                        </td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(searchingStr))
+                            {
+                                <span>@Html.Raw(item.Email.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+                            }
+                            else
+                            {
+                                <span>@item.Email</span>
+                            }
+                        </td>
+                        <td>
+                            @item.StateFlagStr
+                        </td>
+                        <td>
+                            @securityLevel
+                        </td>
+                        <td>
+                            @gender
+                        </td>
+                    </tr>
+                }
+
+                @if (Model.Count() == 0)
+                {
+                    <!--Empty List-->
+                    <tr class="AccountInfomationBodyTREmpty">
+                        <td colspan="8">
+                            <span class="AccountInfomationBodyTREmptyIcon">Empty List</span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+
+    <div class="pageRap" style="width:100%;text-align:center;margin:25px 0px 0px 0px;padding:0px;">
+        @Html.PagedListPager(Model, page => Url.Action("AccountInfomation", new { page, DeptID = ViewBag.DeptID, stateFlag = ViewBag.StateFlag, searchStr = ViewBag.SearchStr }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "accountManagerAccountInfomation", LoadingElementId = "loading" }))
+    </div>
+
+</div>

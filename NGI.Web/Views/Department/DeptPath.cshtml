@@ -1,0 +1,69 @@
+﻿@model NGI.Core.Models.Department
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    var idKey = "";
+}
+
+<div style="width:100%;height:100%;">
+    @if (Model == null)
+    {
+        idKey = "deptDepartmentTree_0";
+
+        <div style="float:left;">
+            <button class="btn btn-default" type="button" style="border:0px;padding:5px 10px;" onclick="getDeptPathView('0', '', '', '', '@idKey')">
+                <span class="glyphicon glyphicon-home" style="color:#808080;"></span><span style="margin-left:10px;">@_Language.Get("최상위")</span>
+            </button>
+        </div>
+    }
+    else
+    {
+        idKey = "deptDepartmentTree_0";
+
+        <div style="float:left;">
+            <button class="btn btn-default" type="button" style="border:0px;padding:5px 10px;" onclick="getDeptPathView('0', '', '', '', '@idKey')">
+                <span class="glyphicon glyphicon-home" style="color:#808080;"></span><span style="margin-left:10px;">@_Language.Get("최상위")</span>
+            </button>
+        </div>
+
+
+        if (Model.TreeLevel > 0)
+        {
+            string[] parts = Model.DirectLine.Split('/');
+            List<Department> depts = (List<Department>)ViewBag.Departments;
+            for (int i = 0; i < parts.Count(); i++)
+            {
+                var id = Convert.ToInt32(parts[i].Replace("p", ""));
+                var dept = depts.Where(m => m.ID == id).FirstOrDefault();
+
+                idKey = "deptDepartmentTree_" + id;
+
+                <div style="float:left;margin-left:5px;padding-top:5px;height:30px;">
+                    <img src="~/Content/Images/Icon/icon_arrow.png" />
+                </div>
+
+                <div style="float:left;">
+                    <button class="btn btn-default" type="button" style="border:0px;padding:5px 10px;" onclick="getDeptPathView('@dept.ID', '@dept.ParentID', '@dept.TreeLevel', '@dept.DirectLine', '@idKey')">
+                        <span class="glyphicon glyphicon-folder-open" style="color:#fbbb2f;"></span><span style="margin-left:10px;margin-top:0px;">@dept.DepartmentName</span>
+                    </button>
+                </div>
+
+            }
+        }
+        else
+        {
+            idKey = "deptDepartmentTree_" + Model.ID.ToString();
+
+            <div style="float:left;margin-left:5px;padding-top:5px;height:30px;">
+                <img src="~/Content/Images/Icon/icon_arrow.png" />
+            </div>
+
+            <div style="float:left;">
+                <button class="btn btn-default" type="button" style="border:0px;padding:5px 10px;" onclick="getDeptPathView('@Model.ID', '@Model.ParentID', '@Model.TreeLevel', '@Model.DirectLine', '@idKey')">
+                    <span class="glyphicon glyphicon-folder-open" style="color:#fbbb2f;"></span><span style="margin-left:10px;margin-top:0px;">@Model.DepartmentName</span>
+                </button>
+            </div>
+        }
+    }
+</div>
+

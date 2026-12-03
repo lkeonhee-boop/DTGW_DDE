@@ -1,0 +1,276 @@
+﻿
+.CreateBoardWrap {
+	padding: 0 5px;
+}
+
+
+.CreateBoardTop {
+	height: 50px;
+	margin-top: 0px;
+	border-bottom: 1px solid #d1d1d1;
+}
+
+.CreateBoardTitle {
+	float: left;
+	margin-top: 15px;
+	padding-left: 2px;
+}
+
+	.CreateBoardTitle span {
+		font-weight: bold;
+		border-left: 2px solid #5f5f61;
+		padding-left: 10px;
+	}
+
+.CreateBoardClose {
+	float: right;
+	margin-top: 9px;
+	margin-right: 0px;
+}
+
+	.CreateBoardClose button {
+		width: 30px;
+		height: 30px;
+		background: #fff;
+		border: none;
+	}
+
+		.CreateBoardClose button:hover {
+			background: #e5e5e5;
+			border: 1px solid #f7f7f7;
+		}
+
+	.CreateBoardClose span {
+		font-size: 14px;
+		color: #5f5f61;
+		top: 2px;
+	}
+
+.CreateBoardArea {
+	padding: 16px 20px 0 20px;
+}
+
+	.CreateBoardArea table {
+		width: 100%;
+	}
+
+	.CreateBoardArea tr th {
+		height: 44px;
+		vertical-align: middle;
+	}
+
+	.CreateBoardArea tr td {
+		vertical-align: top;
+		height: 60px;
+		width: 100%;
+	}
+
+.CreateBoardAreaInput input {
+	width: 100%;
+	height: 40px;
+	padding-left: 10px;
+	border:1px solid #dadada;
+}
+
+.CreateBoardAreaErrText {
+	margin-top: 2px;
+}
+
+
+.CreateBoardUse input {
+	display: none;
+}
+
+.CreateBoardUse label {
+	cursor: pointer;
+	text-align: center;
+}
+
+	.CreateBoardUse label:last-child {
+		margin-left: -5px;
+	}
+
+.CreateBoardUse .CreateBoardUsechk {
+	padding: 0 20px;
+	height: 40px;
+	display: inline-block;
+	border:1px solid #dadada;
+	background: #fff;
+	line-height: 39px;
+}
+
+.CreateBoardUse input:checked + .CreateBoardUsechk {
+	padding: 0 20px;
+	height: 40px;
+	display: inline-block;
+	background: #5f5f61;
+	color: #fff;
+}
+
+.CreateBoardTypeIcon1 {
+	padding-left: 22px;
+	display: inline-block;
+	background: url('../Images/tree/icon_license_use.png') 0 11px no-repeat;
+}
+
+.CreateBoardTypeIcon2 {
+	padding-left: 22px;
+	display: inline-block;
+	background: url('../Images/tree/icon_gallery_use.png') 0 11px no-repeat;
+}
+
+.CreateBoardType input:checked + span .CreateBoardTypeIcon1 {
+	display: inline-block;
+	background: url('../Images/tree/icon_license_chk.png') 0 11px no-repeat;
+}
+
+.CreateBoardType input:checked + span .CreateBoardTypeIcon2 {
+	background: url('../Images/tree/icon_gallery_chk.png') 0 11px no-repeat;
+}
+
+
+.CreateBoardBtnWrap {
+	text-align: center;
+	margin-top: 120px;
+}
+
+/*게시판 수정 추가*/
+.CreateBoardTypeText {
+	width: 100%;
+	height: 40px;
+	padding: 10px 10px 0 10px;
+	border:1px solid #dadada;
+	background: #e5e5e5;
+}
+
+/*카테고리 추가, 수정*/
+.CreateBoardCategoryWrap {
+	padding: 0 5px 5px 5px;
+}
+
+.CreateBoardTypeTextIcon1 {
+	padding-left: 22px;
+	display: inline-block;
+	background: url('../Images/tree/icon_license_use.png') 0 1px no-repeat;
+}
+
+.CreateBoardTypeTextIcon2 {
+	padding-left: 22px;
+	display: inline-block;
+	background: url('../Images/tree/icon_gallery_use.png') 0 1px no-repeat;
+}
+
+.CreateBoardCategoryTop {
+	height: 36px;
+	margin-top: 0px;
+	border-bottom: 1px solid #d1d1d1;
+}
+
+.CreateBoardCategoryTitle {
+	float: left;
+	margin-top: 10px;
+	padding-left: 2px;
+}
+
+	.CreateBoardCategoryTitle span {
+		font-weight: bold;
+		border-left: 2px solid #5f5f61;
+		padding-left: 10px;
+	}
+
+.CreateBoardCategoryClose {
+	float: right;
+	margin-top: 3px;
+	margin-right: 0px;
+}
+
+	.CreateBoardCategoryClose button {
+		width: 26px;
+		height: 26px;
+		background: #fff;
+		border: none;
+		font-size: 11px;
+	}
+
+		.CreateBoardCategoryClose button:hover {
+			background: #e5e5e5;
+			border: 1px solid #f7f7f7;
+		}
+
+	.CreateBoardCategoryClose span {
+		font-size: 14px;
+		color: #5f5f61;
+		top: 2px;
+	}
+
+.CreateBoardCategoryArea {
+	padding: 12px 0px 0px 0px;
+}
+
+	.CreateBoardCategoryArea table {
+		width: 100%;
+	}
+
+	.CreateBoardCategoryArea tr th {
+		height: 30px;
+		vertical-align: middle;
+		padding: 0 10px;
+	}
+
+	.CreateBoardCategoryArea tr td {
+		vertical-align: top;
+		height: 52px;
+		padding: 0 10px;
+	}
+
+.CreateBoardCategoryCAreaInput input {
+	width: 100%;
+	height: 32px;
+	padding-left: 10px;
+	border:1px solid #dadada;
+}
+
+.CreateBoardCategoryErrText {
+	margin-top: 3px;
+}
+
+
+.CreateBoardCategoryUse input {
+	display: none;
+}
+
+.CreateBoardCategoryUse label {
+	cursor: pointer;
+	text-align: center;
+	margin-bottom: 0px;
+}
+
+	.CreateBoardCategoryUse label:last-child {
+		margin-left: -4px;
+	}
+
+.CreateBoardCategoryUse span {
+	padding: 0 10px;
+	height: 32px;
+	display: inline-block;
+	border:1px solid #dadada;
+	background: #fff;
+	line-height: 31px;
+}
+
+.CreateBoardCategoryUse input:checked + .CreateBoardCategoryUsechk {
+	padding: 0 10px;
+	height: 32px;
+	display: inline-block;
+	background: #5f5f61;
+	color: #fff;
+}
+
+.CreateBoardCategoryBtnWrap {
+	text-align: center;
+	margin-top: 14px;
+}
+
+	.CreateBoardCategoryBtnWrap button {
+		margin: 0 2px;
+	}

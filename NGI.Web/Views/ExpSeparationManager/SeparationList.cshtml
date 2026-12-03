@@ -1,0 +1,97 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.ExpSeparation>
+@using PagedList.Mvc;
+@{
+    Layout = null;
+    string searchingStr = (string)ViewBag.SearchStr;
+
+}
+<div class="SeparationListWrap">
+    <div class="BoardListWrap">
+
+        <div class="pRight10 pBottom10" style="display:block;">
+            @if (!string.IsNullOrEmpty(searchingStr))
+            {
+                <div style="">
+                    <span class="glyphicon glyphicon-search"></span>
+                    <span class="">
+                        @_Language.Get("조회 결과"):
+                        <span> @Model.Count()</span>
+                        @_Language.Get("개")
+                    </span>
+                    <span>
+                        @_Language.Get("조회 단어"):
+                        <span class="SearchList">
+                            @searchingStr
+                        </span>
+                    </span>
+                </div>
+
+                <div class="mTop5 clearfix">
+                    <div class="fLeft lHeight26">
+                        <span>
+                            Total : <span class="font-weight-bold"> @ViewBag.totalCount @_Language.Get("건")</span>
+                        </span>
+                    </div>
+                    <div class="fRight">
+                        <button type="button" class="IndexDefaultBtn2" onclick="separationClearSearchWithCallSeparationList()">@_Language.Get("검색결과 닫기")</button>
+                    </div>
+                </div>
+            }
+
+
+        </div>
+        @if (Model.Count() == 0)
+        {
+            <div class="EmptyListList">
+                <div class="EmptyListListIcon">
+                </div>
+                <div class="EmptyListListTitle">
+                    @if (!string.IsNullOrEmpty(searchingStr))
+                    {
+                        <span>@_Language.Get("검색된 분개유형이 없습니다")</span>
+                    }
+                    else
+                    {
+                        <span>@_Language.Get("등록된 분개유형이 없습니다")</span>
+                    }
+                </div>
+            </div>
+        }
+
+        @foreach (var item in Model)
+        {
+
+            string idKey = "separationSeparationList_" + item.ID;
+
+            //BoardListMenuSelect
+            <div class="BoardListMenu" name="separationSeparationListSelect" id="classWrap_@idKey" onclick="separationSeparationListSelect('@item.ID','@idKey')">
+                <i class="fa fa-list-ul BoardListMenuIcon"></i>
+                @if (!string.IsNullOrEmpty(searchingStr))
+                {
+                    <span>@Html.Raw(item.Name.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+                }
+                else
+                {
+                    <span>@item.Name</span>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="pageRap" style="width:100%;text-align:center; position:absolute;bottom:0;">
+        @Html.PagedListPager(Model, page => Url.Action("SeparationList", new { page, searchStr = ViewBag.SearchStr }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "SeparationListView", LoadingElementId = "loading" }))
+    </div>
+
+</div>
+
+
+<script>
+    var separationID = $("#separationManagerSeparationID").val();
+    if (separationID != "" && separationID != "0") {
+        var viewIdentity = "separationSeparationList_" + separationID;
+        $("[name=separationSeparationListSelect]").removeClass();
+        $("[name=separationSeparationListSelect]").addClass("BoardListMenu");
+        $("#classWrap_" + viewIdentity).addClass("BoardListMenu BoardListMenuSelect");
+    }
+</script>
+

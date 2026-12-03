@@ -1,0 +1,159 @@
+﻿@model NGI.Core.Models.ApprovalCorporation
+@{
+    Layout = null;
+    AjaxOptions ajaxCreateApprovalCorporationOpts = new AjaxOptions
+    {
+        UpdateTargetId = "corporationTabView",
+        Url = "/ApprovalManager/CreateCorporation",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+@using (Ajax.BeginForm(ajaxCreateApprovalCorporationOpts))
+{
+    @Html.AntiForgeryToken()
+
+
+    <div class="CreateCoporationWrap">
+        <div class="CreateTop CreateCoporationTop clearfix">
+            <div class="CreateTitle CreateCoporationTitle">
+                <span>@_Language.Get("사업부 등록")</span>
+            </div>
+            <div class="CreateCloseBtn CreateCoporationCloseBtn">
+                <button type="button" onclick="approvalManagerCallCorporationTabView()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="CreateCoporationArea">
+            <div class="CreateProjectAreaDiv">
+                <table class="DefaultTbl ">
+                    <tr class="">
+                        <td class="tMiddle">
+                            @{
+                                var pChk = "";
+                                if (Model.IsPriority)
+                                {
+                                    pChk = "checked";
+                                }
+                            }
+                            <div class="MyScheduleChk">
+                                <input type="checkbox" @pChk id="createCorporationIsPriority" value="true" name="IsPriority">
+                                <label for="createCorporationIsPriority" class="NS MyScheduleChkLabel">
+                                    <span class=""><i class="fa fa-building"></i>@_Language.Get("대표 법인으로 설정")</span>
+                                </label>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="">
+                        <th>
+                            <span class="fa fa-building DefaultIconS"></span>@Html.DisplayNameFor(model => model.Name)
+                        </th>
+                    </tr>
+                    <tr class="">
+                        <td>
+                            <div class="clearfix">
+                                <div class="MyScheduleInputFull">
+                                    @Html.EditorFor(model => model.Name, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                                </div>
+                            </div>
+                            <div class="MyScheduleInputErrText">
+                                @Html.ValidationMessageFor(model => model.Name, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="">
+                        <th>
+                            <span class="fa fa-building DefaultIconS"></span>@Html.DisplayNameFor(model => model.ShortName) (@_Language.Get("문서채번시 사용"))
+                        </th>
+                    </tr>
+                    <tr class="">
+                        <td>
+                            <div class="clearfix">
+                                <div class="MyScheduleInputFull">
+                                    @Html.EditorFor(model => model.ShortName, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "4" } })
+                                </div>
+                            </div>
+                            <div class="MyScheduleInputErrText">
+                                @Html.ValidationMessageFor(model => model.ShortName, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="">
+                        <th>
+                            <span class="glyphicon glyphicon-info-sign DefaultIconS"></span>@Html.DisplayNameFor(model => model.CorporationNo) : 111011-1221111
+                        </th>
+                    </tr>
+                    <tr class="">
+                        <td>
+                            <div class="clearfix">
+                                <div class="MyScheduleInputFull">
+                                    @Html.EditorFor(model => model.CorporationNo, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "14" } })
+                                </div>
+                            </div>
+                            <div class="MyScheduleInputErrText">
+                                @Html.ValidationMessageFor(model => model.CorporationNo, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="">
+                        <th>
+                            <span class="glyphicon glyphicon-info-sign DefaultIconS"></span>@Html.DisplayNameFor(model => model.CompanyNo) : 125-81-55522
+                        </th>
+                    </tr>
+                    <tr class="">
+                        <td>
+                            <div class="clearfix">
+                                <div class="MyScheduleInputFull">
+                                    @Html.EditorFor(model => model.CompanyNo, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "12" } })
+                                </div>
+                            </div>
+                            <div class="MyScheduleInputErrText">
+                                @Html.ValidationMessageFor(model => model.CompanyNo, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="">
+                        <th>
+                            <span class="glyphicon glyphicon-ok DefaultIconS"></span>@_Language.Get("사용여부")
+                        </th>
+                    </tr>
+                    <tr class="">
+                        <td>
+                            @{
+                                string chk1 = "";
+                                string chk2 = "checked";
+                                if (Model.StateFlag)
+                                {
+                                    chk1 = "checked";
+                                    chk2 = "";
+                                }
+                            }
+                            <div class="MyScheduleChk">
+                                <input type="radio" id="corporationStateFlag1" value="true" @chk1 name="StateFlag">
+                                <label for="corporationStateFlag1" class="NS MyScheduleChkLabel">
+                                    <span class=""><i class="glyphicon glyphicon-ok"></i>@_Language.Get("사용중")</span>
+                                </label>
+                            </div>
+                            <div class="MyScheduleChk">
+                                <input type="radio" id="corporationStateFlag2" value="false" @chk2 name="StateFlag">
+                                <label for="corporationStateFlag2" class="NS MyScheduleChkLabel">
+                                    <span class=""><i class="glyphicon glyphicon-ban-circle"></i>@_Language.Get("사용중지")</span>
+                                </label>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="CreateCoporationBtnWrap">
+                <button class="IndexDefaultBtn" type="submit">
+                    @_Language.Get("등록")
+                </button>
+                <button type="button" class="IndexDefaultBtn" onclick="approvalManagerCallCorporationTabView()">
+                    @_Language.Get("취소")
+                </button>
+            </div>
+        </div>
+    </div>
+}

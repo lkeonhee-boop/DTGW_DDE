@@ -1,0 +1,171 @@
+﻿
+@{
+    Layout = null;
+
+    AjaxOptions expSharedUISelectUserListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "expSharedUIAccountListView",
+        Url = "/ExpSharedUI/AccountList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+<div class="SharedUIWindowWrap">
+    <div class="SharedUIWindowTop">
+        <div class="SharedUIWindowTitleWrap">
+            <div class="SharedUIWindowTitle">
+                <i class="fa fa-id-card SharedUIWindowTitleIcon"></i>
+                <span class="SharedUIWindowTitleText">@_Language.Get("사원 선택")</span>
+            </div>
+        </div>
+        <div class="SharedUIWindowBtnWrap">
+            <button type="button" class="SharedUIWindowCloseBtn" onclick="layerCloseMain()">
+                <span class="glyphicon glyphicon-remove"></span>
+            </button>
+        </div>
+    </div>
+    <div class="SharedUIWindowContentWrap clearfix">
+        @using (Ajax.BeginForm(null, null, expSharedUISelectUserListOpts, new { id = "expSharedUISelectUserListFrm" }))
+        {
+            <input type="hidden" name="caller" value="@ViewBag.Caller" />
+            <input type="hidden" name="expTaxListID" value="@ViewBag.ExpTaxListID" />
+
+            <div class="clearfix ExpSharedUiListTop">
+                <div class="fRight">
+                    <div class="indexSearchBoxWrap">
+                        <input class="form-control" placeholder="@_Language.Get("사원번호"),@_Language.Get("사원명"),@_Language.Get("부서")" name="searchStr" type="text">
+                    </div>
+                    <div class="indexSearchIconWrap">
+                        <button class="btn btn-default" type="submit">
+                            <span class="glyphicon glyphicon-search"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="ExpSharedUiListWrap" id="expSharedUIAccountListView">
+            @Html.Action("AccountList", "ExpSharedUI", new { caller = ViewBag.Caller })
+        </div>
+        <div class="ExpSharedUiBtn">
+            <button type="button" class="IndexDefaultBtn" onclick="layerCloseMain()">닫기</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function expSharedUISelectAccountCallBackFunction(id, name) {
+        var chk = "@ViewBag.Caller";
+
+        //temp에 직접저장해야 하므로 분기처리 해야함
+        var callerName1 = "custom1Doc_" + "@ViewBag.TempType" + "_" + "@ViewBag.ID";
+        var callerName2 = "custom2Doc_" + "@ViewBag.TempType" + "_" + "@ViewBag.ID";
+        var callerName6 = "custom6Doc_" + "@ViewBag.ID";
+        var callerName7 = "custom7Doc_" + "@ViewBag.ID";
+        var callerName20 = "custom20Doc_" + "@ViewBag.ID";
+        switch (chk) {
+            case callerName1:
+            case callerName2:
+                $('#loading').show();
+                $.ajax({
+                    type: "POST",
+                    cache: false,
+                    data: { caller: "@ViewBag.Caller", corpID: '@ViewBag.CorpID', id : "@ViewBag.ID", tempType: "@ViewBag.TempType", accountID: id},
+                    url: "/ExpSharedUI/CustomDocSaveAccount",
+                    success: function (str) {
+                        $('#loading').hide();
+                        if (chk == callerName1) {
+                            approvalCustomCallCustom1ListWithCustom1SubList();
+                        } else {
+                            approvalCustomCallCustom2ListWithCustom2SubList();
+                        }
+                        layerCloseMain();
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        $('#loading').hide();
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                });
+                break;
+            case callerName6:
+                $('#loading').show();
+                $.ajax({
+                    type: "POST",
+                    cache: false,
+                    data: {caller: "@ViewBag.Caller", corpID: '@ViewBag.CorpID', id : "@ViewBag.ID", accountID: id},
+                    url: "/ExpSharedUI/CustomDocSaveAccount",
+                    success: function (str) {
+                        $('#loading').hide();
+                        approvalCustomCallCustom6ListWithCustom6SubList();
+                        layerCloseMain();
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        $('#loading').hide();
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                });
+                break;
+            case callerName7:
+                $('#loading').show();
+                $.ajax({
+                    type: "POST",
+                    cache: false,
+                    data: {caller: "@ViewBag.Caller", corpID: '@ViewBag.CorpID', id : "@ViewBag.ID", accountID: id},
+                    url: "/ExpSharedUI/CustomDocSaveAccount",
+                    success: function (str) {
+                        $('#loading').hide();
+                        approvalCustomCallCustom7ListWithCustom7SubList();
+                        layerCloseMain();
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        $('#loading').hide();
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                });
+                break;
+         case callerName20:
+                $('#loading').show();
+                  $.ajax({
+                        type: "POST",
+                        cache: false,
+                      data: { tempID : "@ViewBag.ID", accountID: id},
+                      url: "/ExpSharedUI/AccountDudCheck",
+                        success: function (str) {
+                            if (str != "OK") {
+                                $('#loading').hide();
+                                alert(str);
+                                return;
+                            } else {
+                                $.ajax({
+                                type: "POST",
+                                cache: false,
+                                data: {caller: "@ViewBag.Caller", corpID: '@ViewBag.CorpID', id : "@ViewBag.ID", accountID: id},
+                                url: "/ExpSharedUI/CustomDocSaveAccount",
+                                success: function (str) {
+                                    $('#loading').hide();
+                                    approvalCustomCallCustom7ListWithCustom7SubList();
+                                    layerCloseMain();
+                                },
+                                error: function (jqXHR, textStatus, errorThrown) {
+                                    $('#loading').hide();
+                                    alert("@_Language.Get("에러가 발생하였습니다")");
+                                }
+                            });
+                            }
+                        },
+                        error: function (jqXHR, textStatus, errorThrown) {
+                            $('#loading').hide();
+                            alert("@_Language.Get("에러가 발생하였습니다")");
+                        }
+                    });
+
+
+                break;
+            default:
+                var functionName = "@ViewBag.Caller"+"_receiveWindow";
+                window[functionName](id,name);
+                break;
+        }
+    }
+</script>

@@ -1,0 +1,303 @@
+﻿
+@{
+    Layout = null;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+    AjaxOptions ajaxDeptManagerViewOpts = new AjaxOptions
+    {
+        UpdateTargetId = "DeptListView",
+        Url = "/Department/DeptListView",
+        LoadingElementId = "loading",
+        OnBegin = "resetChildDeptValue()",
+        HttpMethod = "POST"
+    };
+}
+
+<table style="width:100%;height:90px;">
+    <tr>
+        <td style="width:100%;height:50px;border-bottom:1px solid #ccc;">
+            <div style="height: 100%;margin-right: 5px;padding-top: 6px;float: right;">
+                @*deptManagerParentCode :*@ <input id="deptManagerParentCode" type="hidden" value="" style="width:100px;" />
+                @*treeLevel :*@ <input id="deptManagerTreeLevel" type="hidden" value="" style="width:100px;" />
+                @*directLine :*@ <input id="deptManagerDirectLine" type="hidden" value="" style="width:150px;" />
+                @*viewIdentity :*@ <input id="deptManagerViewIdentity" type="hidden" value="" style="width:150px;" />
+                @*childCode :*@ <input id="deptManagerChildCode" type="hidden" value="" style="width:100px;" />
+                @*childViewIdentity :*@ <input id="deptManagerChildViewIdentity" type="hidden" value="" style="width:150px;" />
+
+                <div class="DeptManagerBtnSearch">
+                    @using (Ajax.BeginForm(ajaxDeptManagerViewOpts))
+                    {
+                        @*deptManagerDeptCode :*@ <input id="deptManagerDeptCode" name="deptID" type="hidden" value="0" style="width:100px;" />
+                        <div class="DeptManagerBtnSearchBox">
+                            <input class="form-control" placeholder="@_Language.Get("부서검색")" name="searchingStr" id="deptManagerSearchingStr" type="text">
+                        </div>
+                        <div class="DeptManagerBtnSearchIcon">
+                            <button class="btn btn-default" type="submit" id="deptManagerDeptListBtn">
+                                <span class="glyphicon glyphicon-search"></span>
+                            </button>
+                        </div>
+                    }
+                </div>
+				<div class="DeptManagerBtn">
+					<button type="button" onclick="getDeptView()" value="조회" class="">
+                        <span>@*<span class="glyphicon glyphicon-search"></span>*@@_Language.Get("조회")</span>
+					</button>
+					@*<input type="button" onclick="getDeptView()" value="조회" class="DeptManagerBtn1" />*@
+				</div>
+                @if (menuAuth[0])
+                {
+                    <div class="DeptManagerBtn">
+						<button type="button" onclick="createDepartment()" value="추가" class="DeptManagerBtnIcon2" >
+                            <span>@*<span class="glyphicon glyphicon-plus"></span>*@@_Language.Get("추가")</span>
+						</button>
+                        @*<input type="button" onclick="createDepartment()" value="추가" class="DeptManagerBtn1" />*@
+                    </div>
+                }
+
+                @if (menuAuth[1])
+                {
+                    <div class="DeptManagerBtn">
+						<button type="button" onclick="editDepartment()" value="수정" class="">
+                            <span>@_Language.Get("수정")</span>
+						</button>
+                        @*<input type="button" onclick="editDepartment()" value="수정" class="DeptManagerBtn2" />*@
+                    </div>
+                }
+            </div>
+        </td>
+    </tr>
+    <tr>
+        <td style="width:100%;height:40px;border-bottom:1px solid #ccc;">
+            <div style="height: 40px;padding: 5px;">
+                <div id="DeptPath">
+                    @Html.Action("DeptPath", "Department", new { deptID = 0 })
+                </div>
+            </div>
+        </td>
+    </tr>
+</table>
+<div style="width:100%;height:Calc(100% - 90px);">
+    <div class="indexWrapSection2Menu">
+        <div id="DeptTree" class="indexListWrapAutoSlider">
+            @Html.Action("DeptDepartmentTree", "Department", new { deptID = 0 })
+        </div>
+    </div>
+    <div class="indexWrapSection2Contents">
+        <div id="DeptListView" class="indexListWrapYAutoSlider">
+            @Html.Action("DeptListView", "Department", new { deptID = 0 })
+        </div>
+    </div>
+</div>
+
+<script>
+
+    function getDeptView() {
+        $('#deptManagerDeptListBtn').click();
+    }
+
+
+    function resetChildDeptValue() {
+        $('#deptManagerChildCode').val("");
+        $('#deptManagerChildViewIdentity').val("");
+    }
+
+
+    function getDeptPathView(deptCode, parentCode, treeLevel, directLine, viewIdentity) {
+        //alert(comCode + "//" + deptCode + "//" + parentCode + "//" + treeLevel + "//" + directLine + "//" + viewIdentity);
+        setDeptStateValue(deptCode, parentCode, treeLevel, directLine, viewIdentity);
+        changeSelectedList(viewIdentity);
+        getDeptPathContentView(deptCode);
+    }
+
+
+    function setDeptStateValue(deptCode, parentCode, treeLevel, directLine, viewIdentity) {
+        $('#deptManagerDeptCode').val(deptCode);
+        $('#deptManagerParentCode').val(parentCode);
+        $('#deptManagerTreeLevel').val(treeLevel);
+        $('#deptManagerDirectLine').val(directLine);
+        $('#deptManagerViewIdentity').val(viewIdentity);
+    }
+
+
+    function closeDeptSearchView() {
+        $('#deptManagerSearchingStr').val("");
+        getDeptView();
+    }
+
+
+    function editDepartment() {
+        var deptCode = $('#deptManagerDeptCode').val();
+        var childCode = $('#deptManagerChildCode').val();
+        if (childCode == "" && (deptCode == "0" || deptCode == "")) {
+            alert("@_Language.Get("수정할 부서를 선택하세요")");
+            return false;
+        }
+
+        if (childCode != "") {
+            deptCode = childCode;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { deptID: deptCode },
+            url: "/Department/DeptEdit",
+            success: function (str) {
+                $('#DeptListView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+
+    function createDepartment() {
+        var deptCode = $('#deptManagerDeptCode').val();
+        if (deptCode == "") {
+            deptCode = 0;
+        }
+
+        resetChildDeptValue();//선택된 자식부서의 셀렉트를 초기화 해야 함.
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { deptID: deptCode },
+            url: "/Department/DeptCreate",
+            success: function (str) {
+                $('#DeptListView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+
+
+    function getDeptPathContentView(deptCode) {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { deptID: deptCode },
+            url: "/Department/DeptPath",
+            success: function (str) {
+                $('#DeptPath').html(str);
+                $('#loading').hide();
+                getDeptView();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function reSelectDeptCategory() {
+        var viewIdentity = $('#deptManagerViewIdentity').val();
+
+        $("[name=deptDepartmentTreeSelect]").removeClass();
+        $("[name=deptDepartmentTreeSelect]").addClass("OrganizationTreeFolder OrganizationTreeFolder1");
+        if ($('#subClassWrap_' + viewIdentity).length) {
+            $('#subClassWrap_' + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+        }
+    }
+
+
+    function changeSelectedList(viewIdentity) {
+        $("[name=deptDepartmentTreeSelect]").removeClass();
+        $("[name=deptDepartmentTreeSelect]").addClass("OrganizationTreeFolder OrganizationTreeFolder1");
+        $("#subClassWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+    }
+
+    function changeDeptCompanyTreeCategoryAllow(viewIdentity, flag) {
+        switch (parseInt(flag)) {
+            case 0:
+                $("#imgOpen_" + viewIdentity).css("display", "none");
+                $("#imgClose_" + viewIdentity).css("display", "block");
+                break;
+            case 1:
+                $("#imgOpen_" + viewIdentity).css("display", "block");
+                $("#imgClose_" + viewIdentity).css("display", "none");
+                break;
+        }
+    }
+
+
+    function resetDeptManagerAfterEditTreeContent() {
+        //부서수정시 경우의 수 : 트리에서 선택된 부서수정시 - 컨텐츠에서 선택된 부서 수정시 / 최상위부서인지 아닌지
+        var treeLevel = $('#deptManagerTreeLevel').val();
+        var parentCode = $('#deptManagerParentCode').val();
+
+        if (treeLevel == "" || treeLevel == "0") {
+            parentCode = 0;
+        }
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { deptID: parentCode },
+            url: "/Department/DeptDepartmentTree",
+            success: function (str) {
+                if (treeLevel == "" || treeLevel == "0") {
+                    $('#DeptTree').html(str);
+                } else {
+                    $('#deptDepartmentTree_' + parentCode).html(str);
+                }
+                $('#loading').hide();
+                getDeptView();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+
+
+
+    function resetDeptManagerAfterAddTreeContent() {
+        //부서등록시 경우의 수 : 회사하위에 부서생성시, 자식부서가 존재하지 않는 부서 하위에 부서생성시, 자식있는 부서 하위에 생성시
+        var deptCode = $('#deptManagerDeptCode').val();
+
+        var viewIdentity = $('#deptManagerViewIdentity').val();
+        if (viewIdentity == "") {
+            viewIdentity = "DeptTree";
+        } else {
+            $("#imgOpen_" + viewIdentity).css("display", "none");
+            $("#imgClose_" + viewIdentity).css("display", "block");
+            $("#spacer_" + viewIdentity).css("display", "none");
+        }
+
+
+
+        //부서 하위에 부서생성시 : 자식부서 기 존재여부 확인 => +/- <<<< 존재확인
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { deptID: deptCode },
+            url: "/Department/DeptDepartmentTree",
+            success: function (str) {
+                $('#' + viewIdentity).html(str);
+                $('#loading').hide();
+                getDeptView();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+               alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+</script>
+

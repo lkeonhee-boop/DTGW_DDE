@@ -1,0 +1,272 @@
+﻿@using NGI.Core.Models;
+
+@{
+    Layout = null;    
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+
+    List<ApprovalDocumentBaseNumber> adbns = (List<ApprovalDocumentBaseNumber>)ViewBag.BaseNumbers;
+    string documentNumber = "";
+    string documentSeparator = "-";
+    string chkCorporation = "";
+    string chkDepartment = "";
+    string chkDocument = "";
+    string chkYear4 = "";
+    string chkMonth = "";
+    int chkNumber = 4;
+    string chkSeparator0 = "";
+    string chkSeparator1 = "";
+    string chkSeparator2 = "";
+    string chkSeparator3 = "";
+
+    foreach (var item in adbns)
+    {
+        //separator 0:- , 1:/ , 2:. , 3: 없음(띄어쓰기)
+
+        if (item.IsCheck)
+        {
+            switch (item.Separator)
+            {
+                case 0:
+                    documentSeparator = "-";
+                    chkSeparator0 = "checked";
+                    break;
+                case 1:
+                    documentSeparator = "/";
+                    chkSeparator1 = "checked";
+                    break;
+                case 2:
+                    documentSeparator = ".";
+                    chkSeparator2 = "checked";
+                    break;
+                case 3:
+                    documentSeparator = " ";
+                    chkSeparator3 = "checked";
+                    break;
+            }
+
+            switch (item.Name)
+            {
+                case "corporation":
+                    documentNumber = ViewBag.CorName + documentSeparator;
+                    chkCorporation = "checked";
+                    break;
+                case "department":
+                    documentNumber = documentNumber + _Language.Get("부서명") + documentSeparator;
+                    chkDepartment = "checked";
+                    break;
+                case "document":
+                    documentNumber = documentNumber + _Language.Get("서식명") + documentSeparator;
+                    chkDocument = "checked";
+                    break;
+                case "year":
+                    documentNumber = documentNumber + "2020" + documentSeparator;
+                    chkYear4 = "checked";
+                    break;
+                case "month":
+                    documentNumber = documentNumber + "01" + documentSeparator;
+                    chkMonth = "checked";
+                    break;
+                case "number":
+                    string chkStr = "D" + item.StringLength;
+                    int i = 1;
+                    documentNumber = documentNumber + i.ToString(chkStr);
+                    chkNumber = item.StringLength;
+                    break;
+            }
+        }
+
+    }
+
+}
+
+<div class="DocumentConfigWrap">
+    <div class="DocumentConfigAlert">
+        <table class="DefaultTbl">
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="DocumentConfigAlertIcon">
+                            <span class="fa fa-exclamation-triangle"></span>
+                        </div>
+                        <div class="DocumentConfigAlertText">
+                            - @_Language.Get("문서 번호 설정이 변경되면 변경 이후 작성되는 문서 또는 문서서식부터 적용됩니다")<br>
+                            - @_Language.Get("문서 번호 설정값이 길어지는 경우 문서 번호에 모두 표시되지 않을 수 있습니다")
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="DocumentConfigNum">
+        @if (menuAuth[1])
+        {
+            <div class="clearfix">
+                <div class="DocumentConfigNumLeft">
+                    <div class="DocumentConfigNumTitle">
+                        <i class="fa fa-sort-numeric-asc DefaultIcon"></i> @_Language.Get("전체서식 문서채번 설정")
+                    </div>
+                    <div class="DocumentConfigNumChkList">
+                        <div class="MyScheduleChk">
+                            <input type="checkbox" id="approvalManagerBaseCorporation" @chkCorporation value="corporation" name="approvalManagerBaseDocumentNumber" onchange="approvalManagerEditBaseDocNum()">
+                            <label for="approvalManagerBaseCorporation" class="NS MyScheduleChkLabel">
+                                <span class="">@_Language.Get("사업부")</span>
+                            </label>
+                        </div>
+                        <div class="MyScheduleChk">
+                            <input type="checkbox" id="approvalManagerBasePart" @chkDepartment value="department" name="approvalManagerBaseDocumentNumber" onchange="approvalManagerEditBaseDocNum()">
+                            <label for="approvalManagerBasePart" class="NS MyScheduleChkLabel">
+                                <span class="">@_Language.Get("부서명")</span>
+                            </label>
+                        </div>
+                        <div class="MyScheduleChk">
+                            <input type="checkbox" id="approvalManagerBaseDocument" @chkDocument value="document" name="approvalManagerBaseDocumentNumber" onchange="approvalManagerEditBaseDocNum()">
+                            <label for="approvalManagerBaseDocument" class="NS MyScheduleChkLabel">
+                                <span class="">@_Language.Get("서식명")</span>
+                            </label>
+                        </div>
+                        <div class="MyScheduleChk">
+                            <input type="checkbox" id="approvalManagerBaseDocumentNumberYear4" @chkYear4 value="year" name="approvalManagerBaseDocumentNumber" onchange="approvalManagerEditBaseDocNum()">
+                            <label for="approvalManagerBaseDocumentNumberYear4" class="NS MyScheduleChkLabel">
+                                <span class="">@_Language.Get("년도")</span>
+                            </label>
+
+                        </div>
+
+                        <div class="MyScheduleChk">
+                            <input type="checkbox" id="approvalManagerBaseDocumentNumberMonth" @chkMonth value="month" name="approvalManagerBaseDocumentNumber" onchange="approvalManagerEditBaseDocNum()">
+                            <label for="approvalManagerBaseDocumentNumberMonth" class="NS MyScheduleChkLabel">
+                                <span class="">@_Language.Get("월")</span>
+                            </label>
+                        </div>
+                        <div class="DocumentConfigNumChk">
+                            <span class="">@_Language.Get("문서")NO</span>
+                            <button type="button" class="DocumentConfigNumBtn" onclick="approvalManagerBaseNumber('minus')"><i class="glyphicon glyphicon-minus"></i></button>
+                            <input type="text" class="DocumentConfigNumInput" value="@chkNumber" id="approvalManagerBaseDocumentNumbers" />
+                            <button type="button" class="DocumentConfigNumBtnLast" onclick="approvalManagerBaseNumber('plus')"><i class="glyphicon glyphicon-plus"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="DocumentConfigNumRight">
+                    <div class="DocumentConfigNumTitle">
+                        <i class="glyphicon glyphicon-star DefaultIcon"></i> @_Language.Get("구분자")
+                    </div>
+                    <div class="DocumentConfigNumChkList">
+                        <div class="MyScheduleChk">
+                            <input type="radio" id="approvalManagerBaseDocumentSeparatorBar" @chkSeparator0 value="0" name="approvalManagerBaseDocumentSeparator" onchange="approvalManagerEditBaseDocNum()">
+                            <label for="approvalManagerBaseDocumentSeparatorBar" class="NS MyScheduleChkLabel">
+                                <span class="">-</span>
+                            </label>
+                        </div>
+                        <div class="MyScheduleChk">
+                            <input type="radio" id="approvalManagerBaseDocumentSeparatorSlush" @chkSeparator1 value="1" name="approvalManagerBaseDocumentSeparator" onchange="approvalManagerEditBaseDocNum()">
+                            <label for="approvalManagerBaseDocumentSeparatorSlush" class="NS MyScheduleChkLabel">
+                                <span class="">/</span>
+                            </label>
+                        </div>
+
+                        <div class="MyScheduleChk">
+                            <input type="radio" id="approvalManagerBaseDocumentSeparatorDot" @chkSeparator2 value="2" name="approvalManagerBaseDocumentSeparator" onchange="approvalManagerEditBaseDocNum()">
+                            <label for="approvalManagerBaseDocumentSeparatorDot" class="NS MyScheduleChkLabel">
+                                <span class="">.</span>
+                            </label>
+                        </div>
+                        <div class="MyScheduleChk">
+                            <input type="radio" id="approvalManagerBaseDocumentSeparatorEmpty" @chkSeparator3 value="3" name="approvalManagerBaseDocumentSeparator" onchange="approvalManagerEditBaseDocNum()">
+                            <label for="approvalManagerBaseDocumentSeparatorEmpty" class="NS MyScheduleChkLabel">
+                                <span class="">@_Language.Get("없음")</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="DocumentConfigNumEx">
+            <div class="DocumentConfigNumExText">
+                <span style="font-weight:bold;">@documentNumber</span>
+            </div>
+            <div class="DocumentConfigNumExBtn clearfix">
+
+                <div class="DocumentConfigNumExBtnRight">
+                    <button type="button" onclick="approvalManagerCallDocumentConfig()"><i class="fa fa-remove DefaultIcon"></i>@_Language.Get("닫기")</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function approvalManagerBaseNumber(flag) {
+        var input = $("#approvalManagerBaseDocumentNumbers");
+        var minValue = 3;
+        var maxValue = 10;
+        var currentVal = parseInt(input.val());
+
+        if (!isNaN(currentVal)) {
+            if (flag == 'minus') {
+                    if (currentVal > minValue) {
+                        input.val(currentVal - 1);
+
+                        approvalManagerEditBaseDocNum();
+
+                    } else {
+                        alert("@_Language.Get("문서번호 최소값은 3입니다")");
+                        input.val(minValue);
+                    }
+
+            } else if (flag == 'plus') {
+                if (currentVal < maxValue) {
+                    input.val(currentVal + 1);
+
+                    approvalManagerEditBaseDocNum();
+
+                } else {
+                    alert("@_Language.Get("문서번호 최대값은 10 입니다")");
+                    input.val(maxValue);
+                }
+
+            }
+        }else {
+            input.val(minValue);
+            approvalManagerEditBaseDocNum();
+        }
+    }
+
+    function approvalManagerEditBaseDocNum() {
+        if (!confirm("@_Language.Get("전체서식의 문서채번 규칙을 변경하시겠습니까?")")) {
+            approvalManagerCallBaseDocumentConfig();
+            return false;
+        }
+
+
+        var baseNumbers = [];
+        $('input[name="approvalManagerBaseDocumentNumber"]:checked').each(function () {
+            baseNumbers.push($(this).attr("value"));
+        });
+
+        var baseNumDigit = $("#approvalManagerBaseDocumentNumbers").val();
+        var baseSeparator = $('input[name="approvalManagerBaseDocumentSeparator"]:checked').val();
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: {baseNumbers: baseNumbers, baseNumDigit: baseNumDigit, baseSeparator: baseSeparator},
+            url: "/ApprovalManager/ChangeBaseDocumentNumber",
+            success: function (str) {
+                $('#loading').hide();
+                approvalManagerCallBaseDocumentConfig();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+        //alert(baseSeparator);
+    }
+
+    $('#approvalManagerBaseDocNumberViewText').text("@documentNumber");
+
+
+</script>

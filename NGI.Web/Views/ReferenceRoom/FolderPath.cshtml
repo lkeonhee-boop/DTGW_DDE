@@ -1,0 +1,55 @@
+﻿@model NGI.Core.Models.ShareFolder
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    var idKey = "shareFolder_0";
+}
+<div style="width:100%;height:100%;">
+    <div style="float:left;">
+        <button class="btn btn-default" type="button" style="border:0px;padding:5px 10px;" onclick="getFolderPathView('0', '', '@idKey')">
+            <span class="glyphicon glyphicon-home" style="color:#808080;"></span><span style="margin-left:10px;">@_Language.Get("최상위")</span>
+        </button>
+    </div>
+    @if (Model != null)
+    {
+
+        if (Model.ParentID != 0)
+        {
+            string[] folderIDs = Model.DirectLine.Split('/');
+            List<ShareFolder> folders = (List<ShareFolder>)ViewBag.Folders;
+            for (int i = 0; i < folderIDs.Count(); i++)
+            {
+                var id = Convert.ToInt32(folderIDs[i].Replace("p", ""));
+                var folder = folders.Where(m => m.ID == id).FirstOrDefault();
+
+                idKey = "shareFolder_" + id;
+
+                <div style="float:left;margin-left:5px;padding-top:5px;height:30px;">
+                    <img src="~/Content/Images/Icon/icon_arrow.png" />
+                </div>
+
+                <div style="float:left;">
+                    <button class="btn btn-default" type="button" style="border:0px;padding:5px 10px;" onclick="getFolderPathView('@folder.ID', '@folder.ParentID', '@idKey')">
+                        <span class="glyphicon glyphicon-folder-open" style="color:#fbbb2f;"></span><span style="margin-left:10px;margin-top:0px;">@folder.Name</span>
+                    </button>
+                </div>
+            }
+        }
+        else
+        {
+            idKey = "shareFolder_" + Model.ID.ToString();
+
+            <div style="float:left;margin-left:5px;padding-top:5px;height:30px;">
+                <img src="~/Content/Images/Icon/icon_arrow.png" />
+            </div>
+
+            <div style="float:left;">
+                <button class="btn btn-default" type="button" style="border:0px;padding:5px 10px;" onclick="getFolderPathView('@Model.ID', '@Model.ParentID', '@idKey')">
+                    <span class="glyphicon glyphicon-folder-open" style="color:#fbbb2f;"></span><span style="margin-left:10px;margin-top:0px;">@Model.Name</span>
+                </button>
+            </div>
+        }
+
+
+    }
+</div>

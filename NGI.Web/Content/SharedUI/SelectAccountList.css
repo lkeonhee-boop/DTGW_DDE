@@ -1,0 +1,347 @@
+﻿.SelectAccountListTop {
+	width: 100%;
+	height: 40px;
+	border-bottom: 1px solid #5bc3b9;
+	padding: 6px;
+}
+
+	.SelectAccountListTop:after {
+		content: "";
+		display: table;
+		clear: both;
+	}
+
+.SelectAccountListTopLeft {
+	float: left;
+}
+
+.SelectAccountListTopRight {
+	float: right;
+}
+
+.SelectAccountListChk input {
+	display: none;
+}
+
+.SelectAccountListChk label {
+	padding: 0 6px;
+	height: 26px;
+	/*width: 100%;*/
+	cursor: pointer;
+	background: #fff;
+	border:1px solid #dadada;
+	border-radius: 2px;
+	margin-bottom: 0;
+	font-weight: bold;
+	line-height: 23px;
+}
+
+.SelectAccountListChk input:checked + label {
+	background: #fff;
+	color: #dc3545;
+	border: 1px solid #dc3545;
+	font-weight: bold;
+	margin-bottom: 0;
+}
+
+.SelectAccountListChk input[type="checkbox"] {
+	width: 20px;
+	height: 20px;
+}
+
+.SelectAccountListBtn {
+	width: 26px;
+	height: 26px;
+	border: 1px solid #bdbec3;
+	background: #f0f0f0;
+}
+
+	.SelectAccountListBtn span {
+		color: #5f5f61;
+	}
+
+.SelectAccountListBtn1 {
+	border-right: none;
+	border-radius: 2px 0px 0px 2px;
+}
+
+.SelectAccountListBtn2 {
+	border-radius: 0 2px 2px 0
+}
+
+.SelectAccountListBtnSelect {
+	background: #bdbec3;
+}
+
+	.SelectAccountListBtnSelect span {
+		color: #424244
+	}
+
+
+
+.AccountManagerFilteringDIV {
+	margin-right: 15px;
+}
+
+.SelectAccountListFilteringDIV input {
+	display: none;
+}
+
+.SelectAccountListFilteringDIV label {
+	height: 26px;
+	cursor: pointer;
+	background: #f0f0f0;
+	border: 1px solid #bdbec3;
+	margin-left: -5px;
+	font-weight: normal;
+	margin-bottom: 0px;
+}
+
+label.SelectAccountListFilteringFirst {
+	border-radius: 2px 0px 0px 2px;
+	border-right: 0px;
+	padding: 2px 7px 0 6px;
+}
+
+label.SelectAccountListFilteringlast {
+	border-radius: 0px 2px 2px 0px;
+	padding: 2px 6px 0 7px;
+}
+
+.SelectAccountListFilteringDIV input:checked + label {
+	background: #bdbec3;
+}
+
+	.SelectAccountListFilteringDIV input:checked + label span {
+		color: #424244
+	}
+
+.SelectAccountListFilteringDIV span {
+	color: #5f5f61;
+}
+
+
+
+
+.SelectAccountListSearch {
+	padding-top: 4px;
+	padding-left: 10px;
+	max-width: 280px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.SelectAccountListSearchIcon {
+	padding: 0 4px 0 0px;
+}
+
+	.SelectAccountListSearchIcon span {
+		color: #424244;
+		font-size: 10px;
+		top: 0px;
+	}
+
+.SelectAccountListPage {
+	padding: 4px 12px 0 0;
+}
+
+.SelectAccountListTopRight .IndexDefaultBtn2 {
+	margin: 0 10px 0 0;
+	border: 1px solid #5bc3b9;
+	color: #09a999
+}
+
+.SelectAccountListContent {
+	padding: 3px;
+}
+
+.SelectAccountListContentPage {
+	text-align: right;
+	margin: 0 6px 6px 0;
+}
+/*리스트 테이블*/
+.SelectAccountListContentList {
+	padding: 3px;
+}
+
+
+	.SelectAccountListContentList table {
+		width: 100%;
+		border:1px solid #dadada;
+		cursor: pointer;
+	}
+
+	.SelectAccountListContentList td {
+		height: 25px;
+		padding-left: 8px;
+		vertical-align: middle;
+	}
+
+.SelectAccountListContentListTr1 td {
+	padding-top: 5px;
+}
+
+	.SelectAccountListContentListTr1 td:first-child {
+		padding-top: 0px;
+	}
+
+.SelectAccountListContentListTr2 td {
+	padding-bottom: 5px;
+}
+
+
+.AccountInfomationTbImg {
+	width: 32px;
+	height: 32px;
+	margin: 0 auto;
+	border-radius: 16px;
+	background: #808080;
+	text-align: center;
+	vertical-align: middle;
+}
+
+	.AccountInfomationTbImg img {
+		width: 32px;
+		height: 32px;
+		border-radius: 16px;
+	}
+
+.SelectAccountListContentLeft {
+	float: left;
+	min-width: 40px;
+	margin-right: 10px;
+	word-break: break-word;
+}
+
+.SelectAccountListContentLeftName {
+	font-weight: bold;
+	display: inline-block;
+	padding-right: 10px;
+	background: url('../Images/Icon/icon_bar.png') right 3px no-repeat;
+}
+
+.SelectAccountListContentLeftName2 {
+	font-weight: bold;
+}
+
+.SelectAccountListContentLeftIcon {
+	color: #bdbec3;
+	padding-right: 6px;
+}
+
+.SelectAccountListContentLeft .glyphicon-envelope {
+	top: 3px;
+}
+
+.SelectAccountListContentLeft .glyphicon-
+.SelectAccountListContentLeftIcon1 {
+	display: inline-block;
+	padding-left: 22px;
+	background: url('../Images/Icon/icon_company.png') 0 2px no-repeat;
+}
+
+.SelectAccountListContentLeftIcon2 {
+	display: inline-block;
+	padding-left: 22px;
+	background: url('../Images/Icon/icon_userGroup_b.png') 0 1px no-repeat;
+}
+
+.SelectAccountListContentLeftIcon3 {
+	display: inline-block;
+	padding-left: 22px;
+	background: url('../Images/Icon/icon_Group.png') 0 1px no-repeat;
+}
+/*그리드*/
+SelectAccountListContent:after {
+	content: "";
+	display: table;
+	clear: both;
+}
+
+.SelectAccountListContentGrid {
+	width: 172px;
+	padding: 3px;
+	float: left;
+}
+
+
+	.SelectAccountListContentGrid table {
+		width: 100%;
+		border:1px solid #dadada;
+		cursor: pointer;
+	}
+
+	.SelectAccountListContentGrid td {
+		height: 25px;
+		vertical-align: middle;
+		max-width: 58px;
+		word-break: break-all;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+.SelectAccountListContentGridListSelect table {
+	border: 1px dashed #212020;
+	background: #f8eceb;
+}
+
+.SelectAccountListContentList:hover table, .SelectAccountListContentGrid:hover table {
+	border: 1px solid #7c9bbe;
+	background: #e4ebf2;
+}
+
+.SelectAccountListContentGridListSelect:hover table {
+	border: 1px dashed #212020;
+	background: #eee;
+}
+
+/*SelectDocumentView추가*/
+
+.SelectDocumentViewWrap {
+	width: 100%;
+	height: 100%;
+	border: 1px solid #5bc3b9;
+}
+
+.SelectDocumentViewTitle {
+	padding: 3px 0 0 2px;
+	max-width: 46%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+	.SelectDocumentViewTitle .glyphicon {
+		margin-right: 6px;
+		color: #b5b7c3;
+		font-size: 14px;
+		top: 2px;
+	}
+
+.SelectDocumentViewBtn button {
+	margin-left: 4px;
+}
+
+.SelectDocumentViewContent {
+	width: 100%;
+	height: calc(100% - 40px);
+	overflow-x: auto;
+	overflow-y: auto;
+}
+
+.SelectDocumentViewContentTbl {
+	width: 100%;
+}
+
+.SelectDocumentViewContentTblTd {
+	padding: 10px;
+}
+
+.SelectDocumentViewContent ul, .SelectDocumentViewContent ol {
+	margin: 1em !important;
+	padding-left: 40px !important;
+	padding-right: 40px !important;
+	line-height: 1.6;
+}

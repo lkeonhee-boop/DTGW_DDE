@@ -1,0 +1,187 @@
+﻿
+@{
+    ViewBag.Title =_Language.Get("웹메일관리");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+    AjaxOptions webMailManagerStatusOfUseOpts = new AjaxOptions
+    {
+        UpdateTargetId = "webMailManagerMemoryStatusOfUse",
+        Url = "/WebMailManager/AccountMailMemoryStatusOfUse",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+<script>
+var head = $('head').html();
+$('head').append("<link href='/Content/WebMailManager/Index.css' rel='stylesheet' />");
+</script>
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">
+        <div class="indexWrapSection1">
+            @if (UIWidth == "1400px")
+            {
+                //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+            <div class="windowTitle">
+                @_Language.Get("웹메일 관리")
+            </div>
+            }
+            <div class="indexLeftAuthWrap">
+                @if (menuAuth[0])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>write</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>write</button>
+                }
+
+                @if (menuAuth[1])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>update</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>update</button>
+                }
+
+                @if (menuAuth[2])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>delete</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>delete</button>
+                }
+            </div>
+            @using (Ajax.BeginForm(null, null, webMailManagerStatusOfUseOpts, new { id = "webMailManagerStatusOfUseFrm" }))
+            {
+                <input type="hidden" name="accountID" id="webMailManagerAccountID" value="@ViewBag.MasterAccountID" />
+                <button type="submit" style="display:none;" id="webMailManagerMemoryStatusSubmitBtn"></button>
+            }
+        </div>
+        <div class="indexWrapSection2">
+            <div class="indexWrapSection2Menu">
+                <div class="indexListWrapYAutoSlider" id="webMailManagerOrganization">
+                    @Html.Action("OrganizationTree", "SharedUI", new { useType = "All", viewType = "Account", returnVal = "webMailManagerWindow" })
+                    @*useType : All / Use 사용중인것만, viewType : Dept/Account  받는함수 : returnVal+"_receiveOrganizationTree(deptID, accountID, viewIdentity)"*@
+                </div>
+            </div>
+            <div class="indexWrapSection2Contents">
+                <div class="indexContentWrapFixed" id="webMailManagerMemoryStatusOfUse">
+                    @*@Html.Action("AccountMailMemoryStatusOfUse", "WebMailManager", new { accountID = ViewBag.MasterAccountID })*@
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var viewIdentity = "webMailManagerWindow_organization_" + "@ViewBag.MasterDeptID" + "_" + "@ViewBag.MasterAccountID";
+    $('#select_webMailManagerWindow').val(viewIdentity);
+     $("[name=organizationListSelect_webMailManagerWindow]").removeClass();
+    $("[name=organizationListSelect_webMailManagerWindow]").addClass("OrganizationTreeFolder OrganizationTreeFolder1");
+
+    function webMailManagerCallAccountMailMemoryStatusOfUse() {
+        $('#webMailManagerMemoryStatusSubmitBtn').click();
+    }
+
+    function webMailManagerCompanyChangeNotificationCapacity() {
+        var notiCapacity = $('#webMailManagerCompanyNotificationCapacity').val();
+        if (notiCapacity != "") {
+            var chkVal = parseInt(notiCapacity);
+            if (chkVal > 49 && chkVal < 100) {
+                $('#loading').show();
+                $.ajax({
+                    type: "POST",
+                    cache: false,
+                    data: { notiCapacity: notiCapacity },
+                    url: "/WebMailManager/ChangeCompanyNotificationCapacity",
+                    success: function (str) {
+                        $('#loading').hide();
+                        webMailManagerCallAccountMailMemoryStatusOfUse();
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                         alert("@_Language.Get("에러가 발생하였습니다")");
+                        $('#loading').hide();
+                    }
+                });
+            } else {
+                 alert("@_Language.Get("용량 초과시 알림값은 50~99% 사이값만 가능합니다")");
+            }
+        } else {
+           alert("@_Language.Get("용량 초과시 알림 %값이 없습니다")");
+        }
+    }
+
+    function webMailManagerChangeAccountMail() {
+        var capacity = $('#LimitedCapacity').val();
+        var notiCapacity = $('#NotificationCapacity').val();
+
+        if (capacity != "" || notiCapacity != "") {
+            var sendChk = false;
+            var sendChk2 = false;
+            var chkCapacity = parseInt(capacity);
+            if (chkCapacity > 0 && chkCapacity < 101) {
+                sendChk = true;
+            }
+
+            var chkVal = parseInt(notiCapacity);
+            if (chkVal > 49 && chkVal < 100) {
+                sendChk2 = true;
+            }
+
+            if (sendChk) {
+                if (sendChk2) {
+                    var accountID = $('#webMailManagerAccountID').val();
+                    $('#loading').show();
+                    $.ajax({
+                        type: "POST",
+                        cache: false,
+                        data: { accountID: accountID, capacity: capacity, notiCapacity: notiCapacity },
+                        url: "/WebMailManager/ChangeAccountMail",
+                        success: function (str) {
+                            $('#loading').hide();
+                            webMailManagerCallAccountMailMemoryStatusOfUse();
+                        },
+                        error: function (jqXHR, textStatus, errorThrown) {
+                            alert("@_Language.Get("에러가 발생하였습니다")");
+                            $('#loading').hide();
+                        }
+                    });
+                } else {
+                   alert("@_Language.Get("용량 초과시 알림값은 50~99% 사이값만 가능합니다")");
+                }
+            } else {
+                alert("@_Language.Get("개인에게 할당되는 용량은 1GB ~ 100GB 사이값만 가능합니다")");
+            }
+        } else {
+            alert("@_Language.Get("개인 할당용량 값 또는 용량 초과시 알림 %값이 없습니다")");
+        }
+    }
+
+    function webMailManagerCancelAccountMail() {
+        var a = $('#webMailManagerOldCapacity').val();
+        var b = $('#webMailManagerOldNotificationCapacity').val();
+        $('#LimitedCapacity').val(a);
+        $('#NotificationCapacity').val(b);
+    }
+
+
+    //callback 함수 (조직도)
+    function webMailManagerWindow_receiveOrganizationTree(deptID, accountID, viewIdentity) {
+        //alert(deptID+"//"+ accountID+"//"+viewIdentity);
+        //idKey = returnVal + "_organization_" + item.ID + "_0";
+        //organizationListSelect_returnVal
+        $("[name=organizationListSelect_webMailManagerWindow]").removeClass();
+        $("[name=organizationListSelect_webMailManagerWindow]").addClass("OrganizationTreeFolder OrganizationTreeFolder1");
+        if (accountID != "0") {
+            $('#webMailManagerAccountID').val(accountID);
+            var viewIdentity = "webMailManagerWindow_organization_" + deptID + "_" + accountID;
+            $('#select_webMailManagerWindow').val(viewIdentity);
+            $("#classWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+            webMailManagerCallAccountMailMemoryStatusOfUse();
+        }
+    }
+</script>

@@ -1,0 +1,193 @@
+﻿@using GW.Core.Models;
+
+@{
+    Layout = null;
+    var toDay = DateTime.Now.ToString("yyyy-MM-dd");
+
+    //MDI <=> SDI 에 따라서 달력크기 재조정
+    string UIWidth = (string)ViewBag.UIWIDTH;
+
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    if (langF.ToLower() == "zh")
+    {
+        langF = "zh-cn";
+    }
+    List<ScheduleHoliday> holidays = (List<ScheduleHoliday>)ViewBag.Holidays;
+
+}
+<div style="width:100%;height:100%;">
+    @if (UIWidth == "1400px")
+    {
+        <div id="scheduleCalendar" style="width:100%;height:100%;"></div>
+    }
+    else
+    {
+        <div id="scheduleCalendar" style="width:100%;height:665px;"></div>
+    }
+</div>
+
+<input type="hidden" id="scheduleCurrentStartDate" value="" />
+<input type="hidden" id="scheduleCurrentEndDate" value="" />
+
+<script>
+
+    var callScheduleHeight = $('#scheduleMyScheduleView').height();
+
+    var holidayArray = [];
+
+    @foreach (var holiday in holidays)
+    {
+        var pushStr = holiday.StartDate.ToString("yyyy-MM-dd")+"//" + holiday.HolidayName+"//"+holiday.HolidayType;
+
+        @:holidayArray.push("@pushStr");
+    }
+
+    $(function () {
+    $('#scheduleCalendar').fullCalendar({
+        header: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'month,agendaWeek,agendaDay'
+        },
+        defaultDate: '@toDay',//오늘날짜
+        //defaultView: 'agendaWeek',
+        lang: '@langF',//ko/ja/en=> ""
+        selectable: true,
+        selectHelper: true,
+        timeFormat: 'HH:mm',
+        @if (UIWidth != "1400px"){
+            <text>  height: 660 ,  </text>
+        }else{
+            <text>  height: callScheduleHeight ,  </text>
+        }
+        //contentHeight: 'auto',
+        dayRender: function (date, cell) {
+             var chkYM = moment(date).format('YYYY-MM');
+            var chkDate = moment(date).format('YYYY-MM-DD');
+            var chkDate2 = chkYM + "-15";
+
+            var chkHoliday = false;
+            for (var i = 0; i < holidayArray.length; i++) {
+                var arrayVal = holidayArray[i];
+                var valArray = arrayVal.split("//");
+                var dateVal = valArray[0];
+                var holidayType = valArray[2];
+                if (moment(chkDate).format('YYYY/MM/DD') == moment(dateVal).format('YYYY/MM/DD')) {
+                    var str = "";
+                    if (holidayType == "0" || holidayType == "1") {
+                        str = "<span style='margin-left:5px;color:red;font-size:11px;'>" + valArray[1] + "</span>";
+                    } else {
+                        str = "<span style='margin-left:5px;color:blue;font-size:11px;'>" + valArray[1] + "</span>";
+                    }
+                    cell.html(str);
+                    chkHoliday = true;
+                }
+            }
+
+            if (!chkHoliday && (moment(date).format('YYYY/MM/DD') == moment(chkDate2).format('YYYY/MM/DD') || moment(date).format('YYYY-MM-DD') == '@toDay')) {
+                 $.ajax({
+                    type: "POST",
+                    cache: false,
+                    url: "/Schedule/ConvertLunnar",
+                    data: { solarDate: moment(date).format('YYYY/MM/DD') },
+                    success: function (str) {
+                        cell.html(str);
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                });
+            }
+        },
+        select: function (start, end) {
+            //alert("날짜클릭시 예약일정 입력창 띄우기"+"start :"+start+", endDate:"+end);
+            start=moment(start).format('YYYY-MM-DD HH:mm');
+            end = moment(end).format('YYYY-MM-DD HH:mm');
+            scheduleCallMyScheduleCreate(start, end);
+        },
+        eventClick: function (calEvent, jsEvent, view) {
+            //alert('Event: ' + calEvent.title);
+            scheduleCallMyScheduleEdit(calEvent.id,'','');
+        },
+        eventRender: function (event, element) {
+            //console.log(element[0].innerText);
+            element.find('.fc-content').attr('title', element[0].innerText);
+            if (event.done == 1) {
+                element.find('.fc-title').addClass('done');
+            }
+            //fc-event
+            //element.find('.fc-event-inner').append("<p>" + event.description + "</p>");
+
+            //if (event.titleBoldType == 1) {
+            //    element.find('.fc-title').addClass('titleBold');;
+            //}
+            //element.find('.fc-resizer').append("<label class='myCheckbox'><input type='checkbox' name='test'/><span></span></label>");
+        },
+        eventOrder: "start",
+        eventDrop: function (event, delta, revertFunc, jsEvent, ui, view) {
+            start = moment(event.start).format('YYYY-MM-DD HH:mm');
+            end = moment(event.end).format('YYYY-MM-DD HH:mm');
+            scheduleCalculatorDate(start,end,event.allDay,event.id);
+        },
+        eventResize: function (event, delta, revertFunc, jsEvent, ui, view) {
+            start = moment(event.start).format('YYYY-MM-DD HH:mm');
+            end = moment(event.end).add(-1, 'days').format('YYYY-MM-DD HH:mm');
+            scheduleCalculatorDate(start,end,event.allDay,event.id);
+        },
+        viewRender: function (view, element) {
+            $('#scheduleCalendar').fullCalendar('refetchEvents');
+            $('#scheduleCalendar').fullCalendar('unselect');
+            //console.log(view.type);//month
+        },
+        loading: function (isLoading, view) {
+            if (isLoading) {
+                $('.fc-prev-button').addClass('fc-state-disabled');
+                $('.fc-next-button').addClass('fc-state-disabled');
+                $('.fc-month-button').addClass('fc-state-disabled');
+                $('.fc-agendaWeek-button').addClass('fc-state-disabled');
+                $('.fc-agendaDay-button').addClass('fc-state-disabled');
+                $('#loading').show();
+            } else {
+                $('.fc-prev-button').removeClass('fc-state-disabled');
+                $('.fc-next-button').removeClass('fc-state-disabled');
+                $('.fc-month-button').removeClass('fc-state-disabled');
+                $('.fc-agendaWeek-button').removeClass('fc-state-disabled');
+                $('.fc-agendaDay-button').removeClass('fc-state-disabled');
+                $('#loading').hide();
+            }
+            //alert(isLoading-true/false, view.name = month);
+        },
+        editable: true,
+        eventLimit: true, // allow "more" link when too many events
+        events: "/Schedule/GetEventList?scheduleViewType=@ViewBag.ScheduleViewType" // +@*@businessType.ToString()*@ +"&searchString=" + encodeURI($('#searchEle').val())
+    });
+
+        @if (UIWidth != "1400px")
+        {
+            <text>
+            scheduleResizeWindow();
+            $('#windowID_10').resize(function() {
+                var calHeight = $('#windowID_10').height() - 136;
+                if (calHeight > 665) {
+                    $('#scheduleCalendar').fullCalendar('option', 'height', calHeight);
+                }
+            });
+
+            </text>
+        }
+
+        $(window).resize(function() {
+            var chkHeight = $('#scheduleMyScheduleView').height();
+            $('#scheduleCalendar').fullCalendar('option', 'height', chkHeight);
+        });
+    });
+
+
+    function scheduleResizeWindow() {
+        var calHeight = $('#windowID_10').height() - 136;
+        $('#scheduleCalendar').fullCalendar('option', 'height', calHeight);
+    }
+
+</script>

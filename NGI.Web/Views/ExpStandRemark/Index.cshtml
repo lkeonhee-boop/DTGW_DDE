@@ -1,0 +1,408 @@
+﻿
+@{
+    ViewBag.Title = _Language.Get("표준적요관리");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+
+    AjaxOptions expStandRemarkListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "StandRemarkListView",
+        Url = "/ExpStandRemark/StandRemarkList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+<script>
+    var head = $('head').html();
+    $('head').append("<link href='/Content/ExpStandRemark/Index.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/Schedule/Index.css' rel='stylesheet' />");//등록
+</script>
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">
+        <div class="indexWrapSection1 clearfix">
+            @if (UIWidth == "1400px")
+            {
+                //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+                <div class="windowTitle">
+                    @_Language.Get("표준적요관리")
+                </div>
+            }
+
+            @*05-18 권한 항목 표시 제외 처리*@
+            <div class="indexLeftAuthWrap" style="display:none;">
+                @if (menuAuth[0])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>write</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>write</button>
+                }
+
+                @if (menuAuth[1])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>update</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>update</button>
+                }
+
+                @if (menuAuth[2])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>delete</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>delete</button>
+                }
+            </div>
+
+            <input type="hidden" id="expStandRemarkID" value="" />
+            @using (Ajax.BeginForm(null, null, expStandRemarkListOpts, new { id = "expStandRemarkListFrm" }))
+            {
+                <input type="hidden" id="expStandRemarkSorting" name="sorting" value="" />
+                <input type="hidden" id="expStandRemarkPage" name="page" value="" />
+
+                <div class="indexLeftBtnWrap">
+                    <div class="IndexFilteringDIV">
+                        <input type="radio" id="expStandRemarkUseAll" name="useType" value="all" checked onchange="expStandRemarkCallStandRemarkList()" />
+                        <label for="expStandRemarkUseAll" class="IndexFilteringFirst">
+                            <span>@_Language.Get("전체")</span>
+                        </label>
+                        <input type="radio" id="expStandRemarkUseYes" name="useType" value="yes" onchange="expStandRemarkCallStandRemarkList()" />
+                        <label for="expStandRemarkUseYes">
+                            <span>@_Language.Get("사용")</span>
+                        </label>
+                        <input type="radio" id="expStandRemarkUseNo" name="useType" value="no" onchange="expStandRemarkCallStandRemarkList()" />
+                        <label for="expStandRemarkUseNo" class="IndexFilteringlast">
+                            <span>@_Language.Get("미사용")</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="indexLeftBtnWrap">
+                    @Html.DropDownList("expStandRemarkCorporationID", (IEnumerable<SelectListItem>)ViewBag.CorporationLists, new { @class = "NoLineSelect", @style = "width:278px;", onchange = "expStandRemarkCallStandRemarkList()" })
+                </div>
+				<div class="indexRightBtnWrap">
+					<button type="button" class="IndexDefaultBtn" onclick="expStandRemarkCallStandRemarkList()">
+						<i class="glyphicon glyphicon-refresh"></i>@_Language.Get("조회")
+					</button>
+					@if (menuAuth[0])
+					{
+						<button type="button" class="IndexDefaultBtn" onclick="expStandRemarkCreateStandRemark()">
+							<i class="glyphicon glyphicon-edit"></i>@_Language.Get("등록")
+						</button>
+					}
+
+					@if (menuAuth[1])
+					{
+						<button type="button" class="IndexDefaultBtn" onclick="expStandRemarkEditStandRemark()">
+							<i class="glyphicon glyphicon-pencil"></i>@_Language.Get("수정")
+						</button>
+					}
+
+					@if (menuAuth[2])
+					{
+						<button type="button" class="IndexDefaultBtn" onclick="expStandRemarkDeleteStandRemark()"><i class="glyphicon glyphicon-trash"></i>@_Language.Get("삭제")</button>
+					}
+
+					<button type="button" class="IndexDefaultBtn" onclick="expStandRemarkDownloadExcel()">
+						<i class="glyphicon glyphicon-download-alt"></i>Download Excel
+					</button>
+				</div>
+                <div class="indexRightBtnWrap">
+                    <div class="indexSearchBtnWrap">
+                        <div class="indexSearchBoxWrap">
+                            <input class="form-control" placeholder="@_Language.Get("표준적요명")" name="searchStr" type="text">
+                        </div>
+                        <div class="indexSearchIconWrap">
+                            <button type="submit" style="display:none;" id="expStandRemarkListSubmitBtn"></button>
+                            <button class="btn btn-default" type="button" onclick="expStandRemarkCallStandRemarkList()">
+                                <span class="glyphicon glyphicon-search"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        <input type="hidden" id="expStandRemarkTempPage" value="" />
+        <div class="indexWrapSection2" id="StandRemarkListView">
+            @Html.Action("StandRemarkList", "ExpStandRemark", new { expStandRemarkCorporationID = ViewBag.FirstCorID })
+        </div>
+    </div>
+</div>
+
+<script>
+    function expStandRemarkCallStandRemarkList() {
+        $('#expStandRemarkPage').val("");
+        $('#expStandRemarkListSubmitBtn').click();
+    }
+
+    function expStandRemarkPageWithCallStandRemarkList() {
+        var page = $('#expStandRemarkTempPage').val();
+        $('#expStandRemarkPage').val(page);
+        $('#expStandRemarkListSubmitBtn').click();
+    }
+
+    function expStandRemarkDownloadExcel() {
+        var corID = $('#expStandRemarkCorporationID').val();
+
+        window.location.href = "/SharedUI/ConvertorExcel?corID=" + corID;
+    }
+
+    function expStandRemarkEditStandRemark() {
+        var standRemarkID = $('#expStandRemarkID').val();
+
+        if (standRemarkID == "0" || standRemarkID == "") {
+            alert("@_Language.Get("수정할 표준적요를 선택하세요")");
+            return false;
+        }
+
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { standRemarkID: standRemarkID },
+            url: "/ExpStandRemark/EditStandRemark",
+            success: function (str) {
+                $('#loading').hide();
+                $('#StandRemarkListView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+
+    function expStandRemarkDeleteStandRemark() {
+        var standRemarkID = $('#expStandRemarkID').val();
+
+        if (standRemarkID == "0" || standRemarkID == "") {
+            alert("@_Language.Get("삭제할 표준적요를 선택하세요")");
+            return false;
+        }
+
+        if (!confirm("@_Language.Get("선택한 표준적요를 삭제하시겠습니까?")")) {
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { standRemarkID: standRemarkID },
+            url: "/ExpStandRemark/DeleteStandRemark",
+            success: function (str) {
+                $('#loading').hide();
+                if (str != "success") {
+                    alert(str);
+                }
+                expStandRemarkCallStandRemarkList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+
+    //receive Function
+    function standMarkC_receiveWindow(expAccountID, expAccountName) {
+        $('#expStandRemark_standMarkC').val(expAccountName);
+        $('#expStandRemarkCharCode_standMarkC').val(expAccountID);
+        layerCloseMain();
+    }
+
+    function standMarkD_receiveWindow(expAccountID, expAccountName) {
+        $('#expStandRemark_standMarkD').val(expAccountName);
+        $('#expStandRemarkCharCode_standMarkD').val(expAccountID);
+        layerCloseMain();
+    }
+
+    function standMarkV_receiveWindow(expAccountID, expAccountName) {
+        $('#expStandRemark_standMarkV').val(expAccountName);
+        $('#expStandRemarkCharCode_standMarkV').val(expAccountID);
+        layerCloseMain();
+    }
+
+    function expStandRemarkSelectExtAccount(flag) {
+        layOutView();//layerCloseMain()
+
+        var corID = $('#expSharedUICompanyID').val();//법인정보 드랍다운에서 값가져오기
+        var corName = $('#expSharedUICompanyID option:selected').text();
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: {useType: false, caller: flag, corID: corID, corName: corName},
+            url: "/ExpSharedUI/SelectExpAccountView",
+            success: function (str) {
+                $('#popUpLayer1').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function expStandRemarkCreateStandRemark() {
+
+        var corID = $('#expStandRemarkCorporationID').val();//법인정보 드랍다운에서 값가져오기
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: {corID: corID},
+            url: "/ExpStandRemark/CreateStandRemark",
+            success: function (str) {
+                $('#StandRemarkListView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function expStandRemarkSelectAccount(viewIdentity, expStandRemarkID) {
+        if ($('#classWrap_' + viewIdentity).hasClass('TbListBoxTBodyTRSelect')) {
+            $('#expStandRemarkID').val("");
+            $("[name=expStandRemarkList]").removeClass("TbListBoxTBodyTRSelect");
+        } else {
+            $('#expStandRemarkID').val(expStandRemarkID);
+            $("[name=expStandRemarkList]").removeClass("TbListBoxTBodyTRSelect");
+            $("#classWrap_" + viewIdentity).addClass("TbListBoxTBodyTRSelect");
+        }
+    }
+
+    //sorting
+    function expStandRemarkListChangeClass() {
+        var sort = $('#expStandRemarkSorting').val();
+        $('[name=expStandRemarkListSort]').removeClass();
+        $('[name=expStandRemarkListSort]').addClass('Sorting');
+        switch (sort) {
+            case "expStandRemarkCode":
+                $('#expStandRemarkCode').removeClass('Sorting');
+                $('#expStandRemarkCode').addClass('SortingUp');
+                break;
+            case "expStandRemarkCode_desc":
+                $('#expStandRemarkCode').removeClass('Sorting');
+                $('#expStandRemarkCode').addClass('SortingDown');
+                break;
+            case "expStandRemarkName":
+                $('#expStandRemarkName').removeClass('Sorting');
+                $('#expStandRemarkName').addClass('SortingUp');
+                break;
+            case "expStandRemarkName_desc":
+                $('#expStandRemarkName').removeClass('Sorting');
+                $('#expStandRemarkName').addClass('SortingDown');
+                break;
+            case "expStandRemarkNameEng":
+                $('#expStandRemarkNameEng').removeClass('Sorting');
+                $('#expStandRemarkNameEng').addClass('SortingUp');
+                break;
+            case "expStandRemarkNameEng_desc":
+                $('#expStandRemarkNameEng').removeClass('Sorting');
+                $('#expStandRemarkNameEng').addClass('SortingDown');
+                break;
+            case "expStandRemarkC":
+                $('#expStandRemarkC').removeClass('Sorting');
+                $('#expStandRemarkC').addClass('SortingUp');
+                break;
+            case "expStandRemarkC_desc":
+                $('#expStandRemarkC').removeClass('Sorting');
+                $('#expStandRemarkC').addClass('SortingDown');
+                break;
+            case "expStandRemarkD":
+                $('#expStandRemarkD').removeClass('Sorting');
+                $('#expStandRemarkD').addClass('SortingUp');
+                break;
+            case "expStandRemarkD_desc":
+                $('#expManagerAccountUse').removeClass('Sorting');
+                $('#expManagerAccountUse').addClass('SortingDown');
+                break;
+            case "expStandRemarkV":
+                $('#expStandRemarkV').removeClass('Sorting');
+                $('#expStandRemarkV').addClass('SortingUp');
+                break;
+            case "expStandRemarkV_desc":
+                $('#expStandRemarkV').removeClass('Sorting');
+                $('#expStandRemarkV').addClass('SortingDown');
+                break;
+        }
+    }
+
+    function expStandRemarkListSort(sort) {
+        var chkClass = $('#' + sort).attr('class');
+        switch (sort) {
+            case "expStandRemarkCode":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#expStandRemarkSorting').val("expStandRemarkCode");
+                } else if (chkClass == "SortingUp") {
+                    $('#expStandRemarkSorting').val("expStandRemarkCode_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#expStandRemarkSorting').val("");
+                }
+                break;
+            case "expStandRemarkName":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#expStandRemarkSorting').val("expStandRemarkName");
+                } else if (chkClass == "SortingUp") {
+                    $('#expStandRemarkSorting').val("expStandRemarkName_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#expStandRemarkSorting').val("");
+                }
+                break;
+            case "expStandRemarkNameEng":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#expStandRemarkSorting').val("expStandRemarkNameEng");
+                } else if (chkClass == "SortingUp") {
+                    $('#expStandRemarkSorting').val("expStandRemarkNameEng_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#expStandRemarkSorting').val("");
+                }
+                break;
+            case "expStandRemarkC":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#expStandRemarkSorting').val("expStandRemarkC");
+                } else if (chkClass == "SortingUp") {
+                    $('#expStandRemarkSorting').val("expStandRemarkC_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#expStandRemarkSorting').val("");
+                }
+                break;
+            case "expStandRemarkD":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#expStandRemarkSorting').val("expStandRemarkD");
+                } else if (chkClass == "SortingUp") {
+                    $('#expStandRemarkSorting').val("expStandRemarkD_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#expStandRemarkSorting').val("");
+                }
+                break;
+            case "expStandRemarkV":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#expStandRemarkSorting').val("expStandRemarkV");
+                } else if (chkClass == "SortingUp") {
+                    $('#expStandRemarkSorting').val("expStandRemarkV_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#expStandRemarkSorting').val("");
+                }
+                break;
+        }
+        expStandRemarkCallStandRemarkList();
+    }
+</script>

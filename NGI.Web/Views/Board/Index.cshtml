@@ -1,0 +1,533 @@
+﻿
+@{
+    ViewBag.Title = _Language.Get("게시판");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+    var toDay = DateTime.Now;
+    string startDayStr = toDay.AddMonths(-1).ToString("yyyy-MM-dd");
+    string endDayStr = toDay.ToString("yyyy-MM-dd");
+
+    AjaxOptions boardPostInfomationOpts = new AjaxOptions
+    {
+        UpdateTargetId = "boardPostInfomation",
+        Url = "/Board/BoardTypeList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+}
+<link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+<script>
+    var head = $('head').html();
+    $('head').append("<link href='/Content/Board/Index.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/Board/CreateEditPost.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/Board/GallaryList.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/Board/PostView.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/Board/CreateEditPost.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/SharedUI/SharedComponent.css' rel='stylesheet' />");
+</script>
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">
+        <div class="indexWrapSection1">
+            @if (UIWidth == "1400px")
+            {
+                //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+                <div class="windowTitle">
+                    @_Language.Get("게시판")
+                </div>
+            }
+            <div class="indexLeftAuthWrap" style="display:none;">
+                @if (menuAuth[0])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>write</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>write</button>
+                }
+
+                @if (menuAuth[1])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>update</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>update</button>
+                }
+
+                @if (menuAuth[2])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>delete</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>delete</button>
+                }
+            </div>
+            @using (Ajax.BeginForm(null, null, boardPostInfomationOpts, new { id = "boardPostInfomationFrm" }))
+            {
+                <input type="hidden" name="boardID" id="boardBoardID" value="@ViewBag.FirstBoardID" />
+                <input type="hidden" name="boardCategoryID" id="boardBoardCategoryID" value="0" />
+                <input type="hidden" name="boardWaitingPost" id="boardWaitingPost" value="0" />
+                <input type="hidden" name="sorting" id="boardPostSorting" value="" />
+                <input type="hidden" name="page" id="boardPostPage" value="" />
+                <div class="indexLeftBtnWrap">
+                    <div class="IndexFilteringDIV">
+                        <input type="radio" id="0000" name="pageCount" value="10" checked onchange="boardCallPostList()" />
+                        <label for="0000" class="IndexFilteringFirst">
+                            <span>10</span>
+                        </label>
+                        <input type="radio" id="0001" name="pageCount" value="20" onchange="boardCallPostList()" />
+                        <label for="0001">
+                            <span>20</span>
+                        </label>
+                        <input type="radio" id="0002" name="pageCount" value="50" onchange="boardCallPostList()" />
+                        <label for="0002" class="">
+                            <span>50</span>
+                        </label>
+                        <input type="radio" id="0003" name="pageCount" value="100" onchange="boardCallPostList()" />
+                        <label for="0003" class="IndexFilteringlast">
+                            <span>100</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="indexRightBtnWrap">
+                    <div class="indexSearchBtnWrap2">
+                        <div class="indexSearchBoxWrap">
+                            <input class="form-control" placeholder="@_Language.Get("제목"),@_Language.Get("내용"), @_Language.Get("직원명")" name="searchStr" type="text" onkeypress="if(event.keyCode==13){return false;}">
+                        </div>
+                        <div class="indexSearchIconWrap">
+                            <button class="btn btn-default" type="button" onclick="boardCallPostList()">
+                                <span class="glyphicon glyphicon-search"></span>
+                            </button>
+                            <button type="submit" style="display:none;" id="boardPostInfomationSubmitBtn"></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="indexRightBtnWrap">
+                    <div class="IndexControllCalendar" style="position: relative;">
+                        <input id="boardStartDate" name="startDateStr" value="" type="text" class="date-picker" style="text-align:center;" onkeypress="if(event.keyCode==13){return false;}" autocomplete="off" />
+                        <label for="boardStartDate">
+                            <span class="glyphicon glyphicon-calendar"></span>
+                        </label>
+                    </div>
+                    <div class="IndexControllCalendarText">
+                        ~
+                    </div>
+                    <div class="IndexControllCalendar" style="position: relative;">
+                        <input id="boardEndDate" name="endDateStr" value="" type="text" class="date-picker" style="text-align:center;" onkeypress="if(event.keyCode==13){return false;}" autocomplete="off" />
+                        <label for="boardEndDate">
+                            <span class="glyphicon glyphicon-calendar"></span>
+                        </label>
+                    </div>
+                    <div class="IndexControllCalendarBtn">
+                        <button type="button" onclick="boardCallPostList()" class="IndexDefaultBtn"><i class="glyphicon glyphicon-refresh"></i>@_Language.Get("조회")</button>
+                    </div>
+                </div>
+            }
+            <input type="hidden" id="boardPostTempPage" value="" />
+        </div>
+        <div class="indexWrapSection2" style="border-width:1px 0px 0px 0px;">
+            <div class="indexWrapSection2Menu" style="border:0px; ">
+                <div id="boardBoardList" class="indexListWrapYAutoSlider" style="padding-left:8px;">
+                    @Html.Action("BoardList", "Board")
+                </div>
+            </div>
+            <div class="indexWrapSection2Contents">
+                <div id="boardPostInfomation" class="indexListWrapYAutoSlider" style="padding-left:18px;">
+                    @Html.Action("BoardTypeList", "Board", new { boardID = ViewBag.FirstBoardID, boardCategoryID = 0, boardWaitingPost = 0 })
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+
+<script>
+
+    function boardCallPostList() {
+        //체크박스 값 체크 해서 셋팅
+        if ($('#boardWaitingApprovalChk').prop('checked')) {
+            $('#boardWaitingPost').val(1);
+        } else {
+            $('#boardWaitingPost').val(0);
+        }
+
+        var value = $('#BoardCategoryID').val();
+        if (value == "" || value == null) {
+            value = 0;
+        }
+
+        $('#boardBoardCategoryID').val(value);
+
+        $('#boardPostPage').val("");
+
+        $('#boardPostInfomationSubmitBtn').click();
+    }
+
+    function boardCallPostListWithPage() {
+        //체크박스 값 체크 해서 셋팅
+        if ($('#boardWaitingApprovalChk').prop('checked')) {
+            $('#boardWaitingPost').val(1);
+        } else {
+            $('#boardWaitingPost').val(0);
+        }
+
+        var value = $('#BoardCategoryID').val();
+        if (value == "" || value == null) {
+            value = 0;
+        }
+
+        $('#boardBoardCategoryID').val(value);
+        var page = $('#boardPostTempPage').val();
+        $('#boardPostPage').val(page);
+
+        $('#boardPostInfomationSubmitBtn').click();
+    }
+
+    //Push function
+    function boardCallPush(postID) {
+        //자료실 파일 첨부 재사용UI의 파일이 선택된것이 있다면 해당 폴더에 복사하기
+        CopySharedUIReferenceRoomFileList("Board", postID);
+
+        $("#pushDocumentID").val(postID);
+        $("#pushDocumentFlag").val("board");
+        $("#pushDocumentSubmitBtn").click();
+        boardCallPostList();
+    }
+
+    //갤러리게시판 Push Function
+    function boardCallGallaryPush(postID) {
+        CopySharedUIReferenceRoomFileList("BoardGallary", postID);
+
+        $("#pushDocumentID").val(postID);
+        $("#pushDocumentFlag").val("board");
+        $("#pushDocumentSubmitBtn").click();
+        boardCallPostList();
+    }
+
+    //글수정시 리턴되는 콜백함수
+    function boardReturnEditPost(postID) {
+        //자료실 파일 첨부 재사용UI의 파일이 선택된것이 있다면 해당 폴더에 복사하기
+        CopySharedUIReferenceRoomFileList("Board", postID);
+        boardCallPostList();
+    }
+
+    function boardReturnEditGallaryPost(postID) {
+        //자료실 파일 첨부 재사용UI의 파일이 선택된것이 있다면 해당 폴더에 복사하기
+        CopySharedUIReferenceRoomFileList("BoardGallary", postID);
+        boardCallPostList();
+    }
+
+    function boardCallBoardPostView(flag, boardPostID, searchingStr) {
+        var url = "/Board/PostView";
+        if (flag == 1) {
+            url = "/Board/GallaryView";
+        }
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { boardPostID: boardPostID,searchingStr: searchingStr },
+            url: url,
+            success: function (str) {
+                $('#boardPostInfomation').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function boardCreateBoardPost(flag, parentID) {
+        var url = "/Board/CreateBoardPost";
+        if (flag == 1) {
+            url = "/Board/CreateGallaryPost";
+        }
+        var boardID = $("#boardBoardID").val();
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { boardID: boardID, parentID: parentID },
+            url: url,
+            success: function (str) {
+                $('#boardPostInfomation').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function boardEditBoardPost(flag, boardPostID) {
+        var url = "/Board/EditBoardPost";
+        if (flag == 1) {
+            url = "/Board/EditGallaryPost";
+        }
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { boardPostID: boardPostID },
+            url: url,
+            success: function (str) {
+                $('#boardPostInfomation').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function boardApprovalBoardPost(boardPostID) {
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { boardPostID: boardPostID },
+            url: "/Board/ApprovalBoardPost",
+            success: function (str) {
+                $('#loading').hide();
+                if (str = "success") {
+                     alert("@_Language.Get("게시글이 승인되었습니다")");
+                } else {
+                    alert("@_Language.Get("게시글이 승인중 에러가 발생하였습니다")");
+                }
+                boardCallPostList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+              alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function boardDeleteBoardPost(boardPostID) {
+         if (confirm("@_Language.Get("게시글을 삭제하시겠습니까?") \n @_Language.Get("하위에 자식글도 모두 삭제 처리됩니다")")) {
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { boardPostID: boardPostID },
+                url: "/Board/DeleteBoardPost",
+                success: function (str) {
+                    $('#loading').hide();
+                    if (str == "success") {
+                        boardCallPostList();
+                    } else {
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    $('#loading').hide();
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            });
+        } else {
+            return false;
+        }
+    }
+
+    function boardCallGallarySliderView(boardPostID) {
+        layOutView();
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { caller:"Gallay Board",id: boardPostID },
+            url: "/SharedUI/SharedUISliderView",
+            success: function (str) {
+                $('#popUpLayer2').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function boardBoardListSelect(boardID,viewIdentity) {
+        $("#boardBoardID").val(boardID);
+        $("[name=boardBoardListSelect]").removeClass();
+        $("[name=boardBoardListSelect]").addClass("BoardListMenu");
+        $("#classWrap_" + viewIdentity).addClass("BoardListMenu BoardListMenuSelect");
+        //승인대기리스트 체크 초기화변경
+        if ($('#boardWaitingApprovalChk').length > 0) {
+            $('#boardWaitingApprovalChk').prop('checked',false)
+        }
+        //카테고리 아이디 초기화 변경
+        if ($('#BoardCategoryID').length > 0) {
+            $('#BoardCategoryID').val(0);
+        }
+
+        //갤러리게시판 리스트 정렬값 초기화 변경
+        $('#boardPostSorting').val("");
+
+        boardCallPostList();
+    }
+
+    function boardUseDocument_receiveWindow() {
+        if ($('#boardCreatePostContent').length) {
+            var html = $('#sharedUIDocumentHtml').html();
+            CKEDITOR.instances['boardCreatePostContent'].setData(html);
+        }
+    }
+
+    //양식선택 재사용UI 호출
+    function callUseSaveDocumentSharedUI() {
+        @*@Html.Action("SelectDocumentWindow", "SharedUI", new { returnWindow = "boardUseDocument" , returnManuName = "게시글 양식선택" })*@
+        @*returnWindow + "_receiveWindow(flag, long id) 0:게시판글, 1:웹메일, 2:전자결재 "*@
+        //이미 열려있는 경우, 다른 사용으로 열려 있는 경우, 닫혀있는 경우
+        //창 열기/닫기 함수 site.js openSelectDocumentWindow(returnWindow,returnManuName), closeSelectDocumentWindow()
+
+        var returnWindow = "boardUseDocument";
+        var returnManuName = "@_Language.Get("게시글 양식선택")";
+        openSelectDocumentWindow(returnWindow, returnManuName);
+    }
+
+
+    //갤러리 sorting
+    function boardCallGallaryPostSort() {
+        var sort = $('#boardGallaryPostSort').val();
+        $('#boardPostSorting').val(sort);
+        boardCallPostList();
+    }
+    //게시글 sorting
+    function sortboardBoardPostListChangeClass() {
+        var sort = $('#boardPostSorting').val();
+        $('[name=boardBoardPostSort]').removeClass();
+        $('[name=boardBoardPostSort]').addClass('Sorting');
+        switch (sort) {
+            case "category":
+                $('#boardBoardPostCategory').removeClass('Sorting');
+                $('#boardBoardPostCategory').addClass('SortingUp');
+                break;
+            case "category_desc":
+                $('#boardBoardPostCategory').removeClass('Sorting');
+                $('#boardBoardPostCategory').addClass('SortingDown');
+                break;
+            case "title":
+                $('#boardBoardPostTitle').removeClass('Sorting');
+                $('#boardBoardPostTitle').addClass('SortingUp');
+                break;
+            case "title_desc":
+                $('#boardBoardPostTitle').removeClass('Sorting');
+                $('#boardBoardPostTitle').addClass('SortingDown');
+                break;
+            case "name":
+                $('#boardBoardPostName').removeClass('Sorting');
+                $('#boardBoardPostName').addClass('SortingUp');
+                break;
+            case "name_desc":
+                $('#boardBoardPostName').removeClass('Sorting');
+                $('#boardBoardPostName').addClass('SortingDown');
+                break;
+            case "regDate":
+                $('#boardBoardPostRegDate').removeClass('Sorting');
+                $('#boardBoardPostRegDate').addClass('SortingUp');
+                break;
+            case "regDate_desc":
+                $('#boardBoardPostRegDate').removeClass('Sorting');
+                $('#boardBoardPostRegDate').addClass('SortingDown');
+                break;
+            case "views":
+                $('#boardBoardPostViews').removeClass('Sorting');
+                $('#boardBoardPostViews').addClass('SortingUp');
+                break;
+            case "views_desc":
+                $('#boardBoardPostViews').removeClass('Sorting');
+                $('#boardBoardPostViews').addClass('SortingDown');
+                break;
+        }
+    }
+    function boardBoardPostSort(sort) {
+        var chkClass = $('#' + sort).attr('class');
+        switch (sort) {
+            case "boardBoardPostCategory":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#boardPostSorting').val("category");
+                } else if (chkClass == "SortingUp") {
+                    $('#boardPostSorting').val("category_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#boardPostSorting').val("");
+                }
+                break;
+            case "boardBoardPostTitle":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#boardPostSorting').val("title");
+                } else if (chkClass == "SortingUp") {
+                    $('#boardPostSorting').val("title_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#boardPostSorting').val("");
+                }
+                break;
+            case "boardBoardPostName":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#boardPostSorting').val("name");
+                } else if (chkClass == "SortingUp") {
+                    $('#boardPostSorting').val("name_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#boardPostSorting').val("");
+                }
+                break;
+            case "boardBoardPostRegDate":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#boardPostSorting').val("regDate");
+                } else if (chkClass == "SortingUp") {
+                    $('#boardPostSorting').val("regDate_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#boardPostSorting').val("");
+                }
+                break;
+            case "boardBoardPostViews":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#boardPostSorting').val("views");
+                } else if (chkClass == "SortingUp") {
+                    $('#boardPostSorting').val("views_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#boardPostSorting').val("");
+                }
+                break;
+        }
+        boardCallPostList();
+    }
+    $(function () {
+        $("#boardStartDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            maxDate: '@endDayStr',
+            date: '@startDayStr'
+        });
+
+        $("#boardEndDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            minDate: '@startDayStr',
+            date: '@endDayStr'
+        });
+
+        $("#boardStartDate").on("dp.change", function (e) {
+            $('#boardEndDate').data("DateTimePicker").minDate(e.date);
+        });
+        $("#boardEndDate").on("dp.change", function (e) {
+            $('#boardStartDate').data("DateTimePicker").maxDate(e.date);
+        });
+    });
+</script>

@@ -1,0 +1,75 @@
+﻿@model IEnumerable<NGI.Core.Models.ExpETaxBillTemp>
+@{
+    Layout = null;
+    var cIDs = Model.GroupBy(m => m.UserID).Select(m => m.Key).ToList();
+    int i = 1;
+    decimal totalAmo = 0;
+}
+
+
+<div class="TbListInfoTitle">
+	<i class="fa fa-info-circle DefaultIcon"></i> @_Language.Get("지급정보")
+</div>
+<div class="CustomDocTbListBox">
+    <table class="TblDefault">
+        <colgroup>
+            <col width="6%" />
+            <col width="32%" />
+            <col width="32%" />
+            <col width="*" />
+        </colgroup>
+        <tr class="CustomTHeadTR">
+            <th>
+                #
+            </th>
+            <th class="bLeftC">
+                @_Language.Get("사용자")
+            </th>
+            <th class="bLeftC">
+                @_Language.Get("지급계좌")
+            </th>
+            <th class="bLeftC">
+                @_Language.Get("지급금액")
+            </th>
+        </tr>
+        @foreach (var id in cIDs)
+        {
+            var cust = Model.Where(m => m.UserID == id).FirstOrDefault();
+
+            var amt = Model.Where(m => m.UserID == id).Sum(m => m.TotalAmt);
+            totalAmo = totalAmo + amt;
+
+            <tr class="CustomTBodyTR tHover">
+                <td>
+                    @i.ToString()
+                </td>
+                <td class="bLeftC">
+                    @cust.Account.AccountName
+                </td>
+                <td class="bLeftC">
+                    @try
+                    {
+                        @cust.BankName @Encrypts.DecryptByAES256(cust.BankAccount)
+                    }
+                    catch
+                    {
+                        @cust.BankName @cust.BankAccount
+                    }                    
+                </td>
+                <td class="tRight bLeftC">
+                    @amt.ToString("#,##0.00")
+                </td>
+            </tr>
+            i = i + 1;
+        }
+
+        <tr class="TbListBoxTFootTR CustomListTdTextTrBg3">
+            <td colspan="3">
+                @_Language.Get("지급총액")
+            </td>
+            <td class="tRight bLeftC">
+                @totalAmo.ToString("#,##0.00")
+            </td>
+        </tr>
+    </table>
+</div>

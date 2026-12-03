@@ -1,0 +1,186 @@
+﻿@using NGI.Core.Models;
+@{
+    Layout = null;
+    AjaxOptions expSharedUIPrepaymentListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "PrepaymentListView",
+        Url = "/ExpSharedUI/PrepaymentList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var accounts = (List<Account>)ViewBag.Accounts;
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+
+}
+
+	<div class="SharedUIWindowWrap">
+		<div class="SharedUIWindowTop">
+			<div class="SharedUIWindowTitleWrap">
+				<div class="SharedUIWindowTitle">
+					<i class="glyphicon glyphicon-ok SharedUIWindowTitleIcon"></i>
+					<span class="SharedUIWindowTitleText">@_Language.Get("선급금 지급 선택") : @ViewBag.CorpName</span>
+				</div>
+			</div>
+			<div class="SharedUIWindowBtnWrap">
+				<button type="button" class="SharedUIWindowCloseBtn" onclick="layerCloseMain()">
+					<span class="glyphicon glyphicon-remove"></span>
+				</button>
+			</div>
+		</div>
+        <div class="SharedUIWindowContentWrap clearfix">
+            @using (Ajax.BeginForm(null, null, expSharedUIPrepaymentListOpts, new { id = "expSharedUIPrepaymentListFrm" }))
+            {
+                <div class="clearfix ExpSharedUiListTop">
+                    <div class="fLeft">
+                        <select class="LineSelect" id="expSharedUIPrepaymentAccountID" name="accountID" onchange="changeExpAccountSelector()">
+                            @foreach (var item in accounts)
+                            {
+                                <option value="@item.ID">@item.AccountName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="fLeft mLeft10" id="ExpAccountSelectorView">
+                        @Html.Action("ExpAccountSelector", "ExpSharedUI", new { accountID = ViewBag.FirstAccountID, corpID = ViewBag.CorpID })
+                    </div>
+                    <div class="fRight">
+                        <button type="button" class="IndexDefaultBtn" onclick="sharedUISelectPrepayment()"><i class="glyphicon glyphicon-edit"></i>@_Language.Get("선택 내역 입력")</button>
+                    </div>
+                </div>
+                <input type="hidden" name="docID" value="@ViewBag.DocID" />
+                <input type="hidden" name="corpID" id="expSharedUICorporationID" value="@ViewBag.CorpID" />
+                <input type="submit" style="display:none;" id="expSharedUIPrepaymentListSubmitBtn" />
+            }
+
+            <div class="ExpSharedUiListWrap">
+                <div id="PrepaymentListView" class="">
+                    @Html.Action("PrepaymentList", "ExpSharedUI", new { accountID = ViewBag.FirstAccountID, expAccountID = ViewBag.FirstExpAccountID, docID = ViewBag.DocID, corpID = ViewBag.CorpID })
+                </div>
+            </div>
+            <div class="ExpSharedUiBtn">
+                <button type="button" class="IndexDefaultBtn" onclick="sharedUISelectPrepayment()"><i class="glyphicon glyphicon-edit"></i>@_Language.Get("선택 내역 입력")</button>
+                <button type="button" class="IndexDefaultBtn" onclick="layerCloseMain()">@_Language.Get("닫기")</button>
+            </div>
+        </div>
+	</div>
+
+
+    <script>
+    function callPrepaymentList() {
+        $('#expSharedUIPrepaymentListSubmitBtn').click();
+    }
+
+    function changeExpAccountSelector() {
+        var accountID = $('#expSharedUIPrepaymentAccountID').val();
+        var corpID = $('#expSharedUICorporationID').val();
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { accountID: accountID, corpID: corpID},
+            url: "/ExpSharedUI/ExpAccountSelector",
+            success: function (str) {
+                $('#loading').hide();
+                $('#ExpAccountSelectorView').html(str);
+                callPrepaymentList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+
+    function sharedUISelectPrepayment() {
+
+        //기선택된 항목과 사람/계정이 다르면 초기화 => 이때 컨펌 박스 띄우기
+        var selectedAccountID = $('#expSharedUISelectedAccountID').val();
+        var selectedExpAccountID = $('#expSharedUISelectedExpAccountID').val();
+
+        var selectAccountID = $('#expSharedUIPrepaymentAccountID').val();
+        var selectExpAccountID = $('#expSharedUIPrepaymentExpAccountID').val();
+
+        var chkConfirm = false;
+        if (selectedAccountID != "") {
+            if (selectedAccountID == selectAccountID) {
+                if (selectedExpAccountID != selectExpAccountID) {
+                    chkConfirm = true;
+                }
+            } else {
+                chkConfirm = true;
+            }
+        }
+
+        var chkActive = false;
+        if (chkConfirm) {
+            var message = "@_Language.Get("기선택된 직원/계정이 현재 선택한 직원/계정과 다릅니다.")" + "\n";
+            message += "@_Language.Get("이 경우에는 기존 선택항목이 초기화 됩니다.")" + "\n";
+            message += "@_Language.Get("초기화 하시겠습니까?")";
+            if (confirm(message)) {
+                chkActive = true;//\n이 경우에는 기존 선택항목이 초기화 됩니다.\n초기화 하시겠습니까?
+            } else {
+                chkActive = false;
+            }
+        } else {
+            chkActive = true;
+        }
+
+        if (chkActive) {
+            var selectList = [];
+            $('input[name="ExpSharedUIPrepaymentListSelect"]:checked').each(function () {
+                selectList.push($(this).attr("value"));
+            });
+
+            var selectedList = $('#expSharedUISelectedPrepaymentIDs').val();
+
+            if (chkConfirm) {
+                selectedList = [];
+            } else {
+                selectedList = eval("[" + selectedList + "]");
+            }
+
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { selectList: selectList, selectedList: selectedList},
+                url: "/ApprovalCustom/Custom10List",
+                success: function (str) {
+                    $('#loading').hide();
+                    $('#Custom10ListView').html(str);
+                    layerCloseMain();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+    }
+
+
+
+
+    function checkSelectExpPrepaymentListAll() {
+        if ($('#selectExpPrepaymentListAll').prop('checked')) {
+            $('input[name="ExpSharedUIPrepaymentListSelect"]').prop('checked', true);
+        } else {
+            $('input[name="ExpSharedUIPrepaymentListSelect"]').prop('checked', false);
+        }
+    }
+
+    function checkSelectedExpPrepaymentListAllOrNot() {
+        var allCount = $('input[name="ExpSharedUIPrepaymentListSelect"]').length;
+        var checkCount = $('input[name="ExpSharedUIPrepaymentListSelect"]:checked').length;
+        if (allCount == checkCount) {
+            $('#selectExpPrepaymentListAll').prop('checked', true);
+        } else {
+            $('#selectExpPrepaymentListAll').prop('checked', false);
+        }
+    }
+    </script>

@@ -1,0 +1,33 @@
+﻿
+@{
+    Layout = null;
+    string useType = (string)ViewBag.UseType;
+    string viewType = (string)ViewBag.ViewType;
+    string returnVal = (string)ViewBag.ReturnVal;
+
+    string idKey = returnVal + "_organization_0_0";
+}
+
+<input type="hidden" id="select_@returnVal" value="" style="width:100%;" />
+
+<table>
+    <tr>
+        <td>
+            <table>
+                <tr class="OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect" name="organizationListSelect_@returnVal" id="classWrap_@idKey" onclick="sendOrganizationTree('0','0','@idKey','@returnVal')">
+                    <td class="folder">
+                        <img src="~/Content/Images/tree/icon_company_use.png" />
+                    </td>
+                    <td class="OrganizationTreeMenu">
+                        @_Language.Get("회사전체")
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+
+<div class="OrganizationTreeNextDepth" id="@idKey">
+    @Html.Action("OrganizationDeptTree", "SharedUI", new { useType, viewType, returnVal, deptID = 0 })@*useType : All - Use 사용중인것만, viewType : Dept/Emp, returnVal*@
+</div>
+

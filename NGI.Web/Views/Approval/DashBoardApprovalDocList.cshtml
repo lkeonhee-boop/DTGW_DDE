@@ -1,0 +1,97 @@
+﻿@model IEnumerable<NGI.Core.Models.ApprovalDocument>
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    string boxType = (string)ViewBag.BoxType;
+}
+
+<table class="DefaultTbl TblFixed">
+    <colgroup>
+        <col width="20%" />
+        <col width="20%" />
+        <col width="*" />
+        <col width="10%" />
+    </colgroup>
+    @foreach (var item in Model)
+    {
+        string docTypeName = item.ApprovalDocumentType.Name;
+        Account account = null;
+        if (boxType == "ing" || boxType == "ing2")
+        {
+            account = item.ApprovalLine.Where(m => m.IsCurrent).Select(m => m.Account).FirstOrDefault();
+        }
+        else
+        {
+            account = item.Account;
+        }
+
+        string accountName = account.AccountName + " " + account.Position.PositionName;
+        string imgStr = "/Content/Images/Icon/profile.png";
+        if (account.AccountDetail.Count() > 0)
+        {
+            var accoutDetail = account.AccountDetail.FirstOrDefault();
+            if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+            {
+                imgStr = accoutDetail.ImagePath;
+            }
+        }
+
+        <tr class="DashBoardListTr">
+            <td class="tLeft">
+                <table class="DefaultTbl TblFixed">
+                    <tr class="PostInfomationBodyImgTr1">
+                        <td rowspan="2" scope="col" width="40px">
+                            <div class="PostInfomationBodyImg">
+                                <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                            </div>
+                        </td>
+                        <td scope="col" width="*" class="tLeft">
+                            <div class="DivEllipsis">
+                                @account.AccountName
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+            <td class="tLeft tdEllipsis">
+                @docTypeName
+            </td>
+            @if (boxType != "return") {
+                string curAlName = "";
+                var hList = item.ApprovalLine.Where(m => m.ApprovalLineHistory.Count() > 0).Select(m => m.ApprovalLineHistory.OrderByDescending(p => p.ID).FirstOrDefault()).ToList();
+                if (hList != null)
+                {
+                    var chkLast = hList.OrderByDescending(m => m.ID).FirstOrDefault();
+                    curAlName = _Language.Get(chkLast.ApprovalType.Name);
+                }
+                
+            }
+            <td class="tLeft tdSelectText tdEllipsis" onclick="dashboardMoveApproval('@item.ID')">
+                @item.Title
+            </td>
+            <td class="tRight">
+                @{
+                    int orderNo = item.ApprovalLine.Where(m => m.IsCurrent).Select(m => m.OrderNo).FirstOrDefault();
+                    orderNo = orderNo - 1;
+                    if (orderNo <= 0)
+                    {
+                        orderNo = 1;
+                    }
+
+                    var requestAppHistory = item.ApprovalLine.Where(m => m.OrderNo == orderNo).Select(p => p.ApprovalLineHistory.OrderByDescending(w => w.RegDate).FirstOrDefault()).FirstOrDefault();
+                    string requestAppDateStr = requestAppHistory.RegDate.ToString("yyyy/MM/dd");
+                }
+                <span>@requestAppDateStr</span>
+            </td>
+        </tr>
+    }
+
+    @if (Model.Count() == 0)
+    {
+        <tr class="DashBoardListEmtpy">
+            <td colspan="4">
+                <span class="ListEmptyIcon">Empty List</span>
+            </td>
+        </tr>
+    }
+</table>

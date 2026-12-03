@@ -1,0 +1,95 @@
+﻿
+.AccountManagerSearchBtn {
+	border-left: 0;
+}
+
+
+.AddressBookFilteringDIV {
+	float: left;
+	margin-right: 15px;
+}
+
+	.AddressBookFilteringDIV input {
+		display: none;
+	}
+
+	.AddressBookFilteringDIV label {
+		height: 30px;
+		padding: 5px 10px 0 10px;
+		cursor: pointer;
+		background: #fff;
+		border: 1px solid #cecece;
+		margin-right: -5px;
+		font-weight: normal;
+		margin-bottom: 0px;
+	}
+
+.AddressBookFilteringFirst {
+	border-radius: 5px 0px 0px 5px;
+}
+
+.AddressBookFilteringlast {
+	border-radius: 0px 5px 5px 0px;
+}
+
+.AddressBookFilteringDIV input:checked + label {
+	background: #e4ebf2;
+	/*border: 1px solid #cecece;*/
+	font-weight: bold;
+}
+
+.AddressBookFilteringDIV img {
+	margin: 0px 2px 2px 0px;
+}
+
+.AddressBookBtnWrap {
+	float: right;
+	margin-right: 5px;
+	padding-top: 6px;
+}
+
+.AddressBookBtnWrapLast {
+	margin-right: 0px;
+}
+
+.AddressBookBtnWrap button {
+	padding: 0 10px;
+	height: 30px;
+	margin: 0px 0 0 5px;
+	border-radius: 5px;
+}
+
+
+	.AddressBookBtnWrap button:hover {
+		background: #e5e5e5;
+	}
+
+
+
+
+
+.AddressBookTreeWrap {
+	padding: 2px 0 22px 0;
+}
+
+	.AddressBookTreeWrap .glyphicon {
+		color: #5f5f61;
+	}
+	.AddressBookTreeListDepth {
+		padding-left: 12px;
+	}
+.AddressBookTreeListMenuLine {
+	float: left;
+	width: 18px;
+	cursor: move;
+	height: 24px;
+	padding: 4px 0px 4px 4px;
+}
+
+	.AddressBookTreeListMenuLine div {
+		float: left;
+		width: 4px;
+		height: 16px;
+		background-color: #58b6d3;
+		margin: 0 1px;
+	}

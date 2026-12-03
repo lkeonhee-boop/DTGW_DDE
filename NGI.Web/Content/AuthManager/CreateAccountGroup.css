@@ -1,0 +1,146 @@
+﻿.CreateAccountGroupWrap {
+	padding: 0 5px;
+}
+
+
+.CreateAccountGroupTop {
+	height: 50px;
+	margin-top: 0px;
+	border-bottom: 1px solid #d1d1d1;
+}
+
+.CreateAccountGroupTitle {
+	float: left;
+	margin-top: 15px;
+	padding-left: 2px;
+}
+
+	.CreateAccountGroupTitle span {
+		font-weight: bold;
+		border-left: 2px solid #5f5f61;
+		padding-left: 10px;
+	}
+
+.CreateAccountGroupClose {
+	float: right;
+	margin-top: 9px;
+	margin-right: 0px;
+}
+
+	.CreateAccountGroupClose button {
+		width: 30px;
+		height: 30px;
+		background: #fff;
+		border: none;
+	}
+
+		.CreateAccountGroupClose button:hover {
+			background: #e5e5e5;
+			border: 1px solid #f7f7f7;
+		}
+
+	.CreateAccountGroupClose span {
+		font-size:14px;
+		color: #5f5f61;
+		top:2px;
+	}
+
+.CreateAccountGroupArea {
+	padding: 16px 20px 0 20px;
+}
+
+	.CreateAccountGroupArea table {
+		width: 100%;
+	}
+
+	.CreateAccountGroupArea tr th {
+		height: 44px;
+		vertical-align: middle;
+	}
+
+	.CreateAccountGroupArea tr td {
+		vertical-align: top;
+		height: 60px;
+		width: 100%;
+	}
+
+.CreateAccountGroupAreaInput input {
+	width: 100%;
+	height: 40px;
+	padding-left: 10px;
+	border:1px solid #dadada;
+}
+.CreateAccountGroupAreaErrText {
+	margin-top: 2px;
+}
+.CreateAccountGroupC {
+	color:#ff0000;
+}
+
+
+
+.CreateAccountGroupUse input {
+	display: none;
+}
+
+.CreateAccountGroupUse label {
+	cursor: pointer;
+	text-align: center;
+}
+
+	.CreateAccountGroupUse label:last-child {
+		margin-left: -4px;
+	}
+
+.CreateAccountGroupUse span {
+	padding: 0 20px;
+	height: 40px;
+	display: inline-block;
+	border:1px solid #dadada;
+	background: #fff;
+	line-height: 40px;
+}
+
+.CreateAccountGroupUse input:checked + .CreateAccountGroupUsechk {
+	padding: 0 20px;
+	height: 40px;
+	display: inline-block;
+	background: #5f5f61;
+	color: #fff;
+}
+
+.CreateAccountGroupBtnWrap {
+	text-align: center;
+	margin-top: 80px;
+}
+
+.CreateAccountGroupBtn {
+	height: 30px;
+	padding: 0 10px;
+	border-radius: 5px;
+	border: none;
+	margin: 0 4px;
+}
+
+.CreateAccountGroupBtn1 {
+	background: #5f5f61;
+	border: 1px solid #5f5f61;
+	/*background: #424244;
+	border: 1px solid #424244;*/
+	color: #fff;
+}
+
+	.CreateAccountGroupBtn1:hover {
+		background: #555557;
+	}
+
+.CreateAccountGroupBtn2 {
+	background: #fff;
+	color: #000;
+	border: 1px solid #b7b7b7;
+}
+
+	.CreateAccountGroupBtn2:hover {
+		background: #e5e5e5;
+		color: #000;
+	}

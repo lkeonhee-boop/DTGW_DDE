@@ -1,0 +1,92 @@
+﻿@model IEnumerable<NGI.Core.Models.ScheduleBaseHoliday>
+@{
+    Layout = null;
+}
+
+<div class="ScheduleBaseHolidayView">
+    <div class="ScheduleBaseHolidayViewTop clearfix">
+        <div class="ScheduleBaseHolidayViewTitle">
+            <span>
+                <i class="glyphicon glyphicon-calendar"></i>
+            </span>
+            <span class="">@_Language.Get("휴일 및 기념일 관리")</span>
+
+        </div>
+        <div class="ScheduleBaseHolidayViewPage">
+            <span>
+                Total :
+                <span> @Model.Count()</span>
+            </span>
+        </div>
+    </div>
+    <div class="ScheduleBaseHolidayViewContent">
+
+        <div class="ScheduleBaseHolidayViewTheadDiv">
+            <table class="DefaultTbl" ">
+                <thead>
+                    <tr class="ScheduleBaseHolidayViewHeadTR">
+                        <th scope="col" width="60px">
+                            <div class="ScheduleBaseHolidayViewHeadChk">
+                                <input type="checkbox" id="scheduleBaseHolidayAll" onchange="checkSelectedBaseHolidayAll()" />
+                                <label for="scheduleBaseHolidayAll" class="NS">@_Language.Get("전체")</label>
+                            </div>
+                        </th>
+                        <th scope="col" width="20%">
+                            @_Language.Get("날짜")
+                        </th>
+                        <th scope="col" width="30%">
+                            @_Language.Get("종류")
+                        </th>
+                        <th scope="col" width="*">
+                            @_Language.Get("명칭")
+                        </th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+        <div class="ScheduleBaseHolidayViewTbodyDiv">
+            @if (Model.Count() > 0)
+            {
+                <div class="ScheduleBaseHolidayViewTbodyScroll">
+                    <table class="DefaultTbl">
+                        @foreach (var item in Model)
+                        {
+                            var idKey = "baseHoliday_" + item.ID;
+                            <tr class="ScheduleBaseHolidayViewBodyTR">
+                                <td scope="col" width="60px">
+                                    <div class="ScheduleBaseHolidayViewBodyChk" style="">
+                                        <input type="checkbox" name="scheduleBaseHolidays" id="@idKey" value="@item.ID" onchange="checkSelectedBaseHolidayAllOrNot()" />
+                                        <label for="@idKey"></label>
+                                    </div>
+                                </td>
+                                <td scope="col" width="20%">
+                                    @item.StartDate.ToString("yyyy-MM-dd")
+                                </td>
+                                <td scope="col" width="30%">
+                                    @item.HolidayTypeStr
+                                </td>
+                                <td scope="col" width="*" class="">
+                                    <span style="@item.HolidayTypeColoeStr">@item.HolidayName</span>
+                                </td>
+                            </tr>
+                        }
+
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="EmptyListPage">
+                    <div class="EmptyListPageIcon">
+                    </div>
+                    <div class="EmptyListPageTitle">
+                        Empty List
+                    </div>
+                </div>
+            }
+        </div>
+
+    </div>
+
+
+</div>

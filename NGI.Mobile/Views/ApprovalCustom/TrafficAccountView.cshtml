@@ -1,0 +1,59 @@
+﻿@model IEnumerable<NGI.Core.Models.ExpTrafficEmp>
+@using NGI.Core.Models;
+
+@{
+    Layout = null;
+}
+
+<input type="hidden" id="approvalRefLineMakeIDs0" value="" />
+<script>
+    
+</script>
+
+@foreach (var account in Model)
+{
+        <div class="CreateMessageUserListDiv" style="border-radius: 10px; width:150px;">  
+            <table class="TblFixed DefaultTbl">
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="CreateMessageUserListDivName" style="padding-top:0px; padding-left:3px;">
+                                @account.Account.AccountName
+                            </div>
+                            @*<div class="BoardInfomationTbListDivRight">                                               
+                                    <button type="button" class="CreateMessageUserListDivDletebtn" onclick="custom20DeleteEmp(@account.ID)"><span class="glyphicon glyphicon-trash"></span></button>                                               
+                            </div>*@
+                        </td>
+                    </tr>
+                                
+                </tbody>
+            </table>
+</div>
+    
+
+}
+
+
+<script>
+
+    function custom20DeleteEmp(id) {
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: id },
+            url: "/ApprovalCustom/Custom20DeleteEmp",
+            success: function (str) {
+                $('#loading').hide();
+                custom20DocCallCustom20List();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+
+</script>

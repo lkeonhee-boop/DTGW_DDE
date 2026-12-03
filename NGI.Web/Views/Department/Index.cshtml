@@ -1,0 +1,96 @@
+﻿
+@{
+    ViewBag.Title = _Language.Get("부서,직급관리");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+}
+
+
+<script>
+    var head = $('head').html();
+    $('head').append("<link href='/Content/Department/Index.css' rel='stylesheet' />");
+</script>
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">       
+        <div class="indexWrapSection1 clearfix">
+            <div style="margin-top:19px; float:left; margin-right:10px;">
+                <ul class="nav nav-tabs" role="tablist" style="border-bottom:0px;">
+                    <li class="nav-item">
+                        <a onclick="changeDepartmentTabView(0)" class="nav-link active show" style="cursor:pointer;" data-toggle="tab">@_Language.Get("부서관리")</a>
+                    </li>
+                    <li class="nav-item">
+                        <a onclick="changeDepartmentTabView(1)" class="nav-link" style="cursor:pointer;" data-toggle="tab">@_Language.Get("직급관리")</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="indexLeftAuthWrap" style="display:none;">
+                @if (menuAuth[0])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>write</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>write</button>
+                }
+
+                @if (menuAuth[1])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>update</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>update</button>
+                }
+            </div>
+
+            @if (UIWidth == "1400px")
+            {
+                //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+        <div class="windowTitleRight">
+            @_Language.Get("부서")-@_Language.Get("직급관리")
+        </div>
+            }
+        </div>
+       
+        <div class="indexWrapSection2" style="width:100%; border-top:1px solid #ccc;">
+            <div id="DepartmentTabView" class="indexContentWrapFixed">
+                @Html.Action("DepartmentTab", "Department")
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+<script>
+
+    function changeDepartmentTabView(flag) {
+        //flag : 0 직원별 감사로그, 1 메뉴별 감사로그
+        var url = "/Department/DepartmentTab";
+        switch (flag) {
+            case 0:
+                url = "/Department/DepartmentTab";
+                break;
+            case 1:
+                url = "/Department/PositionTab";
+                break;
+        }
+
+        $('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                url: url,
+                success: function (str) {
+                    $('#DepartmentTabView').html(str);
+                    $('#loading').hide();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                   alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+    }
+</script>

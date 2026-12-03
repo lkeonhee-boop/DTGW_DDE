@@ -1,0 +1,416 @@
+﻿
+@import url(https://fonts.googleapis.com/earlyaccess/nanumgothic.css);
+
+#loading {
+    display: none;
+    position: fixed;
+    top: 40%;
+    left: 50%;
+    margin-left:-50px;
+    width: 100px;
+    height: 100px;
+    z-index: 1000003;
+}
+
+    #loading img {
+        width: 100px;
+        height: 100px;
+    }
+
+
+
+#all_body {
+    position: fixed;
+    z-index: 1000001;
+    display: block;
+    filter: alpha(opacity=70);
+    opacity: 0.7;
+    -moz-opacity: 0.7;
+    background: #000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+html,body{font-size:62.5%;/*62.5%=10px=1rem*/
+	 color:#000;
+	 font-family: 'Nanum Gothic', sans-serif;
+	 -webkit-text-size-adjust:none;
+     width:100%;
+     height:100%;
+}
+
+html, body, div, a, ul, li, dl, dt, dd,
+form, fieldset, legend, label, select, option, textarea,
+img, h1, h2, h3, h4, h5, h6, p, span, strike, del, address, br,
+table, caption, thead, tbody, tfoot, tr, th, td,
+header, nav, section, article, footer {
+    margin: 0;
+    padding: 0;
+    box-sizing:border-box;
+}
+section,header,footer,nav,article{display:block;}
+
+ul{list-style:none;}
+img{border:none;}
+a:link,a:visited{text-decoration:none;
+			     color:#000;}
+a:hover,a:active{text-decoration:none;
+				 color:#000;}
+
+
+
+
+.cursorP {cursor: pointer}
+
+.yScroll {overflow-y: auto;	overflow-x: hidden;}
+.xScroll {overflow-y: auto;	overflow-x: scroll;}
+.xyScroll {overflow: auto;}
+.yScroll100 {overflow-y: auto;	overflow-x: hidden; width:100%;height:100%;}
+.xScrollWY100 {overflow-y: auto;	overflow-x: scroll;width:100%;height:100%;}
+.xyScroll100 {overflow: auto;width:100%;height:100%;}
+
+.fLeft {float: left;}
+.fRight {float: right;}
+
+.mLeft10 {margin-left:10px;}
+.mRight10 {margin-right: 10px;}
+.mTop10{margin-top:10px;}
+.mBottom10{margin-bottom:10px;}
+
+.mLeft5 {margin-left:5px;}
+.mRight5 {margin-right: 5px;}
+.mTop5{margin-top:5px;}
+.mBottom5{margin-bottom:5px;}
+
+.pLeft10 {padding-left:10px;}
+.pRight10 {padding-right: 10px;}
+.pTop10{padding-top:10px;}
+.pBottom10{padding-bottom:10px;}
+.pTRBL10{padding:10px;}
+
+
+.pLeft5 {padding-left:5px;}
+.pRight5 {padding-right: 5px;}
+.pTop5{padding-top:5px;}
+.pBottom5{padding-bottom:5px;}
+.pTRBL5{padding:5px;}
+
+.tFixed {table-layout:fixed;}
+.TblDefault {width:100%;}
+.TblFixed{table-layout:fixed;}
+
+.tLeft, tr td.tLeft,tr th.tLeft {text-align: left!important;}
+.tCenter, tr td.tCenter,tr th.tCenter{text-align: center!important;}
+.tRight,tr td.tRight,tr th.tRight {text-align: right!important;}
+
+.tTop {vertical-align: top!important;}
+.tMiddle {vertical-align: middle!important;}
+.tBottom {vertical-align: bottom!important;}
+
+.bBottom{border-bottom:1px solid #ddd}
+.bTop {border-top:1px solid #ddd}
+.bLeft{border-left:1px solid #ddd}
+.bRight{border-right:1px solid #ddd}
+.bTBRL {border: 1px solid #ddd;}
+
+.bBottomC{border-bottom:1px solid #ccc}
+.bTopC {border-top:1px solid #ccc}
+.bLeftC{border-left:1px solid #ccc}
+.bRightC{border-right:1px solid #ccc}
+.bTBRLC {border: 1px solid #ccc;}
+
+.bBottomE{border-bottom:1px solid #eee}
+.bTopE {border-top:1px solid #eee}
+.bLeftE{border-left:1px solid #eee}
+.bRightE{border-right:1px solid #eee}
+.bTBRLE {border: 1px solid #eee;}
+
+.tdEllipsis {max-width: 0;overflow: hidden;text-overflow: ellipsis;white-space: nowrap;}
+.DivEllipsis {white-space: nowrap;overflow: hidden;text-overflow: ellipsis;}
+
+.lHeight30{line-height:30px;}
+.fSize0{font-size:0;}
+
+
+
+.DefaultIcon {
+    font-size: 12px;
+    margin-right: 6px;
+    color: #b5b7c3;
+}
+.DefaultIcon14 {
+    font-size: 14px;
+    margin-right: 6px;
+    color: #b5b7c3;
+}
+.DefaultEndIcon {
+    font-size: 12px;
+    margin-right: 6px;
+    color: #dc3545;
+}
+.DefaultIngIcon {
+    font-size: 12px;
+    margin-right: 6px;
+    color: #7c9bbe;
+}
+
+.DefaultIconN {
+    font-size: 12px;
+    color: #b5b7c3;
+}
+
+
+.DefaultIconN14 {
+    font-size:14px;
+    color: #b5b7c3;
+}
+
+
+
+/*검색창*/
+
+.DefaultSearchInput {
+    width: 263px;
+    height: 30px;
+    padding-left: 8px;
+    ime-mode: active;
+    border: solid #d1d1d1;
+    border-width: 1px 0px 1px 1px;
+    border-radius: 5px 0px 0px 5px;
+}
+
+.DefaultSearchBtn {
+    height: 30px;
+    padding: 5px 10px;
+    border: solid #ddd;
+    border-width: 1px 1px 1px 0px;
+    border-radius: 0px 5px 5px 0px;
+    background: #fff;
+}
+
+    .DefaultSearchBtn i {
+        color: #aaa;
+    }
+/*버튼*/
+.DefaultBtnWrap {
+    font-size: 0;
+    letter-spacing: 0;
+    word-spacing: 0;
+}
+
+.DefaultBtn {
+    padding: 0 10px;
+    height: 30px;
+    line-height: 28px;
+    border: 1px solid #d1d1d1;
+    background: #fff;
+    border-radius: 5px;
+    /*position: relative;
+	overflow: hidden;*/
+    font-size: 12px;
+    -moz-user-select: none; /* Firefox */
+    -ms-user-select: none; /* Internet Explorer */
+    -khtml-user-select: none; /* KHTML browsers (e.g. Konqueror) */
+    -webkit-user-select: none; /* Chrome, Safari, and Opera */
+    -webkit-touch-callout: none; /* Disable Android and iOS callouts*/
+    font-weight:bold
+}
+
+.DefaultBtn2 {
+    padding: 0 10px;
+    height: 26px;
+    line-height: 24px;
+    border: 1px solid #d1d1d1;
+    background: #fff;
+    border-radius: 3px;
+    /*position: relative;
+	overflow: hidden;*/
+    font-size: 12px;
+    -moz-user-select: none; /* Firefox */
+    -ms-user-select: none; /* Internet Explorer */
+    -khtml-user-select: none; /* KHTML browsers (e.g. Konqueror) */
+    -webkit-user-select: none; /* Chrome, Safari, and Opera */
+    -webkit-touch-callout: none; /* Disable Android and iOS callouts*/
+    font-weight: bold
+}
+
+    .DefaultBtn:hover, .DefaultBtn2:hover {
+        background: #f9f9f9;
+    }
+
+    .DefaultBtn:active, .DefaultBtn2:active {
+        background: #f2f2f2;
+    }
+
+.DefaultBtnNoline {
+    padding: 0 8px;
+    height: 30px;
+    line-height: 30px;
+    border: 0px;
+    background: #fff;
+    font-size: 12px;
+    outline: none;
+    border-radius: 5px;
+    -moz-user-select: none; /* Firefox */
+    -ms-user-select: none; /* Internet Explorer */
+    -khtml-user-select: none; /* KHTML browsers (e.g. Konqueror) */
+    -webkit-user-select: none; /* Chrome, Safari, and Opera */
+    -webkit-touch-callout: none; /* Disable Android and iOS callouts*/
+}
+
+    .DefaultBtnNoline:hover {
+        background: #f9f9f9;
+    }
+
+    .DefaultBtnNoline:active {
+        background: #f2f2f2;
+    }
+
+/*셀렉트*/
+.NoLineSelect {
+    width: 100%;
+    height: 30px;
+    border: 0px;
+    border-radius: 5px;
+    padding-left: 6px;
+    -webkit-appearance: none; /* 네이티브 외형 감추기 */
+    -moz-appearance: none;
+    appearance: none;
+    background: url('../Images/Icon/select_arrow.png') right center no-repeat; /* 화살표 모양의 이미지 */
+    outline: none;
+}
+    /* IE 10, 11의 네이티브 화살표 숨기기 */
+
+    .NoLineSelect::-ms-expand {
+        display: none;
+    }
+.LineSelect {
+    width: 100%;
+    height: 30px;
+    border: 1px solid #d1d1d1;
+    border-radius: 5px;
+    padding-left: 6px;
+    outline: #d1d1d1;
+}
+
+
+
+/*index 달력*/
+.DefaultCalendar {
+    float: left;
+    margin-bottom: 0;
+    position: relative;
+    font-size: 0;
+}
+
+    .DefaultCalendar input {
+        border: 1px solid #d1d1d1;
+        height: 30px;
+        line-height: 28px;
+        padding: 0px 6px;
+        color: #000;
+        border-radius: 5px 0px 0px 5px;
+        width: 85px;
+        font-size: 12px;
+        border-right: 0px;
+        outline: none;
+    }
+
+    .DefaultCalendar label {
+        width: 30px;
+        height: 30px;
+        padding: 3px 0 0 1px;
+        text-align: center;
+        vertical-align: top;
+        border-radius: 0px 5px 5px 0px;
+        background-color: #fff;
+        border: 1px solid #d1d1d1;
+        color: #b5b7c3;
+        font-size: 12px;
+        cursor: pointer;
+        border-left: 0px;
+        margin-bottom: 0px;
+    }
+
+
+        .DefaultCalendar label:hover {
+            background: #f9f9f9;
+            color: #929292;
+        }
+
+    .DefaultCalendar .glyphicon {
+        font-size: 14px;
+        top: 4px;
+    }
+
+.DefaultCalendarText {
+    float: left;
+    margin: 0 8px;
+    line-height: 30px;
+}
+
+.IndexControllCalendarBtn {
+    float: left;
+    margin: 0 10px 0 4px;
+}
+
+
+
+/*페이지 css*/
+
+.pagination {
+    display: inline-block !important;
+    padding-left: 0 !important;
+    margin: 0px 0 !important;
+    border-radius: 4px !important;
+    padding-top: 0px !important;
+}
+
+    .pagination > li > a,
+    .pagination > li > span {
+        position: relative !important;
+        float: left !important;
+        padding: 3px 8px !important;
+        /*margin-left: -1px;*/
+        line-height: 1.428571429 !important;
+        text-decoration: none !important;
+        background-color: #ffffff !important;
+        border: 1px solid #dddddd !important;
+        color: #646464 !important;
+    }
+
+
+    .pagination > .active > a, .pagination > .active > span, .pagination > .active > a:hover, .pagination > .active > span:hover, .pagination > .active > a:focus, .pagination > .active > span:focus {
+        background-color: #646464 !important;
+        border-color: #646464 !important;
+        color: #fff !important;
+    }
+
+.divisionLineR, .divisionLineL {
+    position: relative;
+}
+
+.divisionLineR:after {
+    content:"";
+    position:absolute;
+    width:1px;
+    height:14px;
+    top:50%;
+    margin-top:-7px;
+    right:0;
+    background:#d1d1d1;
+}
+    .divisionLineL:after {
+        content: "";
+        position: absolute;
+        width: 1px;
+        height: 14px;
+        top: 50%;
+        margin-top: -7px;
+        left: 0;
+        background: #d1d1d1;
+    }
+.ApprovalDocViewContent table {
+    border-collapse: initial !important;
+}

@@ -1,0 +1,58 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.Survey>
+@using PagedList.Mvc;
+@{
+    Layout = null;
+    string searchingStr = (string)ViewBag.SearchStr;
+}
+
+<div class="SurveyListWrap">
+    @foreach (var item in Model)
+    {
+        //SurveyListMenuSelect
+        //fa-hourglass
+        string useClassName = "fa fa-hourglass-end SurveyListMenuIcon2";
+        if (item.StateFlag)
+        {
+            useClassName = "fa fa-hourglass SurveyListMenuIcon";
+        }
+
+        string idKey = "surveyList_" + item.ID;
+
+        <div class="SurveyListMenu" name="surveySuveySelectList" id="classWrap_@idKey" onclick="surveySelectSurveyList('@item.ID','@idKey')">
+            <i class="@useClassName"></i>
+            @if (!string.IsNullOrEmpty(searchingStr))
+            {
+                <span>@Html.Raw(item.Subject.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+            }
+            else
+            {
+                <span>@item.Subject</span>
+            }
+        </div>
+    }
+
+    @if (Model.Count() == 0)
+    {
+        <div class="EmptyListList">
+            <div class="EmptyListListIcon">
+            </div>
+            <div class="EmptyListListTitle">
+                Empty List
+            </div>
+        </div>
+    }
+    <div class="pageRap" style="width:100%;text-align:center;margin:25px 0px 0px 0px;padding:0px;">
+        @Html.PagedListPager(Model, page => Url.Action("SurveyList", new { page, stateFlag = ViewBag.StateFlag, searchStr = ViewBag.SearchStr }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "surveySurveyList", LoadingElementId = "loading" }))
+    </div>
+</div>
+
+<script>
+    var surveyId = $('#surveySurveyID').val();
+    if (surveyId != "" || surveyId != "0" || surveyId != null) {
+        var viewIdentity = "surveyList_" + surveyId;
+        $("[name=surveySuveySelectList]").removeClass();
+        $("[name=surveySuveySelectList]").addClass("SurveyListMenu");
+        $("#classWrap_" + viewIdentity).addClass("SurveyListMenu SurveyListMenuSelect");
+    }
+
+</script>

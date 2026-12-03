@@ -1,0 +1,153 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:wsap="http://schemas.xmlsoap.org/ws/2004/08/addressing/policy" xmlns:wsa10="http://www.w3.org/2005/08/addressing" xmlns:tns="http://tempuri.org" xmlns:msc="http://schemas.microsoft.com/ws/2005/12/wsdl/contract" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:wsp="http://www.w3.org/ns/ws-policy" xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata" xmlns:wsa="http://schemas.xmlsoap.org/ws/2004/08/addressing" xmlns:wsaw="http://www.w3.org/2006/05/addressing/wsdl" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="http://tempuri.org" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:types>
+    <xsd:schema targetNamespace="http://tempuri.org/Imports">
+      <xsd:import namespace="http://tempuri.org" />
+      <xsd:import namespace="http://schemas.microsoft.com/dynamics/2013/01/datacontracts" />
+      <xsd:import namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+      <xsd:import namespace="http://schemas.microsoft.com/2003/10/Serialization/Arrays" />
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="CreateVendor">
+    <wsdl:part name="parameters" element="tns:CreateVendor" />
+  </wsdl:message>
+  <wsdl:message name="CreateVendor_Headers">
+    <wsdl:part xmlns:q1="http://schemas.microsoft.com/dynamics/2013/01/datacontracts" name="callContext" element="q1:CallContext" />
+  </wsdl:message>
+  <wsdl:message name="CreateVendorResponse">
+    <wsdl:part name="parameters" element="tns:CreateVendorResponse" />
+  </wsdl:message>
+  <wsdl:message name="CreateVendorResponse_Headers">
+    <wsdl:part xmlns:q2="http://schemas.microsoft.com/dynamics/2013/01/datacontracts" name="infolog" element="q2:Infolog" />
+  </wsdl:message>
+  <wsdl:message name="DT_EA_CreateVendor_SoapServiceFaultFault_FaultMessage">
+    <wsdl:part xmlns:q3="http://schemas.microsoft.com/dynamics/2013/01/datacontracts" name="detail" element="q3:Fault" />
+  </wsdl:message>
+  <wsdl:message name="CreateVendorBankAccount">
+    <wsdl:part name="parameters" element="tns:CreateVendorBankAccount" />
+  </wsdl:message>
+  <wsdl:message name="CreateVendorBankAccount_Headers">
+    <wsdl:part xmlns:q4="http://schemas.microsoft.com/dynamics/2013/01/datacontracts" name="callContext" element="q4:CallContext" />
+  </wsdl:message>
+  <wsdl:message name="CreateVendorBankAccountResponse">
+    <wsdl:part name="parameters" element="tns:CreateVendorBankAccountResponse" />
+  </wsdl:message>
+  <wsdl:message name="CreateVendorBankAccountResponse_Headers">
+    <wsdl:part xmlns:q5="http://schemas.microsoft.com/dynamics/2013/01/datacontracts" name="infolog" element="q5:Infolog" />
+  </wsdl:message>
+  <wsdl:message name="DT_EA_CreateVendorBankAccount_SoapServiceFaultFault_FaultMessage">
+    <wsdl:part xmlns:q6="http://schemas.microsoft.com/dynamics/2013/01/datacontracts" name="detail" element="q6:Fault" />
+  </wsdl:message>
+  <wsdl:message name="CreateEALedgerjournalTable">
+    <wsdl:part name="parameters" element="tns:CreateEALedgerjournalTable" />
+  </wsdl:message>
+  <wsdl:message name="CreateEALedgerjournalTable_Headers">
+    <wsdl:part xmlns:q7="http://schemas.microsoft.com/dynamics/2013/01/datacontracts" name="callContext" element="q7:CallContext" />
+  </wsdl:message>
+  <wsdl:message name="CreateEALedgerjournalTableResponse">
+    <wsdl:part name="parameters" element="tns:CreateEALedgerjournalTableResponse" />
+  </wsdl:message>
+  <wsdl:message name="CreateEALedgerjournalTableResponse_Headers">
+    <wsdl:part xmlns:q8="http://schemas.microsoft.com/dynamics/2013/01/datacontracts" name="infolog" element="q8:Infolog" />
+  </wsdl:message>
+  <wsdl:message name="DT_EA_CreateEALedgerjournalTable_SoapServiceFaultFault_FaultMessage">
+    <wsdl:part xmlns:q9="http://schemas.microsoft.com/dynamics/2013/01/datacontracts" name="detail" element="q9:Fault" />
+  </wsdl:message>
+  <wsdl:message name="CreateEALedgerjournalTrans">
+    <wsdl:part name="parameters" element="tns:CreateEALedgerjournalTrans" />
+  </wsdl:message>
+  <wsdl:message name="CreateEALedgerjournalTrans_Headers">
+    <wsdl:part xmlns:q10="http://schemas.microsoft.com/dynamics/2013/01/datacontracts" name="callContext" element="q10:CallContext" />
+  </wsdl:message>
+  <wsdl:message name="CreateEALedgerjournalTransResponse">
+    <wsdl:part name="parameters" element="tns:CreateEALedgerjournalTransResponse" />
+  </wsdl:message>
+  <wsdl:message name="CreateEALedgerjournalTransResponse_Headers">
+    <wsdl:part xmlns:q11="http://schemas.microsoft.com/dynamics/2013/01/datacontracts" name="infolog" element="q11:Infolog" />
+  </wsdl:message>
+  <wsdl:message name="DT_EA_CreateEALedgerjournalTrans_SoapServiceFaultFault_FaultMessage">
+    <wsdl:part xmlns:q12="http://schemas.microsoft.com/dynamics/2013/01/datacontracts" name="detail" element="q12:Fault" />
+  </wsdl:message>
+  <wsdl:message name="CreateLedgerjournal">
+    <wsdl:part name="parameters" element="tns:CreateLedgerjournal" />
+  </wsdl:message>
+  <wsdl:message name="CreateLedgerjournal_Headers">
+    <wsdl:part xmlns:q13="http://schemas.microsoft.com/dynamics/2013/01/datacontracts" name="callContext" element="q13:CallContext" />
+  </wsdl:message>
+  <wsdl:message name="CreateLedgerjournalResponse">
+    <wsdl:part name="parameters" element="tns:CreateLedgerjournalResponse" />
+  </wsdl:message>
+  <wsdl:message name="CreateLedgerjournalResponse_Headers">
+    <wsdl:part xmlns:q14="http://schemas.microsoft.com/dynamics/2013/01/datacontracts" name="infolog" element="q14:Infolog" />
+  </wsdl:message>
+  <wsdl:message name="DT_EA_CreateLedgerjournal_SoapServiceFaultFault_FaultMessage">
+    <wsdl:part xmlns:q15="http://schemas.microsoft.com/dynamics/2013/01/datacontracts" name="detail" element="q15:Fault" />
+  </wsdl:message>
+  <wsdl:message name="CreateEAPaymentJournalApproval">
+    <wsdl:part name="parameters" element="tns:CreateEAPaymentJournalApproval" />
+  </wsdl:message>
+  <wsdl:message name="CreateEAPaymentJournalApproval_Headers">
+    <wsdl:part xmlns:q16="http://schemas.microsoft.com/dynamics/2013/01/datacontracts" name="callContext" element="q16:CallContext" />
+  </wsdl:message>
+  <wsdl:message name="CreateEAPaymentJournalApprovalResponse">
+    <wsdl:part name="parameters" element="tns:CreateEAPaymentJournalApprovalResponse" />
+  </wsdl:message>
+  <wsdl:message name="CreateEAPaymentJournalApprovalResponse_Headers">
+    <wsdl:part xmlns:q17="http://schemas.microsoft.com/dynamics/2013/01/datacontracts" name="infolog" element="q17:Infolog" />
+  </wsdl:message>
+  <wsdl:message name="DT_EA_CreateEAPaymentJournalApproval_SoapServiceFaultFault_FaultMessage">
+    <wsdl:part xmlns:q18="http://schemas.microsoft.com/dynamics/2013/01/datacontracts" name="detail" element="q18:Fault" />
+  </wsdl:message>
+  <wsdl:message name="CheckVendorAndBankAccount">
+    <wsdl:part name="parameters" element="tns:CheckVendorAndBankAccount" />
+  </wsdl:message>
+  <wsdl:message name="CheckVendorAndBankAccount_Headers">
+    <wsdl:part xmlns:q19="http://schemas.microsoft.com/dynamics/2013/01/datacontracts" name="callContext" element="q19:CallContext" />
+  </wsdl:message>
+  <wsdl:message name="CheckVendorAndBankAccountResponse">
+    <wsdl:part name="parameters" element="tns:CheckVendorAndBankAccountResponse" />
+  </wsdl:message>
+  <wsdl:message name="CheckVendorAndBankAccountResponse_Headers">
+    <wsdl:part xmlns:q20="http://schemas.microsoft.com/dynamics/2013/01/datacontracts" name="infolog" element="q20:Infolog" />
+  </wsdl:message>
+  <wsdl:message name="DT_EA_CheckVendorAndBankAccount_SoapServiceFaultFault_FaultMessage">
+    <wsdl:part xmlns:q21="http://schemas.microsoft.com/dynamics/2013/01/datacontracts" name="detail" element="q21:Fault" />
+  </wsdl:message>
+  <wsdl:portType name="DT_EA">
+    <wsdl:operation name="CreateVendor">
+      <wsdl:input wsam:Action="http://tempuri.org/DT_EA/CreateVendor" name="CreateVendor" message="tns:CreateVendor" />
+      <wsdl:output wsam:Action="http://tempuri.org/DT_EA/CreateVendorResponse" name="CreateVendorResponse" message="tns:CreateVendorResponse" />
+      <wsdl:fault wsam:Action="http://tempuri.org/DT_EA/Fault" name="SoapServiceFaultFault" message="tns:DT_EA_CreateVendor_SoapServiceFaultFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="CreateVendorBankAccount">
+      <wsdl:input wsam:Action="http://tempuri.org/DT_EA/CreateVendorBankAccount" name="CreateVendorBankAccount" message="tns:CreateVendorBankAccount" />
+      <wsdl:output wsam:Action="http://tempuri.org/DT_EA/CreateVendorBankAccountResponse" name="CreateVendorBankAccountResponse" message="tns:CreateVendorBankAccountResponse" />
+      <wsdl:fault wsam:Action="http://tempuri.org/DT_EA/Fault" name="SoapServiceFaultFault" message="tns:DT_EA_CreateVendorBankAccount_SoapServiceFaultFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="CreateEALedgerjournalTable">
+      <wsdl:input wsam:Action="http://tempuri.org/DT_EA/CreateEALedgerjournalTable" name="CreateEALedgerjournalTable" message="tns:CreateEALedgerjournalTable" />
+      <wsdl:output wsam:Action="http://tempuri.org/DT_EA/CreateEALedgerjournalTableResponse" name="CreateEALedgerjournalTableResponse" message="tns:CreateEALedgerjournalTableResponse" />
+      <wsdl:fault wsam:Action="http://tempuri.org/DT_EA/Fault" name="SoapServiceFaultFault" message="tns:DT_EA_CreateEALedgerjournalTable_SoapServiceFaultFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="CreateEALedgerjournalTrans">
+      <wsdl:input wsam:Action="http://tempuri.org/DT_EA/CreateEALedgerjournalTrans" name="CreateEALedgerjournalTrans" message="tns:CreateEALedgerjournalTrans" />
+      <wsdl:output wsam:Action="http://tempuri.org/DT_EA/CreateEALedgerjournalTransResponse" name="CreateEALedgerjournalTransResponse" message="tns:CreateEALedgerjournalTransResponse" />
+      <wsdl:fault wsam:Action="http://tempuri.org/DT_EA/Fault" name="SoapServiceFaultFault" message="tns:DT_EA_CreateEALedgerjournalTrans_SoapServiceFaultFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="CreateLedgerjournal">
+      <wsdl:input wsam:Action="http://tempuri.org/DT_EA/CreateLedgerjournal" name="CreateLedgerjournal" message="tns:CreateLedgerjournal" />
+      <wsdl:output wsam:Action="http://tempuri.org/DT_EA/CreateLedgerjournalResponse" name="CreateLedgerjournalResponse" message="tns:CreateLedgerjournalResponse" />
+      <wsdl:fault wsam:Action="http://tempuri.org/DT_EA/Fault" name="SoapServiceFaultFault" message="tns:DT_EA_CreateLedgerjournal_SoapServiceFaultFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="CreateEAPaymentJournalApproval">
+      <wsdl:input wsam:Action="http://tempuri.org/DT_EA/CreateEAPaymentJournalApproval" name="CreateEAPaymentJournalApproval" message="tns:CreateEAPaymentJournalApproval" />
+      <wsdl:output wsam:Action="http://tempuri.org/DT_EA/CreateEAPaymentJournalApprovalResponse" name="CreateEAPaymentJournalApprovalResponse" message="tns:CreateEAPaymentJournalApprovalResponse" />
+      <wsdl:fault wsam:Action="http://tempuri.org/DT_EA/Fault" name="SoapServiceFaultFault" message="tns:DT_EA_CreateEAPaymentJournalApproval_SoapServiceFaultFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="CheckVendorAndBankAccount">
+      <wsdl:input wsam:Action="http://tempuri.org/DT_EA/CheckVendorAndBankAccount" name="CheckVendorAndBankAccount" message="tns:CheckVendorAndBankAccount" />
+      <wsdl:output wsam:Action="http://tempuri.org/DT_EA/CheckVendorAndBankAccountResponse" name="CheckVendorAndBankAccountResponse" message="tns:CheckVendorAndBankAccountResponse" />
+      <wsdl:fault wsam:Action="http://tempuri.org/DT_EA/Fault" name="SoapServiceFaultFault" message="tns:DT_EA_CheckVendorAndBankAccount_SoapServiceFaultFault_FaultMessage" />
+    </wsdl:operation>
+  </wsdl:portType>
+</wsdl:definitions>

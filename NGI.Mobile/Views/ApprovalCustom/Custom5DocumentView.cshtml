@@ -1,0 +1,472 @@
+﻿@model NGI.Core.Models.ApprovalDocument
+@{
+	Layout = null;
+	string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+
+	decimal suplySumAmt = 0;
+	decimal vatSumAmt = 0;
+	decimal totalSumAmt = 0;
+}
+
+<div class="DocContentCustom" style="padding:10px 5px 10px 5px;">
+
+	<div class="clearfix" style="height:30px;overflow:hidden;">
+		<div class="fLeft lHeight30" style="float: left; line-height: 30px; font-size: 12px; ">
+			<i class="fa fa-list DefaultIcon"></i>@_Language.Get("지출내역")
+		</div>
+	</div>
+	<div class="Custom1ListWrap" id="" style="margin-top: 6px; font-size:12px;">
+
+		<div class="" style="border-top: 5px solid #ddd; font-size:12px;">
+			<table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
+
+				<tr style="border-bottom:1px solid #ccc; font-size:12px;background:#f0f0f0;">
+					<th>
+                        <table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
+                            <colgroup>
+                                <col width="5%" />
+                                <col width="13%" />
+                                <col width="*" />
+                                <col width="13%" />
+                                <col width="18%" />
+                                <col width="14%" />
+                                <col width="14%" />
+                            </colgroup>
+                            <tr class="" style="height:30px;font-size:12px;">
+                                <th rowspan="3" style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px; border-right:1px solid #ccc;">
+                                    #
+                                </th>
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                    @_Language.Get("회계일자")
+                                </th>
+                                <th colspan="2" style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                    @_Language.Get("적요")
+                                </th>
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                    @_Language.Get("비고")
+                                </th>
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                    @_Language.Get("지급요청일")
+                                </th>
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px; border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                    @_Language.Get("코스트센터")
+                                </th>
+                            </tr>
+                            <tr class="" style="height:30px;">
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-bottom:1px solid #ccc;">
+                                    @_Language.Get("증빙일자")
+                                </th>
+                                <th colspan="2" style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                    @_Language.Get("비용계정과목")
+                                </th>
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                    @_Language.Get("통화")
+                                </th>
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                    @_Language.Get("환율")
+                                </th>
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                    @_Language.Get("외화금액")
+                                </th>
+                            </tr>
+                            <tr class="" style="height:30px;">
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;">
+                                    @_Language.Get("세금계산서발행번호")
+                                </th>
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;">
+                                    @_Language.Get("구매처")
+                                </th>
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;">
+                                    @_Language.Get("업종")
+                                </th>
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;">
+                                    @_Language.Get("공급가액")
+                                </th>
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;">
+                                    @_Language.Get("부가세")
+                                </th>
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;">
+                                    @_Language.Get("출금액")
+                                </th>
+                            </tr>
+                        </table>
+					</th>
+				</tr>
+				@{
+					var etbs = Model.ExpTaxBill.OrderBy(m => m.ID).ToList();
+					var ectbs = Model.ExpCustomerTaxBill.OrderBy(m => m.ID).ToList();
+					int i = 1;
+				}
+				@foreach (var item in etbs)
+                {
+                    var taxBill = item.ExpTaxList;
+
+                    var standRemarkC = item.ExpAccount;
+                    string standRemarkCName = _Language.Get("선택");
+                    int srCID = 0;
+                    if (standRemarkC != null)
+                    {
+                        srCID = standRemarkC.ID;
+                        if (lang == "ko-KR")
+                        {
+                            standRemarkCName = standRemarkC.Name;
+                        }
+                        else
+                        {
+                            standRemarkCName = standRemarkC.NameEng;
+                        }
+                    }
+
+                    suplySumAmt = suplySumAmt + item.SupplyAmt;
+                    vatSumAmt = vatSumAmt + item.Vat;
+                    totalSumAmt = totalSumAmt + item.TotalAmt;
+
+                    var accountingDate = item.ApprovalDocument.RegDate;
+                    if (item.AccountingDate != null)
+                    {
+                        accountingDate = item.AccountingDate.Value;
+                    }
+
+                    //지급요청일 : 필수값이지만 null 허용 되어 있음 2021-12-30
+                    var dueDate = "";
+                    if (item.DueDate != null)
+                    {
+                        dueDate = item.DueDate.Value.ToString("yyyy-MM-dd");
+                    }
+
+					<tr class="tHover CustomListTdTextTrBg1" style="border-bottom:2px solid #aaa;background: #f3f3f3;">
+						<td>
+                            <table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
+                                <colgroup>
+                                    <col width="5%" />
+                                    <col width="13%" />
+                                    <col width="*" />
+                                    <col width="13%" />
+                                    <col width="18%" />
+                                    <col width="14%" />
+                                    <col width="14%" />
+                                </colgroup>
+                                <tr class="" style="height:42px;">
+                                    <td rowspan="3" style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;">
+                                        @i.ToString()
+                                    </td>
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                        @accountingDate.ToString("yyyy-MM-dd")
+                                    </td>
+                                    <td colspan="2" style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                        @if (lang == "ko-KR")
+                                        {
+                                            <span>@item.ExpStandRemark.Name</span>
+                                        }
+                                        else
+                                        {
+                                            <span>@item.ExpStandRemark.NameEng</span>
+                                        }
+
+                                    </td>
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                        @item.Memo
+                                    </td>
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                        @dueDate
+                                    </td>
+                                    <td class="" style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                        @item.ExpCostCenter.Name
+                                    </td>
+                                </tr>
+                                <tr class="" style="height:42px;">
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                        @taxBill.WriteDateTime.ToString("yyyy-MM-dd")
+                                    </td>
+                                    <td colspan="2" style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                        @standRemarkCName
+                                    </td>
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                        KRW
+                                    </td>
+                                    <td class="" style="text-align:right;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px; border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                        1.00000
+                                    </td>
+                                    <td class="" style="text-align:right;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px; border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                        0.00
+                                    </td>
+                                </tr>
+                                <tr class="" style="height:42px;">
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;">
+                                        @taxBill.NTSSendKey
+                                    </td>
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;">
+                                        <span>@item.ExpCustomer.VendName</span>
+                                    </td>
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;">
+                                        @taxBill.InvoicerBizType
+                                    </td>
+                                    <td class="" style="text-align:right;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px; border-left:1px solid #ccc;">
+                                        @taxBill.SupplyAmt.ToString("#,##0")
+                                    </td>
+                                    <td class="" style="text-align:right;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px; border-left:1px solid #ccc;">
+                                        @taxBill.Vat.ToString("#,##0")
+                                    </td>
+                                    <td class="" style="text-align:right;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px; border-left:1px solid #ccc;">
+                                        @taxBill.TotalAmt.ToString("#,##0")
+                                    </td>
+                                </tr>
+                            </table>
+						</td>
+					</tr>
+					i = i + 1;
+				}
+
+				@foreach (var item in ectbs)
+                {
+                    var standRemarkC = item.ExpAccount;
+                    string standRemarkCName = _Language.Get("선택");
+                    int srCID = 0;
+                    if (standRemarkC != null)
+                    {
+                        srCID = standRemarkC.ID;
+                        if (lang == "ko-KR")
+                        {
+                            standRemarkCName = standRemarkC.Name;
+                        }
+                        else
+                        {
+                            standRemarkCName = standRemarkC.NameEng;
+                        }
+                    }
+
+                    suplySumAmt = suplySumAmt + item.SupplyAmt;
+                    vatSumAmt = vatSumAmt + item.Vat;
+                    totalSumAmt = totalSumAmt + item.TotalAmt;
+
+                    var accountingDate = item.PublicationDate;
+                    if (item.AccountingDate != null)
+                    {
+                        accountingDate = item.AccountingDate.Value;
+                    }
+
+                    //지급요청일 : 필수값이지만 null 허용 되어 있음 2021-12-30
+                    var dueDate = "";
+                    if (item.DueDate != null)
+                    {
+                        dueDate = item.DueDate.Value.ToString("yyyy-MM-dd");
+                    }
+
+					<tr class="tHover" style="border-bottom:2px solid #aaa;">
+						<td>
+                            <table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
+                                <colgroup>
+                                    <col width="5%" />
+                                    <col width="13%" />
+                                    <col width="*" />
+                                    <col width="13%" />
+                                    <col width="18%" />
+                                    <col width="14%" />
+                                    <col width="14%" />
+                                </colgroup>
+                                <tr class="" style="height:42px;">
+                                    <td rowspan="3" style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-right:1px solid #ccc;">
+                                        @i.ToString()
+                                    </td>
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px; border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                        @accountingDate.ToString("yyyy-MM-dd")
+                                    </td>
+                                    <td colspan="2" style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px; border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                        @if (lang == "ko-KR")
+                                        {
+                                            <span>@item.ExpStandRemark.Name</span>
+                                        }
+                                        else
+                                        {
+                                            <span>@item.ExpStandRemark.NameEng</span>
+                                        }
+                                    </td>
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px; border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                        @item.Memo
+                                    </td>
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px; border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                        @dueDate
+                                    </td>
+                                    <td class="" style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                        @item.ExpCostCenter.Name
+                                    </td>
+                                </tr>
+                                <tr class="" style="height:42px;">
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                        @item.PublicationDate.ToString("yyyy-MM-dd")
+                                    </td>
+                                    <td colspan="2" style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                        @standRemarkCName
+                                    </td>
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                        @item.ExpCurrency.Code
+                                    </td>
+                                    <td class="" style="text-align:right;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px; border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                        @item.ExchangeRate.ToString("#,##0.00000")
+                                    </td>
+                                    <td class="" style="text-align:right;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px; border-left:1px solid #ccc;border-bottom:1px solid #ccc;">
+                                        @item.ExchangeAmt.ToString("#,##0.00")
+                                    </td>
+                                </tr>
+                                <tr class="" style="height:42px;">
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;">
+                                        @item.NTSSendKey
+                                    </td>
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;">
+                                        <span>@item.ExpCustomer.VendName</span>
+                                    </td>
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;">
+                                        @item.ExpSector
+                                    </td>
+                                    <td class="" style="text-align:right;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px; border-left:1px solid #ccc;">
+                                        @item.SupplyAmt.ToString("#,##0")
+                                    </td>
+                                    <td class="" style="text-align:right;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px; border-left:1px solid #ccc;">
+                                        @item.Vat.ToString("#,##0")
+                                    </td>
+                                    <td class="" style="text-align:right;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px; border-left:1px solid #ccc;">
+                                        @item.TotalAmt.ToString("#,##0")
+                                    </td>
+                                </tr>
+                            </table>
+						</td>
+					</tr>
+					i = i + 1;
+				}
+
+				<tr class="CustomListTdTextTrBg3" style="border-bottom:1px solid #ccc;background: #f1f4f9;">
+					<td>
+						<table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
+							<colgroup>
+								<col width="*" />
+								<col width="18%" />
+								<col width="14%" />
+								<col width="14%" />
+							</colgroup>
+							<tr class="" style="height:30px;">
+								<td class="tCenter" style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;">
+									@_Language.Get("합계")
+								</td>
+								<td class="tRight" style="text-align:right;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;">
+									@suplySumAmt.ToString("#,##0")
+								</td>
+								<td class="tRight" style="text-align:right;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;">
+									@vatSumAmt.ToString("#,##0")
+								</td>
+								<td class="tRight" style="text-align:right;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;">
+									@totalSumAmt.ToString("#,##0")
+								</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+			</table>
+		</div>
+
+	</div>
+
+	@{
+		List<int> custIDs = new List<int>();
+
+		var cIDs = etbs.GroupBy(m => m.ExpCustomerID).Select(m => m.Key).ToList();
+		var cIDs2 = ectbs.GroupBy(m => m.ExpCustomerID).Select(m => m.Key).ToList();
+		if (cIDs.Count() > 0)
+		{
+			custIDs.AddRange(cIDs);
+		}
+
+		foreach (var id in cIDs2)
+		{
+			var chk = custIDs.Where(m => m == id).Any();
+			if (!chk)
+			{
+				custIDs.Add(id);
+			}
+		}
+
+		int j = 1;
+		decimal totalSumAmo = 0;
+	}
+
+	<div class="Custom1SubListWrap" id="" style="margin-top:5px;">
+
+		<div class="TbListInfoTitle" style="padding: 6px 0 14px 2px; font-size:12px;">
+			<i class="fa fa-info-circle DefaultIcon"></i> @_Language.Get("지급정보")
+		</div>
+		<div class="" style="border-top: 5px solid #ddd;">
+			<table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
+				<colgroup>
+					<col width="6%" />
+					<col width="55%" />
+					<col width="*" />
+				</colgroup>
+				<tr class="" style="height: 30px; border-bottom: 1px solid #ccc;background:#f0f0f0;">
+					<th style="text-align: center;word-break: break-all;padding:0 8px;">
+						#
+					</th>
+					<th style="text-align: center;word-break: break-all;padding:0 8px;border-left:1px solid #ccc;">
+						@_Language.Get("지급처")
+					</th>
+					<th style="text-align: center;word-break: break-all;padding:0 8px;border-left:1px solid #ccc;">
+						@_Language.Get("지급금액")
+					</th>
+				</tr>
+				@foreach (var cID in custIDs)
+				{
+					string custName = "";
+					decimal totalAmo = 0;
+					var chk1 = etbs.Where(m => m.ExpCustomerID == cID).Any();
+					if (chk1)
+					{
+						var cust = etbs.Where(m => m.ExpCustomerID == cID).Select(m => m.ExpCustomer).FirstOrDefault();
+						if (cust != null)
+						{
+							custName = cust.VendName;
+						}
+					}
+					else
+					{
+						var cust = ectbs.Where(m => m.ExpCustomerID == cID).Select(m => m.ExpCustomer).FirstOrDefault();
+						if (cust != null)
+						{
+							custName = cust.VendName;
+						}
+					}
+
+					totalAmo = etbs.Where(m => m.ExpCustomerID == cID).Sum(m => m.TotalAmt);
+					totalAmo = totalAmo + ectbs.Where(m => m.ExpCustomerID == cID).Sum(m => m.TotalAmt);
+					totalSumAmo = totalSumAmo + totalAmo;
+
+					<tr class=" tHover" style="height: 42px;border-bottom: 1px solid #ccc;">
+						<td style="text-align: center;vertical-align: middle;word-break: break-all;padding: 4px 10px;">
+							@j.ToString()
+						</td>
+						<td style="text-align: center;vertical-align: middle;word-break: break-all;padding: 4px 10px;border-left:1px solid #ccc;">
+							@custName
+						</td>
+						<td class="tRight" style="text-align: right;vertical-align: middle;word-break: break-all;padding: 4px 10px;border-left:1px solid #ccc;">
+							@totalAmo.ToString("#,##0")
+						</td>
+					</tr>
+					j = j + 1;
+				}
+
+				<tr class="CustomListTdTextTrBg3" style="height: 30px;border-bottom: 1px solid #ccc;background: #f1f4f9;">
+					<td style="text-align: center;vertical-align: middle;word-break: break-all;padding: 4px 10px;">
+						-
+					</td>
+					<td style="text-align: center;vertical-align: middle;word-break: break-all;padding: 4px 10px;border-left:1px solid #ccc;">
+						@_Language.Get("지급총액")
+					</td>
+					<td class="tRight" style="text-align: right;vertical-align: middle;word-break: break-all;padding: 4px 10px;border-left:1px solid #ccc;">
+						@totalSumAmo.ToString("#,##0")
+					</td>
+				</tr>
+			</table>
+		</div>
+
+	</div>
+
+</div>
+
+

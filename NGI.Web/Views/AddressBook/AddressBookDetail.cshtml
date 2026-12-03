@@ -1,0 +1,278 @@
+﻿@using NGI.Core.Models;
+@{
+    Layout = null;
+    int flag = (Int32)ViewBag.Flag;
+}
+
+<div class="AddressBookDetailWrap">
+
+    @switch (flag)
+    {
+        case 1:
+            var aeb = (AddressEBook)ViewBag.Account;
+
+            <div class="AddressBookDetailTop">
+                <div class="AddressBookDetailTitle">
+                    <span class="glyphicon glyphicon-user"></span>
+                    <span>@aeb.Name</span>
+                </div>
+                <div class="AddressBookDetailClose">
+                    <button type="button" onclick="addressBookCloseAddressBookDetail()">
+                        <span class="glyphicon glyphicon-remove"></span>
+                    </button>
+                </div>
+            </div>
+            <div class="AddressBookDetailContents">
+                <table class="AddressBookDetailTb">
+                    <tr>
+                        <th>
+                            <span class="glyphicon glyphicon-phone-alt"></span>@_Language.Get("전화번호")
+                        </th>
+                        <td class="">
+                            <div class="AddressBookDetailTbText">
+                                <span>@aeb.Phone</span>
+                            </div>
+                        </td>
+                        <th>
+                            <span class="glyphicon glyphicon-print"></span>@_Language.Get("팩스")
+                        </th>
+                        <td class="">
+                            <div class="DetailAccountTbText">
+                                <span>@aeb.Fax</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                    <tr>
+                        <th>
+                            <span class="glyphicon glyphicon-map-marker"></span>@_Language.Get("우편번호")
+                        </th>
+                        <td colspan="3">
+                            <div class="DetailAccountTbText">
+                                <span>@aeb.PostCode</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>
+                            <span class="glyphicon glyphicon-home"></span>@_Language.Get("주소")
+                        </th>
+                        <td colspan="3">
+                            <div class="DetailAccountTbText">
+                                <span>@aeb.Address1</span>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>
+                            <span class="glyphicon glyphicon-info-sign"></span>@_Language.Get("상세주소")
+                        </th>
+                        <td colspan="3">
+                            <div class="DetailAccountTbText">
+                                <span>@aeb.Address2</span>
+                            </div>
+                        </td>
+                    </tr>
+
+                </table>
+            </div>
+
+            <div class="DetailAccountBtnWrap">
+                <button class="DetailAccountBtn" type="button" onclick="addressBookCloseAddressBookDetail()">
+                    @_Language.Get("닫기")
+                </button>
+            </div>
+            break;
+        case 2:
+            var asb = (AddressSBook)ViewBag.Account;
+            <div class="AddressBookDetailTop">
+                <div class="AddressBookDetailTitle">
+                    <span class="glyphicon glyphicon-user"></span>
+                    <span>@asb.Name</span>
+                </div>
+                <div class="AddressBookDetailClose">
+                    <button type="button" onclick="addressBookCloseAddressBookDetail()">
+                        <span class="glyphicon glyphicon-remove"></span>
+                    </button>
+                </div>
+            </div>
+            <div class="AddressBookDetailContents">
+                <table class="AddressBookDetailTb">
+                    <tr>
+                        <th>
+                            <span class="glyphicon glyphicon-phone-alt"></span>@_Language.Get("전화번호")
+                        </th>
+                        <td class="">
+                            <div class="AddressBookDetailTbText">
+                                <span>@asb.Phone</span>
+                            </div>
+                        </td>
+                        <th>
+                            <span class="glyphicon glyphicon-print"></span>@_Language.Get("팩스")
+                        </th>
+                        <td class="">
+                            <div class="DetailAccountTbText">
+                                <span>@asb.Fax</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                    <tr>
+                        <th>
+                            <span class="glyphicon glyphicon-map-marker"></span>@_Language.Get("우편번호")
+                        </th>
+                        <td colspan="3">
+                            <div class="DetailAccountTbText">
+                                <span>@asb.PostCode</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>
+                            <span class="glyphicon glyphicon-home"></span>@_Language.Get("주소")
+                        </th>
+                        <td colspan="3">
+                            <div class="DetailAccountTbText">
+                                <span>@asb.Address1</span>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>
+                            <span class="glyphicon glyphicon-info-sign"></span>@_Language.Get("상세주소")
+                        </th>
+                        <td colspan="3">
+                            <div class="DetailAccountTbText">
+                                <span>@asb.Address2</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="col" width="16%">
+                            <span class="glyphicon glyphicon-pencil"></span>@_Language.Get("등록직원")
+                        </th>
+                        <td class="">
+                            <div class="AddressBookDetailTbText">
+                                <span>@asb.Account.AccountName</span>
+                            </div>
+                        </td>
+                        <th>
+                            <span class="glyphicon glyphicon-calendar"></span>@_Language.Get("등록일자")
+                        </th>
+                        <td class="">
+                            <div class="DetailAccountTbText">
+                                <span>@asb.RegDate</span>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="DetailAccountBtnWrap">
+                <button class="DetailAccountBtn" type="button" onclick="addressBookCloseAddressBookDetail()">
+                    @_Language.Get("닫기")
+                </button>
+            </div>
+            break;
+        case 3:
+            var account = (Account)ViewBag.Account;
+            string phone = "";
+            string zipCode = "";
+            string address1 = "";
+            string address2 = "";
+            var ad = account.AccountDetail.FirstOrDefault();
+            if (ad != null)
+            {
+                phone = ad.ExtentionNumber;
+                zipCode = ad.ZipCode;
+                address1 = ad.Address1;
+                address2 = ad.Address2;
+            }
+
+            <div class="AddressBookDetailTop">
+                <div class="AddressBookDetailTitle">
+                    <span class="glyphicon glyphicon-user"></span>
+                    <span>@account.AccountName</span>
+                </div>
+                <div class="AddressBookDetailClose">
+                    <button type="button" onclick="addressBookCloseAddressBookDetail()">
+                        <span class="glyphicon glyphicon-remove"></span>
+                    </button>
+                </div>
+            </div>
+            <div class="AddressBookDetailContents">
+                <table class="AddressBookDetailTb">
+                    <tr>
+                        <th>
+                            <span class="glyphicon glyphicon-phone-alt"></span>@_Language.Get("전화번호")
+                        </th>
+                        <td class="">
+                            <div class="AddressBookDetailTbText">
+                                <span>@phone</span>
+                            </div>
+                        </td>
+                        <th>
+                            <span class="glyphicon glyphicon-user"></span> @_Language.Get("남") / @_Language.Get("여")
+                        </th>
+                        <td class="">
+                            <div class="DetailAccountTbText">
+                                @if (account.AccountDetail.Count() > 0)
+                                {
+                                    if (ad.Gender)
+                                    {
+                                         <span><span class="fa fa-male"></span> @_Language.Get("남")</span>
+                                    }
+                                    else
+                                    {
+                                          <span><span class="fa fa-female"></span> @_Language.Get("여")</span>
+                                    }
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                    <tr>
+                        <th>
+                            <span class="glyphicon glyphicon-map-marker"></span>@_Language.Get("우편번호")
+                        </th>
+                        <td colspan="3">
+                            <div class="DetailAccountTbText">
+                                <span>@zipCode</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>
+                            <span class="glyphicon glyphicon-home"></span>@_Language.Get("주소")
+                        </th>
+                        <td colspan="3">
+                            <div class="DetailAccountTbText">
+                                <span>@address1</span>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>
+                            <span class="glyphicon glyphicon-info-sign"></span>@_Language.Get("상세주소")
+                        </th>
+                        <td colspan="3">
+                            <div class="DetailAccountTbText">
+                                <span>@address2</span>
+                            </div>
+                        </td>
+                    </tr>
+
+                </table>
+            </div>
+
+            <div class="DetailAccountBtnWrap">
+                <button class="DetailAccountBtn" type="button" onclick="addressBookCloseAddressBookDetail()">
+                    @_Language.Get("닫기")
+                </button>
+            </div>
+            break;
+    }
+</div>

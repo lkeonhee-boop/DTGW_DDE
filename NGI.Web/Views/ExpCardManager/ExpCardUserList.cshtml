@@ -1,0 +1,146 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.ExpCardUser>
+@using PagedList.Mvc;
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var users = Model.Where(m => m.UserType == 1).OrderByDescending(m => m.ExpCardUsePeriod.FirstOrDefault().EndDate).ToList();
+
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+}
+
+<div class="TbListInfo clearfix">
+    <div class="TbListInfoTitle fLeft">
+        <i class="fa fa-user DefaultIcon"></i>@_Language.Get("카드사용자관리")
+    </div>
+    <div class="fRight">
+        @if (menuAuth[0])
+        {
+            <button type="button" class="IndexDefaultBtn" onclick="expCardManagerCreateCardUser('@ViewBag.CardID')">
+                <i class="glyphicon glyphicon-edit"></i>@_Language.Get("등록")
+            </button>
+        }
+        @if (menuAuth[2])
+        {
+            <button type="button" class="IndexDefaultBtn" onclick="expCardManagerDeleteCardUser('@ViewBag.CardID')">
+                <i class="glyphicon glyphicon-trash"></i>@_Language.Get("삭제")
+            </button>
+        }
+        </div>
+</div>
+<div class="TbListBox">
+    <table class="TblDefault">
+        <colgroup>
+            <col width="*" />
+            <col width="12%" />
+            <col width="12%" />
+            <col width="10%" />
+            <col width="12%" />
+            <col width="12%" />
+            <col width="12%" />
+            <col width="12%" />
+        </colgroup>
+        <thead>
+            <tr class="TbListBoxTHeadTR">
+
+                <th>
+                    @_Language.Get("카드번호")
+                </th>
+                <th>
+                    @_Language.Get("소유주")
+                </th>
+                <th>
+                    @_Language.Get("사용시작일")
+                </th>
+                <th>
+                    @_Language.Get("사용종료일")
+                </th>
+                <th>
+                    @_Language.Get("사용자사원번호")
+                </th>
+                <th>
+                    @_Language.Get("사용자명")
+                </th>
+                <th>
+                    @_Language.Get("작성자사원번호")
+                </th>
+                <th>
+                    @_Language.Get("작성자명")
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                ExpCard ec = (ExpCard)ViewBag.Card;
+            }
+            @foreach (var item in users)
+            {
+                var cardNumber = ec.CardNo;
+
+                string cardNum = cardNumber;
+
+                string ownerName = ec.NameEng;
+                if (lang == "ko-KR")
+                {
+                    ownerName = ec.Name;
+                }
+
+                var period = item.ExpCardUsePeriod.FirstOrDefault();
+                var user = item.Account;
+                var writer = Model.Where(m => m.ID == (item.ID + 1)).FirstOrDefault();
+
+                var idKey = "expCardManagerCardUserList_" + item.ID;
+
+                //TbListBoxTBodyTRSelect
+                <tr class="TbListBoxTBodyTR tHover cursorP" id="classWrap_@idKey" name="expCardManagerCardUserList" onclick="expCardManagerSelectCardUser('@idKey','@item.ID')">
+                    <td class="tLeft">
+                        @cardNum
+                    </td>
+                    <td>
+                        @ownerName
+                    </td>
+                    <td>
+                        @period.StartDate.ToString("yyyy-MM-dd")
+                    </td>
+                    <td>
+                        @period.EndDate.ToString("yyyy-MM-dd")
+                    </td>
+                    <td>
+                        @user.EmpCd
+                    </td>
+                    <td>
+                        @user.AccountName
+                    </td>
+                    <td>
+                        @writer.Account.EmpCd
+                    </td>
+                    <td>
+                        @writer.Account.AccountName
+                    </td>
+                </tr>
+            }
+
+            @if (Model.Count() == 0)
+            {
+                <tr class="TbListBoxTBodyTREmpty">
+                    <td colspan="8">
+                        <i class="fa fa-inbox DefaultIcon"></i> Empty List
+                    </td>
+                </tr>
+            }
+
+        </tbody>
+    </table>
+    <div class="pageRap" style="width:100%;text-align:center;margin:25px 0px 0px 0px;padding:0px;">
+        @Html.PagedListPager(Model, page => Url.Action("ExpCardUserList", new { page, cardID = ViewBag.CardID }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "ExpCardUserListView", LoadingElementId = "loading" }))
+    </div>
+</div>
+
+<script>
+    var cardUserID = $('#expCardManagerCardUserID').val();
+    if (cardUserID != null && cardUserID != "0") {
+        var viewIdentity = "expCardManagerCardUserList_" + cardUserID;
+        $("[name=expCardManagerCardUserList]").removeClass("TbListBoxTBodyTRSelect");
+        $("#classWrap_" + viewIdentity).addClass("TbListBoxTBodyTRSelect");
+    }
+</script>

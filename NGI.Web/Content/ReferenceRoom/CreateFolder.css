@@ -1,0 +1,141 @@
+﻿.CreateFolderWrap {
+	padding: 0 10px;
+	margin-top: 3px;
+	width: 100%;
+	height: 100%;
+}
+
+	.CreateFolderWrap form {
+		height: 100% !important;
+	}
+
+.CreateFolderTop {
+	height: 46px;
+	margin-top: 0px;
+	border-bottom: 1px solid #d1d1d1;
+}
+
+.CreateFolderTitle {
+	margin-top: 11px;
+}
+
+
+.CreateFolderClose {
+	margin-top: 5px;
+}
+
+.CreateFolderArea {
+	width: 500px;
+	padding: 26px 20px 0 20px;
+	margin: 0 auto;
+	height: Calc(100% - 176px);
+}
+
+.CreateFolderAlert {
+	margin: 40px 0px 0px 0px;
+	border: 1px solid #dc3545;
+	border-radius: 3px;
+	background: #f8eceb;
+}
+
+	.CreateFolderAlert table td {
+		height: 70px;
+		vertical-align: middle;
+	}
+
+.CreateFolderAlertIcon {
+	float: left;
+	padding: 0 20px;
+	font-size: 24px;
+	color: #dc3545;
+	padding-top: 1px;
+}
+
+.CreateFolderAlertText {
+	float: left;
+	line-height: 1.6;
+}
+
+	.CreateFolderAlertText span {
+		font-weight: 700;
+	}
+
+.CreateFolderAreaDiv {
+	margin-top: 4%;
+}
+
+	.CreateFolderAreaDiv table {
+		width: 100%;
+	}
+
+	.CreateFolderAreaDiv tr th {
+		height: 40px;
+		vertical-align: middle;
+	}
+
+	.CreateFolderAreaDiv tr td {
+		vertical-align: top;
+		height: 56px;
+		width: 100%;
+	}
+
+.CreateFolderAreaInput input {
+	width: 100%;
+	height: 40px;
+	padding-left: 10px;
+	border:1px solid #dadada;
+}
+
+.CreateFolderAreaText {
+	width: 100%;
+	height: 40px;
+	padding: 10px 10px 0 10px;
+	border:1px solid #dadada;
+	background: #e5e5e5;
+}
+
+.CreateFolderAreaErrText {
+	margin-top: 5px;
+}
+
+
+
+.CreateFolderAreaBtnWrap {
+	text-align: center;
+}
+
+	.CreateFolderAreaBtnWrap button {
+		margin: 0 4px;
+	}
+
+/*파일업로드*/
+.FileUploadContentWrap {
+	margin-top: 20px;
+	width: 100%;
+	height: calc(100% - 124px);
+	display: table;
+	table-layout: fixed;
+	margin-bottom: 16px;
+	border-bottom: 1px solid #d1d1d1;
+}
+
+.FileUploadGrid {
+	height: calc(100% - 40px);
+	margin-top: 10px;
+	padding-bottom: 5px;
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+
+.FileUploadBtnWrap {
+	text-align: right;
+}
+
+.FileUploadGrid .AttachDiv {
+	width: 197px;
+}
+
+.FileUploadIcon {
+	color: #fbbb2f;
+	margin: 0 8px 0 4px
+}

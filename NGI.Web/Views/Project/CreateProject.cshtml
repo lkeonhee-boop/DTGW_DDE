@@ -1,0 +1,213 @@
+﻿@model NGI.Core.Models.Project
+
+@{
+    Layout = null;
+    string startDayStr = Model.StartDate.ToString("yyyy-MM-dd HH:mm:ss");
+    string endDayStr = Model.EndDate.ToString("yyyy-MM-dd HH:mm:ss");
+
+    AjaxOptions ajaxCreateProjectOpts = new AjaxOptions
+    {
+        UpdateTargetId = "projectProjectView",
+        Url = "/Project/CreateProject",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+}
+<link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+
+@using (Ajax.BeginForm(ajaxCreateProjectOpts))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="CreateProjectWrap">
+        <div class="CreateTop CreateProjectTop clearfix">
+            <div class="CreateTitle CreateProjectTitle">
+                <span>@_Language.Get("프로젝트 등록")</span>
+            </div>
+            <div class="CreateCloseBtn CreateProjectCloseBtn">
+                <button type="button" onclick="projectCallProjectView()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="CreateProjectArea">
+            <div class="MyScheduleAreaDiv">
+                <table class="DefaultTbl ">
+                    <tr class="MyScheduleTblTr">
+                        <th>
+                            <span class="glyphicon glyphicon-info-sign"></span>@Html.DisplayNameFor(model => model.Name)
+</th>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <td>
+                            <div class="clearfix">
+                                <div class="MyScheduleInputFull">
+                                    @Html.EditorFor(model => model.Name, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                                </div>
+                            </div>
+                            <div class="MyScheduleInputErrText">
+                                @Html.ValidationMessageFor(model => model.Name, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <th>
+                            <span class="glyphicon glyphicon-calendar"></span>@_Language.Get("프로젝트 기간")
+                        </th>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <td>
+                            <div class="clearfix">
+                                <div class="CreateResourceCalendar" style="position: relative;">
+                                    <input autocomplete="off" class="text-box single-line" id="projectStartDate" name="StartDate" type="datetime" onkeypress="if(event.keyCode==13){return false;}">
+                                    <label for="projectStartDate">
+                                        <span class="glyphicon glyphicon-calendar"></span>
+                                    </label>
+                                </div>
+                                <div class="CreateResourceCalendarText">
+                                    ~
+                                </div>
+                                <div class="CreateResourceCalendar" style="position: relative;">
+                                    <input autocomplete="off" class="text-box single-line" id="projectEndDate" name="EndDate" type="datetime" onkeypress="if(event.keyCode==13){return false;}">
+                                    <label for="projectEndDate">
+                                        <span class="glyphicon glyphicon-calendar"></span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="MyScheduleInputErrText MyScheduleInputErrTextLeft">
+                                    @Html.ValidationMessageFor(model => model.StartDate, "", new { @class = "text-danger" })
+                                </div>
+                                <div class="MyScheduleInputErrText MyScheduleInputErrTextLeft2">
+                                    @Html.ValidationMessageFor(model => model.EndDate, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <th>
+                            <span class="glyphicon glyphicon-info-sign"></span>@Html.DisplayNameFor(model => model.Progress)
+                        </th>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <td>
+                            <div class="clearfix">
+                                <div class="CreateProjectInputPercent">
+                                    @Html.EditorFor(model => model.Progress, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                                    <span>%</span>
+                                </div>
+                            </div>
+                            <div class="MyScheduleInputErrText">
+                                @Html.ValidationMessageFor(model => model.Progress, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <th>
+                            <span class="fa fa-hourglass"></span>@_Language.Get("프로젝트 진행 상태")
+                        </th>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <td>
+                            @{
+                                string chk1 = "checked";
+                                string chk2 = "";
+                                string chk3 = "";
+                                switch (Model.ProjectStatus)
+                                {
+                                    case 0:
+                                        chk1 = "checked";
+                                        chk2 = "";
+                                        chk3 = "";
+                                        break;
+                                    case 1:
+                                        chk1 = "";
+                                        chk2 = "checked";
+                                        chk3 = "";
+                                        break;
+                                    case 2:
+                                        chk1 = "";
+                                        chk2 = "";
+                                        chk3 = "checked";
+                                        break;
+                                }
+                            }
+                            <div class="MyScheduleChk">
+                                <input type="radio" id="ProjectType1" @chk1 value="0" name="ProjectStatus">
+                                <label for="ProjectType1" class="NS MyScheduleChkLabel">
+                                    <span class=""><i class="fa fa-hourglass-half"></i>@_Language.Get("진행중")</span>
+                                </label>
+                            </div>
+                            <div class="MyScheduleChk">
+                                <input type="radio" id="ProjectType2" value="1" @chk2 name="ProjectStatus">
+                                <label for="ProjectType2" class="NS MyScheduleChkLabel">
+                                    <span class=""><i class="fa fa-pause"></i>@_Language.Get("보류중")</span>
+                                </label>
+                            </div>
+                            <div class="MyScheduleChk">
+                                <input type="radio" id="ProjectType3" value="2" @chk3 name="ProjectStatus">
+                                <label for="ProjectType3" class="NS MyScheduleChkLabel">
+                                    <span class=""><i class="fa fa-hourglass-end"></i>@_Language.Get("완료")</span>
+                                </label>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+
+
+            <div class="CreateProjectBtnWrap">
+                <button class="IndexDefaultBtn" type="submit">
+                    @_Language.Get("등록")
+                </button>
+                <button class="IndexDefaultBtn" type="button" onclick="projectCallProjectView()">
+                    @_Language.Get("취소")
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+
+
+<script>
+
+    $(function () {
+        $("#projectStartDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            maxDate: '@endDayStr',
+            date: '@startDayStr'
+        });
+
+        $("#projectEndDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            minDate: '@startDayStr',
+            date: '@endDayStr'
+        });
+
+        $("#projectStartDate").on("dp.change", function (e) {
+            $('#projectEndDate').data("DateTimePicker").minDate(e.date);
+        });
+
+        $("#projectEndDate").on("dp.change", function (e) {
+            $('#projectStartDate').data("DateTimePicker").maxDate(e.date);
+        });
+
+
+    });
+
+
+</script>
+

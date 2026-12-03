@@ -1,0 +1,68 @@
+﻿@model IEnumerable<NGI.Core.Models.Help>
+@{
+	Layout = null;
+	string searchingStr = (string)ViewBag.SearchStr;
+
+}
+<div class="SearchingHelpListTop">
+	<div style="" class="SearchingHelpListSearch">		
+		<span class="AccountInfomationTopSearcIcon">
+			<span class="glyphicon glyphicon-search"></span>
+		</span>
+		<span class="">
+			@_Language.Get("조회 결과") :
+			<span> @ViewBag.totalCount</span>
+			@_Language.Get("개")
+		</span>
+		<span>
+			@_Language.Get("조회단어") :
+			<span class="SearchList">
+				@searchingStr
+			</span>
+		</span>		
+	</div>
+	<div class="SearchingHelpListCountBtn clearfix">
+		<div class="SearchingHelpListCount">
+			<span>
+				Total : <span style="font-weight:bold;"> @Model.Count() @_Language.Get("건")</span>
+			</span>
+		</div>
+		<div class="SearchingHelpListBtn">
+			<button type="button" class="IndexDefaultBtn2" onclick="callResetHelpGroupList()">@_Language.Get("검색결과 닫기")</button>
+		</div>
+	</div>
+</div>
+<div class="SearchingHelpListMenuWrap">
+	@foreach (var item in Model)
+	{
+		<div class="SearchingHelpListMenuWrapTbl">
+			<div class="SearchingHelpListMenu" onclick="searchHelpView('@item.HelpGroupID','@item.ID')">
+				<div class="SearchingHelpListMenuDiv">
+					<div class="SearchingHelpListMenuDivIcon">
+						<img src="~/Content/Images/tree/icon_help_use.png" />
+					</div>
+					<div class="DivEllipsis SearchingHelpListMenuDivText">
+						@if (!string.IsNullOrEmpty(searchingStr))
+						{
+							<span>@Html.Raw(item.Name.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+						}
+						else
+						{
+							<span>@item.Name</span>
+						}
+					</div>
+				</div>
+			</div>
+		</div>
+			}
+</div>
+		@if (Model.Count() == 0)
+		{
+			<div class="EmptyListList">
+				<div class="EmptyListListIcon">
+				</div>
+				<div class="EmptyListListTitle">
+					@_Language.Get("검색결과가 존재하지 않습니다")
+				</div>
+			</div>
+		}

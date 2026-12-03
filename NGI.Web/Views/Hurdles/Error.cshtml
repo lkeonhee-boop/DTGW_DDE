@@ -1,0 +1,72 @@
+﻿
+@{
+    ViewBag.Title = _Language.Get("오류");
+    Layout = "~/Views/Shared/_LayoutError.cshtml";
+
+    string ErrorState = (string)ViewBag.ErrorState;
+}
+
+@section Header{
+    <link href="~/Content/Hurdles/Error.css" rel="stylesheet" />
+}
+
+@switch (ErrorState)
+{
+    case "login":
+        <script>window.location = "/Account/Login";</script>
+        break;
+    case "ajaxOnly":
+
+        <div class="ErrorWrap">
+            <div class="ErrorBox">
+                <div class="ErrorText1">
+                    @_Language.Get("페이지에 오류가 발생했습니다")
+                </div>
+                <div class="ErrorText2">
+                    @_Language.Get("오류가 발생했습니다")<br />
+                    @_Language.Get("관리자에게 문의 바랍니다")
+                </div>
+                <div class="ErrorText2" style="margin-top:10px;">
+                    <button type="button" class="btn btn-default" style="border:1px solid #ccc;" onclick="javascript: window.location = '/Main/Index';">@_Language.Get("홈으로 돌아가기")</button>
+                </div>
+            </div>
+        </div>
+
+
+        break;
+    case "noPermission":
+
+        <div class="AuthErrorWrap">
+            <div class="AuthErrorBox">
+                <div class="AuthErrorText1">
+                    @_Language.Get("페이지 권한이 없습니다")
+                </div>
+                <div class="AuthErrorText2">
+                    @_Language.Get("권한이 없습니다")<br />
+                    @_Language.Get("관리자에게 문의 바랍니다")
+                </div>
+                <div class="AuthErrorText2" style="margin-top:10px;">
+                    <button type="button" class="btn btn-default" style="border:1px solid #ccc;" onclick="javascript: window.location = '/Main/Index';">@_Language.Get("홈으로 돌아가기")</button>
+                </div>
+            </div>
+        </div>
+
+        break;
+
+    case "notFound":
+        <div class="ErrorWrap">
+            <div class="ErrorBox">
+                <div class="ErrorText1">
+                    @_Language.Get("요청한 페이지가 존재하지 않습니다")
+                </div>
+                <div class="ErrorText2">
+                    @_Language.Get("오류가 발생했습니다")<br />
+                    @_Language.Get("관리자에게 문의 바랍니다")
+                </div>
+                <div class="ErrorText2" style="margin-top:10px;">
+                    <button type="button" class="btn btn-default" style="border:1px solid #ccc;" onclick="javascript: window.location = '/Main/Index';">@_Language.Get("홈으로 돌아가기")</button>
+                </div>
+            </div>
+        </div>
+        break;
+}

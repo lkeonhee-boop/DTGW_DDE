@@ -1,0 +1,211 @@
+﻿.IndexDefaultSelectBox {
+	width: 200px;
+	height: 30px;
+	border: 0px;
+	border-radius: 5px;
+	padding-left: 8px;
+	-webkit-appearance: none; /* 네이티브 외형 감추기 */
+	-moz-appearance: none;
+	-o-appearance: none;
+	appearance: none;
+	background: url('../Images/Icon/Board/board_select.png') no-repeat 95% 48%; /* 화살표 모양의 이미지 */
+	margin-left: 12px;
+}
+	/* IE 10, 11의 네이티브 화살표 숨기기 */
+
+	.IndexDefaultSelectBox::-ms-expand {
+		display: none;
+	}
+
+.ResourceListTreeWrap {
+	padding: 2px 0 10px 0;
+}
+
+	.ResourceListTreeWrap .fa {
+		font-size: 14px;
+		display: inline-block;
+		width: 16px;
+		text-align: center;
+		color: #929292;
+		margin: 0 8px 0 2px;
+	}
+
+.folderNotUse {
+	color: #dc3545;
+}
+
+	.folderNotUse .fa {
+		color: #bb1d1d;
+	}
+
+
+
+/*ResourceDetail*/
+
+.ResourceDetailWrap {
+	padding: 0 5px;
+}
+
+
+
+.ResourceDetailTop {
+	height: 40px;
+	border-bottom: 1px solid #d1d1d1;
+}
+
+.ResourceDetailTitle {
+	float: left;
+	margin-top: 9px;
+	padding-left: 2px;
+}
+
+	.ResourceDetailTitle span {
+		font-weight: bold;
+		border-left: 2px solid #5f5f61;
+		padding-left: 10px;
+	}
+
+	.ResourceDetailTitle .fa {
+		font-size: 12px;
+		display: inline-block;
+		width: 16px;
+		text-align: center;
+		color: #5f5f61;
+		margin: 0 6px 0 0;
+	}
+
+.ResourceDetailClose {
+	float: right;
+	margin-top: 3px;
+	margin-right: 0px;
+}
+
+	.ResourceDetailClose button {
+		width: 30px;
+		height: 30px;
+		background: #fff;
+		border: none;
+	}
+
+		.ResourceDetailClose button:hover {
+			background: #e5e5e5;
+			border: 1px solid #f7f7f7;
+		}
+
+	.ResourceDetailClose span {
+		font-size: 14px;
+		color: #5f5f61;
+		top: 2px;
+	}
+
+
+
+
+
+
+.ResourceDetailArea {
+	padding-top: 6px;
+}
+
+.ResourceDetailAreaDiv {
+	padding: 36px 5px;
+	border-bottom: 1px solid #d1d1d1;
+}
+
+
+.ResourceDetailTb th, .ResourceDetailTb td {
+	height: 60px;
+	padding: 2px;
+	vertical-align: middle;
+	word-break: break-all;
+}
+
+.ResourceDetailTb th {
+	width: 36%;
+}
+
+
+	.ResourceDetailTb th > span {
+		border-left: 1px solid #d1d1d1;
+		padding-left: 8px;
+	}
+
+
+	.ResourceDetailTb th .glyphicon {
+		top: 1px;
+	}
+
+	.ResourceDetailTb th .glyphicon, .ResourceDetailTb .fa {
+		display: inline-block;
+		padding-right: 6px;
+		color: #bdbec3;
+	}
+
+
+
+
+
+.DetailAccountTbText .glyphicon {
+	top: 1px;
+}
+
+.DetailAccountTbText .glyphicon, .DetailAccountTbText .fa {
+	display: inline-block;
+	padding-right: 6px;
+	color: #929292;
+}
+
+
+
+.ResourceDetailBtnWrap {
+	margin-top: 16px;
+	text-align: right;
+}
+
+
+.ResourceDetailImg {
+	width: 259px;
+	height: 194px;
+	margin: 0 auto;
+	border:1px solid #dadada;
+	background: #e5e5e5;
+	text-align: center;
+	line-height: 194px;
+	overflow: hidden;
+}
+
+	.ResourceDetailImg img {
+		max-width: 100%;
+		max-height: 192px;
+	}
+
+
+
+/*리스트 높이, 이미지 수정*/
+
+
+.ResourceInfomationBodyTR {
+	height: 80px!important;
+	border-bottom:1px solid #dadada;
+	cursor: pointer;
+}
+
+.ResourceInfomationBodyImg {
+	width: 67px;
+	height: 50px;
+	margin: 0 auto;
+	border-radius: 5px;
+	background: #f9f9f9;
+	text-align: center;
+	vertical-align: middle;
+	border:1px solid #dadada;
+	overflow:hidden;
+}
+
+	.ResourceInfomationBodyImg img {
+		width: 65px;
+		height: 48px;
+		border-radius: 5px;
+	}
+
+

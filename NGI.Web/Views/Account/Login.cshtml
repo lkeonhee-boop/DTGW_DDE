@@ -1,0 +1,70 @@
+﻿
+@{
+    ViewBag.Title = "Login";
+    Layout = "~/Views/Shared/_LayoutLogin.cshtml";
+}
+
+@section HeadStyle{
+    <link href="~/Content/Login/Login.css" rel="stylesheet" />
+}
+
+@if (ViewBag.ServerType == "LOCAL")
+{
+    <div class="SignWrap">
+        <div class="SignBoxWrap" id="loginView">
+            @Html.Action("CheckLogin", "Account", new { returnUrl = ViewBag.returnUrl })
+        </div>
+    </div>
+}
+else
+{
+    <div class="LoginLoaderWrap">
+        <div class="LoginLoaderBox">
+            <div class="LoginLoaderBoxText">Loading</div>
+            <div class="LoginLoader"></div>
+        </div>
+    </div>
+}
+
+<script>
+    function setLoginLanguage() {
+        var lang = $('#loginLanguageSet').val();
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/Account/ChangeLanguage",
+            data: { language: lang },
+            success: function (str) {
+                if (str == "success") {
+                    window.location.reload(true);
+                } else {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+
+    }
+
+    function checkLogin() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/Account/CheckLogin",
+            success: function (str) {
+                $('#loginView').html(str);
+                $('#loading').hide();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+        });
+    }
+</script>

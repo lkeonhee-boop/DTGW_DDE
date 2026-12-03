@@ -1,0 +1,463 @@
+﻿@model NGI.Core.Models.ServiceAudit
+@using NGI.Common.Enums;
+
+@{
+    Layout = null;
+    var directObject = (ServiceDirectObject)Model.DirectObject;
+    var act = (ServiceAct)Model.Act;
+    bool chkSuccess = false;
+    if (Model.Act == (int)ServiceAct.생성 || Model.Act == (int)ServiceAct.수정 || Model.Act == (int)ServiceAct.삭제)
+    {
+        if (Model.ServiceAuditDetail.Count() > 0)
+        {
+            //1: Input 로그, 2: Validation 로그, 3:요청처리결과로그,4:DB저장로그(origin),5:4:DB저장로그(new)
+            chkSuccess = !Model.ServiceAuditDetail.Where(m => m.SaveType == 2).Any();
+        }
+    }
+
+    bool chkError = false;
+    if (Model.ServiceAuditDetail.Count() > 0)
+    {
+        //1: Input 로그, 2: Validation 로그, 3:요청처리결과로그,4:DB저장로그(origin),5:4:DB저장로그(new)
+        chkError = !Model.ServiceAuditDetail.Where(m => m.SaveType == 3).Any();
+    }
+}
+<div style="width:100%;height:750px;background:#fff;padding:10px;">
+    <div style="width:100%;height:35px;border-bottom:1px solid #ccc;">
+        <div style="float:left;margin-left:10px;padding-top:7px;font-weight:bold;">
+            감사로그 상세보기
+        </div>
+        <div style="float:right;padding:0px 4px 0px 0px;">
+            <button type="button" class="btn btn-default" style="border:1px solid #ccc;" onclick="layerCloseMain()">
+                <span class="glyphicon glyphicon-remove"></span>
+            </button>
+        </div>
+    </div>
+    <div style="width:100%;height:35px;border-bottom:1px solid #ccc;">
+        <div style="float:left;padding-top:5px;margin-left:15px;">
+            <img src="~/Content/Images/tree/icon_user.png" />
+        </div>
+        <div style="float:left;margin-left:5px;padding-top:7px;">
+            <span style="font-weight:bold;">@Model.Name</span>
+        </div>
+        <div style="float:left;margin-left:15px;padding-top:7px;">
+            <span class="glyphicon glyphicon-calendar"></span> : <span style="font-weight:bold;">@Model.WhenDate</span>
+        </div>
+        <div style="float:left;margin-left:15px;padding-top:7px;">
+            <span>무엇을</span> : <span style="font-weight:bold;">@directObject</span>
+        </div>
+        <div style="float:left;margin-left:15px;padding-top:7px;">
+            <span>행위</span> : <span style="font-weight:bold;">@act</span>
+        </div>
+        <div style="float:left;margin-left:15px;padding-top:7px;">
+            <span>위치</span> : <span style="font-weight:bold;">@Model.WhereString</span>
+        </div>
+        <div style="float:right;padding-top:7px;">
+            <span>처리결과 범례 : </span><span class="badge badge-success" style="padding:4px;font-weight:normal;">성공</span> <span class="badge badge-danger" style="padding:4px;font-weight:normal;">실패</span>
+        </div>
+    </div>
+    <div style="width:100%;height:680px;padding:15px 20px 20px 15px;overflow-y:auto;">
+        <div style="width:100%;height:35px;">
+            <div style="height:100%;border:1px solid #ccc;float:left;padding:7px 15px 0px 15px;">
+                처리결과 :
+                @if (chkSuccess)
+                {
+                    <span class="badge badge-success" style="padding:4px;font-weight:normal;">성공</span>
+                }
+                else
+                {
+                    <span class="badge badge-danger" style="padding:4px;font-weight:normal;">실패</span>
+                }
+            </div>
+            @if (chkError)
+            {
+                <div style="height:100%;border:1px solid #ccc;float:right;padding:7px 15px 0px 15px;">
+                    <span>에러발생</span><span class="badge badge-danger" style="padding:4px;font-weight:normal;margin-left:10px;">ERROR</span>
+                </div>
+            }
+
+        </div>
+        <div style="width:100%;height:Calc(100% - 50px);overflow-y:auto;">
+            @if (!chkSuccess)
+            {
+                var auditValidation = Model.ServiceAuditDetail.Where(m => m.SaveType == 2).FirstOrDefault();
+                if (auditValidation != null)
+                {
+                    var validations = auditValidation.Detail.Split('|');
+                    <div style="width:100%;">
+                        <div style="border:2px solid red;width:500px;padding:15px;margin:0 auto;">
+                            @for (int i = 0; i < validations.Length; i++)
+                            {
+                                <div>
+                                    @validations[i].ToString()
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+            }
+
+            <div style="width:100%;margin-top:20px;text-align:center;">
+                @if (Model.ServiceAuditDetail.Count() > 0)
+                {
+                    //4-5로직이 존재하지 않는다면 데이터베이스 저장이 되지 않은 것임 => inputArr 표현, 존재하면 변경 전 => 변경 후 처리
+                    bool chkBeforeAfter = false;
+                    chkBeforeAfter = Model.ServiceAuditDetail.Where(m => m.SaveType == 4 || m.SaveType == 5).Any();
+
+                    if (chkBeforeAfter)
+                    {
+                        //변경 전 => 변경 후
+                        var before = Model.ServiceAuditDetail.Where(m => m.SaveType == 4).FirstOrDefault();
+                        var after = Model.ServiceAuditDetail.Where(m => m.SaveType == 5).FirstOrDefault();
+
+
+                        var beforeKeyValues = before.Detail.Split(',');
+                        var afterKeyValues = after.Detail.Split(',');
+                        int objectLength = 0;
+                        if (beforeKeyValues.Length > afterKeyValues.Length)
+                        {
+                            objectLength = beforeKeyValues.Length;
+                        }
+                        else
+                        {
+                            objectLength = afterKeyValues.Length;
+                        }
+
+                        <table class="table table-bordered" style="width:800px;margin:0 auto;">
+                            <tbody>
+                                <tr>
+                                    <td style="width:20%;height:40px;font-weight:bold;text-align:center;"></td>
+                                    <td style="width:40%;height:40px;font-weight:bold;text-align:center;">
+                                        변경 전
+                                    </td>
+                                    <td style="width:40%;height:40px;font-weight:bold;text-align:center;">
+                                        변경 후
+                                    </td>
+                                </tr>
+                                @for (int i = 0; i < objectLength; i++)
+                                {
+                                    string beforeElementName = "";
+                                    string beforeElementValue = "";
+                                    string afterElementName = "";
+                                    string afterElementValue = "";
+                                    string elementName = "";
+
+                                    if (beforeKeyValues.Length > 1)
+                                    {
+                                        var beforeElementArr = beforeKeyValues[i].Split('|');
+                                        beforeElementName = beforeElementArr[0];
+                                        beforeElementValue = beforeElementArr[1];
+                                    }
+
+                                    if (afterKeyValues.Length > 1)
+                                    {
+                                        var afterElementArr = afterKeyValues[i].Split('|');
+                                        afterElementName = afterElementArr[0];
+                                        afterElementValue = afterElementArr[1];
+                                    }
+
+                                    <tr>
+                                        <td style="text-align:left;">
+                                            @if (!string.IsNullOrEmpty(beforeElementName))
+                                            {
+                                                elementName = beforeElementName;
+                                            }
+                                            else
+                                            {
+                                                elementName = afterElementName;
+                                            }
+                                            <span>@elementName</span>
+                                        </td>
+                                        <td>
+                                            @if (beforeElementValue.ToLower() == "true" || beforeElementValue.ToLower() == "false")
+                                            {
+                                                var stateFlagStr = "";
+                                                if (beforeElementValue.ToLower() == "true")
+                                                {
+                                                    stateFlagStr = "checked";
+                                                }
+                                                <div class="custom-control custom-switch">
+                                                    <input type="checkbox" class="custom-control-input" disabled name="StateFlag" @stateFlagStr value="true" id="input_@elementName">
+                                                    <label class="custom-control-label" style="cursor:pointer;" for="input_@elementName">사용/예</label>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <input type="text" disabled value="@beforeElementValue" class="form-control" />
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (afterElementValue.ToLower() == "true" || afterElementValue.ToLower() == "false")
+                                            {
+                                                var stateFlagStr = "";
+                                                if (afterElementValue.ToLower() == "true")
+                                                {
+                                                    stateFlagStr = "checked";
+                                                }
+                                                <div class="custom-control custom-switch">
+                                                    <input type="checkbox" class="custom-control-input" disabled name="StateFlag" @stateFlagStr value="true" id="input_@elementName">
+                                                    <label class="custom-control-label" style="cursor:pointer;" for="input_@elementName">사용/예</label>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <input type="text" disabled value="@afterElementValue" class="form-control" />
+                                            }
+                                        </td>
+                                    </tr>
+
+                                }
+
+                            </tbody>
+                        </table>
+
+
+
+                        if (Model.ServiceAuditDetail.Where(m => m.SaveType == 4).Count() > 1 && Model.ServiceAuditDetail.Where(m => m.SaveType == 5).Count() > 1)
+                        {
+
+                            //변경 전 => 변경 후
+                            before = Model.ServiceAuditDetail.Where(m => m.SaveType == 4).LastOrDefault();
+                            after = Model.ServiceAuditDetail.Where(m => m.SaveType == 5).LastOrDefault();
+
+
+                            beforeKeyValues = before.Detail.Split(',');
+                            afterKeyValues = after.Detail.Split(',');
+                            objectLength = 0;
+                            if (beforeKeyValues.Length > afterKeyValues.Length)
+                            {
+                                objectLength = beforeKeyValues.Length;
+                            }
+                            else
+                            {
+                                objectLength = afterKeyValues.Length;
+                            }
+
+                            <table class="table table-bordered" style="width:800px;margin:0 auto;">
+                                <tbody>
+                                    <tr>
+                                        <td style="width:20%;height:0px;font-weight:bold;text-align:center;"></td>
+                                        <td style="width:40%;height:0px;font-weight:bold;text-align:center;"></td>
+                                        <td style="width:40%;height:0px;font-weight:bold;text-align:center;"></td>
+                                    </tr>
+                                    @for (int i = 0; i < objectLength; i++)
+                                    {
+                                        string beforeElementName = "";
+                                        string beforeElementValue = "";
+                                        string afterElementName = "";
+                                        string afterElementValue = "";
+                                        string elementName = "";
+
+                                        if (beforeKeyValues.Length > 1)
+                                        {
+                                            var beforeElementArr = beforeKeyValues[i].Split('|');
+                                            beforeElementName = beforeElementArr[0];
+                                            beforeElementValue = beforeElementArr[1];
+                                        }
+
+                                        if (afterKeyValues.Length > 1)
+                                        {
+                                            var afterElementArr = afterKeyValues[i].Split('|');
+                                            afterElementName = afterElementArr[0];
+                                            afterElementValue = afterElementArr[1];
+                                        }
+
+                                        <tr>
+                                            <td style="text-align:left;">
+                                                @if (!string.IsNullOrEmpty(beforeElementName))
+                                                {
+                                                    elementName = beforeElementName;
+                                                }
+                                                else
+                                                {
+                                                    elementName = afterElementName;
+                                                }
+                                                <span>@elementName</span>
+                                            </td>
+                                            <td>
+                                                @if (beforeElementValue.ToLower() == "true" || beforeElementValue.ToLower() == "false")
+                                                {
+                                                    var stateFlagStr = "";
+                                                    if (beforeElementValue.ToLower() == "true")
+                                                    {
+                                                        stateFlagStr = "checked";
+                                                    }
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox" class="custom-control-input" disabled name="StateFlag" @stateFlagStr value="true" id="input_@elementName">
+                                                        <label class="custom-control-label" style="cursor:pointer;" for="input_@elementName">사용/예</label>
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <input type="text" disabled value="@beforeElementValue" class="form-control" />
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (afterElementValue.ToLower() == "true" || afterElementValue.ToLower() == "false")
+                                                {
+                                                    var stateFlagStr = "";
+                                                    if (afterElementValue.ToLower() == "true")
+                                                    {
+                                                        stateFlagStr = "checked";
+                                                    }
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox" class="custom-control-input" disabled name="StateFlag" @stateFlagStr value="true" id="input_@elementName">
+                                                        <label class="custom-control-label" style="cursor:pointer;" for="input_@elementName">사용/예</label>
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <input type="text" disabled value="@afterElementValue" class="form-control" />
+                                                }
+                                            </td>
+                                        </tr>
+
+                                    }
+
+                                </tbody>
+                            </table>
+
+
+                        }
+
+
+                    }
+                    else
+                    {
+                        //Input 실패 처리
+                        //1: Input 로그, 2: Validation 로그, 3:요청처리결과로그,4:DB저장로그(origin),5:4:DB저장로그(new)
+                        var inputArr = Model.ServiceAuditDetail.Where(m => m.SaveType == 1).FirstOrDefault();
+                        var keyValues = inputArr.Detail.Split(',');
+
+                        <table class="table table-bordered" style="width:600px;margin:0 auto;">
+                            <tbody>
+                                @for (int i = 0; i < keyValues.Length; i++)
+                                {
+                                    var elementArr = keyValues[i].Split('|');
+                                    string elementName = "";
+                                    switch (elementArr[0])
+                                    {
+
+                                        case "Sends":
+                                            elementName = "보낸사람메일";
+                                            break;
+                                        case "SendName":
+                                            elementName = "보낸사람";
+                                            break;
+                                        case "Receives":
+                                            elementName = "받는사람메일주소";
+                                            break;
+                                        case "CCs":
+                                            elementName = "참조메일주소";
+                                            break;
+                                        case "Bccs":
+                                            elementName = "숨은참조메일주소";
+                                            break;
+                                        case "Title":
+                                            elementName = "메일제목";
+                                            break;
+                                        case "MailPriority":
+                                            elementName = "중요메일";
+                                            break;
+                                        case "IsBodyHtml":
+                                            elementName = "HTML여부";
+                                            break;
+                                        case "Content":
+                                            elementName = "메일내용";
+                                            break;
+                                        case "TextContent":
+                                            elementName = "메일Text내용";
+                                            break;
+                                        case "IsSaveTemporary":
+                                            elementName = "양식저장여부";
+                                            break;
+                                        case "IsReceive":
+                                            elementName = "받은메일여부";
+                                            break;
+                                        case "IsWaste":
+                                            elementName = "삭제여부";
+                                            break;
+                                        case "IsDelete":
+                                            elementName = "완전삭제여부";
+                                            break;
+                                        case "IsOpen":
+                                            elementName = "읽음여부";
+                                            break;
+                                        case "SendDate":
+                                            elementName = "보낸일시";
+                                            break;
+                                        case "ReceiveDate":
+                                            elementName = "받은일시";
+                                            break;
+                                        case "MailSize":
+                                            elementName = "메일용량";
+                                            break;
+                                        case "Name":
+                                            elementName = "메일함명/메일태그명";
+                                            break;
+                                        case "StateFlag":
+                                            elementName = "사용여부";
+                                            break;
+                                        case "OrderNo":
+                                            elementName = "정렬번호";
+                                            break;
+                                        case "TagColor":
+                                            elementName = "태그칼라";
+                                            break;
+                                        case "Password":
+                                            elementName = "비밀번호";
+                                            break;
+                                        case "LimitedCapacity":
+                                            elementName = "전체메일용량(GB)";
+                                            break;
+                                        case "NotificationCapacity":
+                                            elementName = "알림용량비율(%)";
+                                            break;
+                                        case "IsSign":
+                                            elementName = "서명사용여부";
+                                            break;
+                                        case "MailAddress":
+                                            elementName = "분류되는이메일";
+                                            break;
+
+
+                                    }
+
+                                    if (!string.IsNullOrEmpty(elementName))
+                                    {
+                                        <tr>
+                                            <td style="text-align:left;width:30%;vertical-align:middle;">
+                                                @elementName
+                                            </td>
+                                            <td style="text-align:center;">
+                                                @if (elementArr[1].ToLower() == "true" || elementArr[1].ToLower() == "false")
+                                                {
+                                                    var stateFlagStr = "";
+                                                    if (elementArr[1].ToLower() == "true")
+                                                    {
+                                                        stateFlagStr = "checked";
+                                                    }
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox" class="custom-control-input" disabled name="StateFlag" @stateFlagStr value="true" id="input_@elementArr[0]">
+                                                        <label class="custom-control-label" style="cursor:pointer;" for="input_@elementArr[0]">사용/예</label>
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <input type="text" disabled value="@elementArr[1]" class="form-control" />
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+
+                                }
+
+                            </tbody>
+                        </table>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>

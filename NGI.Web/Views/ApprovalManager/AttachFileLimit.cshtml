@@ -1,0 +1,224 @@
+﻿@model NGI.Core.Models.CompanyMail
+@{
+    Layout = null;
+
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+    string disabled = "";
+    bool disabledBool = false;
+    if (!menuAuth[1])
+    {
+        disabled = "disabled";
+        disabledBool = true;
+    }
+}
+<style>
+
+    .WebMailManagerWrap {
+        width: 100%;
+        height: 100%;
+        padding: 3px 10px 0 10px;
+    }
+
+        .WebMailManagerWrap .CreateTitle {
+            margin-top: 8px;
+        }
+
+    .WebMailManagerContentWrap {
+        padding-top: 10px;
+    }
+
+    .WebMailManagerContent {
+        padding: 20px 30px 26px 30px;
+    }
+
+    .WebMailManagerContent1 {
+        border-bottom: 1px solid #eee;
+    }
+
+    .WebMailManagerContentTitle {
+        padding: 10px 0 28px 0;
+        font-weight: bold;
+    }
+
+    .WebMailManagerContentTitle2 {
+        line-height: 40px;
+        font-weight: bold;
+    }
+
+    .WebMailManagerContentChart {
+        padding: 10px 0;
+        float: left;
+    }
+
+    .WebMailManagerContentText {
+        float: left;
+        width: calc(100% - 202px);
+        padding-left: 30px;
+    }
+
+    .WebMailManagerContentInput {
+        width: 100%;
+        padding-bottom: 10px;
+    }
+
+        .WebMailManagerContentInput input {
+            width: 95%;
+            height: 32px;
+            padding: 10px 2px;
+            border: 1px solid #d1d1d1;
+            text-align: right;
+            margin-right: 6px;
+        }
+
+    .WebMailManagerContentInput2 input {
+        width: 200px;
+        height: 32px;
+        padding: 10px;
+        border: 1px solid #d1d1d1;
+        text-align: right;
+        margin: 0 6px;
+    }
+
+    .WebMailManagerContentBtn {
+        text-align: right;
+        margin-top: 40px;
+    }
+
+
+
+    .WebMailManagerContentTitle .glyphicon {
+        margin-right: 6px;
+        color: #b5b7c3
+    }
+
+    .WebMailManagerContentTitleIcon {
+        display: inline-block;
+        padding-left: 22px;
+        background: url('../Images/Icon/icon_company.png') 0 center no-repeat;
+    }
+
+
+
+
+    .WebMailManagerAlert {
+        border: 1px solid #dc3545;
+        border-radius: 3px;
+        background: #f8eceb;
+        margin-bottom: 6px;
+    }
+
+        .WebMailManagerAlert table td {
+            height: 32px;
+            vertical-align: middle;
+        }
+
+    .WebMailManagerAlertIcon {
+        float: left;
+        padding: 3px 12px 0 12px;
+        font-size: 16px;
+        color: #dc3545;
+    }
+
+    .WebMailManagerAlertText {
+        float: left;
+        line-height: 28px;
+    }
+
+        .WebMailManagerAlertText span {
+            font-weight: 700;
+        }
+
+</style>
+<div class="WebMailManagerWrap" style=" padding-left:300px;">
+    <div class="CreateTop">
+        <div class="CreateTitle">
+            <span>@_Language.Get("첨부화일 업로드 용량 관리")</span>
+        </div>
+    </div>
+    <div class="WebMailManagerContentWrap">
+        <div class="WebMailManagerContent clearfix">
+            <div class="WebMailManagerContentTitle">
+                <i class="glyphicon glyphicon-import"></i>@_Language.Get("업로드 가능 용량") (MB)
+            </div>
+            <div class="WebMailManagerContentChart">
+                <div id="useAccountMailStorage" style="width:200px;height:100px;"></div>
+            </div>
+            <div class="WebMailManagerContentText">
+               
+                <div class="WebMailManagerContentTitle">
+                    @_Language.Get("용량 설정")
+                </div>
+                <div class="WebMailManagerContentInput">
+                    @Html.EditorFor(model => model.LimitedCapacity)<span>MB</span>
+                                        
+                </div>
+              
+              
+            <div class="WebMailManagerContentBtn">
+                @if (menuAuth[1] && Model != null)
+                {
+                    <button type="button" class="IndexDefaultBtn" onclick="webMailManagerChangeAccountMail()">@_Language.Get("저장")</button>
+                    <button type="button" class="IndexDefaultBtn" onclick="webMailManagerCancelAccountMail()">@_Language.Get("취소")</button>
+                }
+            </div>
+        </div>
+    </div>
+
+</div>
+</div>
+
+<input type="hidden" id="webMailManagerOldCapacity" value="@Model.LimitedCapacity" />
+<input type="hidden" id="webMailManagerOldNotificationCapacity" value="@Model.NotificationCapacity" />
+
+
+<script>
+    $('#webMailManagerCompanyNotificationCapacity').keydown(function(e) {
+          if (e.keyCode === 190 || e.keyCode === 110) {
+            e.preventDefault();
+          }
+    });
+    $('#LimitedCapacity').keydown(function(e) {
+          if (e.keyCode === 190 || e.keyCode === 110) {
+            e.preventDefault();
+          }
+    });
+    $('#NotificationCapacity').keydown(function(e) {
+          if (e.keyCode === 190 || e.keyCode === 110) {
+            e.preventDefault();
+          }
+    });
+
+
+    function webMailManagerChangeAccountMail() {        
+        var capacity = $('#LimitedCapacity').val();        
+        if (capacity != "") {
+            var chkCapacity = parseInt(capacity);
+            if (chkCapacity > 0 && chkCapacity < 501) {
+                sendChk = true;
+            }
+
+
+            if (sendChk) {
+                $('#loading').show();
+                $.ajax({
+                    type: "POST",
+                    cache: false,
+                    data: { capacity: capacity },
+                    url: "/ApprovalManager/ChangeAttachFileLimit",
+                    success: function (str) {
+                        $('#loading').hide();
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                        $('#loading').hide();
+                    }
+                });
+            } else {
+                alert("@_Language.Get("용량은 50MB ~ 500MB 사이값만 가능합니다")");
+            }
+        }
+
+    }
+
+
+</script>

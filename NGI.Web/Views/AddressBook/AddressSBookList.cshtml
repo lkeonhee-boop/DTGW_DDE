@@ -1,0 +1,201 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.AddressSBook>
+@using PagedList.Mvc;
+@{
+    Layout = null;
+    string searchStr = (string)ViewBag.SearchStr;
+}
+<div class="AddressBookListTop">
+    <div class="AddressBookListTopTitle">
+        <div class="AddressBookListPathDIV">
+            <span>
+                <img src="~/Content/Images/Icon/share.png" />
+            </span>
+            <span class="">@_Language.Get("공유 주소록")</span>
+        </div>
+        <div class="AddressBookListPathDIV AddressBookListPathArrow">
+            <img src="~/Content/Images/Icon/icon_arrow.png" />
+        </div>
+        <div class="AddressBookListPathDIV">
+            <span>
+                <img src="~/Content/Images/tree/icon_adress.png?a=1" />
+            </span>
+            <span>@ViewBag.Group</span>
+        </div>
+    </div>
+    @if (!string.IsNullOrEmpty(searchStr))
+    {
+        <div class="AddressBookListTopSearch">
+            <span class="AddressBookListTopSearcIcon">
+                <span class="glyphicon glyphicon-search"></span>
+            </span>
+            <span class="">
+                @_Language.Get("조회 결과") :
+                <span> @ViewBag.totalCount</span>
+                @_Language.Get("개")
+            </span>
+            <span>
+                @_Language.Get("조회단어") :
+                <span class="SearchList">
+                    @searchStr
+                </span>
+            </span>
+        </div>
+    }
+
+    <div class="AddressBookListTopPage">
+        <span>
+            Total :
+            <span> @ViewBag.totalCount </span>
+        </span>
+        <span>
+            [
+            <span>@ViewBag.page</span>
+            page /
+            <span>@ViewBag.MaxPage</span>
+            page ]
+        </span>
+    </div>
+</div>
+<div class="AddressBookListContent">
+    <table class="AddressBookListTb">
+        <thead>
+            <tr class="AddressBookListHeadTR">
+                <th scope="col" width="60px">
+                    <div class="AddressBookListHeadChk" style="">
+                        <input type="checkbox" id="AddressSBookAllchkbox" onchange="addressBookCheckAddressSBookAll()" value="" />
+                        <label for="AddressSBookAllchkbox" class="NS">@_Language.Get("전체")</label>
+                    </div>
+                </th>
+                <th scope="col" width="14%">
+                    <span class="Sorting" name="addressBookASBSort" id="addressBookAddressSBookName" onclick="addressBookASBSort('addressBookAddressSBookName')"><i class="glyphicon glyphicon-user"></i>@_Language.Get("이름")</span>
+                </th>
+                <th scope="col" width="14%">
+                    <span class="Sorting" name="addressBookASBSort" id="addressBookAddressSBookCompany" onclick="addressBookASBSort('addressBookAddressSBookCompany')">
+                        <img src="~/Content/Images/Icon/icon_company.png" />
+                        @_Language.Get("회사")
+                    </span>
+                </th>
+                <th scope="col" width="14%">
+                    <span class="Sorting" name="addressBookASBSort" id="addressBookAddressSBookDept" onclick="addressBookASBSort('addressBookAddressSBookDept')">
+                        <img src="~/Content/Images/Icon/icon_userGroup_b.png" class="AddressBookListHeadTRImg2" />@_Language.Get("부서")
+                    </span>
+                </th>
+                <th scope="col" width="12%">
+                    <span><i class="fa fa-address-card"></i>@_Language.Get("직급")</span>
+                </th>
+                <th scope="col" width="16%">
+                    <span class="Sorting" name="addressBookASBSort" id="addressBookAddressSBookMobile" onclick="addressBookASBSort('addressBookAddressSBookMobile')"><i class="glyphicon glyphicon-phone"></i>@_Language.Get("휴대폰번호")</span>
+                </th>
+                <th scope="col" width="*">
+                    <span class="Sorting" name="addressBookASBSort" id="addressBookAddressSBookEmail" onclick="addressBookASBSort('addressBookAddressSBookEmail')"><i class="glyphicon glyphicon-envelope"></i>@_Language.Get("이메일")</span>
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                string idKey = "addressBookAddressSBook_" + item.ID;
+                string comName = "";
+                string email = "";
+                string mobile = "";
+                if (item.CompanyName != null)
+                {
+                    comName = item.CompanyName;
+                }
+                if (item.Email != null)
+                {
+                    email = item.Email;
+                }
+                if (item.Mobile != null)
+                {
+                    mobile = item.Mobile;
+                }
+
+                <tr class="AddressBookBodyTR">
+                    <td>
+                        <div class="AddressBookListBodyChk" style="">
+                            <input type="checkbox" name="addressBookAddressSBookCheck" id="addressBookAddressSBookCheck_@idKey" value="@item.ID" onchange="addressBookCheckAddressSBookAllOrNot()" />
+                            <label for="addressBookAddressSBookCheck_@idKey"></label>
+                        </div>
+                    </td>
+                    <td onclick="addressBookCallAddressBookDetail('2','@item.ID','@idKey')">
+                        @if (!string.IsNullOrEmpty(searchStr))
+                        {
+                            <span>@Html.Raw(@item.Name.Trim().Replace(searchStr, "<span class='SearchList'>" + searchStr + "</span>"))</span>
+                        }
+                        else
+                        {
+                            @item.Name
+                        }
+                    </td>
+                    <td onclick="addressBookCallAddressBookDetail('2','@item.ID','@idKey')">
+                        @if (!string.IsNullOrEmpty(searchStr))
+                        {
+                            <span>@Html.Raw(@comName.Trim().Replace(searchStr, "<span class='SearchList'>" + searchStr + "</span>"))</span>
+                        }
+                        else
+                        {
+                            @comName
+                        }
+                    </td>
+                    <td onclick="addressBookCallAddressBookDetail('2','@item.ID','@idKey')">
+                        <span>@item.PartName</span>
+                    </td>
+                    <td onclick="addressBookCallAddressBookDetail('2','@item.ID','@idKey')">
+                        <span>@item.Position</span>
+                    </td>
+                    <td onclick="addressBookCallAddressBookDetail('2','@item.ID','@idKey')">
+                        @if (!string.IsNullOrEmpty(searchStr))
+                        {
+                            <span>@Html.Raw(@mobile.Trim().Replace(searchStr, "<span class='SearchList'>" + searchStr + "</span>"))</span>
+                        }
+                        else
+                        {
+                            @mobile
+                        }
+                    </td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(searchStr))
+                        {
+                            <a href="mailto:@email;"><span>@Html.Raw(@email.Trim().Replace(searchStr, "<span class='SearchList'>" + searchStr + "</span>"))</span></a>
+                        }
+                        else
+                        {
+                            <a href="mailto:@email;"><span>@email</span></a>
+                        }
+
+                    </td>
+                </tr>
+
+
+                <!--상세보기-->
+                <tr class="AddressBookBodyTRDetail">
+                    <td colspan="7" name="addressBookAddressDetails" id="addressDetail_@idKey">
+                    </td>
+                </tr>
+                <!--상세보기 e-->
+            }
+
+            @if (Model.Count() == 0)
+            {
+                <!--Empty List-->
+                <tr class="AddressBookBodyTREmpty">
+                    <td colspan="7">
+                        <span class="AddressBookBodyTREmptyIcon">Empty List</span>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="pageRap" style="width:100%;text-align:center;margin:10px 0px 0px 0px;padding:0px;">
+    @Html.PagedListPager(Model, page => Url.Action("AddressSBookList", new { page, pageCount = ViewBag.pageCount, groupID = ViewBag.GroupID, searchStr = ViewBag.SearchStr, sort = ViewBag.Sort }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "AddressSBookList", LoadingElementId = "loading" }))
+</div>
+
+
+<script>
+    if (typeof this["sortAddressSBookListChangeClass"] != "undefined") {
+        sortAddressSBookListChangeClass();
+    }
+</script>

@@ -1,0 +1,56 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.ApprovalDocument>
+@using PagedList.Mvc;
+@{
+    Layout = null;
+}
+<table class="TblDefault">
+    <colgroup>
+        <col width="20%" />
+        <col width="12%" />
+        <col width="*" />
+        <col width="10%" />
+        <col width="11%" />
+    </colgroup>
+    <tbody>
+        @foreach (var item in Model) {
+            string docTypeName = item.ApprovalDocumentType.Name;
+
+            <tr class="TbListBoxTBodyTR">
+                <td>
+                    @item.DocumentNo
+                </td>
+                <td class="PostInfomationBodyTdTextOver" title="@docTypeName">
+                    @docTypeName
+                </td>
+                <td class="tLeft PostInfomationBodyTdTextOver ApprovalDocumentTdSelect" title="@item.Title" onclick="approvalDashBoardSelectApprovalDocument('@item.ID','end')">
+                    @item.Title
+                </td>
+                <td>
+                    <span>@item.RegDate.ToString("yyyy/MM/dd")</span>
+                </td>
+                <td>
+                    @{
+                        var endAppHistory = item.ApprovalLine.Where(m => m.ApprovalType == 5).Select(p => p.ApprovalLineHistory.Where(w => w.ApprovalType.IsApprovalEnd).FirstOrDefault()).FirstOrDefault();
+                        string requestAppDateStr = endAppHistory.RegDate.ToString("yyyy/MM/dd");
+                    }
+                    <span>@requestAppDateStr</span>
+                </td>
+            </tr>
+        }   
+
+        @if (Model.Count() == 0)
+        {
+            <tr class="TbListBoxTBodyTRNoLine">
+                <td colspan="5" style="height:220px;">
+                    <span class="AddressBookBodyTREmptyIcon">@_Language.Get("결재문서가 없습니다")</span>
+                </td>
+            </tr>
+        }
+
+    </tbody>
+</table>
+
+<div class="pageRap" style="width:100%;text-align:center;margin-top:20px;">
+    @Html.PagedListPager(Model, page => Url.Action("DashBoardEndBox", new { page, sorting = ViewBag.Sorting }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "DashBoardEndBoxView", LoadingElementId = "loading", OnSuccess = "setHistoryPush()" }))
+</div>
+

@@ -1,0 +1,147 @@
+﻿@model IEnumerable<NGI.Core.Models.Account>
+@using NGI.Core.Models;
+
+@{
+    Layout = null;
+
+    int meID = (Int32)ViewBag.USERID;
+
+    int selgrpId = (int)ViewBag.selgroupID;
+
+    bool meChk = Model.Where(m => m.ID == meID).Any();
+
+    int[] accountIDArrays = new int[] { };
+    accountIDArrays = Model.Where(m => m.ID != meID).Select(m => m.ID).ToArray();
+
+    int[] accountIDArrays2 = new int[] { };
+    accountIDArrays2 = Model.Where(m => m.ID != meID).Select(m => m.ID).ToArray();
+
+
+    List<int> accountIDs = new List<int>();
+
+
+    if (ViewBag.groupID != null)
+    {
+        int?[] appgroupID = (int?[])ViewBag.groupID;
+        if (appgroupID != null)
+        {
+            for (int i = 0; i < appgroupID.Length; i++)
+            {
+                if ((int)appgroupID[i] == selgrpId)
+                {
+                    accountIDs.Add(accountIDArrays2[i]);
+                }
+
+            }
+            accountIDArrays2 = accountIDs.ToArray();
+        }
+    }
+        
+
+    //필수 결재선 사람들
+    List<ApprovalParallelAccount> approvalParallelAccounts = new List<ApprovalParallelAccount>();
+    if (ViewBag.ApprovalParallelAccount != null)
+    {
+        approvalParallelAccounts = (List<ApprovalParallelAccount>)ViewBag.ApprovalParallelAccount;
+    }
+
+}
+
+<script>
+
+    var stringArray = @Html.Raw(Json.Encode(accountIDArrays));
+    $('#approvalParalleLineMakeIDs0').val(stringArray);
+
+    var stringArray2 = @Html.Raw(Json.Encode(ViewBag.groupID));
+    $('#approvalParalleGroupID').val(stringArray2);
+
+</script>
+<div class="CreateMessageUserTop clearfix">
+    <div class="CreateMessageUserLeft">
+        <i class="glyphicon glyphicon-user"></i>@_Language.Get("검토그룹")
+    </div>
+    <div class="CreateMessageUserRight">
+        <div id="existCheck_approvalParalleLineMake"></div>
+        <button type="button" class="IndexDefaultBtn" onclick="apporvalAddParalleApprovalLineMake(@selgrpId)" style="display:none;"><span class="CreateMessageUserBtnIcon1">@_Language.Get("직원 추가")</span></button>
+        @*//전체 삭제를 하려고 되돌리면 상단 결재부분 셋팅이 초기화되는 문제 발생 => 전체삭제 버튼 숨김처리*@
+        @*<button type="button" class="IndexDefaultBtn" onclick="apporvalDeleteRefAllApprovalLineMake()"><span class="glyphicon glyphicon-trash"></span>전체 삭제</button>*@
+    </div>
+</div>
+<div class="CreateMessageUserListGrid" style="overflow-x:hidden;" >
+    @foreach (var account in Model)
+    {
+        if (meID != account.ID )
+        {
+            string refAccountName = account.AccountName + " " + account.Position.PositionName;
+            string imgStr = "/Content/Images/Icon/profile.png";
+            if (account.AccountDetail.Count() > 0)
+            {
+                var accoutDetail = account.AccountDetail.FirstOrDefault();
+                if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                {
+                    imgStr = accoutDetail.ImagePath;
+                }
+            }
+
+            for (int i = 0; i < accountIDArrays2.Length; i++)
+            {
+                if (accountIDArrays2[i] == account.ID)
+                {
+                    
+                       
+
+
+                var chk = approvalParallelAccounts.Where(m => m.AccountID == account.ID && m.IsForce).Any();
+
+            
+            <div class="CreateMessageUserListDiv">
+                <table class="DefaultTbl TblFixed">
+                    <tbody>
+                        <tr>
+                            <td scope="col" width="50px">
+                                <div class="PostInfomationBodyImg">
+                                    
+                                    <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                </div>
+                            </td>
+                            <td scope="col">
+                                <table class="TblFixed DefaultTbl">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <div class="CreateMessageUserListDivName">
+                                                    @account.AccountName
+                                                </div>
+                                                <div class="BoardInfomationTbListDivRight">
+                                                    @if (chk)
+                                                    {
+                                                        <i class="fa fa-asterisk MakeApprovalLineMarkIcon2"></i>
+                                                    }
+                                                    else
+                                                    {
+                                                        <button type="button" class="CreateMessageUserListDivDletebtn" onclick="apporvalDeleteApprovalParalledLineMake(@account.ID,@selgrpId)" style="display:none;"><span class="glyphicon glyphicon-trash"></span></button>
+                                                    }
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="BoardInfomationTbListDivLeft">
+                                                    @account.Department.DepartmentName
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+                }
+            }
+
+        }
+    }
+
+</div>

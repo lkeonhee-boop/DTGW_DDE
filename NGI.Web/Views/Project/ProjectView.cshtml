@@ -1,0 +1,131 @@
+﻿@model NGI.Core.Models.Project
+@{
+    Layout = null;
+}
+
+@if (Model != null)
+{
+    int[] useAccountIDs = new int[] { };
+    if (Model.ProjectAccount.Count() > 0)
+    {
+        useAccountIDs = Model.ProjectAccount.Select(m => m.AccountID).ToArray();
+    }
+
+    <input type="hidden" id="projectAddMemberIDs0" value="" />
+    <script>
+    var stringArray = @Html.Raw(Json.Encode(useAccountIDs));
+    $('#projectAddMemberIDs0').val(stringArray);
+    </script>
+
+    var members = Model.ProjectAccount.OrderByDescending(m => m.IsProjectManager).ThenBy(m => m.Account.Position.OrderNo).ToList();
+
+    <div class="ProjectViewWrap">
+        <div class="ProjectViewTop clearfix">
+            <div class="ProjectViewTopLeft">
+                <div class="ProjectViewTitle DivEllipsis">
+                    @Model.Name
+                </div>
+                <div class="ProjectViewDate">
+                    <i class="fa fa-calendar"></i>@Model.StartDate.ToString("yyyy-MM-dd") &nbsp;~&nbsp; @Model.EndDate.ToString("yyyy-MM-dd")
+                </div>
+            </div>
+            <div class="ProjectViewTopRight clearfix">
+                @foreach (var item in members)
+                {
+                    string idKey = "projectAccount_" + item.AccountID;
+                    var account = item.Account;
+                    string name = account.AccountName + " " + account.Position.PositionName;
+                    string imgStr = "/Content/Images/Icon/profile.png";
+                    if (account.AccountDetail.Count() > 0)
+                    {
+                        var accoutDetail = account.AccountDetail.FirstOrDefault();
+                        if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                        {
+                            imgStr = accoutDetail.ImagePath;
+                        }
+                    }
+
+                    <div class="ProjectViewProfile">
+                        <div class="ProjectViewProfileChk">
+                            <input type="checkbox" id="@idKey" name="projectMembers" value="@item.AccountID" onchange="projectCallEventViewByAccounts()" />
+                            <label for="@idKey" title="@name">
+                                <span><img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" /></span>
+                            </label>
+                        </div>
+                    </div>
+
+                }
+                <input type="hidden" id="projectMemberIDs" value="" />
+                <div class="ProjectViewProfile">
+                    <div id="existCheck_projectAddMember"></div>
+                    <button type="button" title="@_Language.Get("멤버 추가")" class="ProjectViewProfileAdd" onclick="projectAddAccountSharedUI()">
+                    </button>
+                </div>
+                <div class="ProjectViewProfile">
+                    <button type="button" title="@_Language.Get("멤버 삭제")" class="ProjectViewProfileDelete" onclick="projectDeleteMemberToProject()">
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="ProjectViewTop2 clearfix">
+            <div class="indexLeftBtnWrap">
+                <div class="IndexFilteringDIV">
+                    <input type="radio" id="ProjectViewID1" checked value="all" name="ProjectViewName" onchange="projectCallEventListView()" />
+                    <label for="ProjectViewID1" class="IndexFilteringFirst">
+                        <span>@_Language.Get("전체")</span>
+                    </label>
+                    <input type="radio" id="ProjectViewID2" value="editor" name="ProjectViewName" onchange="projectCallEventListView()" />
+                    <label for="ProjectViewID2" class="">
+                        <span><i class="fa fa-edit ProjectViewFilterIcon"></i></span>
+                    </label>
+                    <input type="radio" id="ProjectViewID3" value="schedule" name="ProjectViewName" onchange="projectCallEventListView()" />
+                    <label for="ProjectViewID3" class="IndexFilteringlast">
+                        <span><i class="ProjectViewFilterIcon2"></i></span>
+                    </label>
+                </div>
+            </div>
+            <div class="indexRightBtnWrap">
+                <div class="ProjectViewProgressTitle">
+                    @_Language.Get("진행률") : @Model.Progress %
+                </div>
+                <div class="ProjectViewProgressBar">
+                    @{
+                        string progressPer = Model.Progress + "%";
+                    }
+                    <div class="ProjectViewProgressBarIn" style="width:@progressPer;">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="EventViewWrap">
+			<div class="EventViewTitleWarp">
+				<div class="EventViewTitle">
+					<div class="EventViewTitle1">Todo</div>
+					<div class="EventViewTitle2">Working</div>
+					<div class="EventViewTitle3">Done</div>
+				</div>
+
+				<div class="EventViewTitleAttach clearfix">
+					<div class="EventViewTitleAttachText">Files</div>
+					<div class="EventViewTitleAttachBtn"><button type="button" onclick="projectDownloadZip()"><i class="fa fa-file-archive-o"></i>@_Language.Get("파일 다운로드") (.zip)</button></div>
+				</div>
+			</div>
+
+            <div class="EventView clearfix" id="projectEventListView">
+                @Html.Action("EventView", "Project", new { projectID = Model.ID, eventFilter = "all" })
+            </div>
+        </div>
+    </div>
+
+}
+else
+{
+    <div class="EmptyListPage">
+        <div class="EmptyListPageIcon">
+        </div>
+        <div class="EmptyListPageTitle">
+            @_Language.Get("선택된 프로젝트가 없습니다")
+        </div>
+    </div>
+}
+

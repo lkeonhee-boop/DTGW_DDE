@@ -1,0 +1,131 @@
+﻿
+@{
+    ViewBag.Title = _Language.Get("도움말");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+    AjaxOptions helpGroupListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "helpGroupList",
+        Url = "/Help/HelpGroupList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+<script>
+    var head = $('head').html();
+    $('head').append("<link href='/Content/Help/Index.css' rel='stylesheet' />");
+</script>
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">
+            <div class="indexWrapSection1">
+                @if (UIWidth == "1400px")
+                {
+                    //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+                <div class="windowTitle">
+                    @_Language.Get("도움말")
+                </div>
+                }
+
+                <input type="hidden" id="helpGroupID" value="0" />
+                <input type="hidden" id="helpID" value="0" />
+                @using (Ajax.BeginForm(null, null, helpGroupListOpts, new { id = "helpGroupListFrm" }))
+                {
+                    <div class="indexRightBtnWrap">
+                        <div class="indexSearchBtnWrap">
+                            <div class="indexSearchBoxWrap">
+                                <input class="form-control" placeholder="@_Language.Get("도움말 제목"), @_Language.Get("도움말 내용")" name="searchStr" id="helpSearchStr" type="text">
+                            </div>
+                            <div class="indexSearchIconWrap">
+                                <button class="btn btn-default" type="submit" id="helpSubmitBtn">
+                                    <span class="glyphicon glyphicon-search"></span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="indexWrapSection2">
+                <div class="indexWrapSection2Menu" style="width:350px;">
+                    <div id="helpGroupList" class="indexListWrapAutoSlider">
+                        @Html.Action("HelpGroupList", "Help")
+                    </div>
+                </div>
+                <div class="indexWrapSection2Contents" style="width:Calc(100% - 350px);">
+                    <div id="helpView" class="indexContentWrapFixed">
+                        @Html.Action("HelpView", "Help", new { helpID = 0 })
+                    </div>
+                </div>
+            </div>
+           
+    </div>
+</div>
+
+<script>
+
+    function callHelpGroupList() {
+        $('#helpSubmitBtn').click();
+    }
+
+    function callResetHelpGroupList() {
+        $('#helpSearchStr').val("");
+        callHelpGroupList();
+    }
+
+    function changeHelpGroupTreeAllow(viewIdentity, flag) {
+        switch (parseInt(flag)) {
+            case 0:
+                $("#imgOpen_" + viewIdentity).css("display", "none");
+                $("#imgClose_" + viewIdentity).css("display", "block");
+                break;
+            case 1:
+                $("#imgOpen_" + viewIdentity).css("display", "block");
+                $("#imgClose_" + viewIdentity).css("display", "none");
+                break;
+        }
+    }
+
+    function selectHelpView() {
+        var helpID = $('#helpID').val();
+
+        $('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                data: { helpID: helpID },
+                url: "/Help/HelpView",
+                success: function (str) {
+                    $('#helpView').html(str);
+                    $('#loading').hide();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+
+    }
+
+
+
+    function callHelpView(groupID, helpID, parentID, viewIdentity) {
+
+        $('#helpGroupID').val(groupID);
+        $('#helpID').val(helpID);
+
+        $("[name=helpTreeSelect]").removeClass();
+        $("[name=helpTreeSelect]").addClass("OrganizationTreeFolder OrganizationTreeFolder1");
+        $("#subClassWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+
+        selectHelpView();
+    }
+
+    function searchHelpView(groupID,helpID) {
+        $('#helpGroupID').val(groupID);
+        $('#helpID').val(helpID);
+        selectHelpView();
+    }
+
+</script>

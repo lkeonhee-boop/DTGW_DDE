@@ -1,0 +1,120 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - NGIGroupWare</title>
+    <link href="~/Content/font-awesome/css/font-awesome.min.css" rel="stylesheet" />
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/Content/PagedList.css" rel="stylesheet" />
+    <link href="~/Content/Shared/_LayoutChatRoom.css?a=3" rel="stylesheet" />
+    <link href="~/Content/Shared/Glypicon.css" rel="stylesheet" />
+    <link href="~/Content/Menu/WindowMenu.css?a=3" rel="stylesheet" />
+    <link href="~/Content/Main/AccountInformation.css?a=3" rel="stylesheet" />
+    <link href="~/Content/Main/ChatRoom.css?a=3" rel="stylesheet" />
+    <script src="~/Scripts/jquery-3.4.1.min.js"></script>
+
+
+    <link href="~/Scripts/jqueryUI/jquery-ui.css" rel="stylesheet" />
+    <script src="~/Scripts/jqueryUI/jquery-ui.js"></script>
+
+    @*동영상 플레이어*@
+    <script src="~/Scripts/jwplayer-7.4.4/jwplayer.js"></script>
+    <script type="text/javascript">jwplayer.key = "mKARjkEkNoK+Fn9UDotyDUgRxGcuINSVbsIEZg==";</script>
+    <link href="~/Scripts/jwplayer-7.4.4/skins/six.css" rel="stylesheet" />
+
+
+
+    <style>
+
+
+        #all_body {
+            position: fixed;
+            z-index: 10001;
+            display: block;
+            filter: alpha(opacity=70);
+            opacity: 0.7;
+            -moz-opacity: 0.7;
+            background: #000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+    @RenderSection("Header", required: false)
+
+
+
+
+</head>
+<body>
+    <div id="popUpLayer1" style="position:fixed;top:10%;width:500px;z-index:10002;margin:0 auto;left:50%;margin-left:-250px;"></div>
+    <div id="popUpLayer2" style="position:fixed;top:10%;width:600px;z-index:10002;margin:0 auto;left:50%;margin-left:-300px;"></div>
+
+    <div id="loading" class="load">
+        <div style="margin:0 auto;">
+            <img src="~/Content/Images/loader.gif" />
+        </div>
+    </div>
+    <table class="bodyTbl">
+        <tr>
+            <td class="bodyTblTD">
+                <table style="width:100%;height:100%;">
+                    <tr>
+                        <td style="width:100%;height:100%;">
+                            @RenderBody()
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    <div id="all_body" style="display:none;" onclick="layerCloseMain()"></div>
+
+    <script src="~/Scripts/bootstrap.min.js"></script>
+    <script src="~/Scripts/jquery.unobtrusive-ajax.min.js"></script>
+    <script src="~/Scripts/jquery.validate.min.js"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+
+
+
+    <script>
+
+        function layOutView() {
+            var height = document.getElementsByTagName("HTML")[0].scrollHeight;
+            $('#all_body').css("display", "block");
+            $('#all_body').css("height", height);
+        }
+
+        function layerCloseMain() {
+            $('#popUpLayer1').html("");
+            $('#popUpLayer2').html("");
+
+            $('#all_body').css("display", "none");
+            $('#all_body').css("z-index", 10001);
+        }
+
+
+        function resize() {
+            var heights = window.innerHeight;
+            $('#all_body').css("height", heights);
+        }
+
+        resize();
+        window.onresize = function () {
+            resize();
+        };
+
+
+
+    </script>
+
+
+    @RenderSection("Script", required: false)
+
+
+</body>
+</html>

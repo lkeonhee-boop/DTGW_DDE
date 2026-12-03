@@ -1,0 +1,333 @@
+﻿@{
+    Layout = null;
+}
+<div class="pRL5" id="Custom4DocumentManagerView">
+    @Html.Action("Custom4DocumentManagerView", "ApprovalCustom", new { docID = ViewBag.DocID })
+</div>
+
+<script>
+    function customDoc4CallCustom4DocumentManagerView() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { docID: "@ViewBag.DocID"},
+            url: "/ApprovalCustom/Custom4DocumentManagerView",
+            success: function (str) {
+                $('#Custom4DocumentManagerView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function approvalCustom4ChangeBankCurrencyID(tempID) {
+        var bankCurrencyID = $('#custom4DocBankCurrencyID').val();
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID, bankCurrencyID: bankCurrencyID },
+            url: "/ApprovalCustom/Custom4DocChangeBankCurrencyID",
+            success: function (str) {
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function approvalCustom4ChangeBankgroupID(tempID) {
+        var bankGroupID = $('#custom4DocBankgroupID').val();
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID, bankGroupID: bankGroupID },
+            url: "/ApprovalCustom/Custom4DocChangeBankgroupID",
+            success: function (str) {
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function approvalCustom4ChangeCurrencyID(tempID) {
+        var currencyID = $('#custom4DocCurrencyID').val();
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID, currencyID: currencyID },
+            url: "/ApprovalCustom/Custom4DocChangeCurrencyID",
+            success: function (str) {
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function approvalCustom4ChangeText(tempID,idKey) {
+        var textVal = $('#' + idKey).val();
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID, textVal: textVal, flag: idKey },
+            url: "/ApprovalCustom/Custom4DocChangeText",
+            success: function (str) {
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    $('#custom4DocBizReqno').on('keyup', function () {
+        var num = $('#custom4DocBizReqno').val();
+        num.trim();  // 스페이스바 제거
+        this.value = AutoHypen(num);
+    });
+
+    function AutoHypen(companyNum) {
+        companyNum = companyNum.replace(/[^0-9]/g, '');
+        var tempNum = '';
+
+        if (companyNum.length < 4) {
+            return companyNum;
+        }
+        else if (companyNum.length < 6) {
+            tempNum += companyNum.substr(0, 3);
+            tempNum += '-';
+            tempNum += companyNum.substr(3, 2);
+            return tempNum;
+        }
+        else if (companyNum.length < 11) {
+            tempNum += companyNum.substr(0, 3);
+            tempNum += '-';
+            tempNum += companyNum.substr(3, 2);
+            tempNum += '-';
+            tempNum += companyNum.substr(5);
+            return tempNum;
+        }
+        else {
+            tempNum += companyNum.substr(0, 3);
+            tempNum += '-';
+            tempNum += companyNum.substr(3, 2);
+            tempNum += '-';
+            tempNum += companyNum.substr(5);
+            return tempNum;
+        }
+    }
+
+
+
+
+    function approvalCustom4ChangeDomesticCheck(tempID) {
+        var domesticCheck = $('input[name="custom4DomesticCheck"]:checked').val();
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID, domesticCheck: domesticCheck },
+            url: "/ApprovalCustom/Custom4DocChangeDomesticCheck",
+            success: function (str) {
+                $('#loading').hide();
+                customDoc4CallCustom4DocumentManagerView();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function approvalCustom4ChangeVendGroupID(tempID) {
+        var vendGroupID = $('#custom4DocVendGroupID').val();
+        var retailChk = $('#custom4DocVendGroupID option:selected').attr('retailChk');//$('#custom4DocVendGroupID').attr("retailChk");
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID, vendGroupID: vendGroupID },
+            url: "/ApprovalCustom/Custom4DocChangeVendGroupID",
+            success: function (str) {
+                $('#loading').hide();
+                if (retailChk == "True") {
+                    $('#custom4DocRetailGroupID').removeAttr("disabled");
+                } else {
+                    $('#custom4DocRetailGroupID').val(1);
+                    $('#custom4DocRetailGroupID').prop('disabled', 'disabled');
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function approvalCustom4ChangeRetailGroupID(tempID) {
+        var retailGroupID = $('#custom4DocRetailGroupID').val();
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID, retailGroupID: retailGroupID },
+            url: "/ApprovalCustom/Custom4DocChangeRetailGroupID",
+            success: function (str) {
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function approvalCustom4ChangeInputText(tempID) {
+        var inputText = $('#custom4DocInputText').val();
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID, inputText: inputText },
+            url: "/ApprovalCustom/Custom4DocChangeInputText",
+            success: function (str) {
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function customDoc4CustomerID_receiveWindow(custID, name) {
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { custID: custID },
+            url: "/ApprovalCustom/Custom4DocChangeCustomer",
+            success: function (str) {
+                $('#loading').hide();
+                customDoc4CallCustom4DocumentManagerView();
+                layerCloseMain();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+
+    }
+
+    function approvalCustom4SelectCustomer(caller) {
+        layOutView();
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { caller: caller},
+            url: "/ExpSharedUI/SelectTradingCompany",
+            success: function (str) {
+                $('#popUpLayer2').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function approvalCustom4ChangeInputType(tempID) {
+        var inputType = $('input[name="custom4DocInputType"]:checked').val();
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID, inputType: inputType },
+            url: "/ApprovalCustom/Custom4DocChangeInputType",
+            success: function (str) {
+                $('#loading').hide();
+                customDoc4CallCustom4DocumentManagerView();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function approvalCustom4ChangeZipCode(tempID, zipCode, address) {
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID, zipCode: zipCode, address: address },
+            url: "/ApprovalCustom/Custom4DocChangeZipCode",
+            success: function (str) {
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+
+    function approvalCustom4DaumPostCode(tempID) {
+        var element_wrap = document.getElementById('popUpLayer1');
+        layOutView();
+        $('#popUpLayer1').css('display', 'block');
+        new daum.Postcode({
+            oncomplete: function (data) {
+                // 검색결과 항목을 클릭했을때 실행할 코드를 작성하는 부분.
+
+                // 각 주소의 노출 규칙에 따라 주소를 조합한다.
+                // 내려오는 변수가 값이 없는 경우엔 공백('')값을 가지므로, 이를 참고하여 분기 한다.
+                var fullAddr = data.address; // 최종 주소 변수
+                var extraAddr = ''; // 조합형 주소 변수
+
+                // 기본 주소가 도로명 타입일때 조합한다.
+                if (data.addressType === 'R') {
+                    //법정동명이 있을 경우 추가한다.
+                    if (data.bname !== '') {
+                        extraAddr += data.bname;
+                    }
+                    // 건물명이 있을 경우 추가한다.
+                    if (data.buildingName !== '') {
+                        extraAddr += (extraAddr !== '' ? ', ' + data.buildingName : data.buildingName);
+                    }
+                    // 조합형주소의 유무에 따라 양쪽에 괄호를 추가하여 최종 주소를 만든다.
+                    fullAddr += (extraAddr !== '' ? ' (' + extraAddr + ')' : '');
+                }
+
+                $('#custom4DocZipCode').val(data.zonecode);
+                $('#custom4DocAddressText').val(fullAddr);
+                approvalCustom4ChangeZipCode(tempID,data.zonecode, fullAddr);
+                layerCloseMain();
+            },
+            width: '100%',
+            height: '500px'
+        }).embed(element_wrap);
+    }
+</script>

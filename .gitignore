@@ -1,0 +1,52 @@
+# ===== Visual Studio / .NET Framework (ASP.NET MVC) =====
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.pubxml.user
+
+# 빌드 산출물
+# bin/ 은 '디렉터리 통째' 대신 '내용물'만 무시해야 아래 예외(!)가 동작함
+**/[Bb]in/*
+**/[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+*.pdb
+*.cache
+*.log
+*.tmp
+
+# --- bin 예외: csproj 가 HintPath=bin\ 로 참조하는 서드파티 DLL (NuGet 에 없음) ---
+# 추후 lib/ 폴더로 옮기고 HintPath 를 변경하는 것을 권장
+!NGI.Web/bin/NETS.SSO.*.dll
+!NGI.Web/bin/NReco.PdfGenerator.dll
+!NGI.Web/bin/Park.Framework.dll
+!NGI.Mobile/bin/NETS.SSO.*.dll
+
+# NuGet 패키지 (packages.config 기반 → 빌드 시 복원)
+packages/
+!packages/repositories.config
+*.nupkg
+
+# 게시(Publish) 산출물
+**/obj/Release/Package/
+PublishProfiles/*.pubxml.user
+*.publishproj
+publish/
+
+# ===== 런타임 사용자 데이터 (업로드 파일: 결재 첨부·서명·사진 등) =====
+**/UploadResource/
+
+# ===== 비밀값 파일 (Web.config 의 configSource / appSettings file 로 참조) =====
+# 새 환경에서는 *.example 파일을 복사해 값을 채운다
+**/ConnectionStrings.config
+**/AppSettings.Secrets.config
+
+# ===== OS / 편집기 =====
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.swp

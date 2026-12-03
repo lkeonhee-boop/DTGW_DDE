@@ -1,0 +1,415 @@
+﻿@model NGI.Core.Models.ExpSeparateHeadTemp
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+
+    List<ExpCurrency> currencies = (List<ExpCurrency>)ViewBag.Currencies;
+
+    var accountingDate = Model.SeparateDate;
+    if (Model.AccountingDate != null) {
+        accountingDate = Model.AccountingDate.Value;
+    }
+}
+
+<link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+
+<div class="CustomDocManagerWrap">
+    <div class="clearfix">
+        <div class="fLeft lHeight30">
+            <i class="fa fa-list DefaultIcon"></i>@_Language.Get("분개유형")
+        </div>
+    </div>
+    <div class="CustomDocTbListBox" id="">
+        <table class="TblDefault">
+            <colgroup>
+                <col width="15%" />
+                <col width="15%" />
+                <col width="*" />
+                <col width="10%" />
+                <col width="15%" />
+            </colgroup>
+            <tr class="CustomTHeadTR">
+                <th class="">
+                    @_Language.Get("회계일자")
+                </th>
+                <th class="bLeftC">
+                    @_Language.Get("증빙일자")
+                </th>
+                <th class="bLeftC">
+                    @_Language.Get("분개유형")
+                </th>
+                <th class="bLeftC">
+                    @_Language.Get("통화")
+                </th>
+                <th class="bLeftC">
+                    @_Language.Get("환율")
+                </th>
+            </tr>
+            <tr class="CustomTBodyTR">
+                <td class="">
+                    <div class="CustomListTdDate">
+                        <input id="custom8DocAccountingDate" value="" type="text" class="CustomListTdDateInput tCenter" autocomplete="off" onkeypress="if(event.keyCode==13){return false;}">
+                        <label class="CustomListTdDateLabel" for="custom8DocAccountingDate">
+                            <span class="fa fa-calendar"></span>
+                        </label>
+                    </div>
+                </td>
+                <td class="bLeftC">
+                    <div class="CustomListTdDate">
+                        <input id="custom8DocSeparateDate" value="" type="text" class="CustomListTdDateInput tCenter" autocomplete="off" onkeypress="if(event.keyCode==13){return false;}">
+                        <label class="CustomListTdDateLabel" for="custom8DocSeparateDate">
+                            <span class="fa fa-calendar"></span>
+                        </label>
+                    </div>
+                </td>
+                <td class="bLeftC">
+                    <div class="CustomListTdText">
+                        <span id="custom8DocSeparation_SeparationName">@Model.SeparationName</span>
+                    </div>
+                    <div class="fRight">
+                        <button type="button" class="DefaultBtnNoline" tabindex="-1" onclick="approvalCustom8SelectSeparation('custom8DocSeparation')">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+                </td>
+                <td class="bLeftC">
+                    <select class="CustomListTdInput SelectCenter" id="custom8DocCurrency" onchange="custom8DocChangeCurrency('@Model.ID')">
+                        @foreach (var cur in currencies)
+                        {
+                            string selectCur = "";
+                            if (cur.ID == Model.ExpCurrencyID)
+                            {
+                                selectCur = "selected";
+                            }
+                            <option value="@cur.ID" @selectCur>@cur.Code</option>
+                        }
+                    </select>
+                </td>
+                <td class="tRight bLeftC">
+                    <span id="custom8DocExchangeRate">@Model.ExchangeRate.ToString("#,##0.00000")</span>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="clearfix mTop5">
+        <div class="fLeft lHeight30">
+            <i class="fa fa-list DefaultIcon"></i>@_Language.Get("상세내역")
+        </div>
+        @*<div class="fRight">
+            <div class="fLeft">
+                <button type="button" class="IndexDefaultBtn" onclick="approvalCustom8AddSeparateFinancialPositionTemp()"><i class="fa fa-plus DefaultIcon"></i>@_Language.Get("추가")</button>
+            </div>
+        </div>*@
+    </div>
+
+    <div class="Custom1ListWrap" id="Custom8ListView">
+        @Html.Action("Custom8List", "ApprovalCustom")
+    </div>
+</div>
+
+
+<script>
+    function custom8DocCallCustom8ListView() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/ApprovalCustom/Custom8List",
+            success: function (str) {
+                $('#loading').hide();
+                $('#Custom8ListView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom8DocSelectCostCenter(id) {
+
+        var corpID = $('#approvalCorporationID').val();
+        if (corpID == "" || corpID == "0") {
+            alert("@_Language.Get("사업부를 먼저 입력해 주십시오")");
+            return false;
+        }
+
+        layOutView();
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { caller: "custom8DocCostCenter_" + id, id: id, corpID: corpID},
+            url: "/ExpSharedUI/SelectCostCenter",
+            success: function (str) {
+                $('#popUpLayer1').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom8DocSelectCustomer(id) {
+        layOutView();
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: {caller: "custom8DocCustomer_"+id, id : id},
+            url: "/ExpSharedUI/SelectTradingCompany",
+            success: function (str) {
+                $('#popUpLayer1').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom8DocSelectExpAccount(tempID) {
+        var caller = "custom8DocExpAccount_" + tempID;
+
+        layOutView();
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/ApprovalCustom/GetCorporationInfo",
+            success: function (str) {
+                var arr = str.split("_");
+
+                $.ajax({
+                    type: "POST",
+                    cache: false,
+                    data: { useType: false, caller: caller, corID: arr[0], corName: arr[1], id: tempID },
+                    url: "/ExpSharedUI/SelectExpAccountView",
+                    success: function (str) {
+                        $('#popUpLayer1').html(str);
+                        $('#loading').hide();
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        $('#loading').hide();
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                });
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom8DocChangeInput(flag,tempID) {
+        var textVal = "";
+        var numVal = 0;
+
+        switch (flag) {
+            case "customDoc8StandRemark":
+                textVal = $('#customDoc8StandRemark_'+tempID).val();
+                break;
+            case "customDoc8Memo":
+                textVal = $('#customDoc8Memo_' + tempID).val();
+                break;
+            case "customDoc8Debere":
+                numVal = $('#customDoc8Debere_' + tempID).val();
+                break;
+            case "customDoc8Credere":
+                numVal = $('#customDoc8Credere_' + tempID).val();
+                break;
+            case "customDoc8KRWAmo":
+                numVal = $('#customDoc8KRWAmo_' + tempID).val();
+                break;
+        }
+
+        //숫자가 0일때 해당 위치에서 오류 발생해서 수정함. 2020-05-21 박상선
+        if (numVal !=0) {
+            if (numVal.indexOf(',') > -1) {
+                numVal = numVal.replace(/,/gi, "")
+            }
+
+            if (isNaN(numVal) || numVal == "") {
+                numVal = 0;
+            }
+        }
+
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID, flag: flag, textVal: textVal, numVal: numVal  },
+            url: "/ApprovalCustom/Custom8DocChangeInput",
+            success: function (str) {
+                $('#loading').hide();
+                custom8DocCallCustom8ListView();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+
+    }
+
+    function custom8DocDeleteSeparateFinancialPositionTemp(tempID) {
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID },
+            url: "/ApprovalCustom/DeleteSeparateFinancialPositionTemp",
+            success: function (str) {
+                $('#loading').hide();
+                custom8DocCallCustom8ListView();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function approvalCustom8AddSeparateFinancialPositionTemp() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/ApprovalCustom/Custom8AddSeparateFinancialPositionTemp",
+            success: function (str) {
+                $('#loading').hide();
+                custom8DocCallCustom8ListView();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom8DocChangeCurrency(tempID) {
+        var curID = $('#custom8DocCurrency').val();
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID, curID: curID },
+            url: "/ApprovalCustom/Custom8DocChangeCurrency",
+            success: function (str) {
+                $('#loading').hide();
+                $('#custom8DocExchangeRate').text(str);
+                custom8DocCallCustom8ListView();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom8DocChangeSeparateDate(appDate, tempID) {
+        if (appDate == "") {
+            appDate = "@DateTime.Now.ToString("yyyy-MM-dd")";
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: {tempID: tempID, appDate : appDate},
+            url: "/ApprovalCustom/Custom8DocChangeSeparateDate",
+            success: function (str) {
+                $('#loading').hide();
+                custom8DocChangeCurrency(tempID);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom8DocChangeAccountingDate(accountingDate, tempID) {
+        if (accountingDate == "") {
+            accountingDate = "@DateTime.Now.ToString("yyyy-MM-dd")";
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID, accountingDate: accountingDate},
+            url: "/ApprovalCustom/Custom8DocChangeAccountingDate",
+            success: function (str) {
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function approvalCustom8SelectSeparation(caller) {
+        layOutView();
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { caller: caller },
+            url: "/ExpSharedUI/SelectSeparation",
+            success: function (str) {
+                $('#popUpLayer3').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+
+    $(function () {
+        $("#custom8DocSeparateDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            date: '@Model.SeparateDate.ToString("yyyy-MM-dd")'
+        });
+
+        $("#custom8DocSeparateDate").on("dp.change", function (e) {
+            var value = $("#custom8DocSeparateDate").val();
+            custom8DocChangeSeparateDate(value,'@Model.ID');
+        });
+
+        $("#custom8DocAccountingDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            date: '@accountingDate.ToString("yyyy-MM-dd")'
+        });
+
+        $("#custom8DocAccountingDate").on("dp.change", function (e) {
+            var value = $("#custom8DocAccountingDate").val();
+            custom8DocChangeAccountingDate(value,'@Model.ID');
+        });
+    });
+
+
+</script>

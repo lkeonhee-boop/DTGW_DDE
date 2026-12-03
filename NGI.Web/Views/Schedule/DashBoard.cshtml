@@ -1,0 +1,145 @@
+﻿
+@{
+    Layout = null;
+    HttpCookie mdioptionCookie = System.Web.HttpContext.Current.Request.Cookies["_mdioption"];
+    var mdioption = "0";
+    if (mdioptionCookie != null)
+    {
+        mdioption = mdioptionCookie.Value;
+    }
+    string menuLink = "/Schedule/Index";
+
+    var toDay = DateTime.Now;
+    string toDayStr = toDay.ToString("yyyy-MM-dd");
+
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+}
+
+<link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+<style>
+
+    .col-md-8 {
+        -ms-flex: 0 0 100%;
+        flex: 0 0 100%;
+        max-width: 100%;
+        padding-top: 5px;
+    }
+
+    .bootstrap-datetimepicker-widget table td.active, .bootstrap-datetimepicker-widget table td.active:hover {
+        background-color: #5bc3b9;
+        color: #fff;
+        text-shadow: 0 -1px 0 rgba(255,255,255,0.25);
+    }
+
+    .bootstrap-datetimepicker-widget table td.day {
+        height: 28px;
+        line-height: 28px;
+        width: 20px;
+        box-sizing: border-box;
+        border-radius: 0;
+        box-shadow: inset 5px 5px 0 #fff, inset -5px -5px 0 #fff;
+    }
+
+    .bootstrap-datetimepicker-widget table td.today:before {
+        border-width: 0;
+    }
+</style>
+
+<div class="clearfix DashBoardContentTop">
+    <div class="DefaultTabTitle">
+        @_Language.Get("스케쥴")
+    </div>
+    @if (mdioption == "1")
+    {
+        <div class="DefaultTabMore" onclick="createWindow('10','@menuLink', '@_Language.Get("스케쥴")')">
+            Move<i class="fa fa-angle-right"></i>
+        </div>
+    }
+    else
+    {
+        <div class="DefaultTabMore" onclick="window.location='@menuLink'">
+            Move<i class="fa fa-angle-right"></i>
+        </div>
+    }
+</div>
+
+<div class="DashBoardCalendar">
+    <div class="form-group">
+        <div class="row">
+            <div class="col-md-8">
+                <div id="dashBoardCalendar"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="DashBoardCalendarRadioWrap">
+    <div class="DashBoardCalendarRadio">
+        <input type="radio" id="option-one" name="dashBoardScheduleType" value="0" checked onchange="dashBoardChangeScheduleType()">
+        <label for="option-one" class="DashBoardCalendarRadio1 NS">
+            @_Language.Get("전체")
+        </label>
+        <input type="radio" id="option-two" name="dashBoardScheduleType" value="3" onchange="dashBoardChangeScheduleType()">
+        <label for="option-two" class="DashBoardCalendarRadio2 NS">
+            <span><i class="glyphicon glyphicon-user"></i>@_Language.Get("개인")</span>
+        </label>
+        <input type="radio" id="option-three" name="dashBoardScheduleType" value="2" onchange="dashBoardChangeScheduleType()">
+        <label for="option-three" class="DashBoardCalendarRadio3 NS">
+            <span>@_Language.Get("부서")</span>
+        </label>
+        <input type="radio" id="option-4" name="dashBoardScheduleType" value="1" onchange="dashBoardChangeScheduleType()">
+        <label for="option-4" class="DashBoardCalendarRadio4 NS">
+            <span>@_Language.Get("회사")</span>
+        </label>
+    </div>
+</div>
+<div id="DashBoardScheduleListView">
+    @Html.Action("DashBoardScheduleList", "Schedule", new { scheduleType = 0 })
+</div>
+
+<script>
+	function dashBoardScheduleTab(selectStr) {
+        var scheduleType = $('input[name="dashBoardScheduleType"]:checked').val();
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { scheduleType: scheduleType, selectStr: selectStr},
+            url: "/Schedule/DashBoardScheduleList",
+            success: function (str) {
+                $('#loading').hide();
+                $('#DashBoardScheduleListView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+	}
+
+
+    function dashBoardChangeScheduleType() {
+		var value = $("#dashBoardCalendar").data('date');
+        dashBoardScheduleTab(value);
+    }
+
+    $(function () {
+        $("#dashBoardCalendar").datetimepicker({
+            inline: true,
+            format: 'YYYY-MM-DD'
+        });
+
+        $("#dashBoardCalendar").on("dp.change", function (e) {
+            var d = new Date(e.date._d);
+            var str = $.datepicker.formatDate('yy-mm-dd', d);
+            //console.log(str);
+            dashBoardScheduleTab(str);
+        });
+    });
+</script>

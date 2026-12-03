@@ -1,0 +1,102 @@
+﻿@model IEnumerable<NGI.Core.Models.BoardCategory>
+
+@{
+    Layout = null;
+    bool useCategory = (bool)ViewBag.UseCategory;
+}
+
+@if (useCategory)
+{
+    foreach (var item in Model)
+    {
+        string stateFlagStr = "glyphicon-tag_notUse";
+        if (item.StateFlag)
+        {
+            stateFlagStr = "glyphicon-tag_Use";
+        }
+
+        string idKey = "boardManagerBoardCategory_" + item.ID;
+
+        <div boardCategoryID="@item.ID" class="BoardInfomationTbListDiv3" name="boardManagerBoardCategoryList" id="class_@idKey">
+            <table class="">
+                <tr>
+                    <td rowspan="2" scope="col" width="13px">
+                        <div class="portlet-header ui-sortable-handle BoardInfomationTbListtLine" style="">
+                            <div></div>
+                            <div></div>
+                        </div>
+                    </td>
+                    <td>
+                        <table class="BoardInfomationTbListDiv3TagTb">
+                            <tr>
+                                <td class="BoardInfomationTbListDiv3TagTbTd1" onclick="boardManagerBoardCategorySelect('@item.ID','@idKey')">
+                                    <span class="glyphicon glyphicon-tag @stateFlagStr"></span>@item.BoardCategoryName
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="BoardInfomationTbListDiv3TagTbTd2">
+                                    <div class="BoardInfomationTbListDivLeft1" style="">
+                                        @_Language.Get("정렬") : <span>@item.OrderNo</span>
+                                    </div>
+                                    <div class="BoardInfomationTbListDivRight">
+                                        <button type="button" class="BoardInfomationTbListDivDletebtn" onclick="boardManagerDeleteCategory('@item.ID')"><span class="glyphicon glyphicon-trash"></span></button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    }
+
+    <script>
+        var boardCategoryID = $('#boardManagerBoardCategoryID').val();
+        if (boardCategoryID != "" && boardCategoryID != "0") {
+            var viewIdentity = "boardManagerBoardCategory_" + boardCategoryID;
+            $("[name=boardManagerBoardCategoryList]").removeClass();
+            $("[name=boardManagerBoardCategoryList]").addClass("BoardInfomationTbListDiv3");
+            $("#class_" + viewIdentity).addClass("BoardInfomationTbListDiv3 BoardInfomationTbListDiv3Select");
+        }
+
+        $(function () {
+            $("#boardInformationBoardCategoryView").sortable({
+                connectWith: ".BoardInfomationTbListDiv3",
+                handle: ".portlet-header",
+                //placeholder: "portlet-placeholderMenu",
+                update: function (event, ui) {
+                    var boardID = $('#boardManagerBoardID').val();
+                    var currentID = ui.item.attr("boardCategoryID");
+                    var newOrderNo = ui.item.index() + 1;
+                    $('#loading').show();
+                    $.ajax({
+                        type: "POST",
+                        cache: false,
+                        data: { boardID: boardID, currentID: currentID, newOrderNo: newOrderNo },
+                        url: "/BoardManager/ChangeSortingBoardCategory",
+                        success: function (str) {
+                            $('#loading').hide();
+                            callBoardInformationBoardCategoryView();
+                        },
+                        error: function (jqXHR, textStatus, errorThrown) {
+                            alert("@_Language.Get("에러가 발생하였습니다")");
+                            $('#loading').hide();
+                        }
+                    });
+                }
+            }).disableSelection();
+        });
+
+
+    </script>
+
+}
+else
+{
+
+<div class="SharedEmpthWrap">
+    <span class="glyphicon glyphicon-tags" style="margin-right:5px;"></span>@_Language.Get("게시판 분류글 사용안함")
+</div>
+
+}
+

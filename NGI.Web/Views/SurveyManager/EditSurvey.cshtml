@@ -1,0 +1,244 @@
+﻿@model NGI.Core.Models.Survey
+@{
+    Layout = null;
+    Layout = "~/Views/Shared/_UploadLayout.cshtml";
+
+    string startDayStr = Model.StartDate.ToString("yyyy-MM-dd");
+    string endDayStr = Model.EndDate.ToString("yyyy-MM-dd");
+
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+}
+<link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+
+<form name="surveySurveyCreateFrm" id="surveySurveyCreateFrm" action="/SurveyManager/EditSurvey" method="POST" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.ID)
+    @Html.HiddenFor(m => m.AccountID)
+    @Html.HiddenFor(m => m.IsParticipateAll)
+    @Html.HiddenFor(m => m.IsOpenView)
+    @Html.HiddenFor(m => m.RegDate)
+
+    <div class="CreateSurveyWrap">
+
+        <div class="CreateSurveyTop clearfix">
+            <div class="CreateSurveyTitle">
+                <span>@_Language.Get("설문지 수정")</span>
+            </div>
+            <div class="CreateSurveyClose">
+                <button type="button" onclick="surveyManagerCallSurveyInfomation()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+
+        <div class="CreateSurveyArea">
+            <table class="DefaultTbl">
+                <tbody>
+                    <tr>
+                        <th><span class="asterisk-danger">*</span>@Html.DisplayNameFor(model => model.Subject)</th>
+                    </tr>
+                    <tr class="CreateSurveyTr">
+                        <td class="">
+                            <div class="CreateSurveyAreaInput">
+                                @Html.EditorFor(model => model.Subject, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>@_Language.Get("실명") / @_Language.Get("익명")</th>
+                    </tr>
+                    <tr class="CreateSurveyTr">
+                        <td class="">
+                            @{
+                                string chkAnonymous1 = "checked";
+                                string chkAnonymous2 = "";
+                                if (Model.IsAnonymous)
+                                {
+                                    chkAnonymous1 = "";
+                                    chkAnonymous2 = "checked";
+                                }
+                            }
+                            <div class="CreateSurveyType">
+                                <label>
+                                    <input type="radio" value="false" @chkAnonymous1 name="IsAnonymous" />
+                                    <span class="CreateSurveyTypechk NS"><span class="glyphicon glyphicon-user SurveyInfomationIcon2"></span>@_Language.Get("실명 설문")</span>
+                                </label>
+                                <label>
+                                    <input type="radio" value="true" @chkAnonymous2 name="IsAnonymous" />
+                                    <span class="CreateSurveyTypechk NS">
+                                        <span class="CreateSurveyTypeIcon1">@_Language.Get("익명 설문")</span>
+                                    </span>
+                                </label>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>@_Language.Get("설문기간")</th>
+                    </tr>
+                    <tr class="CreateSurveyTr">
+                        <td class="">
+                            <div class="CreateSurveyCalendar" style="position: relative;">
+                                <input id="surveyManagerStartDate" name="StartDate" value="" type="text" class="date-picker" style="text-align:center;" onkeypress="if(event.keyCode==13){return false;}" autocomplete="off" />
+                                <label for="surveyManagerStartDate">
+                                    <span class="glyphicon glyphicon-calendar"></span>
+                                </label>
+                            </div>
+                            <div class="CreateSurveyCalendarText">
+                                ~
+                            </div>
+                            <div class="CreateSurveyCalendar" style="position: relative;">
+                                <input id="surveyManagerEndDate" name="EndDate" value="" type="text" class="date-picker" style="text-align:center;" onkeypress="if(event.keyCode==13){return false;}" autocomplete="off" />
+                                <label for="surveyManagerEndDate">
+                                    <span class="glyphicon glyphicon-calendar"></span>
+                                </label>
+                            </div>
+                            <div class="CreateSurveyType EditSurveyType">
+                                @{
+                                    string chkStateFlag1 = "";
+                                    string chkStateFlag2 = "checked";
+                                    if (Model.StateFlag)
+                                    {
+                                        chkStateFlag1 = "checked";
+                                        chkStateFlag2 = "";
+                                    }
+                                }
+                                <label>
+                                    <input type="radio" value="true" @chkStateFlag1 name="StateFlag" />
+                                    <span class="CreateSurveyTypechk NS"><span class="fa fa-hourglass SurveyInfomationIcon2"></span>@_Language.Get("설문 중")</span>
+                                </label>
+                                <label>
+                                    <input type="radio" value="false" @chkStateFlag2 name="StateFlag" />
+                                    <span class="CreateSurveyTypechk NS">
+                                        <span class="fa fa-hourglass-end SurveyInfomationIcon4"></span>@_Language.Get("설문 종료")
+                                    </span>
+                                </label>
+                            </div>
+                        </td>
+                    </tr>
+
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="CreateSurveyEditAttachWrap">
+
+            <div style="margin-top:10px;" id="surveyManagerCallUploadedFileView">
+                @Html.Action("SharedUploadedFile", "SharedUI", new { caller = "Survey", intID = Model.ID, longID = 0 })
+                @*caller : 게시판 Board, intID : int type id 값일때, longID : long type id 값일때 *@
+            </div>
+
+            <div style="width:100%;height:406px;border:1px solid #6fc5bd;margin-top:15px;">
+                @Html.Action("SharedEditor", "SharedUI", new { widthStr = "100%", heightStr = "300px", idName = "surveyContent", tagName = "SurveyDesc", placeHolder = "", filePath = "SurveyTemp", intID = Model.ID, longID = 0 })
+                @*widthStr : 100% , heightStr : 100%:wrap div 보다 106px 작게 , idName = form에서 사용하는 이름, placeHolder : 최초표시값, filePath : 이미지파일 임시저장경로 *@
+                @*intID = 0, longID = 0 신규글  *@
+            </div>
+            <div style="margin-top:20px;">
+                @Html.Action("SharedUIFileUploader", "SharedUI", new { idName = "surveyEditSurveyFileUploader", capacityLimit = 50, fileExts = "", callBackFunction = "afterCreateEditSurvey", appName = "Survey", callBackParemeter = true })
+                @*includeContent : true/false 본문에 이미지/동영상 포함여부 , idName = form에서 사용하는 이름, 첨부파일 허용용량 capacityLimit : int MB , capacityLimit = 0 은 무제한용량*@
+                @*fileExts = "image" 이미지파일만, callBackFunction 파일업로드 이후 호출될 함수, appName 파일업로드시 필요경로구성  *@
+                @*  추가 파라미터 : 글의 ID 값이 필요한 콜백함수를 호출할때  callBackParemeter = true*@
+            </div>
+
+            <div class="progress" style="height:3px; margin-top:20px;">
+                <div class="progress-bar" style="width:0%; height:3px; background:red;">
+                </div>
+            </div>
+        </div>
+
+        <div class="CreateSurveyBtnWrap">
+            <button class="IndexDefaultBtnC" type="button" onclick="surveySendForm()">
+                @_Language.Get("수정")
+            </button>
+            <input type="submit" id="surveySubmitBtn" style="display:none;" />
+            <button class="IndexDefaultBtn" type="button" onclick="surveyManagerCallSurveyInfomation()">
+                @_Language.Get("취소")
+            </button>
+        </div>
+
+    </div>
+
+</form>
+
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+
+<script>
+
+
+    $(function () {
+        $("#surveyManagerStartDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            maxDate: '@endDayStr',
+            date: '@startDayStr'
+        });
+
+        $("#surveyManagerEndDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            minDate: '@startDayStr',
+            date: '@endDayStr'
+        });
+
+        $("#surveyManagerStartDate").on("dp.change", function (e) {
+            $('#surveyManagerEndDate').data("DateTimePicker").minDate(e.date);
+        });
+        $("#surveyManagerEndDate").on("dp.change", function (e) {
+            $('#surveyManagerStartDate').data("DateTimePicker").maxDate(e.date);
+        });
+    });
+</script>
+
+
+
+@section scripts{
+    <script src="~/Scripts/jquery.form.min.js"></script>
+
+    <script>
+        function surveySendForm() {
+            var title = $('#Subject').val();
+            if (title == "") {
+                alert("@_Language.Get("설문제목을 입력해 주세요")");
+                $('#Subject').focus();
+                return false;
+            }
+
+            var data = CKEDITOR.instances['surveyContent'].getData();
+            $('#surveyContent').val(data);
+            $('#surveySubmitBtn').click();
+
+        }
+        (function () {
+            var bar = $('.progress-bar');
+
+            $('#surveySurveyCreateFrm').ajaxForm({
+                beforeSend: function () {
+                    var percentValue = '0%';
+                    bar.width(percentValue);
+                },
+                uploadProgress: function (event, position, total, percentComplete) {
+                    var percentValue = percentComplete + '%';
+                    bar.width(percentValue);
+                },
+                success: function (json) {
+                    var percentValue = '100%';
+                    bar.width(percentValue);
+                },
+                complete: function (xhr) {
+                }
+            });
+
+        })();
+
+
+        function show(e) {
+            alert(e.value);
+        }
+    </script>
+}

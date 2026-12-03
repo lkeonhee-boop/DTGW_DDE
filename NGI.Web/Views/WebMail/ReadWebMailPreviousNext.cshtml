@@ -1,0 +1,173 @@
+﻿@using NGI.Core.Models;
+@{
+    Layout = null;
+}
+
+<table class="DefaultTbl TblFixed">
+    <tbody>
+        @if (ViewBag.Mailn != null)
+        {
+            NGI.Core.Models.WebMail mailn = (NGI.Core.Models.WebMail)ViewBag.Mailn;
+
+            <tr class="MailListBodyTR">
+                <td scope="col" width="60px" class="tMiddle tCenter">
+                    <span class="ReadMailCategory">@_Language.Get("다음 메일")</span>
+                </td>
+                <td scope="col" width="34px" class="tMiddle tCenter">
+                    @if (mailn.MailPriority == 2)
+                    {
+                        <span class="MailListStarIcon2 ReadMailListIcon"></span>
+                    }
+                    else
+                    {
+                        <span class="MailListStarIcon1 ReadMailListIcon"></span>
+                    }
+                </td>
+                <td scope="col" width="34px" class="tMiddle tCenter">
+                    @if (mailn.IsOpen)
+                    {
+                        <span class="MailListMailIcon2 ReadMailListIcon"></span>
+                    }
+                    else
+                    {
+                        <span class="MailListMailIcon1 ReadMailListIcon"></span>
+                    }
+                </td>
+                <td scope="col" width="38px" class="tMiddle tCenter">
+                    @if (mailn.WebMailAttachment.Count() > 0)
+                    {
+                        <span class="glyphicon glyphicon-paperclip MailListAttachIcon"></span>
+                    }
+                </td>
+                <td scope="col" width="16%" class="tMiddle tLeft">
+                    @if (mailn.IsReceive)
+                    {
+                        string send = mailn.SendName;
+                        if (string.IsNullOrEmpty(send))
+                        {
+                            send = mailn.Sends;
+                        }
+                        <span class="MailListTextReceive" title="@send @mailn.Sends">@send</span>
+                    }
+                    else
+                    {
+                        string receiveName = "";
+                        int receiveCount = 0;
+                        string[] receives2 = mailn.Receives.Split(',');
+                        if (!string.IsNullOrEmpty(receives2[0]))
+                        {
+                            receiveName = receives2[0];
+                            receiveCount = receives2.Length - 1;
+                        }
+                        <span class="MailListTextSend DivEllipsis" title="@receiveName">@receiveName</span>
+
+                        if (receiveCount > 0)
+                        {
+                <span class="MailListTextSendCount">@_Language.Get("외") @receiveCount @_Language.Get("명")</span>
+                        }
+                    }
+                </td>
+                <td scope="col" width="*" class="tMiddle tLeft tdEllipsis MailListBodyTdText MailListBodyTdSubject" onclick="webMailReadWebMail('@mailn.ID')">
+                    @{
+                        string boxName = mailn.WebMailBox.Name;
+                        if (boxName == "휴지통")
+                        {
+                            boxName = "보낸메일";
+                            if (mailn.IsReceive)
+                            {
+                                boxName = "받은메일";
+                            }
+                        }
+                    }
+                    <span>
+                        [@boxName] @foreach (var tag in mailn.WebMailTagMark)
+                        {<i class="fa fa-bookmark MailListTagIcon MailBoxTagIconColor" style="color:@tag.WebMailTag.TagColor;"></i>} @mailn.Title
+                    </span>
+                </td>
+            </tr>
+        }
+
+        @if (ViewBag.Mailp != null)
+        {
+
+            NGI.Core.Models.WebMail mailp = (NGI.Core.Models.WebMail)ViewBag.Mailp;
+
+            <tr class="MailListBodyTR">
+                <td scope="col" width="60px" class="tMiddle tCenter">
+                    <span class="ReadMailCategory">@_Language.Get("이전 메일")</span>
+                </td>
+                <td scope="col" width="34px" class="tMiddle tCenter">
+                    @if (mailp.MailPriority == 2)
+                    {
+                        <span class="MailListStarIcon2 ReadMailListIcon"></span>
+                    }
+                    else
+                    {
+                        <span class="MailListStarIcon1 ReadMailListIcon"></span>
+                    }
+                </td>
+                <td scope="col" width="34px" class="tMiddle tCenter">
+                    @if (mailp.IsOpen)
+                    {
+                        <span class="MailListMailIcon2 ReadMailListIcon"></span>
+                    }
+                    else
+                    {
+                        <span class="MailListMailIcon1 ReadMailListIcon"></span>
+                    }
+                </td>
+                <td scope="col" width="38px" class="tMiddle tCenter">
+                    @if (mailp.WebMailAttachment.Count() > 0)
+                    {
+                        <span class="glyphicon glyphicon-paperclip MailListAttachIcon"></span>
+                    }
+                </td>
+                <td scope="col" width="16%" class="tMiddle tLeft">
+                    @if (mailp.IsReceive)
+                    {
+                        string send = mailp.SendName;
+                        if (string.IsNullOrEmpty(send))
+                        {
+                            send = mailp.Sends;
+                        }
+                        <span class="MailListTextReceive" title="@send @mailp.Sends">@send</span>
+                    }
+                    else
+                    {
+                        string receiveName = "";
+                        int receiveCount = 0;
+                        string[] receives2 = mailp.Receives.Split(',');
+                        if (!string.IsNullOrEmpty(receives2[0]))
+                        {
+                            receiveName = receives2[0];
+                            receiveCount = receives2.Length - 1;
+                        }
+                        <span class="MailListTextSend DivEllipsis" title="@receiveName">@receiveName</span>
+
+                        if (receiveCount > 0)
+                        {
+                <span class="MailListTextSendCount">@_Language.Get("외") @receiveCount @_Language.Get("명")</span>
+                        }
+                    }
+                </td>
+                <td scope="col" width="*" class="tMiddle tLeft tdEllipsis MailListBodyTdText MailListBodyTdSubject" onclick="webMailReadWebMail('@mailp.ID')">
+                    @{
+                        string boxName = mailp.WebMailBox.Name;
+                        if (boxName == "휴지통")
+                        {
+                            boxName = "보낸메일";
+                            if (mailp.IsReceive)
+                            {
+                                boxName = "받은메일";
+                            }
+                        }
+                    }
+                    <span>
+                        [@boxName] @foreach (var tag in mailp.WebMailTagMark)
+                        {<i class="fa fa-bookmark MailListTagIcon MailBoxTagIconColor" style="color:@tag.WebMailTag.TagColor;"></i>} @mailp.Title
+                    </span>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

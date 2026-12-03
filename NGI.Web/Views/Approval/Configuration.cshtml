@@ -1,0 +1,63 @@
+﻿
+@{
+    Layout = null;
+}
+
+
+<div class="MailConfigWrap">
+    <div class="MailConfigTop">
+        <div class="MailConfigTitle">
+            <i class="fa fa-cog"></i>@_Language.Get("전자결재 설정")
+        </div>
+        <div class="MailConfigTab">
+            <ul class="nav nav-tabs" role="tablist">
+                <li class="nav-item">
+                    <a onclick="approvalChangeTabView(0)" class="nav-link active show" style="cursor:pointer;" data-toggle="tab">@_Language.Get("결재선 관리")</a>
+                </li>
+                <li class="nav-item">
+                    <a onclick="approvalChangeTabView(1)" class="nav-link" style="cursor:pointer;" data-toggle="tab">@_Language.Get("알림 설정")</a>
+                </li>
+                <li class="nav-item">
+                    <a onclick="approvalChangeTabView(2)" class="nav-link" style="cursor:pointer;" data-toggle="tab">@_Language.Get("대리결재 설정")</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <div class="MailConfigContents" id="approvalConfigurationTabView">
+        @Html.Action("ApprovalLineTab", "Approval")
+    </div>
+</div>
+
+<script>
+
+    function approvalChangeTabView(flag) {
+        //flag : 0 그룹권한, 1 메뉴권한
+        var url = "/Approval/ApprovalLineTab";
+        switch (flag) {
+            case 0:
+                url = "/Approval/ApprovalLineTab";
+                break;
+            case 1:
+                url = "/Approval/ApprovalAlertTab";
+                break;
+            case 2:
+                url = "/Approval/AlternativeTab";
+                break;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: url,
+            success: function (str) {
+                $('#approvalConfigurationTabView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+</script>

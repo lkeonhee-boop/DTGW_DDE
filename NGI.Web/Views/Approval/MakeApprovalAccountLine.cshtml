@@ -1,0 +1,113 @@
+﻿@model NGI.Core.Models.ApprovalDocumentType
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+    List<ApprovalCorporation> corpLists = (List<ApprovalCorporation>)ViewBag.CorporationLists;
+    int corporationID = (int)ViewBag.CorporationID;
+    int grpID = (int)ViewBag.GroupID;
+
+}
+
+@if (Model != null)
+{
+    var approvalForceAccount = Model.ApprovalForceAccount.Where(m => m.ID == grpID).ToList();
+    int[] approvalForceAccountIDs = new int[] { };
+    if (approvalForceAccount.Count() > 0)
+    {
+        approvalForceAccountIDs = approvalForceAccount.Select(m => m.AccountID).ToArray();
+    }
+    foreach (var item in approvalForceAccount)
+    {
+        var account = item.Account;
+    }
+
+    var approvalParallelAccounts = Model.ApprovalParallelAccount.Where(m => m.GroupID == grpID).ToList();
+    int[] approvalParallelAccountIDs = new int[] { };
+    if (approvalParallelAccounts.Count() > 0)
+    {
+        approvalParallelAccountIDs = approvalParallelAccounts.Select(m => m.AccountID).ToArray();
+    }
+
+
+    foreach (var item in approvalParallelAccounts)
+    {
+        string idKey = "approvalParallelAccountForce_" + item.AccountID;
+        var account = item.Account;
+        string imgStr = "/Content/Images/Icon/profile.png";
+
+        if (account.AccountDetail.Count() > 0)
+        {
+            var accoutDetail = account.AccountDetail.FirstOrDefault();
+            if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+            {
+                imgStr = accoutDetail.ImagePath;
+            }
+        }
+
+
+        string isForceChk = "";
+        if (item.IsForce == true)
+        {
+            isForceChk = "checked";
+        }
+        <div accountID="@account.ID" class="CreateMessageUserListDiv" >
+            <table class="DefaultTbl TblFixed">
+                <tbody>
+                    <tr>
+                        <td scope="col" width="80px" class="tCenter" style="padding-left:10px;">
+                            <div class="LoginAccountsListDivChk">
+                                <input type="checkbox" name="approvalParallelAccountForce" @isForceChk id="@idKey" value="@item.AccountID"  onchange="approvalParallelAccountForce(@item.AccountID, @item.GroupID)">
+                                <label for="@idKey">
+                                    <span class="LoginAccountsListDivChkBox"></span>
+                                    <span class="PostInfomationBodyImg" style="display:inline-block">
+                                        <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                    </span>
+                                </label>
+                            </div>
+                        </td>
+                        <td scope="col" width="*">
+                            <table class="TblFixed DefaultTbl">
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <div class="CreateMessageUserListDivName">
+                                                @account.AccountName
+                                            </div>
+                                            @if (menuAuth[1])
+                                            {
+                                                <div class="BoardInfomationTbListDivRight">
+                                                    <button type="button" class="CreateMessageUserListDivDletebtn" onclick="ApprovalParallelDeleteAccountToApproval(@account.ID, @item.GroupID)"><span class="glyphicon glyphicon-trash"></span></button>
+                                                </div>
+                                            }
+
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div class="BoardInfomationTbListDivLeft">
+                                                @account.Department.DepartmentName
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </td>
+
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    }
+}
+else
+{
+    <div class="EmptyListPage">
+        <div class="EmptyListPageIcon"></div>
+        <div class="EmptyListPageTitle">
+            @_Language.Get("등록된 문서 서식이 없습니다")
+        </div>
+    </div>
+
+}

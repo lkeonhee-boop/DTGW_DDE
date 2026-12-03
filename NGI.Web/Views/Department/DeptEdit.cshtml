@@ -1,0 +1,210 @@
+﻿@model NGI.Core.Models.Department
+@{
+    Layout = null;
+
+    string startDayStr = Model.StartDate.ToString("yyyy-MM-dd");
+    string endDayStr = Model.EndDate.ToString("yyyy-MM-dd");
+
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+
+    AjaxOptions ajaxEditDepartmentOpts = new AjaxOptions
+    {
+        UpdateTargetId = "DeptListView",
+        Url = "/Department/DeptEdit",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+<style>
+    .DeptCreateArea tr td {
+        vertical-align: top;
+        height: 58px;
+        width: 50%;
+    }
+</style>
+<link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+
+@using (Ajax.BeginForm(ajaxEditDepartmentOpts))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.ID)
+    @Html.HiddenFor(m => m.ParentID)
+    @Html.HiddenFor(m => m.DirectLine)
+    @Html.HiddenFor(m => m.TreeLevel)
+    @Html.HiddenFor(m => m.RegDate)
+    @Html.HiddenFor(m => m.OrderNo)
+    @Html.HiddenFor(m => m.ViewState)
+    @Html.HiddenFor(m => m.IsFixed)
+
+    <div class="DeptCreateWrap">
+        <div class="DeptCreateTop">
+            <div class="DeptCreateTitle">
+                <span>@_Language.Get("부서 수정")</span>
+            </div>
+            <div class="DeptCreateClose">
+                <button type="button" onclick="getDeptView()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="DeptCreateArea">
+            <table>
+                <tbody>
+                    <tr>
+                        <th colspan="3">@_Language.Get("부모부서")</th>
+                    </tr>
+                    <tr>
+                        <td class="" colspan="3">
+                            <div class="DeptCreateCAreaInput">
+                                <input type="text" value="@ViewBag.parentName" disabled />
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th colspan="3"><span class="DeptCreateC">*</span>@Html.DisplayNameFor(model => model.DepartmentName)</th>
+                    </tr>
+                    <tr>
+                        <td class="" colspan="3">
+                            <div class="DeptCreateCAreaInput">
+                                @Html.EditorFor(model => model.DepartmentName, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                            </div>
+                            <div class="DeptCreateErrText">
+                                @Html.ValidationMessageFor(model => model.DepartmentName, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th colspan="3">
+                            <span class="DeptCreateC">*</span>@Html.DisplayNameFor(model => model.ShortName)
+                        </th>
+                    </tr>
+                    <tr>
+                        <td class="" colspan="3">
+                            <div class="DeptCreateCAreaInput">
+                                @Html.EditorFor(model => model.ShortName, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                            </div>
+                            <div class="DeptCreateErrText">
+                                @Html.ValidationMessageFor(model => model.ShortName, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th colspan="3">@Html.DisplayNameFor(model => model.StateFlag)</th>
+                    </tr>
+                    <tr>
+                        <td  colspan="3">
+                            <div class="DeptCreateUse">
+                                @{
+                                    string chk1 = "";
+                                    string chk2 = "checked";
+                                    if (Model.StateFlag)
+                                    {
+                                        chk1 = "checked";
+                                        chk2 = "";
+                                    }
+                                }
+
+                                <label>
+                                    <input type="radio" name="StateFlag" value="true" @chk1>
+                                    <span class="DeptCreateUsechk">@_Language.Get("예")</span>
+                                </label>
+                                <label>
+                                    <input type="radio" name="StateFlag" value="false" @chk2>
+                                    <span class="DeptCreateUsechk">@_Language.Get("아니오")</span>
+                                </label>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th colspan="3">@Html.DisplayNameFor(model => model.IsException)</th>
+                    </tr>
+                    <tr>
+                        <td colspan="3">
+                            <div class="DeptCreateUse">
+                                @{
+                                    string chk3 = "";
+                                    string chk4 = "checked";
+                                    if (Model.IsException)
+                                    {
+                                        chk3 = "checked";
+                                        chk4 = "";
+                                    }
+                                }
+
+                                <label>
+                                    <input type="radio" name="IsException" value="true" @chk3>
+                                    <span class="DeptCreateUsechk">@_Language.Get("예")</span>
+                                </label>
+                                <label>
+                                    <input type="radio" name="IsException" value="false" @chk4>
+                                    <span class="DeptCreateUsechk">@_Language.Get("아니오")</span>
+                                </label>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th style="width:45% !important;">@Html.DisplayNameFor(model => model.StartDate)</th>
+                        <th style="width:5% !important;"></th>
+                        <th style="width:45% !important;">@Html.DisplayNameFor(model => model.EndDate)</th>
+                    </tr>
+                    <tr>
+                        <td style="width:45% !important;">
+                            <div class="DeptCreateCAreaInput" style="position:relative">
+                                @Html.EditorFor(model => model.StartDate, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @autocomplete = "off" } })
+                            </div>
+                        </td>
+                        <td style ="width:5% !important; text-align:center;">
+                            ~
+                        </td>
+                        <td style="width:45% !important;">
+                            <div class="DeptCreateCAreaInput" style="position:relative">
+                                @Html.EditorFor(model => model.EndDate, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @autocomplete = "off" } })
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="DeptCreateBtnWrap">
+            <button class="DeptCreateBtn DeptCreateBtn1" type="submit">@_Language.Get("수정")</button>
+            <button class="DeptCreateBtn DeptCreateBtn2" type="button" onclick="getDeptView()">@_Language.Get("취소")</button>
+        </div>
+    </div>
+
+}
+
+
+@{
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+}
+
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+
+
+<script>
+    $(function () {
+        $("#StartDate").datetimepicker({
+                locale: 'kr',
+                format: 'YYYY-MM-DD',
+                date: '@startDayStr'
+            });
+    });
+    $(function () {
+        $("#EndDate").datetimepicker({
+                locale: 'kr',
+                format: 'YYYY-MM-DD',
+                date: '@endDayStr'
+            });
+    });
+
+    $("#StartDate").on("dp.change", function (e) {
+    //    $('#EndDate').data("DateTimePicker").minDate(e.date);
+    });
+    $("#EndDate").on("dp.change", function (e) {
+        $('#StartDate').data("DateTimePicker").maxDate(e.date);
+    });
+</script>

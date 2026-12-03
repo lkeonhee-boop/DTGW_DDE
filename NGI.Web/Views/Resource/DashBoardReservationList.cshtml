@@ -1,0 +1,34 @@
+﻿@model IEnumerable<NGI.Core.Models.ResourceReservation>
+@{
+    Layout = null;
+}
+<table class="TblDefault">
+    <colgroup>
+        <col width="35%" />
+        <col width="*" />
+    </colgroup>
+    @foreach (var item in Model)
+    {
+        <tr class="DashBoardListItemTr">
+            <td class="tLeft tdEllipsis">
+                <i class="fa fa-car DefaultIconS"></i>@item.ResourceTarget.Name
+            </td>
+            <td class="tdEllipsis">
+                <span>
+                    <i class="glyphicon glyphicon-time DefaultIconS m-0"></i>
+                    @item.StartDate.ToString("HH:mm") ~ @item.EndDate.ToString("HH:mm")
+                </span>
+                <span>[ @item.Account.AccountName ]</span>
+            </td>
+        </tr>
+    }
+
+    @if (Model.Count() == 0)
+    {
+        <tr class="DashBoardListEmtpy">
+            <td colspan="2">
+                <span class="ListEmptyIcon">Empty List</span>
+            </td>
+        </tr>
+    }
+</table>

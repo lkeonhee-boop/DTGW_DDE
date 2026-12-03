@@ -1,0 +1,240 @@
+﻿@model IEnumerable<NGI.Core.Models.ApprovalDocumentType>
+@{
+    Layout = null;
+
+    AjaxOptions ajaxPreCreateDocumentOpts = new AjaxOptions
+    {
+        UpdateTargetId = "approvalDocumentBoxView",
+        Url = "/Approval/CreateDocument",
+        LoadingElementId = "loading",
+        HttpMethod = "GET"
+    };
+
+    var dtID = ViewBag.DocTypeID;
+    var flag = ViewBag.Flag;
+
+
+}
+
+<div class="SelectDocumentTypeWarp">
+    <div class="CreateTop clearfix">
+        <div class="CreateTitle">
+            <span class="">@_Language.Get("결재 작성")</span><strong class="text-danger" style="margin-left:15px;">@_Language.Get("하단의 좌측 문서서식을 먼저 선택하세요 문서서식을 변경하는 경우 기존 설정한 결재선이 초기화 됩니다")</strong>
+        </div>
+        <div class="CreateCloseBtn" onclick="approvalCallDocumentListView()">
+            <button type="button"><i class="glyphicon glyphicon-remove"></i></button>
+        </div>
+    </div>
+    <div class="SelectDocumentType">
+        <div class="AutoFilterWrap clearfix">
+            <div class="indexWrapSection2Menu">
+                <div class="SelectDocumentTypeMenuTitle">
+                    <div class="CreateTitle">
+                        <span class="">@_Language.Get("문서서식 선택")</span>
+                    </div>
+                </div>
+                <div class="SelectDocumentTypeMenuWrap">
+
+                    @foreach (var item in Model)
+                    {
+                        //SelectDocumentTypeMenuSelect
+                        string idKey = "approvalDocumentType_" + item.ID;
+                        <div class="clearfix SelectDocumentTypeMenu" name="approvalDocumentType" id="docType_@idKey">
+                            <div class="SelectDocumentMenuText DivEllipsis" title="@item.Name" onclick="approvalSelectDocumentType('@item.ID','@idKey')">
+                                <i class="fa fa-file-text DefaultIcon"></i>@item.Name
+                            </div>
+                            <div class="SelectDocumentMenuBtn">
+                                <button type="button" class="" onclick="approvalPreviewDocumentType(@item.ID)"></button>
+                            </div>
+                        </div>
+                    }
+
+                    @if (Model.Count() == 0)
+                    {
+                        <div class="emptylistlist">
+                            <div class="EmptyListListIcon"></div>
+                            <div class="EmptyListListTitle">
+                                @_Language.Get("등록된 문서서식이 없습니다")<br />@_Language.Get("이 경우 전자결재를 작성하실 수 없습니다")
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+
+            @using (Ajax.BeginForm(ajaxPreCreateDocumentOpts))
+            {
+                <input type="hidden" name="flag" id="approvalCreateFlag" value="" />
+                <input type="hidden" name="docTypeID" id="approvalDocumentTypeID" value="@dtID" />
+                <input type="hidden" name="refNo" value="@ViewBag.RefNo" />
+                <input type="hidden" name="corporationID" id="approvalDocumentCorporationID" value="@ViewBag.CorporationID">
+
+                <div class="indexWrapSection2Contents" id="approvalMakeApprovalLineView">
+                    @Html.Action("MakeApprovalLine", "Approval", new { docTypeID = dtID, almID = 0, corporationID = ViewBag.CorporationID })
+                </div>
+                <input type="submit" id="approvalPreCreateDocumentSubmitBtn" style="display:none;" />
+            }
+
+        </div>
+    </div>
+    <div class="SelectDocumentTypeBtnWrap">
+        @if (Model.Count() > 0)
+        {
+        <button type="button" class="IndexDefaultBtn" onclick="approvalPreCreateDocumentSubmit('create')"><i class="glyphicon glyphicon-edit"></i>@_Language.Get("문서작성")</button>
+        }
+    <button type="button" class="IndexDefaultBtn" onclick="approvalCallDocumentListView()"><i class="glyphicon glyphicon-remove"></i>@_Language.Get("취소")</button>
+    </div>
+</div>
+
+<script>
+    var docType = $('#approvalDocumentTypeID').val();
+    if (docType != "" && docType != "0") {
+        var viewIdentity = "approvalDocumentType_"+docType;
+        $("[name=approvalDocumentType]").removeClass('SelectDocumentTypeMenuSelect');
+        $("#docType_" + viewIdentity).addClass("SelectDocumentTypeMenuSelect");
+    }
+
+    var chkFlag = '@ViewBag.Flag';
+    if (chkFlag == "save") {
+        alert("@_Language.Get("결재선이 저장되었습니다")");
+    }
+
+    function approvalSettingSaveApprovalLine() {
+        var docType = $('#approvalDocumentTypeID').val();
+        if (docType == "" || docType == "0") {
+            alert("@_Language.Get("문서서식을 먼저 선택하세요")");
+            $('#approvalLineManagementID').val(0);
+            return false;
+        }
+        var corpID = $('#approvalDocumentCorporationID').val();
+        if (corpID == 0) {
+            alert("@_Language.Get("사업부를 먼저 입력해 주십시오")");
+            $('#approvalLineManagementID').val(0);
+            $('#approvalSelectBusinessUnitID').focus();
+            return false;
+        }
+        //결재선 & 참조자 리로딩 & 나만의 결재선선택 초기화
+        var almID = $('#approvalLineManagementID').val();
+        approvalCallMakeApprovalLine(docType,almID);
+    }
+
+    function approvalSettingBusinessUnit() {
+        var docType = $('#approvalDocumentTypeID').val();
+        if (docType == "" || docType == "0") {
+            alert("@_Language.Get("문서서식을 먼저 선택하세요")");
+            $('#approvalSelectBusinessUnitID').val(0);
+            return false;
+        }
+        //결재선 & 참조자 리로딩 & 나만의 결재선선택 초기화
+
+        var almID = $('#approvalLineManagementID').val();
+        approvalCallMakeApprovalLine(docType, almID);
+    }
+
+    function approvalPreCreateDocumentSubmit(flag) {
+        var chkCount = $('input[name="appLineAccounts"]').length;
+
+        var approvalTypes = [];
+
+        $('input[name="approvalTypes"]').each(function () {
+            var value = $(this).attr("value");
+            approvalTypes.push(value);
+        });
+
+        if (approvalTypes[approvalTypes.length - 1] == 6) {
+            alert("@_Language.Get("검토는 최종결재가 될 수 없습니다.")");
+            return false;
+        }
+
+        //중복결재선 체크
+         //결재자와 중복선택 안하도록 체크
+        var duplicateChk = true;
+        var data = $('#approvalLineSettingIDs0').val();
+
+        @*var chkApl = $("#approvalParalleLineMakeIDs0").val();
+
+        var ref = $('#approvalRefLineMakeIDs0').val();
+        
+        var array = eval("[" + data + "]");
+        
+        if (chkApl != "")  //검토 -> 결재
+        {
+            var array2 = eval("[" + chkApl + "]");
+            for (j = 0; j < array.length; j++) {
+                for (i = 0; i < array2.length; i++) {
+                    if (array2[i] == array[j]) {
+                        duplicateChk = false;
+                    }
+                }
+            }
+            if (duplicateChk == false) {
+                alert("@_Language.Get("중복된 결재자가 있습니다.")");
+                return false;
+            }
+        }*@
+
+        
+        @*if (chkApl != "")  //검토 -> 참조
+        {   
+            if (ref != "") {
+                var array2 = eval("[" + chkApl + "]");
+                var array3 = eval("[" + ref + "]");
+                for (j = 0; j < array3.length; j++) {
+                    for (i = 0; i < array2.length; i++) {
+                        if (array2[i] == array3[j]) {
+                            duplicateChk = false;
+                        }
+                    }
+                }
+                if (duplicateChk == false) {
+                    alert("@_Language.Get("중복된 결재자가 있습니다.")");
+                    return false;
+                }
+            }
+        }
+          
+        if (ref != "")  //참조 -> 결재
+        {
+            var array2 = eval("[" + ref + "]");
+            for (j = 0; j < array.length; j++) {
+                for (i = 0; i < array2.length; i++) {
+                    if (array2[i] == array[j]) {
+                        duplicateChk = false;
+                    }
+                }
+            }
+            if (duplicateChk == false) {
+                alert("@_Language.Get("중복된 결재자가 있습니다.")");
+                return false;
+            }
+        }*@
+ 
+
+        if (parseInt(chkCount) < 2) {
+            alert("@_Language.Get("결재선은 본인포함 최소 2인이상으로 구성되어야 합니다")");
+            return false;
+        }
+
+        if (flag == "create") {
+            var docType = $('#approvalDocumentTypeID').val();
+            if (docType == "" || docType == "0") {
+                alert("@_Language.Get("결재문서를 작성하려면 좌측의 문서서식을 선택하세요")");
+                return false;
+            }
+        } else {
+            var name = $('#approvalCreateDocumentAppLineName').val();
+            if (name == "") {
+                alert("@_Language.Get("결재선을 저장하려면 결재선명이 필요합니다")");
+                $('#approvalCreateDocumentAppLineName').focus();
+                return false;
+            }
+        }
+
+        closeSelectMemberWindowAfterCheck("approvalRefLineMake");
+        closeSelectMemberWindowAfterCheck("approvalLineSetting");
+
+        $('#approvalCreateFlag').val(flag);
+        $('#approvalPreCreateDocumentSubmitBtn').click();
+
+    }
+</script>

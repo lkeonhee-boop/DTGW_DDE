@@ -1,0 +1,332 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.ApprovalDocument>
+@using PagedList.Mvc;
+@{
+	Layout = null;
+	string searchingStr = (string)ViewBag.SearchStr;
+}
+<input type="hidden" id="expApprovalAllCorporationID" value="@ViewBag.ApprovalAllCorporationID" />
+<input type="hidden" id="expapprovalAllDepartmentID" value="@ViewBag.ApprovalAllDepartmentID" />
+<input type="hidden" id="expapprovalAllDocumentID" value="@ViewBag.ApprovalAllDocumentID" />
+<input type="hidden" id="expapprovalAllDocuStatus" value="@ViewBag.approvalAllDocuStatus" />
+<input type="hidden" id="expisSecurity" value="@ViewBag.IsSecurity" />
+
+    <div class="PostInfomationTop">
+        <div class="PostInfomationTopTitle">
+            <span>
+                <i class="fa fa-inbox"></i>
+            </span>
+            <span class="">@_Language.Get("전체문서")</span>
+        </div>
+        @if (!string.IsNullOrEmpty(searchingStr))
+        {
+            <div class="PostInfomationTopSearch">
+                <span class="PostInfomationTopSearcIcon">
+                    <span class="glyphicon glyphicon-search"></span>
+                </span>
+                <span class="">
+                    @_Language.Get("조회 결과"):
+                    <span>@ViewBag.totalCount</span>
+                    @_Language.Get("개")
+                </span>
+                <span>
+                    @_Language.Get("조회단어"):
+                    <span class="SearchList">
+                        @searchingStr
+                    </span>
+                </span>
+            </div>
+        }
+            <div class="PostInfomationTopPage">
+                <span>
+                    Total :
+                    <span>@ViewBag.totalCount</span>
+                </span>
+                <span>
+                    [
+                    <span>@ViewBag.page</span>
+                    page /
+                    <span>@ViewBag.MaxPage</span>
+                    page ]
+                </span>
+            </div>
+     </div>
+        
+<div class="AddressBookListContent">
+	<table class="PostInfomationTb ApprovalDocumentTb">
+		<thead>
+            <tr class="PostInfomationHeadTR">
+                <th scope="col" width="10%" name="approvalAllSort" id="expApprovalAllSortDocNo" onclick="expApprovalAllSort('expApprovalAllSortDocNo')">
+                    <span class="Sorting">@_Language.Get("문서번호")</span>
+                </th>
+                <th scope="col" width="12%">
+                    <span class="Sorting" name="approvalAllSort" id="expApprovalAllSortDocType" onclick="expApprovalAllSort('expApprovalAllSortDocType')">
+                        @_Language.Get("문서서식")
+                    </span>
+                </th>
+                <th scope="col" width="*">
+                    <span class="Sorting" name="approvalAllSort" id="expApprovalAllSortTitle" onclick="expApprovalAllSort('expApprovalAllSortTitle')">
+                        @_Language.Get("제목")
+                    </span>
+                </th>
+                <th scope="col" width="8%">
+                    <span class="">
+                        @_Language.Get("금액")
+                    </span>
+                </th>
+                <th scope="col" width="12%">
+                    <span class="Sorting" name="approvalAllSort" id="expApprovalAllSortAccount" onclick="expApprovalAllSort('expApprovalAllSortAccount')">
+                        @_Language.Get("작성자")
+                    </span>
+                </th>
+                <th scope="col" width="8%">                    
+                        @_Language.Get("현재결재자")
+                </th>
+                <th scope="col" width="5%">
+                    <span>
+                        @_Language.Get("결재상태")
+                    </span>
+                </th>
+                <th scope="col" width="8%" style="display:none;">
+                    <span>
+                        @_Language.Get("문서작성일")
+                    </span>
+                </th>
+                <th scope="col" width="8%">
+                    <span>
+                        @_Language.Get("결재요청일")
+                    </span>
+                </th>
+                <th scope="col" width="8%">
+                    <span>
+                        @_Language.Get("결재완료일")
+                    </span>
+                </th>
+            </tr>
+		</thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                string docTypeName = item.ApprovalDocumentType.Name;
+                string idKey = "expApprovedApprovalEndDocument_" + item.ID;
+
+                var account = item.Account;
+                string accountName = account.AccountName + " " + account.Position.PositionName;
+                string imgStr = "/Content/Images/Icon/profile.png";
+                if (account.AccountDetail.Count() > 0)
+                {
+                    var accoutDetail = account.AccountDetail.FirstOrDefault();
+                    if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                    {
+                        imgStr = accoutDetail.ImagePath;
+                    }
+                }
+                var curaccountNmae = "";
+                var curac = item.ApprovalLine.Where(m => m.IsCurrent).FirstOrDefault();
+                if(curac != null)
+                {
+                    curaccountNmae = curac.Account.AccountName;
+                }
+
+
+                //추가개발건 : 2021-05-21 문서별 금액표시
+                //1:지출결의서(일반, 법인카드)/Exp.(General, CorpCard), 2:지출결의서(교육,출장)/Exp.(Training,BizTrip), 5:지출결의서E-Tax(거래처)/Exp.E-Tax(Vendor), 6:지출결의서E-Tax(임직원)/Exp.E-Tax(Employee)
+                string amountStr = "-";
+                var customType = item.ApprovalDocumentType.CustomType;
+                switch (customType)
+                {
+                    case 1:
+                        //1:지출결의서(일반, 법인카드)/Exp.(General, CorpCard)
+                        var egcdAmount1 = item.ExpGeneralCard.Sum(m => m.TotalAmt);
+                        var egAmount1 = item.ExpGeneral.Sum(m => m.TotalAmt);
+                        var totalAmount1 = egcdAmount1 + egAmount1;
+                        amountStr = totalAmount1.ToString("#,##0");
+                        break;
+                    case 2:
+                        //2::지출결의서(교육,출장)/Exp.(Training,BizTrip)
+                        var egcdAmount2 = item.ExpGeneralCard.Sum(m => m.TotalAmt);
+                        var egAmount2 = item.ExpGeneral.Sum(m => m.TotalAmt);
+                        var totalAmount2 = egcdAmount2 + egAmount2;
+                        amountStr = totalAmount2.ToString("#,##0");
+                        break;
+                    case 5:
+                        //5:지출결의서E-Tax(거래처)/Exp.E-Tax(Vendor)
+                        var etbAmount5 = item.ExpTaxBill.Sum(m => m.TotalAmt);
+                        var ectbAmount5 = item.ExpCustomerTaxBill.Sum(m => m.TotalAmt);
+                        var totalAmount5 = etbAmount5 + ectbAmount5;
+                        amountStr = totalAmount5.ToString("#,##0");
+                        break;
+                    case 6:
+                        //6:지출결의서E-Tax(임직원)/Exp.E-Tax(Employee)
+                        var eetbAmount6 = item.ExpETaxBill.Sum(m => m.TotalAmt);
+                        amountStr = eetbAmount6.ToString("#,##0");
+                        break;
+                    case 7:
+                        //선급금신청서 Prepayment
+                        var eptAmount7 = item.ExpPrepayment.Sum(m => m.Amount);
+                        amountStr = eptAmount7.ToString("#,##0");
+                        break;
+                    case 9:
+                        //9:지급기안서/Payment Approval
+                        var eptAmount9 = item.ExpPaymentReq.FirstOrDefault().ExpPaymentTrans.Sum(m => m.Amountmst);
+                        amountStr = eptAmount9.ToString("#,##0");
+                        break;
+                    case 10:
+                        //10:선급금정산서/CashAdv.Settlement
+                        var eaAmount10 = item.ExpAdjustment.Sum(m => m.TotalAmt);
+                        amountStr = eaAmount10.ToString("#,##0");
+                        break;
+                }
+
+                string curAlName = "";
+                var hList = item.ApprovalLine.Where(m => m.ApprovalLineHistory.Count() > 0).Select(m => m.ApprovalLineHistory.OrderByDescending(p => p.ID).FirstOrDefault()).ToList();
+                if (hList != null)
+                {
+                    try
+                    {
+                        var chkLast = hList.OrderByDescending(m => m.ID).FirstOrDefault();
+                        curAlName = chkLast.ApprovalType.Name;
+                    }catch
+                    {
+                        curAlName = "진행";
+                    }
+                }
+
+            <tr class="PostInfomationBodyTR">
+                <td class="PostInfomationBodyTdTextOver">
+                    @if (!string.IsNullOrEmpty(searchingStr))
+                    {
+                        @Html.Raw(item.DocumentNo.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                    }
+                    else
+                    {
+                        @item.DocumentNo
+                    }
+                </td>
+
+                <td class="PostInfomationBodyTdTextOver" title="docTypeName">
+                    @docTypeName
+                </td>
+                <td class="tLeft PostInfomationBodyTdTextOver ApprovalDocumentTdSelect" title="Title" onclick="expApprovedAllSelectApprovalDocument(@item.ID)">
+                    @if (!string.IsNullOrEmpty(searchingStr))
+                    {
+                        @Html.Raw(item.Title.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                    }
+                    else
+                    {
+                        @item.Title
+                    }
+                </td>
+                <td class="tRight">
+                    @amountStr
+                </td>
+                <td>
+                    <table class="PostInfomationBodyImgTb">
+                        <tr class="">
+                            <td rowspan="2" scope="col" width="48px">
+                                <div class="PostInfomationBodyImg">
+                                    <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                </div>
+                            </td>
+                            <td scope="col" width="*" class="tLeft">
+                                <div class="PostInfomationBodyImgTdText">
+                                    @if (!string.IsNullOrEmpty(searchingStr))
+                                    {
+                                        @Html.Raw(accountName.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                                    }
+                                    else
+                                    {
+                                        @accountName
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+                <td>
+                    @curaccountNmae
+                </td>
+                <td>
+                    @if (curAlName == "결재" || curAlName == "합의" || curAlName == "반려")
+                    {
+                        if (curAlName == "결재" || curAlName == "합의")
+                        {
+                            curAlName = "진행";
+                        }
+                        //반려일경우 글자색 빨강
+                        if (curAlName == "반려")
+                        {
+                            <span style='color:red;'>@_Language.Get(curAlName)</span>
+                        }
+                        else
+                        {
+                            <span style='font-weight:bold;'>@_Language.Get(curAlName)</span>
+                        }
+                    }
+                    else
+                    {
+                        if (curAlName == "최종결재")
+                        {
+                            curAlName = "완료";
+                        }
+                        @_Language.Get(curAlName);
+                    }
+                </td>
+                <td style="display:none;">
+                    <span>@item.RegDate.ToString("yyyy/MM/dd")</span>
+                </td>
+                <td>
+                    @{      
+                        string requestAppDateStr = "";
+                        try
+                        {
+                            var requestAppHistory = item.ApprovalLine.Where(m => m.OrderNo == 1).Select(p => p.ApprovalLineHistory.OrderByDescending(w => w.RegDate).FirstOrDefault()).FirstOrDefault();
+                            requestAppDateStr = requestAppHistory.RegDate.ToString("yyyy/MM/dd");
+                        }catch
+                        {
+
+                        }
+                    }
+                    <span>@requestAppDateStr</span>
+                </td>
+                <td>
+                    @{
+                        int orderNo = item.ApprovalLine.Where(m => m.ApprovalType == 5).Select(m => m.OrderNo).LastOrDefault();
+
+                        var endAppHistory = item.ApprovalLine.Where(m => m.ApprovalType == 5).Select(p => p.ApprovalLineHistory.Where(w => w.ApprovalType.IsApprovalEnd).FirstOrDefault()).FirstOrDefault();
+                        //var endAppHistory = item.ApprovalLine.Where(m => m.OrderNo == orderNo).Select(p => p.ApprovalLineHistory.OrderByDescending(w => w.RegDate).FirstOrDefault()).FirstOrDefault();
+                        string endAppDateStr = "";
+                        if (endAppHistory != null)
+                        {
+                            endAppDateStr = endAppHistory.RegDate.ToString("yyyy/MM/dd");
+                        }
+                        <span>@endAppDateStr</span>
+                    }
+                </td>
+            </tr>
+                
+            }
+
+            @if (Model.Count() == 0)
+            {
+                <tr class="AddressBookBodyTREmpty">
+                    <td colspan="6" style="height:60px;">
+                        <span class="AddressBookBodyTREmptyIcon">@_Language.Get("결재문서가 없습니다")</span>
+                    </td>
+                </tr>
+            }
+        </tbody>
+	</table>
+</div>
+
+<div class="pageRap" style="width:100%;text-align:center;margin-bottom:10px;margin-top:20px;">
+    @Html.PagedListPager(Model, page => Url.Action("ApprovedList", new { page, pageCount = ViewBag.PageCount, startDateStr = ViewBag.StartDateStr, endDateStr = ViewBag.EndDateStr, searchStr = ViewBag.SearchStr, sorting = ViewBag.Sorting, approvalAllCorporationID = ViewBag.ApprovalAllCorporationID, approvalAllDepartmentID = ViewBag.ApprovalAllDepartmentID, approvalAllDocumentID = ViewBag.ApprovalAllDocumentID, approvalAllDocuStatus = ViewBag.approvalAllDocuStatus, accountName = ViewBag.accountName, docNo = ViewBag.docNo }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "ApprovedListView", LoadingElementId = "loading" }))
+</div>
+
+<script>
+    if (typeof this["expSortApprovedAllDocumentListChangeClass"] != "undefined") {
+        expSortApprovedAllDocumentListChangeClass();
+    }
+
+    $('#expApprovalDocumentAllTempPage').val('@ViewBag.page');
+
+</script>

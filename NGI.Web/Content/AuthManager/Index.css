@@ -1,0 +1,165 @@
+﻿/*버튼 아이콘*/
+
+.AuthGroupBtnIcon1 span {
+	padding: 6px 0 0 30px;
+	display: inline-block;
+	height: 100%;
+	background: url('../Images/Icon/btn_add2.png') 2px center no-repeat;
+}
+
+.AuthGroupBtnIcon2 span {
+	padding: 6px 0 0 22px;
+	display: inline-block;
+	height: 100%;
+	background: url('../Images/Icon/btn_edit.png') -2px center no-repeat;
+}
+
+.AuthGroupBtnWrap button:hover {
+	background: #e5e5e5;
+}
+
+
+
+
+/*cud 체크박스*/
+.ControllMenuByGroupCUDWrap {
+	float: right;
+	width: 150px;
+	height: 35px;
+}
+
+.ControllMenuByGroupCUDBox {
+	float: left;
+	width: 50px;
+	height: 35px;
+}
+
+.ControllMenuByGroupCUDBoxText {
+	width: 50px;
+	height: 12px;
+	font-size: 10px;
+	text-align: center;
+}
+
+	.ControllMenuByGroupCUDBoxText span {
+		line-height: 12px;
+		color: #dc3545;
+		opacity: .75
+	}
+
+.ControllMenuByGroupCUDBoxChk {
+	width: 50px;
+	height: 23px;
+	text-align: center;
+	padding-top: 1px;
+}
+
+	.ControllMenuByGroupCUDBoxChk input {
+		display: none;
+	}
+
+		.ControllMenuByGroupCUDBoxChk input + label {
+			display: inline-block;
+			width: 18px;
+			height: 18px;
+			border-radius: 2px;
+			border:1px solid #dadada;
+			background: #e5e5e5;
+			cursor: pointer;
+			font-size: 10px;
+		}
+
+
+		.ControllMenuByGroupCUDBoxChk input:checked + label {
+			display: inline-block;
+			border: 1px solid #cccccc;
+			width: 18px;
+			height: 18px;
+			background: #e9e9e9 url('../Images/Icon/btn_chk2.png') 0px 0px no-repeat;
+		}
+
+		.ControllMenuByGroupCUDBoxChk input:disabled + label {
+			background: #ddd url('../Images/Icon/btn_chk3.png') center -1px no-repeat;
+			cursor: not-allowed;
+		}
+
+
+/*ControlBox css*/
+.ControlBoxGroupWrap {
+	height: 50%;
+	padding-top: 8px;
+}
+
+.ControlBoxMenuWrap {
+	height: 100%;
+	padding-top: 8px;
+}
+
+.ControlBox {
+	width: 45%;
+	height: 100%;
+	float: left;
+}
+
+.ControlBoxTitle {
+	height: 35px;
+	line-height: 35px;
+}
+
+.ControlBoxGrid {
+	width: 100%;
+	height: Calc(100% - 75px);
+	padding: 5px;
+	overflow-y: auto;
+	overflow-x: hidden;
+	border:1px solid #dadada;
+}
+
+.ControlBoxBtn {
+	width: 10%;
+	height: 100%;
+	float: left;
+	position: relative;
+}
+
+.ControlBoxBtnDiv {
+	width: 100%;
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	padding-top: 35px;
+}
+
+	.ControlBoxBtnDiv button {
+		display: block;
+		margin: 20px auto;
+	}
+
+.ControlBoxTitleLeft {
+	float: left;
+}
+
+	.ControlBoxTitleLeft label {
+		margin-bottom: 0;
+		cursor: pointer;
+	}
+
+	.ControlBoxTitleLeft input {
+		width: 20px;
+		height: 20px;
+		vertical-align: middle;
+		margin-bottom: 2px;
+		cursor: pointer
+	}
+
+.ControlBoxTitleRight {
+	float: right;
+}
+
+
+.ControlBoxChk {
+	float: left;
+	padding: 5px 5px 0px 5px;
+	height: 100%;
+}

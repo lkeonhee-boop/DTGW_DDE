@@ -1,0 +1,180 @@
+﻿@model IEnumerable<NGI.Core.Models.Account>
+@{
+    Layout = null;
+
+    List<int> accountIDs = new List<int>();
+    int meID = (Int32)ViewBag.USERID;
+    accountIDs.Add(meID);
+    int[] accountIDArrays = new int[] { };
+
+    foreach (var item in Model)
+    {
+        accountIDs.Add(item.ID);
+    }
+
+    accountIDArrays = accountIDs.ToArray();
+
+    int i = 2;
+}
+
+<input type="hidden" name="approvalTypes" value="4" />
+<input type="hidden" name="appLineAccounts" value="@meID" />
+<input type="hidden" id="approvalLineSetIDs0" value="" />
+<script>
+    var stringArray = @Html.Raw(Json.Encode(accountIDArrays));
+    $('#approvalLineSetIDs0').val(stringArray);
+</script>
+
+
+
+@foreach (var account in Model)
+{
+    string accountName = account.AccountName + " " + account.Position.PositionName;
+    string imgStr = "/Content/Images/Icon/profile.png";
+    if (account.AccountDetail.Count() > 0)
+    {
+        var accoutDetail = account.AccountDetail.FirstOrDefault();
+        if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+        {
+            imgStr = accoutDetail.ImagePath;
+        }
+    }
+
+    <div accountID="@account.ID" oldIndexNo="@i" class="CreateApprovalLineUserListDiv" >
+        <table class="DefaultTbl TblFixed h-100">
+            <tbody>
+				<tr>
+					<td scope="col" width="12px" class="h-100">
+						<div class="portlet-header ui-sortable-handle TreeListMenuLine h-100">
+							<div></div>
+							<div></div>
+						</div>
+					</td>
+					<td scope="col" width="20px" class="tCenter">
+						@i
+					</td>
+					<td scope="col" width="32px">
+						<div class="PostInfomationBodyImg">
+							<input type="hidden" name="appLineAccounts" value="@account.ID" />
+							<img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+						</div>
+					</td>
+					<td scope="col" width="*" style="padding-left:10px;">
+						<table class="TblFixed DefaultTbl">
+							<tbody>
+								<tr>
+									<td class="tBottom tdEllipsis pBottom5">
+										@account.AccountName
+									</td>
+								</tr>
+								<tr>
+									<td class="tTop tdEllipsis pTop5">
+										@account.Department.DepartmentName
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</td>
+					<td scope="col" width="30%" class="TblFixed">
+						@{
+							int approvalType = 4;
+
+							if (ViewBag.ApprovalTypes != null)
+							{
+								int?[] approvalTypes = (int?[])ViewBag.ApprovalTypes;
+								if (approvalTypes != null)
+								{
+									int chkInt = (i - 1);//i 시작값:2, 2-2=0 0은 자기자신의 결재타입이므로 제외 해야함 그러므로 2-1=1 부터 시작하게함
+									if (chkInt < approvalTypes.Length)
+									{
+										approvalType = (int)approvalTypes[chkInt];
+									}
+								}
+							}
+
+							string chk1 = "checked";
+							string chk2 = "";
+							if (approvalType == 2)
+							{
+								chk1 = "";
+								chk2 = "checked";
+							}
+
+							string idKey = "approvalLineSetApprovalType_" + account.ID;
+							string idKey1 = "approvalLineSetApprovalType1_" + account.ID;
+							string idKey2 = "approvalLineSetApprovalType2_" + account.ID;
+
+						}
+						<div class="DefaultHeadChk CreateApprovalLineListChk">
+							@if (Model.Last().ID == account.ID)
+							{
+								<input type="hidden" name="approvalTypes" id="@idKey" value="5" />
+								<input type="radio" id="@idKey1" name="approvalLineSetApprovalType1_@account.ID" checked onchange="approvalApprovalLineSetChangeApprovalType('@account.ID')">
+								<label for="@idKey1" class="NS">@_Language.Get("결재완료")</label>
+							}
+							else
+							{
+								<input type="hidden" name="approvalTypes" id="@idKey" value="@approvalType" />
+								<input type="radio" id="@idKey1" name="approvalLineSetApprovalType1_@account.ID" @chk1 onchange="approvalApprovalLineSetChangeApprovalType('@account.ID')">
+								<label for="@idKey1" class="NS mBottom5 mTop5">@_Language.Get("결재")</label>
+								<input type="radio" id="@idKey2" name="approvalLineSetApprovalType1_@account.ID" @chk2 onchange="approvalApprovalLineSetChangeApprovalType('@account.ID')">
+								<label for="@idKey2" class="NS mBottom5 mTop5">@_Language.Get("합의")</label>
+							}
+
+						</div>
+
+					</td>
+					<td scope="col" width="28px" class="tCenter">
+						<button type="button" class="CreateMessageUserListDivDletebtn" onclick="apporvalDeleteApprovalLineSet(@account.ID)"><span class="glyphicon glyphicon-trash"></span></button>
+					</td>
+				</tr>
+            </tbody>
+        </table>
+    </div>
+
+    i = i + 1;
+}
+
+
+
+<script>
+
+    $(function () {
+        $("#approvalPersonalAppLineWrap").sortable({
+            connectWith: ".CreateApprovalLineUserListDiv",
+            handle: ".portlet-header",
+            //placeholder: "portlet-placeholderMenu",
+            update: function (event, ui) {
+                var newIDs = [];
+                var listElements = $("#approvalPersonalAppLineWrap").children('div');
+                for (var i = 0; i < listElements.length; i++) {
+                    var accountID = listElements[i].getAttribute("accountID");
+                    newIDs.push(accountID);
+                }
+
+                var approvalTypes = [];
+                $('input[name="approvalTypes"]').each(function () {
+                    var value = $(this).attr("value");
+                    approvalTypes.push(value);
+                });
+
+                var approvalTypesNew = [];
+                if (newIDs.length != approvalTypes.length) {
+                    for (var i = 0; i < newIDs.length; i++) {
+                        if (i > (approvalTypes.length - 1)) {
+                            approvalTypesNew.push(4);
+                        } else if (i == (approvalTypes.length - 1)) {
+                            approvalTypesNew.push(4);
+                        } else {
+                            approvalTypesNew.push(approvalTypes[i]);
+                        }
+                    }
+                }
+
+                approvalCallApprovalLineAccount(newIDs,approvalTypesNew);
+            }
+        }).disableSelection();
+    });
+
+
+</script>

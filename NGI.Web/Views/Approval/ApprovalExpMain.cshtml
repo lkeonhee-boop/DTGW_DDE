@@ -1,0 +1,448 @@
+﻿
+@{
+    Layout = null;
+    string UIWidth = (string)ViewBag.UIWIDTH;
+}
+
+	<div class="DashBoardBoxWrap">
+        <div class="DashBoardBox">
+            <div class="DashBoardTop clearfix">
+                <div class="DashBoardTitle">
+                    <i class="fa fa-credit-card-alt DefaultIconS"></i>@_Language.Get("법인카드 승인 현황")
+                </div>
+                <div class="DashBoardCount">
+                    <span>@ViewBag.CardCount</span>
+                </div>
+                @if (UIWidth == "1400px")
+                {
+                    <div class="DashBoardMore" onclick="window.location='/ExpExpenseCard/Index'">
+                        More<i class="fa fa-angle-right"></i>
+                    </div>
+                }
+                else
+                {
+                    <div class="DashBoardMore" onclick="createWindow('32','/ExpExpenseCard/Index', '@_Language.Get("카드사용내역")')">
+                        More<i class="fa fa-angle-right"></i>
+                    </div>
+                }
+
+            </div>
+            <div class="DashBoardTHead TbListBox">
+                <table class="TblDefault">
+                    <colgroup>
+                        <col width="16%" />
+                        <col width="12%" />
+                        <col width="*" />
+                        <col width="13%" />
+                        <col width="13%" />
+                        <col width="13%" />
+                        <col width="12%" />
+                    </colgroup>
+                    <thead>
+                        <tr class="TbListBoxTHeadTR">
+                            <th>
+                                <span class="Sorting" name="approvalDashboardCardSort" id="approvalCardSortCardNo" onclick="approvalCardSort('approvalCardSortCardNo')">@_Language.Get("카드번호")</span>
+                            </th>
+                            <th>
+                                <span class="Sorting" name="approvalDashboardCardSort" id="approvalCardSortAppDate" onclick="approvalCardSort('approvalCardSortAppDate')">
+                                    @_Language.Get("승인일시")
+                                </span>
+                            </th>
+                            <th>
+                                <span class="Sorting" name="approvalDashboardCardSort" id="approvalCardSortComName" onclick="approvalCardSort('approvalCardSortComName')">
+                                    @_Language.Get("가맹점")
+                                </span>
+                            </th>
+                            <th>
+                                <span class="Sorting" name="approvalDashboardCardSort" id="approvalCardSortSuply" onclick="approvalCardSort('approvalCardSortSuply')">
+                                    @_Language.Get("공급가")
+                                </span>
+                            </th>
+                            <th>
+                                <span>
+                                    @_Language.Get("부가세")
+                                </span>
+                            </th>
+                            <th>
+                                <span class="Sorting" name="approvalDashboardCardSort" id="approvalCardSortAmo" onclick="approvalCardSort('approvalCardSortAmo')">
+                                    @_Language.Get("합계")
+                                </span>
+                            </th>
+                            <th>
+                                <span class="Sorting" name="approvalDashboardCardSort" id="approvalCardSortStatus" onclick="approvalCardSort('approvalCardSortStatus')">
+                                    @_Language.Get("진행상태")
+                                </span>
+                            </th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+            <input type="hidden" id="approvalExpCardSorting" value="" />
+            <div class="DashBoardTBody" id="ApprovalExpCardStatusView">
+                @Html.Action("ApprovalExpCardStatus", "Approval")
+            </div>
+        </div>
+
+		@*<div class="DashBoardBox">
+            <div class="DashBoardTop clearfix">
+                <div class="DashBoardTitle">
+                    <i class="fa fa-calculator DefaultIconS"></i>@_Language.Get("세금계산서 현황")
+                </div>
+                <div class="DashBoardCount">
+                    <span>@ViewBag.BillCount</span>
+                </div>
+                @if (UIWidth == "1400px")
+                {
+                    <div class="DashBoardMore" onclick="window.location='/ExpTaxManager/Index'">
+                        More<i class="fa fa-angle-right"></i>
+                    </div>
+                }
+                else
+                {
+                    <div class="DashBoardMore" onclick="createWindow('36','/ExpTaxManager/Index', '@_Language.Get("세금계산서 현황")')">
+                        More<i class="fa fa-angle-right"></i>
+                    </div>
+                }
+            </div>
+			<div class="DashBoardTHead TbListBox">
+				<table class="TblDefault">
+					<colgroup>
+						<col width="12%" />
+						<col width="16%" />
+						<col width="*" />
+						<col width="13%" />
+						<col width="13%" />
+						<col width="13%" />
+						<col width="12%" />
+					</colgroup>
+					<thead>
+						<tr class="TbListBoxTHeadTR">
+							<th>
+								<span class="Sorting" name="approvalDashboardBillSort" id="approvalBillSortIssueDate" onclick="approvalBillSort('approvalBillSortIssueDate')">@_Language.Get("발행일")</span>
+							</th>
+							<th>
+								<span class="Sorting" name="approvalDashboardBillSort" id="approvalBillSortCorpNum" onclick="approvalBillSort('approvalBillSortCorpNum')">
+									@_Language.Get("사업등록자번호")
+								</span>
+							</th>
+							<th>
+								<span class="Sorting" name="approvalDashboardBillSort" id="approvalBillSortComName" onclick="approvalBillSort('approvalBillSortComName')">
+									@_Language.Get("구매처")
+								</span>
+							</th>
+							<th>
+								<span class="Sorting" name="approvalDashboardBillSort" id="approvalBillSortSuply" onclick="approvalBillSort('approvalBillSortSuply')">
+									@_Language.Get("공급가액")
+								</span>
+							</th>
+							<th>
+								<span>
+									@_Language.Get("부가세")
+								</span>
+							</th>
+							<th>
+								<span class="Sorting" name="approvalDashboardBillSort" id="approvalBillSortAmo" onclick="approvalBillSort('approvalBillSortAmo')">
+									@_Language.Get("합계")
+								</span>
+							</th>
+							<th>
+								<span class="Sorting" name="approvalDashboardBillSort" id="approvalBillSortStatus" onclick="approvalBillSort('approvalBillSortStatus')">
+									@_Language.Get("진행상태")
+								</span>
+							</th>
+						</tr>
+					</thead>
+				</table>
+			</div>
+            <input type="hidden" id="approvalExpBillSorting" value="" />
+			<div class="DashBoardTBody" id="ApprovalExpBillStatusView">
+				@Html.Action("ApprovalExpBillStatus", "Approval")
+			</div>
+		</div>*@
+
+		<div class="DashBoardBox mb-0">
+			<div class="DashBoardTop clearfix">
+				<div class="DashBoardTitle">
+					<i class="fa fa-line-chart DefaultIconS"></i>@_Language.Get("법인카드 사용")/@_Language.Get("승인 현황")
+				</div>
+			</div>
+			<div class="DashBoardChart">
+				@Html.Action("ApprovalExpCardChart", "Approval")
+			</div>
+		</div>
+	</div>
+    <script>
+        function approvalCallApprovalExpBillStatus() {
+        var sorting = $('#approvalExpBillSorting').val();
+		$('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                data: { sorting: sorting },
+                url: '/Approval/ApprovalExpBillStatus',
+                success: function (str) {
+                    $('#loading').hide();
+                    $('#ApprovalExpBillStatusView').html(str);
+                    sortApprovalExpBillChangeClass();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                   alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+			});
+	}
+
+    function sortApprovalExpBillChangeClass() {
+        var sort = $('#approvalExpBillSorting').val();
+        $('[name=approvalDashboardBillSort]').removeClass();
+        $('[name=approvalDashboardBillSort]').addClass('Sorting');
+        switch (sort) {
+            case "issueDate":
+                $('#approvalBillSortIssueDate').removeClass('Sorting');
+                $('#approvalBillSortIssueDate').addClass('SortingUp');
+                break;
+            case "issueDate_desc":
+                $('#approvalBillSortIssueDate').removeClass('Sorting');
+                $('#approvalBillSortIssueDate').addClass('SortingDown');
+                break;
+            case "corpNum":
+                $('#approvalBillSortCorpNum').removeClass('Sorting');
+                $('#approvalBillSortCorpNum').addClass('SortingUp');
+                break;
+            case "corpNum_desc":
+                $('#approvalBillSortCorpNum').removeClass('Sorting');
+                $('#approvalBillSortCorpNum').addClass('SortingDown');
+                break;
+            case "comName":
+                $('#approvalBillSortComName').removeClass('Sorting');
+                $('#approvalBillSortComName').addClass('SortingUp');
+                break;
+            case "comName_desc":
+                $('#approvalBillSortComName').removeClass('Sorting');
+                $('#approvalBillSortComName').addClass('SortingDown');
+                break;
+            case "suply":
+                $('#approvalBillSortSuply').removeClass('Sorting');
+                $('#approvalBillSortSuply').addClass('SortingUp');
+                break;
+            case "suply_desc":
+                $('#approvalBillSortSuply').removeClass('Sorting');
+                $('#approvalBillSortSuply').addClass('SortingDown');
+                break;
+            case "amo":
+                $('#approvalBillSortAmo').removeClass('Sorting');
+                $('#approvalBillSortAmo').addClass('SortingUp');
+                break;
+            case "amo_desc":
+                $('#approvalBillSortAmo').removeClass('Sorting');
+                $('#approvalBillSortAmo').addClass('SortingDown');
+                break;
+            case "status":
+                $('#approvalBillSortStatus').removeClass('Sorting');
+                $('#approvalBillSortStatus').addClass('SortingUp');
+                break;
+            case "status_desc":
+                $('#approvalBillSortStatus').removeClass('Sorting');
+                $('#approvalBillSortStatus').addClass('SortingDown');
+                break;
+        }
+    }
+
+        function approvalBillSort(sort) {
+        var chkClass = $('#' + sort).attr('class');
+        switch (sort) {
+            case "approvalBillSortIssueDate":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalExpBillSorting').val("issueDate");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalExpBillSorting').val("issueDate_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalExpBillSorting').val("");
+                }
+                break;
+            case "approvalBillSortCorpNum":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalExpBillSorting').val("corpNum");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalExpBillSorting').val("corpNum_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalExpBillSorting').val("");
+                }
+                break;
+            case "approvalBillSortComName":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalExpBillSorting').val("comName");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalExpBillSorting').val("comName_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalExpBillSorting').val("");
+                }
+                break;
+            case "approvalBillSortSuply":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalExpBillSorting').val("suply");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalExpBillSorting').val("suply_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalExpBillSorting').val("");
+                }
+                break;
+            case "approvalBillSortAmo":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalExpBillSorting').val("amo");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalExpBillSorting').val("amo_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalExpBillSorting').val("");
+                }
+                break;
+            case "approvalBillSortStatus":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalExpBillSorting').val("status");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalExpBillSorting').val("status_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalExpBillSorting').val("");
+                }
+                break;
+        }
+            approvalCallApprovalExpBillStatus();
+    }
+
+        function approvalCallExpCardStatus() {
+        var sorting = $('#approvalExpCardSorting').val();
+		$('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                data: { sorting: sorting },
+                url: '/Approval/ApprovalExpCardStatus',
+                success: function (str) {
+                    $('#loading').hide();
+                    $('#ApprovalExpCardStatusView').html(str);
+                    sortApprovalExpCardChangeClass();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                   alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+			});
+	}
+
+    function sortApprovalExpCardChangeClass() {
+        var sort = $('#approvalExpCardSorting').val();
+        $('[name=approvalDashboardCardSort]').removeClass();
+        $('[name=approvalDashboardCardSort]').addClass('Sorting');
+        switch (sort) {
+            case "cardNo":
+                $('#approvalCardSortCardNo').removeClass('Sorting');
+                $('#approvalCardSortCardNo').addClass('SortingUp');
+                break;
+            case "cardNo_desc":
+                $('#approvalCardSortCardNo').removeClass('Sorting');
+                $('#approvalCardSortCardNo').addClass('SortingDown');
+                break;
+            case "appDate":
+                $('#approvalCardSortAppDate').removeClass('Sorting');
+                $('#approvalCardSortAppDate').addClass('SortingUp');
+                break;
+            case "appDate_desc":
+                $('#approvalCardSortAppDate').removeClass('Sorting');
+                $('#approvalCardSortAppDate').addClass('SortingDown');
+                break;
+            case "comName":
+                $('#approvalCardSortComName').removeClass('Sorting');
+                $('#approvalCardSortComName').addClass('SortingUp');
+                break;
+            case "comName_desc":
+                $('#approvalCardSortComName').removeClass('Sorting');
+                $('#approvalCardSortComName').addClass('SortingDown');
+                break;
+            case "suply":
+                $('#approvalCardSortSuply').removeClass('Sorting');
+                $('#approvalCardSortSuply').addClass('SortingUp');
+                break;
+            case "suply_desc":
+                $('#approvalCardSortSuply').removeClass('Sorting');
+                $('#approvalCardSortSuply').addClass('SortingDown');
+                break;
+            case "amo":
+                $('#approvalCardSortAmo').removeClass('Sorting');
+                $('#approvalCardSortAmo').addClass('SortingUp');
+                break;
+            case "amo_desc":
+                $('#approvalCardSortAmo').removeClass('Sorting');
+                $('#approvalCardSortAmo').addClass('SortingDown');
+                break;
+            case "status":
+                $('#approvalCardSortStatus').removeClass('Sorting');
+                $('#approvalCardSortStatus').addClass('SortingUp');
+                break;
+            case "status_desc":
+                $('#approvalCardSortStatus').removeClass('Sorting');
+                $('#approvalCardSortStatus').addClass('SortingDown');
+                break;
+        }
+    }
+
+        function approvalCardSort(sort) {
+        var chkClass = $('#' + sort).attr('class');
+        switch (sort) {
+            case "approvalCardSortCardNo":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalExpCardSorting').val("cardNo");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalExpCardSorting').val("cardNo_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalExpCardSorting').val("");
+                }
+                break;
+            case "approvalCardSortAppDate":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalExpCardSorting').val("appDate");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalExpCardSorting').val("appDate_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalExpCardSorting').val("");
+                }
+                break;
+            case "approvalCardSortComName":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalExpCardSorting').val("comName");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalExpCardSorting').val("comName_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalExpCardSorting').val("");
+                }
+                break;
+            case "approvalCardSortSuply":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalExpCardSorting').val("suply");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalExpCardSorting').val("suply_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalExpCardSorting').val("");
+                }
+                break;
+            case "approvalCardSortAmo":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalExpCardSorting').val("amo");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalExpCardSorting').val("amo_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalExpCardSorting').val("");
+                }
+                break;
+            case "approvalCardSortStatus":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalExpCardSorting').val("status");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalExpCardSorting').val("status_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalExpCardSorting').val("");
+                }
+                break;
+        }
+        approvalCallExpCardStatus();
+	}
+    </script>

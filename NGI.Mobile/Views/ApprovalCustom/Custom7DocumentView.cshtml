@@ -1,0 +1,449 @@
+﻿@model NGI.Core.Models.ApprovalDocument
+
+@{
+	Layout = null;
+	string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+}
+
+
+<div class="DocContentCustom" style="padding:10px 5px 10px 5px;">
+	<div class="clearfix" style="height:30px;overflow:hidden;">
+		<div class="fLeft lHeight30" style="float:left;line-height:30px; font-size:12px;">
+			<i class="fa fa-list DefaultIcon"></i>@_Language.Get("신청내역")
+		</div>
+	</div>
+
+	<div class="Custom1ListWrap" id="" style="margin-top: 6px; font-size:12px;">
+
+		<div class="" style="border-top: 5px solid #ddd; font-size:12px;">
+			<table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
+				<tr style="border-bottom:1px solid #ccc; background:#f0f0f0;">
+					<th>
+						<table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
+                            <colgroup>
+                                <col width="8%" />
+                                <col width="20%" />
+                                <col width="*" />
+                                <col width="22%" />
+                                <col width="6.5%" />
+                                <col width="6.5%" />
+                                <col width="10%" />
+                                <col width="11%" />
+                            </colgroup>
+							<tr class="" style="height:30px; font-size:12px;">
+								<th rowspan="2" class="" style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px; ">
+									#
+								</th>
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px; border-bottom:1px solid #ccc; border-left:1px solid #ccc;">
+                                    @_Language.Get("회계일자")
+                                </th>
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px; border-bottom:1px solid #ccc; border-left:1px solid #ccc;">
+                                    @_Language.Get("신청자")
+                                </th>
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+                                    @_Language.Get("적요")
+                                </th>
+								<th colspan="2" style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+									@_Language.Get("지급방법")
+								</th>
+								<th colspan="2" style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+									@_Language.Get("비고")
+								</th>
+							</tr>
+                            <tr style="height:30px;font-size:12px;">
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;">
+                                    @_Language.Get("코스트센터")
+                                </th>
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;">
+                                    @_Language.Get("신청사유")
+                                </th>
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;">
+                                    @_Language.Get("계정과목")
+                                </th>
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;">
+                                    @_Language.Get("통화")
+                                </th>
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;">
+                                    @_Language.Get("정산상태")
+                                </th>
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;">
+                                    @_Language.Get("지급요청일")
+                                </th>
+                                <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;">
+                                    @_Language.Get("신청금액")
+                                </th>
+                            </tr>
+						</table>
+					</th>
+
+				</tr>
+				@{
+					var eebs = Model.ExpPrepayment.OrderBy(m => m.ID).ToList();
+					int i = 1;
+				}
+				@foreach (var item in eebs)
+                {
+                    var standRemarkC = item.ExpAccount;
+                    string standRemarkCName = _Language.Get("선택");
+                    int srCID = 0;
+                    if (standRemarkC != null)
+                    {
+                        srCID = standRemarkC.ID;
+                        if (lang == "ko-KR")
+                        {
+                            standRemarkCName = standRemarkC.Name;
+                        }
+                        else
+                        {
+                            standRemarkCName = standRemarkC.NameEng;
+                        }
+                    }
+
+                    string payType = "Banking";
+                    if (item.IsCash)
+                    {
+                        payType = "Cash from cage";
+                    }
+
+                    //회계일자 : 필수값이지만 null 허용 되어 있음
+                    var accountingDate = item.ApprovalDocument.RegDate;
+                    if (item.AccountingDate != null)
+                    {
+                        accountingDate = item.AccountingDate.Value;
+                    }
+
+                    //지급요청일 : 필수값이지만 null 허용 되어 있음 2021-12-30
+                    var dueDate = "";
+                    if (item.DueDate != null)
+                    {
+                        dueDate = item.DueDate.Value.ToString("yyyy-MM-dd");
+                    }
+
+					<tr class=" tHover" style="border-bottom:2px solid #aaa;">
+						<td>
+							<table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
+                                <colgroup>
+                                    <col width="8%" />
+                                    <col width="20%" />
+                                    <col width="*" />
+                                    <col width="22%" />
+                                    <col width="6.5%" />
+                                    <col width="6.5%" />
+                                    <col width="10%" />
+                                    <col width="11%" />
+                                </colgroup>
+                                <tr class="" style="height:42px;">
+                                    <td rowspan="2" style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;">
+                                        @i.ToString()
+                                    </td>
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+                                        <span class="">@accountingDate.ToString("yyyy-MM-dd")</span>
+                                    </td>
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+                                        <span class="">@item.Account.AccountName</span>
+                                    </td>
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+                                        @if (lang == "ko-KR")
+                                        {
+                                            <span>@item.ExpStandRemark.Name</span>
+                                        }
+                                        else
+                                        {
+                                            <span>@item.ExpStandRemark.NameEng</span>
+                                        }
+                                    </td>
+                                    <td colspan="2" style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+                                        <span>@payType</span>
+                                    </td>
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+                                        <span>@item.Memo</span>
+                                    </td>
+                                </tr>
+                                <tr class="" style="height:42px;">
+                                    <td style="text-align: center; vertical-align: middle; word-break: break-all; padding: 4px 10px; font-size: 12px; border-left: 1px solid #ccc;">
+                                        <span>@item.ExpCostCenter.Name</span>
+                                    </td>
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;">
+                                        @item.RequestReason
+                                    </td>
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;">
+                                        <span>@standRemarkCName</span>
+                                    </td>
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;">
+                                        @item.ExpCurrency.Code
+                                    </td>
+                                    @{
+                                        var chkAdjustment = item.ExpAdjustmentPrepayment.FirstOrDefault();
+                                        bool chkLink = false;
+                                        if (chkAdjustment != null)
+                                        {
+                                            if (chkAdjustment.ApprovalDocument.IsApprovalEnd)
+                                            {
+                                                chkLink = true;
+                                            }
+                                        }
+                                    }
+
+                                    @if (chkLink)
+                                    {
+                                        <td class="tSelect" style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;">
+                                            <span>@_Language.Get("정산완료")</span>
+                                        </td>
+                                    }
+                                    else
+                                    {
+                                        string status = _Language.Get("미정산");
+                                        if (chkAdjustment != null)
+                                        {
+                                            if (chkAdjustment.AdjustmentStatus == 1)
+                                            {
+                                                status = _Language.Get("임시저장");
+                                            }
+                                            else
+                                            {
+                                                status = _Language.Get("정산진행");
+                                            }
+                                        }
+                                        <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;">
+                                            <span>@status</span>
+                                        </td>
+                                    }
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;">
+                                        @dueDate
+                                    </td>
+                                    <td style="text-align:right;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;">
+                                        @if (item.ExpCurrency.Code == "USD")
+                                        {
+                                            @item.Amount.ToString("#,##0.00")
+                                        }
+                                        else
+                                        {
+                                            @item.Amount.ToString("#,##0")
+                                        }
+                                    </td>
+                                </tr>
+							</table>
+						</td>
+					</tr>
+					i = i + 1;
+				}
+
+				@{
+					var curIDs = eebs.GroupBy(m => m.ExpCurrencyID).Select(m => m.Key).ToList();
+				}
+
+				@foreach (var id in curIDs)
+				{
+					var totalAmo = eebs.Where(m => m.ExpCurrencyID == id).Sum(m => m.Amount);
+					var curCode = eebs.Where(m => m.ExpCurrencyID == id).Select(m => m.ExpCurrency.Code).FirstOrDefault();
+
+					<tr class="CustomListTdTextTrBg3" style="background: #f1f4f9;">
+						<td colspan="3">
+							<table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
+								<colgroup>
+									<col width="*" />
+									<col width="21%" />
+								</colgroup>
+								<tr class="" style="height:30px;border-bottom:1px solid #ccc;">
+									<td class="tCenter" style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;">
+										@_Language.Get("합계")
+									</td>
+                                    <td class="tRight" style="text-align:right;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-left:1px solid #ccc;">
+                                        <span>[ @curCode ]</span>
+                                        <span style="margin-left:10px;">
+                                            @if (curCode == "USD")
+                                            {
+                                                @totalAmo.ToString("#,##0.00")
+                                            }
+                                            else
+                                            {
+                                                @totalAmo.ToString("#,##0")
+                                            }
+                                        </span>
+                                    </td>
+								</tr>
+							</table>
+						</td>
+					</tr>
+				}
+
+			</table>
+		</div>
+
+	</div>
+
+	<div class="Custom1SubListWrap" id="" style="margin-top:5px;">
+		<div class="TbListInfoTitle" style="padding: 6px 0 14px 2px;">
+			<i class="fa fa-info-circle DefaultIcon"></i> @_Language.Get("지급정보")
+		</div>
+		<div class="" style="border-top: 5px solid #ddd;">
+			<table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
+				<tr style="border-bottom:1px solid #ccc; background:#f0f0f0;">
+					<th>
+						<table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
+							<colgroup>
+								<col width="6%" />
+								<col width="8%" />
+								<col width="30%" />
+								<col width="30%" />
+								<col width="*" />
+							</colgroup>
+							<tr class="" style="height: 30px; border-bottom: 1px solid #ccc; background:#f0f0f0;">
+								<th style="text-align: center;word-break: break-all;padding:0 8px;">
+									#
+								</th>
+								<th style="text-align: center;word-break: break-all;padding:0 8px;border-left:1px solid #ccc;">
+									Cur.
+								</th>
+								<th style="text-align: center;word-break: break-all;padding:0 8px;border-left:1px solid #ccc;">
+									@_Language.Get("신청자")
+								</th>
+								<th style="text-align: center;word-break: break-all;padding:0 8px;border-left:1px solid #ccc;">
+									@_Language.Get("지급계좌")
+								</th>
+								<th style="text-align: center;word-break: break-all;padding:0 8px;border-left:1px solid #ccc;">
+									@_Language.Get("지급금액")
+								</th>
+							</tr>
+						</table>
+					</th>
+				</tr>
+
+				@{
+					var cIDs = eebs.GroupBy(m => m.UserID).Select(m => m.Key).ToList();
+					int j = 1;
+				}
+
+				@foreach (var id in cIDs)
+                {
+                    var curs = eebs.Where(m => m.UserID == id).GroupBy(m => m.ExpCurrencyID).Select(m => m.Key).ToList();
+
+                    var ep = eebs.Where(m => m.UserID == id).FirstOrDefault();
+
+                    foreach (var curID in curs)
+                    {
+                        var curCode = eebs.Where(m => m.ExpCurrencyID == curID && m.UserID == id).Select(m => m.ExpCurrency.Code).FirstOrDefault();
+                        var totalAmo1 = eebs.Where(m => m.ExpCurrencyID == curID && m.UserID == id && !m.IsCash).Sum(m => m.Amount);
+                        var totalAmo2 = eebs.Where(m => m.ExpCurrencyID == curID && m.UserID == id && m.IsCash).Sum(m => m.Amount);
+
+                        string payType1 = "";
+                        string payType2 = "";
+                        string payAmo1 = "";
+                        string payAmo2 = "";
+
+                        payType1 = ep.BankName + " " + ep.BankAccount;
+                        payType2 = "Cash from cage";
+                        if (curCode == "USD")
+                        {
+                            payAmo1 = totalAmo1.ToString("#,##0.00");
+                        }
+                        else
+                        {
+                            payAmo1 = totalAmo1.ToString("#,##0");
+                        }
+                        if (totalAmo1 == 0)
+                        {
+                            payAmo1 = "-";
+                            payType1 = "";
+                        }
+
+                        if (curCode == "USD")
+                        {
+                            payAmo2 = totalAmo2.ToString("#,##0.00");
+                        }
+                        else
+                        {
+                            payAmo2 = totalAmo2.ToString("#,##0");
+                        }
+
+                        if (totalAmo2 == 0)
+                        {
+                            payAmo2 = "-";
+                            payType2 = "";
+                        }
+
+						<tr class="tHover" style="border-bottom:2px solid #aaa;">
+							<td>
+								<table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
+									<colgroup>
+										<col width="6%" />
+										<col width="8%" />
+										<col width="30%" />
+										<col width="30%" />
+										<col width="*" />
+									</colgroup>
+									<tr class="" style="height:42px;">
+										<td rowspan="2" style="text-align: center;vertical-align: middle;word-break: break-all;padding: 4px 10px;">
+											@j.ToString()
+										</td>
+										<td rowspan="2" style="text-align: center;vertical-align: middle;word-break: break-all;padding: 4px 10px;border-left:1px solid #ccc;">
+											@curCode
+										</td>
+										<td rowspan="2" style="text-align: center;vertical-align: middle;word-break: break-all;padding: 4px 10px;border-bottom:1px solid #ccc; border-left:1px solid #ccc;">
+											@ep.Account.AccountName
+										</td>
+										<td style="text-align: center;vertical-align: middle;word-break: break-all;padding: 4px 10px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+											@payType1
+										</td>
+										<td style="text-align: right;vertical-align: middle;word-break: break-all;padding: 4px 10px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+											@payAmo1
+										</td>
+									</tr>
+									<tr style="height:42px;">
+										<td style="text-align: center;vertical-align: middle;word-break: break-all;padding: 4px 10px;border-left:1px solid #ccc;">
+											@payType2
+										</td>
+										<td style="text-align: right;vertical-align: middle;word-break: break-all;padding: 4px 10px;border-left:1px solid #ccc;">
+											@payAmo2
+										</td>
+									</tr>
+								</table>
+							</td>
+						</tr>
+
+						j = j + 1;
+					}
+				}
+
+				@foreach (var id in curIDs)
+				{
+					var curCode = eebs.Where(m => m.ExpCurrencyID == id).Select(m => m.ExpCurrency.Code).FirstOrDefault();
+					var totalAmo = eebs.Where(m => m.ExpCurrencyID == id).Sum(m => m.Amount);
+
+					<tr style="border-bottom:1px solid #ccc;">
+						<td>
+							<table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
+								<colgroup>
+									<col width="74%" />
+									<col width="*" />
+								</colgroup>
+								<tr class=" CustomListTdTextTrBg3" style="height: 30px;border-bottom: 1px solid #ccc;background: #f1f4f9;">
+									<td style="text-align: center;vertical-align: middle;word-break: break-all;padding: 4px 10px;">
+										@_Language.Get("합계")
+									</td>
+                                    <td class="tRight" style="text-align: right;vertical-align: middle;word-break: break-all;padding: 4px 10px;border-left:1px solid #ccc;">
+                                        <span>[ @curCode ]</span>
+                                        <span style="margin-left:10px;">
+                                            @if (curCode == "USD")
+                                            {
+                                                @totalAmo.ToString("#,##0.00")
+                                            }
+                                            else
+                                            {
+                                                @totalAmo.ToString("#,##0")
+                                            }
+                                        </span>
+                                    </td>
+								</tr>
+							</table>
+						</td>
+					</tr>
+				}
+
+
+			</table>
+		</div>
+
+	</div>
+</div>
+

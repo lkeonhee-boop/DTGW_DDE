@@ -1,0 +1,921 @@
+﻿.WebMailSearchOption {
+	float: left;
+}
+
+.WebMailAuth {
+	display: inline-block;
+	height: 30px;
+	border-radius: 2px;
+	line-height: 28px;
+	border: 1px solid #e87c87;
+	color: #e87c87;
+	border-radius: .25rem;
+	padding: 0 .75rem;
+}
+
+.WebMailBtnDiv {
+	float: left;
+	margin-left: 10px;
+}
+
+	.WebMailBtnDiv button {
+		margin: 0px;
+	}
+
+.WebMailBtnDivChk {
+	float: left;
+}
+
+div.WebMailBtnDivChk label {
+	border-radius: 0px 5px 5px 0px;
+}
+
+
+.WebMailSearchOption input[type="text"] {
+	border-radius: 5px;
+	border:1px solid #dadada;
+	width: 100px;
+	height: 30px;
+	padding-left: 10px;
+}
+
+
+
+.WebMailFiltering input {
+	display: none;
+}
+
+.WebMailFiltering label {
+	width: 30px;
+	height: 30px;
+	cursor: pointer;
+	background: #f0f0f0;
+	border: 1px solid #bdbec3;
+	font-weight: normal;
+	margin-bottom: 0px;
+	text-align: center;
+	display: block;
+	float: left;
+}
+
+label.WebMailFilteringFirst {
+	border-radius: 5px 0px 0px 5px;
+	border-right: 0px;
+}
+
+label.WebMailFilteringlast {
+	border-radius: 0px 5px 5px 0px;
+}
+
+.WebMailFiltering input:checked + label {
+	background: #bdbec3;
+}
+
+	.WebMailFiltering input:checked + label span {
+		color: #424244
+	}
+
+.WebMailFiltering span {
+	color: #5f5f61;
+}
+
+.WebMailFilteringFirst span {
+	display: inline-block;
+	border-radius: 3px;
+	width: 16px;
+	height: 16px;
+	margin-top: 6px;
+	border: 2px solid #5f5f61;
+}
+
+.WebMailFilteringlast span {
+	display: inline-block;
+	border-radius: 3px;
+	width: 16px;
+	height: 16px;
+	margin-top: 6px;
+	border: 2px solid #5f5f61;
+	position: relative;
+}
+
+	.WebMailFilteringlast span:before {
+		content: "";
+		display: inline-block;
+		width: 14px;
+		height: 2px;
+		background: #5f5f61;
+		position: absolute;
+		left: 0;
+		top: 5px;
+	}
+
+
+
+/*MailBoxList*/
+
+
+.MailBoxListWrap {
+	width: 100%;
+	height: 100%;
+	padding-top: 2px;
+}
+
+.MailBoxListBtnWrap {
+	height: 48px;
+	width: 100%;
+}
+
+.MailBoxListBtn {
+	width: 100%;
+	height: 48px;
+	border-radius: 12px;
+	border:1px solid #dadada;
+	background: none;
+	font-size:14px;
+}
+
+	.MailBoxListBtn:hover {
+		background: #f8fdfd;
+		border: 1px solid #5bc3b9;
+	}
+
+		.MailBoxListBtn:hover span {
+			color: #5bc3b9;
+			font-weight: bold;
+		}
+
+	.MailBoxListBtn i {
+		margin-right: 10px;
+		color: #b5b7c3;
+		font-size: 14px;
+	}
+
+	.MailBoxListBtn:hover i {
+		color: #5bc3b9;
+	}
+
+
+.MailBoxListMenuWrap {
+	margin-top: 10px;
+	height: calc(100% - 202px);
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+
+
+
+
+
+
+
+/*LIST*/
+.MailBoxListMenu {
+	width: 100%;
+	height: 44px;
+	line-height: 44px;
+	padding: 0 6px 0 6px;
+}
+
+.MailBoxListMenu2 {
+	cursor: pointer;
+}
+
+.MailBoxListMenu i {
+	font-size: 14px;
+	margin-right: 6px;
+	color: #b5b7c3;
+}
+
+.MailBoxListMenuText {
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.MailBoxListMenu2DepthWrap {
+}
+
+.MailBoxListMenu2Depth {
+	width: 100%;
+	height: 38px;
+	padding: 0 8px 0 4px;
+}
+
+.MailBoxListMenu2DepthClick {
+	float: left;
+	width: 100%;
+	height: 100%;
+	cursor: pointer;
+}
+
+.MailBoxListMenu2DepthClick2 {
+	float: left;
+	width: 80%;
+	height: 100%;
+	cursor: pointer;
+}
+
+.MailBoxListMenu2DepthText {
+	float: left;
+	height: 38px;
+	line-height: 38px;
+	padding-left: 10px;
+	max-width: 160px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.MailBoxListMenu2DepthBtn {
+	float: right;
+}
+
+	.MailBoxListMenu2DepthBtn button {
+		width: 20px;
+		height: 20px;
+		margin-top: 8px;
+	}
+
+.MailBoxListMenu2DepthTextBtn {
+	height: 100%;
+	float: right;
+	padding-top: 7px;
+}
+
+	.MailBoxListMenu2DepthTextBtn button {
+		padding: 0 6px;
+		height: 24px;
+	}
+
+
+.MailBoxListMenu3DepthText {
+	float: left;
+	line-height: 38px;
+	padding-left: 28px;
+	max-width: 160px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+
+.MailBoxListMenu2DepthAddMenu {
+	height: 38px;
+}
+
+	.MailBoxListMenu2DepthAddMenu button {
+		height: 100%;
+		border: 0px;
+		background: transparent;
+		text-align: left;
+		padding: 0 8px 0 16px;
+		width: 100%;
+		outline: none;
+	}
+
+.MailBoxListMenu3DepthAddMenu {
+	height: 34px;
+}
+
+	.MailBoxListMenu3DepthAddMenu button {
+		height: 100%;
+		border: 0px;
+		background: transparent;
+		text-align: left;
+		padding: 0 8px 0 34px;
+		width: 100%;
+		outline: none;
+	}
+
+.MailBoxListMenu2DepthAddMenu button:hover, .MailBoxListMenu2DepthAddMenu button:hover i {
+	color: #5bc3b9;
+	font-weight: bold;
+}
+
+.MailBoxListMenu2:hover, .MailBoxListMenu2Depth:hover {
+	background: #f4f4f4;
+}
+
+.MailBoxListMenuBtn {
+	border: transparent;
+	background: transparent;
+	color: #b5b7c3;
+	border-radius: 3px;
+}
+
+	.MailBoxListMenuBtn .glyphicon-trash {
+		top: 2px;
+	}
+
+	.MailBoxListMenuBtn:hover {
+		border:1px solid #dadada;
+		background: #fff;
+	}
+/*아이콘*/
+
+.MailBoxListMenu2Depth .fa-bookmark {
+	margin-right: 6px;
+}
+
+.MailBoxListIcon {
+	display: inline-block;
+	padding-left: 18px;
+	background: url('../Images/Icon/icon_Mail.png') 0 13px no-repeat;
+}
+
+.MailBoxListIcon2 {
+	display: inline-block;
+	padding-left: 18px;
+	background: url('../Images/Icon/icon_Mail.png') 0 -18px no-repeat;
+}
+
+.MailBoxListMenu2DepthText .fa-star {
+	color: #ffb400;
+	margin-right: 6px;
+}
+
+.MailBoxListMenuIcon {
+	font-size: 12px;
+	margin-right: 6px;
+	color: #b5b7c3;
+}
+
+.MailBoxListMenuSelect {
+	background: #f7f8f9;
+	position: relative;
+}
+
+	.MailBoxListMenuSelect:before {
+		content: "";
+		position: absolute;
+		top: 0;
+		left: 0;
+		display: block;
+		height: 100%;
+		width: 2px;
+		/*background: #5bc3b9;*/
+		background: #242b5e;
+	}
+
+	.MailBoxListMenuSelect:hover {
+		background: #f8fdfd;
+	}
+
+	.MailBoxListMenuSelect .MailBoxListMenu2DepthText, .MailBoxListMenuSelect .MailBoxListMenu3DepthText {
+		color: #09a999;
+		font-weight: bold;
+	}
+
+.MailBoxListMenu2DepthSelect .MailBoxListMenu2DepthText {
+	color: #000;
+	font-weight: bold;
+}
+
+.MailBoxListMenuCount {
+	color: #09a999;
+	font-weight: bold;
+	font-size: 11px;
+	float: left;
+	line-height: 38px;
+	margin: 0 6px 0 4px;
+}
+
+.CursorP {
+	cursor: pointer;
+}
+/*MailList - Table */
+.MailListWrap .DefaultHeadChk {
+	margin-right: 4px;
+}
+
+.MailListSelectWrap {
+	display: inline-block
+}
+
+.MailListSelect {
+	width: 112px;
+	height: 30px;
+	margin-left: 6px;
+	border:1px solid #dadada;
+	border-radius: 5px 0px 0px 5px;
+	padding-left: 10px;
+	-webkit-appearance: none;
+	-moz-appearance: none;
+	background: url('../Images/Icon/Board/board_select.png') no-repeat 95% 48%;
+}
+
+.MailListSelectWrap button {
+	border-radius: 0px 5px 5px 0px;
+	margin-left: -5px;
+}
+
+.MailListTopBtn {
+	padding-top: 4px;
+}
+
+.MailListTimeWrap {
+	display: inline-block;
+}
+
+.MailListTimeDiv {
+	display: inline-block;
+	height: 30px;
+	border: solid #d1d1d1;
+	border-radius: 5px 0px 0px 5px;
+	vertical-align: top;
+	border-width: 1px 0px 1px 1px;
+	margin-left: 6px;
+}
+
+.MailListTimeTextIcon {
+	display: inline-block;
+	width: 30px;
+	height: 100%;
+	text-align: center;
+	color: #b5b7c3;
+	padding-top: 4px;
+	border-radius: 5px 0px 0px 5px;
+}
+
+.MailListTimeText {
+	display: inline-block;
+	min-width: 50px;
+	margin-left: -5px;
+	padding-right: 10px;
+	text-align: right;
+	color: #000;
+	line-height: 26px;
+}
+
+.MailListTimeWrap button {
+	border-radius: 5px;
+}
+
+.MailListTimeTextIcon:hover {
+	background-color: #e5e5e5;
+	cursor: pointer;
+}
+
+.MailListBtnIcon {
+	display: inline-block;
+	padding-left: 22px;
+	background: url('../Images/Icon/icon_Mail_Btn.png') 0 1px no-repeat;
+}
+
+
+.MailListChk input {
+	display: none;
+}
+
+	.MailListChk input + label, .ReadMailListIcon {
+		display: inline-block;
+		font: normal normal normal 14px/1 FontAwesome;
+		text-rendering: auto;
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+		cursor: pointer;
+		margin-bottom: 0;
+		margin-top: 2px;
+	}
+
+.ReadMailListIcon {
+	cursor: default;
+}
+
+.MailListChk input + label.MailListChkStar:before, .MailListStarIcon1:before {
+	content: "\f006";
+	color: #b5b7c3;
+	font-size: 20px;
+	margin-top: 4px;
+}
+
+.MailListChk input:checked + label.MailListChkStar:before, .MailListStarIcon2:before {
+	content: "\f005";
+	color: #ffb400;
+	font-size: 20px;
+}
+
+.MailListChk input + label.MailListChkMail:before, .MailListMailIcon1:before {
+	content: "\f0e0";
+	color: #b5b7c3;
+	font-size: 16px;
+	margin-top: 4px;
+}
+
+.MailListChk input:checked + label.MailListChkMail:before, .MailListMailIcon2:before {
+	content: "\f2b7";
+	color: #d1d1d1;
+	font-size: 16px;
+	margin-top: 4px;
+}
+
+
+.MailListListTop {
+	width: 100%;
+	height: 48px;
+	padding: 12px 4px 6px 4px;
+}
+
+.MailListListTopSelect {
+	float: left;
+}
+
+.MailListListTopSearch {
+	float: left;
+	padding-top: 2px;
+	padding-left: 8px;
+	line-height: 28px;
+	max-width: 56%;
+}
+
+.MailListListTopSearchIcon {
+	border-left: 2px solid #d1d1d1;
+	padding: 0 4px 0 10px;
+}
+
+	.MailListListTopSearchIcon span {
+		color: #424244;
+		font-size: 10px;
+		top: 0px;
+	}
+
+.MailListListTopPage {
+	padding-top: 2px;
+	float: right;
+	line-height: 28px;
+}
+
+.MailListList {
+	height: calc(100% - 116px);
+	width: 100%;
+	border-top: 5px solid #eee;
+}
+
+.MailListBodyTR {
+	height: 50px;
+	border-bottom:1px solid #dadada;
+}
+
+	.MailListBodyTR:hover {
+		background: #e5e5e5;
+	}
+
+.MailListBodyTdText {
+	padding: 0 8px;
+}
+
+.MailListBodyTdSubject:hover {
+	cursor: pointer;
+}
+
+.MailListBodyTR .DefaultBodyChk {
+	line-height: 1;
+	margin-top: 2px;
+}
+
+.MailListAttachIcon {
+	color: #b5b7c3;
+	font-size: 14px;
+	top: 3px;
+	left: -3px;
+}
+
+.MailListTagIcon {
+	margin: 0 2px;
+}
+
+.MailListSearchListTitle {
+	display: inline-block;
+	padding: 0 8px;
+	height: 26px;
+	border-radius: 3px;
+	border: 1px solid #e87c87;
+	color: #e87c87;
+	line-height: 24px;
+	margin-right: 6px;
+}
+
+.MailListSearchListText {
+	display: inline;
+}
+
+.MailListTextSend {
+	max-width: 62%;
+	display: inline-block;
+	vertical-align: middle;
+	padding-bottom: 1px;
+}
+
+.MailListTextSendCount {
+	display: inline-block;
+	vertical-align: middle;
+}
+
+.MailListTextReceive {
+	width: 100%;
+}
+
+
+
+
+/*ReadMail*/
+
+.ReadMailWrap {
+	position: relative;
+	padding: 0 5px;
+}
+
+.ReadMailTop {
+	position: absolute;
+	top: 4px;
+	left: 0px;
+	width: 100%;
+	/*height: 36px;*/
+}
+
+.ReadMailHeadChk {
+	margin: 0 6px 0 10px;
+}
+
+	.ReadMailHeadChk input {
+		display: none;
+	}
+
+		.ReadMailHeadChk input + label {
+			display: inline-block;
+			font: normal normal normal 14px/1 FontAwesome;
+			text-rendering: auto;
+			-webkit-font-smoothing: antialiased;
+			-moz-osx-font-smoothing: grayscale;
+			cursor: pointer;
+			margin-bottom: 0;
+			padding: 0 8px;
+			height: 30px;
+			cursor: pointer;
+			background: #fff;
+			border:1px solid #dadada;
+			border-radius: 5px;
+			line-height: 28px;
+		}
+
+
+			.ReadMailHeadChk input + label:before {
+				content: "\f0e0";
+				color: #bdbec3;
+			}
+
+			.ReadMailHeadChk input + label:after {
+				content: "안읽음";
+				font-size: 12px;
+				display: inline-block;
+				margin-left: 6px;
+			}
+
+		.ReadMailHeadChk input:checked + label:before {
+			content: "\f2b7";
+			color: #bdbec3;
+		}
+
+		.ReadMailHeadChk input:checked + label:after {
+			content: "읽음";
+			font-size: 12px;
+			display: inline-block;
+			margin-left: 6px;
+		}
+
+		.ReadMailHeadChk input + label:hover {
+			background: #e5e5e5;
+		}
+
+
+.ReadMailContents {
+	padding-top: 60px;
+}
+
+.ReadMailInfo {
+	padding: 10px 5px 22px 5px;
+}
+
+.ReadMailInfoTag {
+	padding-bottom: 12px;
+}
+
+.ReadMailInfoTagTitle span {
+	font-weight: bold;
+}
+
+.ReadMailInfoTagTitle i {
+	color: #b5b7c3;
+	font-size: 16px;
+	margin-left: 4px;
+	position: relative;
+	top: 1px;
+	cursor: pointer;
+}
+
+.ReadMailInfo td span {
+	display: inline-block;
+}
+
+.ReadMailInfo td, .ReadMailInfo th {
+	line-height: 2;
+}
+
+.ReadMailAddAdressBtn {
+	border: none;
+	background: none;
+}
+
+.ReadMailInfoDate span {
+	display: inline-block;
+	margin-top: 10px;
+}
+
+	.ReadMailInfoDate span:first-child {
+		padding-right: 6px;
+	}
+
+.ReadMailBarIcon {
+	background: url(../Images/Icon/icon_bar.png) left center no-repeat;
+	padding-left: 10px;
+}
+
+.ReadMailInfoBtnWrap {
+	display: inline-block;
+	margin-left: 6px;
+}
+
+	.ReadMailInfoBtnWrap span:first-child {
+		padding-right: 6px;
+	}
+
+.ReadMailCategory {
+	color: #388b83;
+}
+
+.ReadMailInfoBtnWrap button {
+	border: none;
+	background: none;
+	outline: none;
+}
+
+.ReadMailInfoBtn1 {
+	color: #09a999;
+}
+
+.ReadMailInfoBtnWrap button:hover {
+	font-weight: bold;
+}
+
+.ReadMailInfoBtn2 {
+	color: #dc3545;
+}
+
+.ReadMailNextMailList {
+	width: 100%;
+	border-top: 1px solid #eee;
+}
+
+.WebMailViewContent {
+	padding: 20px 5px 50px 5px;
+	width: 100%;
+	overflow-x: auto;
+}
+
+
+
+.EmptyListMail {
+	padding-top: 120px;
+}
+
+.EmptyListMailIcon {
+	width: 160px;
+	height: 160px;
+	border-radius: 50%;
+	margin: 0 auto;
+	background: #e5e5e5 url('../Images/Icon/icon_empty_mail.png') center center no-repeat;
+}
+
+.MailSendWrap {
+	display: table;
+	width: 100%;
+	height: 100%;
+}
+
+.MailSend {
+	display: table-cell;
+	vertical-align: middle;
+	padding: 40px 0 20px 0;
+}
+
+.MailSendIcon {
+	width: 160px;
+	height: 160px;
+	border-radius: 50%;
+	background: #e5e5e5 url('../Images/Icon/icon_mail_send.png?a=1') 42px 55px no-repeat;
+	margin: 0 auto;
+}
+
+.MailSendErr {
+	width: 160px;
+	height: 160px;
+	border-radius: 50%;
+	background: #e5e5e5 url('../Images/Icon/icon_mail_err.png?a=1') 42px 55px no-repeat;
+	margin: 0 auto;
+}
+
+.MailSendTitle {
+	font-size: 16px;
+	font-weight: bold;
+	text-align: center;
+	padding-top: 20px;
+}
+
+.MailSendTextWrap {
+	padding: 60px 180px 90px 180px;
+}
+
+.MailSendText {
+	position: relative;
+	min-height: 26px;
+}
+
+.MailSendText1 {
+	min-width: 60px;
+	position: absolute;
+}
+
+.MailSendText2 {
+	padding-left: 60px;
+	position: relative;
+}
+
+.MailSendBtnWrap {
+	text-align: center;
+}
+
+/*태그 컬러*/
+.MailBoxTagIconColor {
+	color: #e87c87;
+}
+/*label.MailBoxTagIconColor {
+	border: 1px solid #e87c87;
+}
+.MailBoxTagIconColor2 {
+	color: #526ea7;
+}*/
+
+.ReadMailTagIcon {
+	margin-right: 6px;
+	font-size: 14px;
+}
+
+
+.MailBoxTagIconColor1 {
+	color: #f60300;
+}
+
+.MailBoxTagIconColor2 {
+	color: #ff6301;
+}
+
+.MailBoxTagIconColor3 {
+	color: #ffc700;
+}
+
+.MailBoxTagIconColor4 {
+	color: #fff600;
+}
+
+.MailBoxTagIconColor5 {
+	color: #a7d210;
+}
+
+.MailBoxTagIconColor6 {
+	color: #0a8e00;
+}
+
+.MailBoxTagIconColor7 {
+	color: #5bc3b9;
+}
+
+.MailBoxTagIconColor8 {
+	color: #0093b2;
+}
+
+.MailBoxTagIconColor9 {
+	color: #0266ba;
+}
+
+.MailBoxTagIconColor10 {
+	color: #2c338d;
+}
+
+.MailBoxTagIconColor11 {
+	color: #713697;
+}
+
+.MailBoxTagIconColor12 {
+	color: #c6037e;
+}

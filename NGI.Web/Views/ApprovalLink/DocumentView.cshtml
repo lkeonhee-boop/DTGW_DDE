@@ -1,0 +1,16 @@
+﻿@{
+}
+
+@section Header{
+    <link href="~/Content/ApprovalLink/Index.css" rel="stylesheet" />
+}
+<div class="ApprovalLinkErrWrap">
+    <div class="ApprovalLinkErrImg"></div>
+    <div class="ApprovalLinkErrText">
+        <p>Page Not Found</p>
+        <p>@_Language.Get("페이지를 찾을 수 없거나 문서가 삭제되었습니다")</p>
+    </div>
+    <div class="ApprovalLinkErrBtn">
+        <button type="button" onclick="javascript:window.location.href='/Main';">@_Language.Get("e-Accounting 이동")</button>
+    </div>
+</div>

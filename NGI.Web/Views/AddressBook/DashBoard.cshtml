@@ -1,0 +1,62 @@
+﻿
+@{
+    Layout = null;
+    HttpCookie mdioptionCookie = System.Web.HttpContext.Current.Request.Cookies["_mdioption"];
+    var mdioption = "0";
+    if (mdioptionCookie != null)
+    {
+        mdioption = mdioptionCookie.Value;
+    }
+    string menuLink = "/AddressBook/Index";
+}
+<div class="clearfix DashBoardContentTop">
+    <div class="DefaultTabTitle ">
+        @_Language.Get("주소록")
+    </div>
+    <div class="DefaultTab DivisionLine">
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active show" style="cursor:pointer;" data-toggle="tab" onclick="dashBoardAddressTab('eAddress')">@_Language.Get("개인 주소록")</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" style="cursor:pointer;" data-toggle="tab" onclick="dashBoardAddressTab('sAddress')">@_Language.Get("공유 주소록")</a>
+            </li>
+        </ul>
+    </div>
+    @if (mdioption == "1")
+    {
+        <div class="DefaultTabMore" onclick="createWindow('12','@menuLink', '@_Language.Get("주소록")')">
+            Move<i class="fa fa-angle-right"></i>
+        </div>
+    }
+    else
+    {
+        <div class="DefaultTabMore" onclick="window.location='@menuLink'">
+            Move<i class="fa fa-angle-right"></i>
+        </div>
+    }
+</div>
+<div class="DashBoardContentList" id="DashBoardAddressListView">
+    @Html.Action("DashBoardAddressList", "AddressBook", new { addressType = "eAddress" })
+</div>
+
+
+<script>
+    function dashBoardAddressTab(addressType) {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { addressType: addressType},
+            url: "/AddressBook/DashBoardAddressList",
+            success: function (str) {
+                $('#loading').hide();
+                $('#DashBoardAddressListView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+</script>

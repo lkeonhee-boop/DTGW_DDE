@@ -1,0 +1,962 @@
+﻿@model NGI.Core.Models.ApprovalDocument
+@using NGI.Core.Models;
+@{
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    string boxType = (string)ViewBag.BoxType;
+    int meID = (Int32)ViewBag.USERID;
+    int oriMeID = meID;
+
+    var currentAl = Model.ApprovalLine.Where(m => m.IsCurrent).FirstOrDefault();
+    bool chkDelegator = false;
+    if (currentAl != null)
+    {
+        if (currentAl.DelegatorID == meID)
+        {
+            meID = currentAl.AccountID;
+            chkDelegator = true;
+        }
+    }
+
+    //var meAl = Model.ApprovalLine.Where(m => m.AccountID == meID && m.ApprovalType != 1).FirstOrDefault();    
+    ApprovalLine meAl = null;
+
+
+    if (boxType == "myBox" || boxType == "return")
+    {
+
+        meAl = Model.ApprovalLine.Where(m => m.AccountID == meID && m.ApprovalType != 1 && m.IsCurrent).FirstOrDefault();
+    }
+    else
+    {
+
+        meAl = Model.ApprovalLine.Where(m => m.AccountID == meID && m.ApprovalType != 1).LastOrDefault();
+    }
+    switch (boxType)
+    {
+        case "return":
+        case "myBox":
+            meAl = Model.ApprovalLine.Where(m => m.AccountID == meID && m.ApprovalType != 1 && m.IsCurrent).FirstOrDefault();
+            break;
+        case "ing":
+        case "ing2":
+            meAl = Model.ApprovalLine.Where(m => m.AccountID == meID && m.ApprovalType != 1 && m.IsApproval).LastOrDefault();
+            break;
+        default:
+            meAl = Model.ApprovalLine.Where(m => m.AccountID == meID && m.ApprovalType != 1).FirstOrDefault();
+            break;
+    }
+
+    string corName = Model.ApprovalCorporation.Name;
+    string writeName = Model.Account.AccountName;
+    string deptName = Model.Account.Department.DepartmentName;
+    string docTypeName = Model.ApprovalDocumentType.Name;
+    int customType = Model.ApprovalDocumentType.CustomType;
+
+    var chkWriter = "0";
+    if (meID == Model.AccountID)
+    {
+        chkWriter = "1";
+    }
+
+    bool isReturnDoc9 = false;
+    if (Model.ApprovalDocumentType.CustomType == 9)
+    {
+        var chkRec = Model.ExpPaymentStatus.FirstOrDefault();
+        if (chkRec != null)
+        {
+            isReturnDoc9 = chkRec.IsReturn;
+        }
+    }
+
+    //2022-06-17 : 결재라인에 사용중지된 직원이 있는경우 알림처리, 참조제외
+    string checkAccounts = (string)ViewBag.CheckAccounts;
+    string checkErrorApprovalLine = "";
+    if (!string.IsNullOrEmpty(checkAccounts))
+    {
+        checkErrorApprovalLine = "[" + checkAccounts + "] " + _Language.Get("결재라인에 사용중지된 직원이 존재합니다. 문서를 반려 또는 결재선 수정하시기 바랍니다.");
+    }
+
+}
+
+@section Header{
+    <link href="~/Content/ApprovalLink/Index.css" rel="stylesheet" />
+    <link href="~/Content/ApprovalLink/ApprovalCustom.css" rel="stylesheet" />
+    <link href="~/Content/ApprovalLink/ApprovqlDocLine.css" rel="stylesheet" />
+    <link href="~/Content/ApprovalLink/SharedComponent.css" rel="stylesheet" />
+}
+<div class="IndexListWrap">
+
+    <div class="pBottom5">
+        <div class="pTop5 pBottom5">
+            <div class="pBottom5 bBottom clearfix w-100 fSize0">
+                <div class="fRight fSize0">
+                    <button type="button" class="DefaultBtn mRight10 white-space" onclick="javascript:window.location.href='/Approval';"><i class="glyphicon glyphicon-new-window DefaultIconN mRight5"></i> @_Language.Get("e-Accounting 이동")</button>
+                </div>
+                @if ((boxType == "myBox" || boxType == "return") && Model.AccountID == oriMeID)
+                {
+                    <div class="fRight mRight10 fSize0">
+                        <button type="button" class="DefaultBtn white-space" onclick="approvalDeleteDocument(@Model.ID)"><i class="glyphicon glyphicon-trash DefaultIconN mRight5"></i> @_Language.Get("삭제")</button>
+                    </div>
+                }
+                @if ((boxType == "myBox" || boxType == "return") && !isReturnDoc9)
+                {
+                    switch (meAl.ApprovalType)
+                    {
+                        case 2:
+                            if (!string.IsNullOrEmpty(checkErrorApprovalLine))
+                            {
+                                <div class="fRight mRight10 fSize0">
+                                    <button type="button" class="DefaultBtn ApprovalBtn2 white-space" id="approvalSendSubmitBtn1" onclick="alert('@checkErrorApprovalLine');"><i class="fa fa-handshake-o DefaultIconN mRight5"></i> @_Language.Get("합의")</button>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="fRight mRight10 fSize0">
+                                    <button type="button" class="DefaultBtn ApprovalBtn2 white-space" id="approvalSendSubmitBtn1" onclick="approvalActiveApproval('@meAl.ID','front','@chkWriter')"><i class="fa fa-handshake-o DefaultIconN mRight5"></i> @_Language.Get("합의")</button>
+                                </div>
+                            }
+
+
+                            if (Model.AccountID != meID)
+                            {
+                                <div class="fRight mRight10 fSize0">
+                                    <button type="button" class="DefaultBtn ApprovalBtn3 white-space" id="approvalrefundBtn1" onclick="approvalActiveApproval('@meAl.ID','back','@chkWriter')"><i class="glyphicon glyphicon-repeat DefaultIconN mRight5"></i> @_Language.Get("반려")</button>
+                                </div>
+                            }
+                            break;
+                        case 4:
+                            if (!string.IsNullOrEmpty(checkErrorApprovalLine))
+                            {
+                                <div class="fRight mRight10 fSize0">
+                                    @if (Model.AccountID == meID)
+                                    {
+                                        if (lang.ToLower() == "ko-kr")
+                                        {
+                                            <button type="button" class="DefaultBtn ApprovalBtn1 white-space" id="approvalSendSubmitBtn1" onclick="alert('@checkErrorApprovalLine');">
+                                                <i class="fa fa-send DefaultIconN mRight5"></i>결재 요청
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="DefaultBtn ApprovalBtn1 white-space" id="approvalSendSubmitBtn1" onclick="alert('@checkErrorApprovalLine');">
+                                                <i class="fa fa-send DefaultIconN mRight5"></i>Request
+                                            </button>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (lang.ToLower() == "ko-kr")
+                                        {
+                                            <button type="button" class="DefaultBtn ApprovalBtn1 white-space" id="approvalSendSubmitBtn1" onclick="alert('@checkErrorApprovalLine');">
+                                                <i class="fa fa-send DefaultIconN mRight5"></i>결재
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="DefaultBtn ApprovalBtn1 white-space" id="approvalSendSubmitBtn1" onclick="alert('@checkErrorApprovalLine');">
+                                                <i class="fa fa-send DefaultIconN mRight5"></i>Approve
+                                            </button>
+                                        }
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="fRight mRight10 fSize0">
+                                    @if (Model.AccountID == meID)
+                                    {
+                                        if (lang.ToLower() == "ko-kr")
+                                        {
+                                            <button type="button" class="DefaultBtn ApprovalBtn1 white-space" id="approvalSendSubmitBtn1" onclick="approvalActiveApproval('@meAl.ID','front','@chkWriter')">
+                                                <i class="fa fa-send DefaultIconN mRight5"></i>결재 요청
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="DefaultBtn ApprovalBtn1 white-space" id="approvalSendSubmitBtn1" onclick="approvalActiveApproval('@meAl.ID','front','@chkWriter')">
+                                                <i class="fa fa-send DefaultIconN mRight5"></i>Request
+                                            </button>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (lang.ToLower() == "ko-kr")
+                                        {
+                                            <button type="button" class="DefaultBtn ApprovalBtn1 white-space" id="approvalSendSubmitBtn1" onclick="approvalActiveApproval('@meAl.ID','front','@chkWriter')">
+                                                <i class="fa fa-send DefaultIconN mRight5"></i>결재
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="DefaultBtn ApprovalBtn1 white-space" id="approvalSendSubmitBtn1" onclick="approvalActiveApproval('@meAl.ID','front','@chkWriter')">
+                                                <i class="fa fa-send DefaultIconN mRight5"></i>Approve
+                                            </button>
+                                        }
+                                    }
+                                </div>
+                            }
+
+                            if (Model.AccountID != meID)
+                            {
+                                <div class="fRight mRight10 fSize0">
+                                    <button type="button" class="DefaultBtn ApprovalBtn3 white-space" id="approvalrefundBtn1" onclick="approvalActiveApproval('@meAl.ID','back','@chkWriter')"><i class="glyphicon glyphicon-repeat DefaultIconN mRight5"></i> @_Language.Get("반려")</button>
+                                </div>
+                            }
+                            break;
+                        case 5:
+                            if (!string.IsNullOrEmpty(checkErrorApprovalLine))
+                            {
+                                <div class="fRight mRight10 fSize0">
+                                    @if (lang.ToLower() == "ko-kr")
+                                    {
+                                        <button type="button" class="DefaultBtn ApprovalBtn1 white-space" id="approvalSendSubmitBtn1" onclick="alert('@checkErrorApprovalLine');">
+                                            <i class="fa fa-send DefaultIconN mRight5"></i>결재
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="DefaultBtn ApprovalBtn1 white-space" id="approvalSendSubmitBtn1" onclick="alert('@checkErrorApprovalLine');">
+                                            <i class="fa fa-send DefaultIconN mRight5"></i>Approve
+                                        </button>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="fRight mRight10 fSize0">
+                                    @if (lang.ToLower() == "ko-kr")
+                                    {
+                                        <button type="button" class="DefaultBtn ApprovalBtn1 white-space" id="approvalSendSubmitBtn1" onclick="approvalActiveApproval('@meAl.ID','front','@chkWriter')">
+                                            <i class="fa fa-send DefaultIconN mRight5"></i>결재
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="DefaultBtn ApprovalBtn1 white-space" id="approvalSendSubmitBtn1" onclick="approvalActiveApproval('@meAl.ID','front','@chkWriter')">
+                                            <i class="fa fa-send DefaultIconN mRight5"></i>Approve
+                                        </button>
+                                    }
+                                </div>
+                            }
+
+                            if (Model.AccountID != meID)
+                            {
+                                <div class="fRight mRight10 fSize0">
+                                    <button type="button" class="DefaultBtn ApprovalBtn3 white-space" id="approvalrefundBtn1" onclick="approvalActiveApproval('@meAl.ID','back','@chkWriter')"><i class="glyphicon glyphicon-repeat DefaultIconN mRight5"></i> @_Language.Get("반려")</button>
+                                </div>
+                            }
+                            break;
+                    }
+                }
+                @if (boxType == "ing" || boxType == "ing2")
+                {
+                    //내 결재진행중인 문서 // 결재진행중인 문서에서 다음결재자가 IsCurrent = true 이고, IsApproval = false 것은 문서를 회수 할수 있다.
+                    var chkCount = false;
+                    long returnID = 0;
+                    if (chkDelegator)
+                    {
+                        var oriMeAl = Model.ApprovalLine.Where(m => m.AccountID == oriMeID && m.ApprovalType != 1).FirstOrDefault();//대결자 처리시 필요
+
+                        chkCount = Model.ApprovalLine.Where(m => m.OrderNo == (oriMeAl.OrderNo + 1) && m.IsCurrent && m.IsApproval == false).Any();
+                        returnID = oriMeAl.ID;
+                    }
+                    else
+                    {
+                        chkCount = Model.ApprovalLine.Where(m => m.OrderNo == (meAl.OrderNo + 1) && m.IsCurrent && m.IsApproval == false).Any();
+                        returnID = meAl.ID;
+                    }
+
+                    if (chkCount)
+                    {
+                        <div class="fRight mRight10 fSize0">
+                            <button type="button" class="DefaultBtn white-space" onclick="approvalReturnApprovalDocument(@returnID)"><i class="glyphicon glyphicon-import DefaultIconN mRight5"></i> @_Language.Get("결재문서회수")</button>
+                        </div>
+                    }
+                }
+
+            </div>
+        </div>
+        <div class="DocType">
+            @docTypeName
+        </div>
+        <div class="DocLine">
+            <div class="clearfix bBottomC">
+                <div class="DocTab">
+                    <ul class="nav nav-tabs" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active show cursorP" onclick="approvalChangeApprovalLineTabRead('1','@Model.ID')" data-toggle="tab"> @_Language.Get("결재선")</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link cursorP" onclick="approvalChangeApprovalLineTabRead('0','@Model.ID')" data-toggle="tab"> @_Language.Get("결재선") Flow</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="DocLineContent" id="approvalCreateApprovalLineTabView">
+                @*@Html.Action("ApprovalLineFormat", "Approval", new { docID = Model.ID })*@
+                @Html.Action("ApprovalLineFormat", "ApprovalLink", new { docID = Model.ID })
+            </div>
+        </div>
+        <div class="pLeft5 pRight5">
+            <div class="DocInfoBox">
+                <div style="display:none;">
+                    <div class="DocInfoHead">
+                        <i class="fa fa-calendar-check-o DefaultIcon"></i>@_Language.Get("보존년한")
+                    </div>
+                    <div class="DocInfoBodyAll">
+                        @Model.KeepYear @_Language.Get("년")
+                    </div>
+                </div>
+                <div>
+                    <div class="DocInfoHead">
+                        <i class="fa fa-sort-numeric-asc DefaultIcon"></i>@_Language.Get("문서번호")
+                    </div>
+                    <div class="DocInfoBody">
+                        @Model.DocumentNo
+                    </div>
+                    <div class="DocInfoHead">
+                        <i class="glyphicon glyphicon-lock DefaultIcon"></i>@_Language.Get("보안문서 여부")
+                    </div>
+                    <div class="DocInfoBody">
+                        @Model.IsSecurityStr
+                    </div>
+                </div>
+                <div>
+                    <div class="DocInfoHead">
+                        <i class="fa fa-building DefaultIcon"></i>@_Language.Get("사업부")
+                    </div>
+                    <input type="hidden" id="approvalCorporationID" value="@Model.ApprovalCorporation.ID" />
+                    <div class="DocInfoBody">
+                        @corName
+                    </div>
+                    <div class="DocInfoHead">
+                        <i class="fa fa-calendar DefaultIcon"></i>@_Language.Get("작성일자")
+                    </div>
+                    <div class="DocInfoBody">
+                        @Model.RegDate.ToString("yyyy-MM-dd")
+                    </div>
+                </div>
+                <div>
+                    <div class="DocInfoHead">
+                        <i class="glyphicon glyphicon-user DefaultIcon"></i>@_Language.Get("작성자")
+                    </div>
+                    <div class="DocInfoBody">
+                        @writeName
+                    </div>
+                    <div class="DocInfoHead">
+                        <i class="fa fa-users DefaultIcon"></i>@_Language.Get("작성부서")
+                    </div>
+                    <div class="DocInfoBody">
+                        @deptName
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="DocTitle">
+            <i class="glyphicon glyphicon-edit DefaultIconN14 mRight5"></i> @Model.Title
+        </div>
+        <div class="CreatePostTitleSub">
+            @switch (lang.ToLower())
+            {
+                default:
+                    <div class="CreatePostTitleSubBox">
+                        <div class="CreatePostTitleSubHeader">
+                            본 인(본 팀)은 아래와 같이
+                            <span id="approvalCreateSubTitle">@Model.Title</span>
+                            을(를) 기획하오니 재가하여 주시기 바랍니다
+                        </div>
+                        <div class="tCenter CreatePostTitleSubFooter">
+                            <span class="mRight10">-</span><span>@_Language.Get("아래")</span><span class="mLeft10">-</span>
+                        </div>
+                    </div>
+                    break;
+                case "en-us":
+                case "zh-cn":
+                    <div class="CreatePostTitleSubBox">
+                        <div class="CreatePostTitleSubHeader">
+                            This person (this team) plans
+                            <span id="approvalCreateSubTitle">@Model.Title</span>
+                            as follows, so please confirm and approve
+                        </div>
+                        <div class="tCenter CreatePostTitleSubFooter">
+                            <span class="mRight10">-</span><span>@_Language.Get("아래")</span><span class="mLeft10">-</span>
+                        </div>
+                    </div>
+                    break;
+            }
+        </div>
+        <div class="DocContent">
+            <div class="DocContentCustom">
+                @switch (customType)
+                {
+                    case 1:
+                        //1:지출결의서(일반, 법인카드)/Exp.(General, CorpCard)
+                        @Html.Action("Custom1DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                        break;
+                    case 2:
+                        //2::지출결의서(교육,출장)/Exp.(Training,BizTrip)
+                        @Html.Action("Custom2DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                        break;
+                    case 3:
+                        //3:기안서(구매)/Req. for Purch.
+                        @Html.Action("Custom3DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                        break;
+                    case 4:
+                        //4:구매처등록/Vendor Register
+                        @Html.Action("Custom4DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                        break;
+                    case 5:
+                        //5:지출결의서E-Tax(거래처)/Exp.E-Tax(Vendor)
+                        @Html.Action("Custom5DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                        break;
+                    case 6:
+                        //6:지출결의서E-Tax(임직원)/Exp.E-Tax(Employee)
+                        @Html.Action("Custom6DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                        break;
+                    case 7:
+                        //7:선급금신청서/CashAdv.Request
+                        @Html.Action("Custom7DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                        break;
+                    case 8:
+                        //8:기타전표/General Journal
+                        @Html.Action("Custom8DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                        break;
+                    case 9:
+                        //9:지급기안서/Payment Approval
+                        @Html.Action("Custom9DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                        break;
+                    case 10:
+                        //10:선급금정산서/CashAdv.Settlement
+                        @Html.Action("Custom10DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                        break;
+                    case 20:
+                        //20:출장비신청
+                        @Html.Action("Custom20DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                        break;
+                }
+            </div>
+            <div class="pLeft10 pRight10">
+                @Html.Raw(Model.DocumentContent)
+            </div>
+        </div>
+        <div class="DocAttach">
+            <div class="DocAttachTab clearfix">
+                <ul class="nav nav-tabs" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active show cursorP" onclick="approvalAttachmentTab('0','@Model.ID')" data-toggle="tab">@_Language.Get("전달사항")</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link cursorP" onclick="approvalAttachmentTab('1','@Model.ID')" data-toggle="tab">@_Language.Get("관련문서")</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link cursorP" onclick="approvalAttachmentTab('2','@Model.ID')" data-toggle="tab">@_Language.Get("첨부파일")</a>
+                    </li>
+                </ul>
+            </div>
+            <div class="DocAttachContent" id="approvalAttachmentTabView">
+                @Html.Action("ApprovalComment", "ApprovalLink", new { docID = Model.ID })
+            </div>
+        </div>
+        <div class="DocComment">
+            @*댓글 재사용 게시판이용자는 누구나 자신의 글 작성/수정/삭제 가능 *@
+            @Html.Action("SharedUIComment", "ApprovalLink", new { caller = "Approval", id = 0, longID = Model.ID })
+            @*caller : 호출한곳 Board  , id = int 타입의 ID, longID = long 타입의 ID*@
+        </div>
+        <div class="DocReply">
+            <div class="ApprovalDocViewReply">
+                <div class="clearfix">
+                    <div class="ApprovalDocViewReplyTitle">
+                        <span class="CommentTitleC"><i class="fa fa-commenting"></i>@_Language.Get("전달사항")</span>
+                    </div>
+                    <div class="ApprovalDocViewReplyCount">
+                        (<span id="contorlApprovalCommentSize">0</span>/200)
+                    </div>
+                </div>
+                <div class="ApprovalDocViewReplyForm">
+                    <textarea cols="50" rows="3" placeholder="@_Language.Get("결재 시 전달사항이 있을 경우 내용을 입력해주세요")" style="resize: none;" id="contorlApprovalComment" onkeyup="checkApprovalCommentContentsSize()"></textarea>
+                </div>
+            </div>
+        </div>
+        <div class="pTop5 pBottom5">
+            <div class="clearfix pTop5 bTopE">
+                <div class="fRight fSize0">
+                    <button type="button" class="DefaultBtn divisionLineR white-space" onclick="javascript:window.location.href='/Approval';"><i class="glyphicon glyphicon-new-window DefaultIconN mRight5"></i> @_Language.Get("e-Accounting 이동")</button>
+                </div>
+                @if ((boxType == "myBox" || boxType == "return") && Model.AccountID == oriMeID)
+                {
+                    <div class="fRight mRight10 fSize0">
+                        <button type="button" class="DefaultBtn white-space" onclick="approvalDeleteDocument(@Model.ID)"><i class="glyphicon glyphicon-trash DefaultIconN mRight5"></i> @_Language.Get("삭제")</button>
+                    </div>
+                }
+                @if ((boxType == "myBox" || boxType == "return") && !isReturnDoc9)
+                {
+                    switch (meAl.ApprovalType)
+                    {
+                        case 2:
+                            if (!string.IsNullOrEmpty(checkErrorApprovalLine))
+                            {
+                                <div class="fRight mRight10 fSize0">
+                                    <button type="button" class="DefaultBtn ApprovalBtn2 white-space" id="approvalSendSubmitBtn2" onclick="alert('@checkErrorApprovalLine');"><i class="fa fa-handshake-o DefaultIconN mRight5"></i> @_Language.Get("합의")</button>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="fRight mRight10 fSize0">
+                                    <button type="button" class="DefaultBtn ApprovalBtn2 white-space" id="approvalSendSubmitBtn2" onclick="approvalActiveApproval('@meAl.ID','front','@chkWriter')"><i class="fa fa-handshake-o DefaultIconN mRight5"></i> @_Language.Get("합의")</button>
+                                </div>
+                            }
+
+                            if (Model.AccountID != meID)
+                            {
+                                <div class="fRight mRight10 fSize0">
+                                    <button type="button" class="DefaultBtn ApprovalBtn3 white-space" id="approvalrefundBtn2" onclick="approvalActiveApproval('@meAl.ID','back','@chkWriter')"><i class="glyphicon glyphicon-repeat DefaultIconN mRight5"></i> @_Language.Get("반려")</button>
+                                </div>
+                            }
+                            break;
+                        case 4:
+                            if (!string.IsNullOrEmpty(checkErrorApprovalLine))
+                            {
+                                <div class="fRight mRight10 fSize0">
+                                    @if (Model.AccountID == meID)
+                                    {
+                                        if (lang.ToLower() == "ko-kr")
+                                        {
+                                            <button type="button" class="DefaultBtn ApprovalBtn1 white-space" id="approvalSendSubmitBtn2" onclick="alert('@checkErrorApprovalLine');">
+                                                <i class="fa fa-send DefaultIconN mRight5"></i>결재 요청
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="DefaultBtn ApprovalBtn1 white-space" id="approvalSendSubmitBtn2" onclick="alert('@checkErrorApprovalLine');">
+                                                <i class="fa fa-send DefaultIconN mRight5"></i>Request
+                                            </button>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (lang.ToLower() == "ko-kr")
+                                        {
+                                            <button type="button" class="DefaultBtn ApprovalBtn1 white-space" id="approvalSendSubmitBtn2" onclick="alert('@checkErrorApprovalLine');">
+                                                <i class="fa fa-send DefaultIconN mRight5"></i>결재
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="DefaultBtn ApprovalBtn1 white-space" id="approvalSendSubmitBtn2" onclick="alert('@checkErrorApprovalLine');">
+                                                <i class="fa fa-send DefaultIconN mRight5"></i>Approve
+                                            </button>
+                                        }
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="fRight mRight10 fSize0">
+                                    @if (Model.AccountID == meID)
+                                    {
+                                        if (lang.ToLower() == "ko-kr")
+                                        {
+                                            <button type="button" class="DefaultBtn ApprovalBtn1 white-space" id="approvalSendSubmitBtn2" onclick="approvalActiveApproval('@meAl.ID','front','@chkWriter')">
+                                                <i class="fa fa-send DefaultIconN mRight5"></i>결재 요청
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="DefaultBtn ApprovalBtn1 white-space" id="approvalSendSubmitBtn2" onclick="approvalActiveApproval('@meAl.ID','front','@chkWriter')">
+                                                <i class="fa fa-send DefaultIconN mRight5"></i>Request
+                                            </button>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (lang.ToLower() == "ko-kr")
+                                        {
+                                            <button type="button" class="DefaultBtn ApprovalBtn1 white-space" id="approvalSendSubmitBtn2" onclick="approvalActiveApproval('@meAl.ID','front','@chkWriter')">
+                                                <i class="fa fa-send DefaultIconN mRight5"></i>결재
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="DefaultBtn ApprovalBtn1 white-space" id="approvalSendSubmitBtn2" onclick="approvalActiveApproval('@meAl.ID','front','@chkWriter')">
+                                                <i class="fa fa-send DefaultIconN mRight5"></i>Approve
+                                            </button>
+                                        }
+                                    }
+                                </div>
+                            }
+
+                            if (Model.AccountID != meID)
+                            {
+                                <div class="fRight mRight10 fSize0">
+                                    <button type="button" class="DefaultBtn ApprovalBtn3 white-space" id="approvalrefundBtn2" onclick="approvalActiveApproval('@meAl.ID','back','@chkWriter')"><i class="glyphicon glyphicon-repeat DefaultIconN mRight5"></i> @_Language.Get("반려")</button>
+                                </div>
+                            }
+                            break;
+                        case 5:
+                            if (!string.IsNullOrEmpty(checkErrorApprovalLine))
+                            {
+                                <div class="fRight mRight10 fSize0">
+                                    @if (lang.ToLower() == "ko-kr")
+                                    {
+                                        <button type="button" class="DefaultBtn ApprovalBtn1 white-space" id="approvalSendSubmitBtn2" onclick="alert('@checkErrorApprovalLine');">
+                                            <i class="fa fa-send DefaultIconN mRight5"></i>결재
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="DefaultBtn ApprovalBtn1 white-space" id="approvalSendSubmitBtn2" onclick="alert('@checkErrorApprovalLine');">
+                                            <i class="fa fa-send DefaultIconN mRight5"></i>Approve
+                                        </button>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="fRight mRight10 fSize0">
+                                    @if (lang.ToLower() == "ko-kr")
+                                    {
+                                        <button type="button" class="DefaultBtn ApprovalBtn1 white-space" id="approvalSendSubmitBtn2" onclick="approvalActiveApproval('@meAl.ID','front','@chkWriter')">
+                                            <i class="fa fa-send DefaultIconN mRight5"></i>결재
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="DefaultBtn ApprovalBtn1 white-space" id="approvalSendSubmitBtn2" onclick="approvalActiveApproval('@meAl.ID','front','@chkWriter')">
+                                            <i class="fa fa-send DefaultIconN mRight5"></i>Approve
+                                        </button>
+                                    }
+                                </div>
+                            }
+
+                            if (Model.AccountID != meID)
+                            {
+                                <div class="fRight mRight10 fSize0">
+                                    <button type="button" class="DefaultBtn ApprovalBtn3 white-space" id="approvalrefundBtn2" onclick="approvalActiveApproval('@meAl.ID','back','@chkWriter')"><i class="glyphicon glyphicon-repeat DefaultIconN mRight5"></i> @_Language.Get("반려")</button>
+                                </div>
+                            }
+                            break;
+                    }
+                }
+
+                @if (boxType == "ing" || boxType == "ing2")
+                {
+                    //내 결재진행중인 문서 // 결재진행중인 문서에서 다음결재자가 IsCurrent = true 이고, IsApproval = false 것은 문서를 회수 할수 있다.
+                    var chkCount = false;
+                    long returnID = 0;
+                    if (chkDelegator)
+                    {
+                        var oriMeAl = Model.ApprovalLine.Where(m => m.AccountID == oriMeID && m.ApprovalType != 1).FirstOrDefault();//대결자 처리시 필요
+
+                        chkCount = Model.ApprovalLine.Where(m => m.OrderNo == (oriMeAl.OrderNo + 1) && m.IsCurrent && m.IsApproval == false).Any();
+                        returnID = oriMeAl.ID;
+                    }
+                    else
+                    {
+                        chkCount = Model.ApprovalLine.Where(m => m.OrderNo == (meAl.OrderNo + 1) && m.IsCurrent && m.IsApproval == false).Any();
+                        returnID = meAl.ID;
+                    }
+
+                    if (chkCount)
+                    {
+                        <div class="fRight mRight10 fSize0">
+                            <button type="button" class="DefaultBtn white-space" onclick="approvalReturnApprovalDocument(@returnID)"><i class="glyphicon glyphicon-import DefaultIconN mRight5"></i> @_Language.Get("결재문서회수")</button>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<form id="approvalDownloadFile" action="/Approval/Download" method="POST">
+    <input type="hidden" name="fileID" id="approvalAttachmentID" value="" />
+    <input type="submit" id="approvalDownloadSubmitBtn" style="display:none;" />
+</form>
+
+
+<script>
+    //문서 삭제
+    function approvalDeleteDocument(docID) {
+        if (!confirm("@_Language.Get("문서를 삭제하시겠습니까?")")) {
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { docID: docID},
+            url: "/Approval/DeleteApprovalDocument",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    window.location.href = '/Approval';
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    //결재처리 : 합의,반려,결재,결재완료
+    function approvalActiveApproval(alID, flag, appType) {
+        var message = "@_Language.Get("결재 하시겠습니까?")";
+        if (appType == "1") {
+            message = "@_Language.Get("상신 하시겠습니까?")";
+        }
+
+        if (flag == "back") {
+            if (!confirm("@_Language.Get("반려처리 하시겠습니까?")")) {
+                return false;
+            }
+        } else {
+            if (!confirm(message)) {
+                return false;
+            }
+        }
+
+        var corporationID = $('#approvalCorporationID').val();
+        if (appType == "1") {
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { docID: 0, alID: alID, docType: null, corporationID: corporationID },
+                url: "/Approval/CheckLimitAmount",
+                success: function (chkStr) {
+                    if (chkStr != "success") {
+                        $('#approvalSendSubmitBtn1').attr('disabled', false);
+                        $('#approvalSendSubmitBtn2').attr('disabled', false);
+                        $('#approvalTempSubmitBtn1').attr('disabled', false);
+                        $('#approvalTempSubmitBtn2').attr('disabled', false);
+                        alert(chkStr);
+                        return false;
+                    } else {
+                        var comment = $('#contorlApprovalComment').val();
+
+                        $('#approvalSendSubmitBtn1').attr('disabled', true);
+                        $('#approvalSendSubmitBtn2').attr('disabled', true);
+                        $('#approvalrefundBtn1').attr('disabled', true);
+                        $('#approvalrefundBtn2').attr('disabled', true);
+
+                        $('#loading').show();
+                        $.ajax({
+                            type: "POST",
+                            cache: false,
+                            data: { alID: alID, flag: flag, comment: comment },
+                            url: "/Approval/ActiveApproval",
+                            success: function (str) {
+                                $('#loading').hide();
+                                if (str == "success") {
+                                    var docID = $('#approvalSelectDocumentID').val();
+                                    $("#pushDocumentID").val(docID);
+                                    $("#pushDocumentFlag").val("approval");
+                                    $("#pushDocumentSubmitBtn").click();
+                                    window.location.href = '/Approval';
+                                } else {
+                                    $('#approvalSendSubmitBtn1').attr('disabled', false);
+                                    $('#approvalSendSubmitBtn2').attr('disabled', false);
+                                    $('#approvalrefundBtn1').attr('disabled', false);
+                                    $('#approvalrefundBtn2').attr('disabled', false);
+                                    alert(str);
+                                }
+                            },
+                            error: function (jqXHR, textStatus, errorThrown) {
+                                $('#approvalSendSubmitBtn1').attr('disabled', false);
+                                $('#approvalSendSubmitBtn2').attr('disabled', false);
+                                $('#approvalrefundBtn1').attr('disabled', false);
+                                $('#approvalrefundBtn2').attr('disabled', false);
+                                alert("@_Language.Get("에러가 발생하였습니다")");
+                                $('#loading').hide();
+                            }
+                        });
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    $('#approvalSendSubmitBtn1').attr('disabled', false);
+                    $('#approvalSendSubmitBtn2').attr('disabled', false);
+                    $('#approvalTempSubmitBtn1').attr('disabled', false);
+                    $('#approvalTempSubmitBtn2').attr('disabled', false);
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            });
+        } else {
+             var comment = $('#contorlApprovalComment').val();
+
+             $('#approvalSendSubmitBtn1').attr('disabled', true);
+             $('#approvalSendSubmitBtn2').attr('disabled', true);
+             $('#approvalrefundBtn1').attr('disabled', true);
+             $('#approvalrefundBtn2').attr('disabled', true);
+
+             $('#loading').show();
+             $.ajax({
+                 type: "POST",
+                 cache: false,
+                 data: { alID: alID, flag: flag, comment: comment },
+                 url: "/Approval/ActiveApproval",
+                 success: function (str) {
+                     $('#loading').hide();
+                     if (str == "success") {
+                         var docID = $('#approvalSelectDocumentID').val();
+                         $("#pushDocumentID").val(docID);
+                         $("#pushDocumentFlag").val("approval");
+                         $("#pushDocumentSubmitBtn").click();
+                         window.location.href = '/Approval';
+                     } else {
+                         $('#approvalSendSubmitBtn1').attr('disabled', false);
+                         $('#approvalSendSubmitBtn2').attr('disabled', false);
+                         $('#approvalrefundBtn1').attr('disabled', false);
+                         $('#approvalrefundBtn2').attr('disabled', false);
+                         alert(str);
+                     }
+                 },
+                 error: function (jqXHR, textStatus, errorThrown) {
+                     $('#approvalSendSubmitBtn1').attr('disabled', false);
+                     $('#approvalSendSubmitBtn2').attr('disabled', false);
+                     $('#approvalrefundBtn1').attr('disabled', false);
+                     $('#approvalrefundBtn2').attr('disabled', false);
+                     alert("@_Language.Get("에러가 발생하였습니다")");
+                     $('#loading').hide();
+                 }
+             });
+        }
+    }
+
+    //결재문서회수
+    function approvalReturnApprovalDocument(alID) {
+        if (!confirm("@_Language.Get("결재문서를 회수하시겠습니까?")")){
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { alID: alID},
+            url: "/Approval/ReturnApprovalDocument",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    window.location.href = '/Approval';
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function approvalAttachmentTab(flag, docID) {
+        var url = "/ApprovalLink/ApprovalComment";
+        switch (flag) {
+            case "0":
+                url = "/ApprovalLink/ApprovalComment";
+                break;
+            case "1":
+                url = "/ApprovalLink/ApprovalAttachmentDoc";
+                break;
+            case "2":
+                url = "/ApprovalLink/ApprovalAttachmentFile";
+                break;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: url,
+            data: {docID: docID},
+            success: function (str) {
+                $('#approvalAttachmentTabView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function approvalChangeApprovalLineTabRead(flag, docID) {
+        //flag : 0 그룹권한, 1 메뉴권한
+        var url = "/ApprovalLink/ApprovalLineView";
+        switch (flag) {
+            case "0":
+                url = "/ApprovalLink/ApprovalLineView";
+                break;
+            case "1":
+                url = "/ApprovalLink/ApprovalLineFormat";
+                break;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: url,
+            data: {docID: docID},
+            success: function (str) {
+                $('#approvalCreateApprovalLineTabView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    //결재시 전달사항 관련 함수
+    function checkApprovalCommentContentsSize() {
+        var maxByte = 200; //최대 입력 바이트 수
+        var str = $('#contorlApprovalComment').val();
+        var str_len = str.length;
+
+        var rbyte = 0;
+        var rlen = 0;
+        var str2 = "";
+
+        for (var comi = 0; comi < str_len; comi++) {
+            var oneChar = escape(str.charAt(comi));
+
+            if (oneChar.length == 1) {
+                rbyte++;
+            } else if (oneChar.indexOf("%u") != -1) {
+                rbyte += 2;
+            } else if (oneChar.indexOf("%") != -1) {
+                rbyte++;
+            }
+
+            if (rbyte <= maxByte) {
+                rlen = comi + 1; //return할 문자열 갯수
+            }
+        }
+
+        if (rbyte > maxByte) {
+            alert("@_Language.Get("최대입력값은 200 byte 입니다")");
+            str2 = str.substr(0, rlen); //문자열 자르기
+            $('#contorlApprovalComment').val(str2);
+            checkApprovalCommentContentsSize();
+        } else {
+            $('#contorlApprovalCommentSize').text(rbyte);
+        }
+    }
+
+    function approvalDownloadAttachment(fileID) {
+        $('#approvalAttachmentID').val(fileID);
+        $('#approvalDownloadSubmitBtn').click();
+    }
+
+    $(".ApprovalDocViewReply").click(function () {
+        $(".ApprovalDocViewReplyForm").find("input,textarea").focus();
+    });
+
+
+    $(function () {
+        $('#subMenuWrap').css('display','none');
+        });
+
+</script>

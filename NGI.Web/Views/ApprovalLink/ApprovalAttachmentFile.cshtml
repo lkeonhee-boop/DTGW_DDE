@@ -1,0 +1,199 @@
+﻿@model IEnumerable<NGI.Core.Models.ApprovalAttachment>
+@{
+    Layout = null;
+    string callType = (string)ViewBag.CallType;
+    bool meChk = (bool)ViewBag.MeChk;
+}
+
+
+@*<div class="EventViewBtn EventViewAttachBtn">
+        <button type="button"><i class="glyphicon glyphicon-plus"></i></button>
+    </div>*@
+
+
+@if (Model.Count() > 0)
+{
+    <div class="clearfix">
+        @foreach (var file in Model)
+        {
+            string fileName = file.FileName;
+            string[] chk = fileName.Split('.');
+            string iconImgStr = "txt2.png";
+            var account = file.ApprovalLine.Account;
+            string uploadName = account.AccountName + " " + account.Position.PositionName;
+            string imgStr = "/Content/Images/Icon/profile2.png";
+            if (account.AccountDetail.Count() > 0)
+            {
+                var accoutDetail = account.AccountDetail.FirstOrDefault();
+                if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                {
+                    imgStr = accoutDetail.ImagePath;
+                }
+            }
+
+            bool chkImage = false;
+            bool isMp4 = false;
+            switch (chk[1].ToLower())
+            {
+                case "csv":
+                    iconImgStr = "csv2.png";
+                    break;
+                case "pdf":
+                    iconImgStr = "pdf2.png";
+                    break;
+                case "xls":
+                case "xlsx":
+                    iconImgStr = "xls2.png";
+                    break;
+                case "doc":
+                case "docx":
+                    iconImgStr = "word2.png";
+                    break;
+                case "ppt":
+                case "pptx":
+                    iconImgStr = "ppt2.png";
+                    break;
+                case "hwp":
+                    iconImgStr = "hwp2.png";
+                    break;
+                case "mp3":
+                    iconImgStr = "mp32.png";
+                    break;
+                case "txt":
+                    iconImgStr = "txt2.png";
+                    break;
+                case "mp4":
+                    iconImgStr = fileName;
+                    chkImage = true;
+                    isMp4 = true;
+                    break;
+                case "zip":
+                    iconImgStr = "zip2.png";
+                    break;
+                case "jpg":
+                case "jpeg":
+                case "gif":
+                case "png":
+                case "bmp":
+                    iconImgStr = fileName;
+                    chkImage = true;
+                    break;
+            }
+
+            //이미지-동영상 EventViewAttachImgFileName
+
+            string imagClassName = "EventViewAttachFileName";
+            if (chkImage)
+            {
+                imagClassName = "EventViewAttachImgFileName";
+            }
+
+            int counter = 0;
+            decimal number = (decimal)file.FileSize;
+            while (Math.Round(number / 1024) >= 1)
+            {
+                number = number / 1024;
+                counter++;
+            }
+
+            string[] suffixes = { "Bytes", "KB", "MB", "GB", "TB", "PB" };
+            string fileSize = string.Format("{0:n1} {1}", number, suffixes[counter]);
+
+            <div class="EventViewAttachBox">
+                <table class="TblDefault TblFixed">
+                    <tbody>
+                        <tr>
+                            <td class="EventViewTblSection1">
+                                <div class="clearfix EventViewAttachTitle">
+                                    <div class="EventViewProfile EventViewAttachProfile">
+                                        <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile2.png';" />
+                                    </div>
+                                    @if (!chkImage)
+                                    {
+                                        <div class="EventViewAttachFileImg">
+                                            <img src="~/Content/Images/board/@iconImgStr" />
+                                        </div>
+                                    }
+                                    <div class="DivEllipsis @imagClassName">
+                                        @file.FileName
+                                    </div>
+                                    <div class="EventViewInfoBtn EventViewAttachFileBtn">
+                                        <button type="button" class="glyphicon glyphicon-download-alt" onclick="approvalDownloadAttachment('@file.ID')"></button>
+                                    </div>
+                                </div>
+                                @if (chkImage)
+                                {
+                                    if (isMp4)
+                                    {
+                                        <div class="EventViewAttachImgView">
+                                            <div id="playerApprovalAttachmentView_@file.ID" style="clear:both;margin:20px auto;text-align:center;"></div>
+                                        </div>
+                                        <script>
+                                            $(function () {
+                                                jwplayer('playerApprovalAttachmentView_@file.ID').setup({
+                                                    file: '@file.FilePath',
+                                                    title: '@fileName',
+                                                    width: '100%',
+                                                    height: '',
+                                                    autostart: false,
+                                                    logo: {
+                                                        file: '/Content/Images/logo.png'
+                                                    },
+                                                    mute: false,
+                                                    repeat: false,
+                                                    skin: {
+                                                        name: "six"
+                                                    },
+                                                    aspectratio: '4:3'
+
+                                                });
+                                            });
+                                        </script>
+                                    }
+                                    else
+                                    {
+                                        <div class="EventViewAttachImgView">
+                                            <img src="@file.FilePath" onerror="this.onerror=null;this.src='/Content/Images/Icon/image_attach.png';" />
+                                        </div>
+                                    }
+                                }
+
+
+                                <div class="TblDefault EventViewAttachInfoWrap">
+                                    <table class="TblDefault">
+                                        <tbody>
+                                            <tr>
+                                                <td class="EventViewInfo">
+                                                    <div class="EventViewInfoDate">
+                                                        <i class="fa fa-calendar"></i>@file.RegDate.ToString("yyyy-MM-dd")
+                                                    </div>
+                                                    <div class="EventViewInfoBtn">
+                                                        <button type="button" class="EventViewInfoBtnWindow" onclick="CallSharedUIViewer('approvalAttachment',0,'@file.ID')"></button>
+
+                                                        @*<button type="button"><i class="glyphicon glyphicon-trash"></i></button>*@
+
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="ApprovalEmptyList">
+        <div class="ApprovalEmptyListTitle">
+            <i class="fa fa-inbox DefaultIconN14 mRight5"></i>
+            <span>@_Language.Get("첨부된 파일이 없습니다")</span>
+        </div>
+    </div>
+}
+
+

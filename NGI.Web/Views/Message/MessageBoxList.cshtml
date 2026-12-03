@@ -1,0 +1,32 @@
+﻿
+@{
+    Layout = null;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+}
+<div class="MessageBoxListWrap">
+    @if (menuAuth[0])
+    {
+    <div class="MessageBoxListBtnWrap">
+        <button type="button" onclick="createMessage()" class="MessageBoxListBtn"><span class="MessageBoxListIcon MessageBoxListBtnIcon">@_Language.Get("쪽지 작성")</span></button>
+    </div>
+    }
+    else
+    {
+<div class="MessageBoxListBtnWrap">
+    <button type="button" onclick="javescript:alert('@_Language.Get("쪽지메뉴의 쓰기권한이 없습니다") \n @_Language.Get("권한을 확인하세요")');" class="MessageBoxListBtn"><span class="MessageBoxListIcon MessageBoxListBtnIcon">@_Language.Get("쪽지 작성")</span></button>
+</div>
+    }
+
+    <div class="MessageBoxListMenuWrap">
+        <div class="BoardListMenu BoardListMenuSelect" name="messageLeftMenu" id="messageLeftMenu_0" onclick="selectMessageBox(0)">
+            <span class="MessageBoxListIcon MessageBoxListMenuIcon1">@_Language.Get("전체 쪽지함")</span>
+        </div>
+        <div class="BoardListMenu" name="messageLeftMenu" id="messageLeftMenu_2" onclick="selectMessageBox(2)">
+            <span class="MessageBoxListIcon MessageBoxListMenuIcon2">@_Language.Get("받은 쪽지함")</span>
+        </div>
+        <div class="BoardListMenu" name="messageLeftMenu" id="messageLeftMenu_1" onclick="selectMessageBox(1)">
+            <span class="MessageBoxListIcon MessageBoxListMenuIcon3">@_Language.Get("보낸 쪽지함")</span>
+        </div>
+    </div>
+
+</div>

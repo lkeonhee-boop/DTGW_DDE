@@ -1,0 +1,152 @@
+﻿@model IEnumerable<NGI.Core.Models.ExpPrepaymentTemp>
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    //직원별, 화폐별 ,지급방법별 집계
+    var cIDs = Model.GroupBy(m => m.UserID).Select(m => m.Key).ToList();
+    List<ExpCurrency> currencies = (List<ExpCurrency>)ViewBag.Currencies;
+
+    int i = 1;
+}
+
+<div class="TbListInfoTitle">
+    <i class="fa fa-info-circle DefaultIcon"></i> @_Language.Get("지급정보")
+</div>
+<div class="CustomDocTbListBox">
+	<table class="TblDefault">
+		<tr class="bBottomC CustomTbBg">
+			<th>
+				<table class="TblDefault">
+					<colgroup>
+						<col width="6%" />
+						<col width="8%" />
+						<col width="30%" />
+						<col width="30%" />
+						<col width="*" />
+					</colgroup>
+					<tr class="CustomTHeadTR">
+						<th>
+							#
+						</th>
+						<th class="bLeftC">
+							Cur.
+						</th>
+						<th class="bLeftC">
+							@_Language.Get("신청자")
+						</th>
+						<th class="bLeftC">
+							@_Language.Get("지급계좌")
+						</th>
+						<th class="bLeftC">
+							@_Language.Get("지급금액")
+						</th>
+					</tr>
+				</table>
+			</th>
+		</tr>
+		@{
+			var curIDs = Model.GroupBy(m => m.ExpCurrencyID).Select(m => m.Key).ToList();
+		}
+		@foreach (var id in cIDs)
+        {
+            var curs = Model.Where(m => m.UserID == id).GroupBy(m => m.ExpCurrencyID).Select(m => m.Key).ToList();
+
+            var cust = Model.Where(m => m.UserID == id).FirstOrDefault();
+
+            foreach (var curID in curs)
+            {
+                var cur = currencies.Where(m => m.ID == curID).FirstOrDefault();
+                var totalAmo1 = Model.Where(m => m.ExpCurrencyID == curID && m.UserID == id && !m.IsCash).Sum(m => m.Amount);
+                var totalAmo2 = Model.Where(m => m.ExpCurrencyID == curID && m.UserID == id && m.IsCash).Sum(m => m.Amount);
+
+
+                string payType1 = "";
+                string payType2 = "";
+                string payAmo1 = "";
+                string payAmo2 = "";
+
+                payType1 = cust.BankName + " " + cust.BankAccount;
+                payType2 = "Cash from cage";
+                payAmo1 = totalAmo1.ToString("#,##0.00");
+                if (totalAmo1 == 0) {
+                    payAmo1 = "-";
+                    payType1 = "";
+                }
+                payAmo2 = totalAmo2.ToString("#,##0.00");
+                if (totalAmo2 == 0)
+                {
+                    payAmo2 = "-";
+                    payType2 = "";
+                }
+
+				<tr class="bBottomA tHover">
+					<td>
+						<table class="TblDefault">
+							<colgroup>
+								<col width="6%" />
+								<col width="8%" />
+								<col width="30%" />
+								<col width="30%" />
+								<col width="*" />
+							</colgroup>
+							<tr class="CustomTBodyTRNoLine tHover">
+								<td rowspan="2">
+									@i.ToString()
+								</td>
+                                <td rowspan="2" class="bLeftC">
+                                    @cur.Code
+                                </td>
+								<td rowspan="2" class="bLeftC">
+									@cust.Account.AccountName
+								</td>
+								<td class="bLeftC bBottomC">
+									@payType1
+								</td>
+								<td class="tRight bLeftC bBottomC">
+									@payAmo1
+								</td>
+							</tr>
+							<tr class="CustomTBodyTRNoLine tHover">
+								<td class="bLeftC">
+									@payType2
+								</td>
+                                <td class="tRight bLeftC">
+                                    @payAmo2
+                                </td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+
+				i = i + 1;
+			}
+		}
+
+		@foreach (var id in curIDs)
+		{
+			var cur = currencies.Where(m => m.ID == id).FirstOrDefault();
+			var totalAmo = Model.Where(m => m.ExpCurrencyID == id).Sum(m => m.Amount);
+
+			<tr class="bBottomC">
+				<th>
+					<table class="TblDefault">
+						<colgroup>
+							<col width="74%" />
+							<col width="*" />
+						</colgroup>
+						<tr class="TbListBoxTFootTR CustomListTdTextTrBg3">
+							<td>
+								<span>@_Language.Get("합계")</span>
+							</td>
+							<td class="tRight bLeftC">
+								<span>[ @cur.Code ]</span><span style="margin-left:10px;">@totalAmo.ToString("#,##0.00")</span>
+							</td>
+						</tr>
+					</table>
+				</th>
+			</tr>
+			
+		}
+
+	</table>
+</div>

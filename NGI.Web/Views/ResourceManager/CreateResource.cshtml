@@ -1,0 +1,425 @@
+﻿@model NGI.Core.ViewModels.ResourceVM
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    ResourceType rt = (ResourceType)ViewBag.ResourceType;
+    var toDay = DateTime.Now;
+    string startDayStr = toDay.ToString("yyyy-MM-dd");
+    string endDayStr = toDay.AddYears(1).ToString("yyyy-MM-dd");
+
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+}
+
+<link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+
+<div class="CreateResourceWrap">
+    @using (Ajax.BeginForm("CreateResource", "ResourceManager", null, new AjaxOptions()
+    {
+        UpdateTargetId = "resourceManagerResourceInfomation",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    }, new { enctype = "multipart/form-data", id = "fileFrm", name = "fileFrom" }))
+    {
+        @Html.AntiForgeryToken()
+
+        <div class="ResourceDetailTop clearfix">
+            <div class="ResourceDetailTitle">
+                <span>
+                    <i class="@rt.IconClass"></i>
+                    @rt.Name @_Language.Get("자원 등록")
+                </span>
+            </div>
+            <div class="ResourceDetailClose">
+                <button type="button" onclick="resourceManagerCallResourceTypeInfomation()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="CreateResourceArea">
+            <div class="CreateResourceAreaDiv">
+                <table class="DefaultTbl ">
+                    <tr>
+                        <td scope="col" width="50%" class="tTop">
+                            <input type="file" name="files" id="resourcefu1" style="display:none;" onclick="initResourceImage()" />
+                            <div id="uploadResourceImage" class="CreateResourceImg ">
+                                <img src="~/Content/Images/Icon/Board/board_noImage3.png" />
+                            </div>
+                            <div class="CreateResourceImgBtn">
+                                <button class="IndexDefaultBtn" type="button" onclick="clickResourceImageFileButton()">
+                                    @_Language.Get("수정")
+                                </button>
+                                <button class="IndexDefaultBtn" type="button" onclick="resourceImageCancel()">
+                                    @_Language.Get("삭제")
+                                </button>
+                            </div>
+                        </td>
+                        <td scope="col" width="50%" class="tTop">
+                            <table class=" DefaultTbl CreateResourceTbl">
+                                <tr>
+                                    <th>
+                                        <span class="glyphicon glyphicon-info-sign"></span>@_Language.Get("자원분류")
+                                    </th>
+
+                                </tr>
+                                <tr class="CreateResourceTblTr2">
+                                    <td>
+                                        <div class="CreateResourceInput">
+                                            @Html.DropDownList("ResourceTypeID", (IEnumerable<SelectListItem>)ViewBag.ResourceTypeList)
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>
+                                        <span class="glyphicon glyphicon-info-sign"></span>@Html.DisplayNameFor(m => m.Name)
+                                    </th>
+
+                                </tr>
+                                <tr class="CreateResourceTblTr">
+                                    <td>
+                                        <div class="CreateResourceInput">
+                                            @Html.EditorFor(model => model.Name, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                                        </div>
+                                        <div class="CreateResourceTypeAreaErrText">
+                                            @Html.ValidationMessageFor(model => model.Name, "", new { @class = "text-danger" })
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>
+                                        <span class="glyphicon glyphicon-cog"></span>@Html.DisplayNameFor(m => m.StateFlag)
+                                    </th>
+                                </tr>
+                                <tr class="CreateResourceTblTr2">
+                                    <td>
+                                        @{
+                                            string chk1 = "";
+                                            string chk2 = "checked";
+                                            if (Model.StateFlag)
+                                            {
+                                                chk1 = "checked";
+                                                chk2 = "";
+                                            }
+                                        }
+                                        <div class="CreateResourceTypeUse2">
+                                            <label>
+                                                <input type="radio" value="true" name="StateFlag" @chk1 />
+                                                <span class="CreateResourceTypeUsechk2 NS">@_Language.Get("예")</span>
+                                            </label>
+                                            <label>
+                                                <input type="radio" value="false" name="StateFlag" @chk2 />
+                                                <span class="CreateResourceTypeUsechk2 NS">@_Language.Get("아니오")</span>
+                                            </label>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="CreateResourceTblTr2">
+                                    <td class="tBottom">
+                                        <div class="ResourceCreateDetailSelect clearfix">
+                                            @{
+                                                string dChk1 = "";
+                                                string dChk2 = "checked";
+                                                if (Model.DetailChk)
+                                                {
+                                                    dChk1 = "checked";
+                                                    dChk2 = "";
+                                                }
+
+                                            }
+                                            <div class="IndexFilteringDIV" style="float:right;margin-right:5px;">
+                                                <input type="radio" id="00001" name="DetailChk" value="true" @dChk1 onchange="changeResourceDetail(0)">
+                                                <label for="00001" class="IndexFilteringFirst NS">
+                                                    <span class="">@_Language.Get("상세정보")</span>
+                                                </label>
+
+                                                <input type="radio" id="00002" name="DetailChk" value="false" @dChk2 onchange="changeResourceDetail(1)">
+                                                <label for="00002" class="IndexFilteringlast NS">
+                                                    <span class="">@_Language.Get("상세정보 없음")</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="CreateResourceAreaDiv2">
+                <div class="CreateResourceDetailTblDiv">
+                    <table class="DefaultTbl CreateResourceTbl2">
+                        <tr>
+                            <th scope="col" width="50%" class="">
+                                <span class="glyphicon glyphicon-info-sign"></span>@Html.DisplayNameFor(m => m.ModelNo)
+                            </th>
+                            <th scope="col" width="50%" class="">
+                                <span class="fa fa-calendar"></span>@Html.DisplayNameFor(m => m.PurchaseDate)
+                            </th>
+                        </tr>
+                        <tr class="CreateResourceTblTr2">
+                            <td>
+                                <div class="CreateResourceInput">
+                                    @Html.EditorFor(model => model.ModelNo, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                                </div>
+                            </td>
+                            <td>
+                                <div class="CreateResourceInput">
+
+                                    <div class="CreateResourceCalendar2" style="position: relative;">
+                                        @Html.EditorFor(model => model.PurchaseDate, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @autocomplete = "off" } })
+                                        <label for="">
+                                            <span class="glyphicon glyphicon-calendar"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th colspan="2">
+                                <span class="fa fa-pencil-square"></span>@Html.DisplayNameFor(m => m.Memo)
+                            </th>
+                        </tr>
+                        <tr class="CreateResourceTblTr2">
+                            <td colspan="2">
+                                <div class="CreateResourceInput">
+                                    @Html.EditorFor(model => model.Memo, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "100" } })
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div class="CreateResourceAreaDiv">
+                <div class="ResourceCreateDetailSelect2 clearfix">
+                    @{
+                        string iChk1 = "";
+                        string iChk2 = "checked";
+                        if (Model.InsuranceChk)
+                        {
+                            iChk1 = "checked";
+                            iChk2 = "";
+                        }
+
+                    }
+                    <div class="IndexFilteringDIV" style="float:right;">
+                        <input type="radio" id="0000001" name="InsuranceChk" value="true" @iChk1 onchange="changeResourceDetail2(0)">
+                        <label for="0000001" class="IndexFilteringFirst NS">
+                            <span class="">@_Language.Get("보험 정보")</span>
+                        </label>
+
+                        <input type="radio" id="0000002" name="InsuranceChk" value="false" @iChk2 onchange="changeResourceDetail2(1)">
+                        <label for="0000002" class="IndexFilteringlast NS">
+                            <span class="">@_Language.Get("보험 정보 없음")</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="CreateResourceDetailTblDiv">
+                    <table class="DefaultTbl CreateResourceTbl2">
+                        <tr>
+                            <th scope="col" width="50%" class="">
+                                <span class="fa fa-address-card"></span>@Html.DisplayNameFor(m => m.InsuranceName)
+                            </th>
+                            <th scope="col" width="50%" class="">
+                                <span class="glyphicon glyphicon-user"></span>@Html.DisplayNameFor(m => m.ContactMan)
+                            </th>
+                        </tr>
+                        <tr class="CreateResourceTblTr2">
+                            <td class="CreateResourceTblTr2">
+                                <div class="CreateResourceInput">
+                                    @Html.EditorFor(model => model.InsuranceName, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                                </div>
+                            </td>
+                            <td>
+                                <div class="CreateResourceInput">
+                                    @Html.EditorFor(model => model.ContactMan, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="col" width="50%" class="">
+                                <span class="glyphicon glyphicon-phone-alt"></span>@Html.DisplayNameFor(m => m.EmergencyContact)
+                            </th>
+                            <th scope="col" width="50%" class="">
+                                <span class="fa fa-calendar"></span>@_Language.Get("보험기간")
+                            </th>
+                        </tr>
+                        <tr class="CreateResourceTblTr2">
+                            <td class="CreateResourceTblTr2">
+                                <div class="CreateResourceInput">
+                                    @Html.EditorFor(model => model.EmergencyContact, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                                </div>
+                            </td>
+                            <td>
+                                <div class="">
+                                    <div class="CreateResourceCalendar" style="position: relative;">
+                                        @Html.EditorFor(model => model.InsuranceStartDate, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @autocomplete = "off", @style = "text-align:center;", @class = "date-picker" } })
+                                        <label for="">
+                                            <span class="glyphicon glyphicon-calendar"></span>
+                                        </label>
+                                    </div>
+                                    <div class="CreateResourceCalendarText">
+                                        ~
+                                    </div>
+                                    <div class="CreateResourceCalendar" style="position: relative;">
+                                        @Html.EditorFor(model => model.InsuranceEndDate, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @autocomplete = "off", @style = "text-align:center;", @class = "date-picker" } })
+                                        <label for="">
+                                            <span class="glyphicon glyphicon-calendar"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="CreateResourceBtnWrap">
+            <button class="IndexDefaultBtn" type="submit">
+                @_Language.Get("등록")
+            </button>
+            <button class="IndexDefaultBtn" type="button" onclick="resourceManagerCallResourceTypeInfomation()">
+                @_Language.Get("취소")
+            </button>
+        </div>
+    }
+</div>
+
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+
+<script>
+
+    @if (!Model.DetailChk) {
+        <text>
+    changeResourceDetail(1);
+    </text>
+    }
+
+    @if (!Model.InsuranceChk) {
+        <text>
+    changeResourceDetail2(1);
+    </text>
+    }
+
+
+    function changeResourceDetail(flag) {
+        if (flag == 1) {
+            $('#PurchaseDate').val("");
+                $('#ModelNo').val("");
+                $('#Memo').val("");
+            $('#PurchaseDate').prop("readonly", true);
+            $('#ModelNo').prop("readonly", true);
+            $('#Memo').prop("readonly", true);
+        } else {
+            $('#PurchaseDate').prop("readonly", false);
+            $('#ModelNo').prop("readonly", false);
+            $('#Memo').prop("readonly", false);
+        }
+    }
+
+    function changeResourceDetail2(flag) {
+        if (flag == 1) {
+            $('#InsuranceName').val("");
+            $('#EmergencyContact').val("");
+            $('#ContactMan').val("");
+            $('#InsuranceStartDate').val("");
+            $('#InsuranceEndDate').val("");
+            $('#InsuranceName').prop("readonly", true);
+            $('#EmergencyContact').prop("readonly", true);
+            $('#ContactMan').prop("readonly", true);
+            $('#InsuranceStartDate').prop("readonly", true);
+            $('#InsuranceEndDate').prop("readonly", true);
+        } else {
+            $('#InsuranceName').prop("readonly", false);
+            $('#EmergencyContact').prop("readonly", false);
+            $('#ContactMan').prop("readonly", false);
+            $('#InsuranceStartDate').prop("readonly", false);
+            $('#InsuranceEndDate').prop("readonly", false);
+        }
+    }
+
+
+    function clickResourceImageFileButton() {
+        document.getElementById("resourcefu1").click();
+    }
+
+    function initResourceImage() {
+        document.querySelector('#resourcefu1').addEventListener('change', handleResourceImageFileSelect, false);
+    }
+
+    function resourceImageCancel() {
+        document.getElementById("resourcefu1").value = "";
+        $('#uploadResourceImage img').remove();
+        var selDiv = document.querySelector("#uploadResourceImage");
+        var html = "<img src='/Content/Images/Icon/Board/board_noImage3.png'>";
+        selDiv.innerHTML = html;
+    }
+
+    function handleResourceImageFileSelect(e) {
+        //alert(e.target.files);
+        var selDiv = document.querySelector("#uploadResourceImage");
+
+        if (!e.target.files || !window.FileReader) return;
+
+        selDiv.innerHTML = "";
+
+        var files = e.target.files;
+        var filesArr = Array.prototype.slice.call(files);
+        var i = 0;
+
+        filesArr.forEach(function (f) {
+            var f = files[i];
+
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                var html = null;
+                if (!f.type.match("image.*")) {
+                    alert("no-image");
+                } else {
+                    html = "<img src=\"" + e.target.result + "\" >";
+                    $('#uploadResourceImage img').remove();
+                }
+                selDiv.innerHTML = html;
+            }
+            reader.readAsDataURL(f);
+        });
+    }
+
+
+    $(function () {
+        $("#InsuranceStartDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            maxDate: '@endDayStr'
+        });
+
+        $("#InsuranceEndDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            minDate: '@startDayStr',
+        });
+
+        $("#InsuranceStartDate").on("dp.change", function (e) {
+            $('#InsuranceEndDate').data("DateTimePicker").minDate(e.date);
+        });
+        $("#InsuranceEndDate").on("dp.change", function (e) {
+            $('#InsuranceStartDate').data("DateTimePicker").maxDate(e.date);
+        });
+
+
+        $("#PurchaseDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+        });
+    });
+
+
+</script>
+
+
+
+

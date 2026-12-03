@@ -1,0 +1,378 @@
+﻿
+@{
+    ViewBag.Title = _Language.Get("분개장유형마스터");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+    AjaxOptions separationManagerSeparationListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "SeparationListView",
+        Url = "/ExpSeparationManager/SeparationList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST",
+        OnComplete = "separationManagerCallSeparationView()"
+    };
+}
+
+<script>
+    var head = $('head').html();
+    $('head').append("<link href='/Content/ExpSeparationManager/Index.css' rel='stylesheet' />");
+	$('head').append("<link href='/Content/Board/Index.css' rel='stylesheet' />");//메뉴
+	$('head').append("<link href='/Content/Schedule/Index.css' rel='stylesheet' />");//등록
+	$('head').append("<link href='/Content/ExpStandRemark/Index.css' rel='stylesheet' />");//등록
+</script>
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">
+        <div class="indexWrapSection1 clearfix bBottom">
+            @if (UIWidth == "1400px")
+            {
+                //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+                <div class="windowTitle">
+                    @_Language.Get("분개유형마스터")
+                </div>
+            }
+            <div class="indexLeftAuthWrap" style="display:none;">
+                @if (menuAuth[0])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>write</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>write</button>
+                }
+
+                @if (menuAuth[1])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>update</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>update</button>
+                }
+
+                @if (menuAuth[2])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>delete</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>delete</button>
+                }
+            </div>
+            <div class="indexRightBtnWrap">
+                <button type="button" class="IndexDefaultBtn" onclick="separationManagerCallSeparationList()">
+                    <i class="glyphicon glyphicon-refresh"></i>@_Language.Get("조회")
+                </button>
+                @if (menuAuth[0])
+                {
+                    <button type="button" class="IndexDefaultBtn" onclick="separationCreateExpSeparation()">
+                        <i class="glyphicon glyphicon-edit"></i>@_Language.Get("등록")
+                    </button>
+                }
+
+                @if (menuAuth[1])
+                {
+                    <button type="button" class="IndexDefaultBtn" onclick="separationEditExpSeparation()">
+                        <i class="glyphicon glyphicon-pencil"></i>@_Language.Get("수정")
+                    </button>
+                }
+
+                @if (menuAuth[2])
+                {
+                    <button type="button" class="IndexDefaultBtn" onclick="separationDeleteExpSeparation()">
+                        <i class="glyphicon glyphicon-trash"></i>@_Language.Get("삭제")
+                    </button>
+                }
+
+            </div>
+            @using (Ajax.BeginForm(null, null, separationManagerSeparationListOpts, new { id = "separationManagerSeparationListFrm" }))
+            {
+
+                <div class="indexRightBtnWrap">
+                    <div class="indexSearchBtnWrap">
+                        <div class="indexSearchBoxWrap">
+                            <input class="form-control" placeholder="" name="searchStr" id="separationSearchStrText" type="text">
+                        </div>
+                        <div class="indexSearchIconWrap">
+                            <button class="btn btn-default" type="submit" id="separationManagerSeparationListSubmitBtn">
+                                <span class="glyphicon glyphicon-search"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <input type="hidden" id="separationManagerSeparationID" value="@ViewBag.FirstSeparationID" />
+            <input type="hidden" id="separationSeparateStandRemarkID" value="0" />
+        </div>
+        <div class="indexWrapSection2 border-0 ">
+            <div class="indexWrapSection2Menu border-0">
+                <div class="indexListWrapYAutoSlider" id="SeparationListView">
+                    @Html.Action("SeparationList", "ExpSeparationManager")
+                </div>
+            </div>
+            <div class="indexWrapSection2Contents">
+                <div class="indexListWrapYAutoSlider" style="padding-left:18px;" id="SeparationView">
+                    @Html.Action("SeparationView", "ExpSeparationManager", new { separationID = ViewBag.FirstSeparationID })
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function separationManagerCallSeparationList() {
+        $('#separationManagerSeparationListSubmitBtn').click();
+    }
+
+    function separationClearSearchWithCallSeparationList() {
+        $('#separationSearchStrText').val("");
+        separationManagerCallSeparationList();
+    }
+
+    //콜백함수
+    function separation_receiveWindow(expAccountID, expAccountName) {
+        $("#expStandRemarkCharCode_separation").val(expAccountID);
+        $("#expStandRemarkCharCode_separationName").text(expAccountName);
+        layerCloseMain();
+    }
+
+    function separationSelectExpAccount(caller) {
+        layOutView();
+
+            $('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                url: "/ApprovalCustom/GetCorporationInfo",
+                success: function (str) {
+                    var arr = str.split("_");
+
+                    $.ajax({
+                        type: "POST",
+                        cache: false,
+                        data: { useType: false, caller: caller, corID: arr[0], corName: arr[1]},
+                        url: "/ExpSharedUI/SelectExpAccountView",
+                        success: function (str) {
+                            $('#popUpLayer1').html(str);
+                            $('#loading').hide();
+                        },
+                        error: function (jqXHR, textStatus, errorThrown) {
+                            $('#loading').hide();
+                            alert("@_Language.Get("에러가 발생하였습니다")");
+                        }
+                    });
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    $('#loading').hide();
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            });
+    }
+
+    function separationSeparationListSelect(separationID, viewIdentity) {
+        $("#separationManagerSeparationID").val(separationID);
+        $("[name=separationSeparationListSelect]").removeClass();
+        $("[name=separationSeparationListSelect]").addClass("BoardListMenu");
+        $("#classWrap_" + viewIdentity).addClass("BoardListMenu BoardListMenuSelect");
+        $("#separationSeparateStandRemarkID").val("");
+
+        separationManagerCallSeparationView();
+    }
+
+    function expSeparateStandRemarkListSelect(srID, viewIdentity) {
+        $("#separationSeparateStandRemarkID").val(srID);
+        $("[name=expSeparateStandRemarkSelect]").removeClass("TbListBoxTBodyTRSelect");
+        $("#classWrap_" + viewIdentity).addClass("TbListBoxTBodyTRSelect");
+    }
+
+    function separationDeleteExpSeparateStandRemark() {
+        var esID = $('#separationSeparateStandRemarkID').val();
+
+
+        if (esID == "0" || esID == "") {
+            alert("@_Language.Get("삭제할 적요를 선택하세요")");
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { esID: esID },
+            url: "/ExpSeparationManager/DeleteExpSeparateStandRemark",
+            success: function (str) {
+                $('#loading').hide();
+                SeparationSubList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function separationEditExpSeparateStandRemark() {
+        var separateStandRemarkID = $('#separationSeparateStandRemarkID').val();
+
+        if (separateStandRemarkID == "0" || separateStandRemarkID == "") {
+            alert("@_Language.Get("수정할 적요를 선택하세요")");
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { separateStandRemarkID: separateStandRemarkID },
+            url: "/ExpSeparationManager/EditExpSeparateStandRemark",
+            success: function (str) {
+                $('#loading').hide();
+                $('#SeparationSubListView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function separationCreateExpSeparateStandRemark() {
+        var separationID = $('#separationManagerSeparationID').val();
+
+        if (separationID == "0" || separationID == "") {
+            alert("@_Language.Get("적요를추가할 분개유형을 선택하세요")");
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { separationID: separationID },
+            url: "/ExpSeparationManager/CreateExpSeparateStandRemark",
+            success: function (str) {
+                $('#loading').hide();
+                $('#SeparationSubListView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function separationDeleteExpSeparation() {
+        var separationID = $('#separationManagerSeparationID').val();
+
+
+        if (separationID == "0" || separationID == "") {
+            alert("@_Language.Get("삭제할 분개유형을 선택하세요")");
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { separationID: separationID },
+            url: "/ExpSeparationManager/DeleteExpSeparation",
+            success: function (str) {
+                $('#loading').hide();
+                $('#separationManagerSeparationID').val(str);
+                separationManagerCallSeparationList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function separationEditExpSeparation() {
+        var separationID = $('#separationManagerSeparationID').val();
+
+        if (separationID == "0" || separationID == "") {
+            alert("@_Language.Get("수정할 분개유형을 선택하세요")");
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { separationID: separationID },
+            url: "/ExpSeparationManager/EditSeparation",
+            success: function (str) {
+                $('#loading').hide();
+                $('#SeparationView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function separationCreateExpSeparation() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/ExpSeparationManager/CreateSeparation",
+            success: function (str) {
+                $('#loading').hide();
+                $('#SeparationView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+
+    function separationManagerCallSeparationView() {
+        var separationID = $('#separationManagerSeparationID').val();
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { separationID: separationID},
+            url: "/ExpSeparationManager/SeparationView",
+            success: function (str) {
+                $('#loading').hide();
+                $('#SeparationView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function SeparationSubList() {
+        var separationID = $('#separationManagerSeparationID').val();
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { separationID: separationID},
+            url: "/ExpSeparationManager/SeparationSubList",
+            success: function (str) {
+                $('#loading').hide();
+                $('#SeparationSubListView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+
+</script>

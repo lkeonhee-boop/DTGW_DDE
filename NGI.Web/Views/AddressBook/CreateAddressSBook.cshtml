@@ -1,0 +1,226 @@
+﻿@model NGI.Core.Models.AddressSBook
+@{
+    Layout = null;
+    AjaxOptions ajaxCreateAddressSBookOpts = new AjaxOptions
+    {
+        UpdateTargetId = "AddressBookList",
+        Url = "/AddressBook/CreateAddressSBook",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+@using (Ajax.BeginForm(ajaxCreateAddressSBookOpts))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.AccountID)
+
+    <div class="CreateAddressBookWrap">
+        <div class="CreateAddressBookTop">
+            <div class="CreateAddressBookTitle">
+                <span>@_Language.Get("공유 주소록 주소 등록")</span>
+            </div>
+            <div class="CreateAddressBookClose">
+                <button type="button" onclick="addressBookCallAddressBookList()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="CreateAddressBookArea">
+            <table class="CreateAddressBookTblBasic CreateAddressBookTbl1">
+                <tr>
+                    <th scope="col" width="50%">
+                        <span><span class="CreateAddressBookTbIcon1">@_Language.Get("그룹명")</span></span>
+                    </th>
+                    <th scope="col" width="50%">
+                        <span class="glyphicon glyphicon-user"></span> <span class="asterisk-danger">*</span>@Html.DisplayNameFor(model => model.Name)
+                    </th>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="CreateAddressBookAreaInput">
+                            <select id="AddressSGroupID" name="AddressSGroupID">
+                                @{
+                                    var groups = (IEnumerable<SelectListItem>)ViewBag.GroupList;
+                                }
+                                @foreach (var item in groups)
+                                {
+                                    string selectStr = "";
+                                    if (item.Selected)
+                                    {
+                                        selectStr = "selected";
+                                    }
+                                    <option value="@item.Value" @selectStr>@item.Text</option>
+                                }
+                            </select>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="CreateAddressBookAreaInput">
+                            @Html.EditorFor(model => model.Name, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                        </div>
+                        <div class="CreateAddressBookAreaErrText">
+                            @Html.ValidationMessageFor(model => model.Name, "", new { @class = "text-danger" })
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <th>
+                        <span class="glyphicon glyphicon-phone"></span> <span class="asterisk-danger">*</span>@Html.DisplayNameFor(model => model.Mobile)
+                    </th>
+                    <th>
+                        <span class="glyphicon glyphicon-envelope"></span>@Html.DisplayNameFor(model => model.Email)
+                    </th>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="CreateAddressBookAreaInput">
+                            @Html.EditorFor(model => model.Mobile, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "15" } })
+                        </div>
+                        <div class="CreateAddressBookAreaErrText">
+                            @Html.ValidationMessageFor(model => model.Mobile, "", new { @class = "text-danger" })
+                        </div>
+                    </td>
+                    <td>
+                        <div class="CreateAddressBookAreaInput">
+                            @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "100" } })
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <th>
+                        <span><span class="CreateAddressBookTbIcon2">@Html.DisplayNameFor(model => model.CompanyName)</span></span>
+                    </th>
+                    <th>
+                        <span><span class="CreateAddressBookTbIcon3">@Html.DisplayNameFor(model => model.PartName)</span></span>
+                    </th>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="CreateAddressBookAreaInput">
+                            @Html.EditorFor(model => model.CompanyName, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                        </div>
+                    </td>
+                    <td>
+                        <div class="CreateAddressBookAreaInput">
+                            @Html.EditorFor(model => model.PartName, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <th>
+                        <span class="fa fa-address-card"></span>@Html.DisplayNameFor(model => model.Position)
+                    </th>
+                    <th>
+                        <span class="glyphicon glyphicon-phone-alt"></span>@Html.DisplayNameFor(model => model.Phone)
+                    </th>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="CreateAddressBookAreaInput">
+                            @Html.EditorFor(model => model.Position, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                        </div>
+                    </td>
+                    <td>
+                        <div class="CreateAddressBookAreaInput">
+                            @Html.EditorFor(model => model.Phone, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                        </div>
+                    </td>
+                </tr>
+            </table>
+
+            <table class="CreateAddressBookTblBasic CreateAddressBookTbl2">
+                <tr>
+                    <th scope="col" width="50%">
+                        <span class="glyphicon glyphicon-map-marker"></span>@Html.DisplayNameFor(model => model.PostCode)
+                    </th>
+                    <th scope="col" width="50%">
+                        <span class="glyphicon glyphicon-home"></span>@Html.DisplayNameFor(model => model.Address1)
+                    </th>
+
+                <tr>
+                    <td>
+                        <div class="CreateAddressBookAreaInput CreateAddressBookAreaCode">
+                            @Html.EditorFor(model => model.PostCode, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "10" } })
+                        </div>
+                        <div class="CreateAddressBookAreaCodeBtn">
+                            <button type="button" onclick="addressBookDaumPostCode()"><span class="glyphicon glyphicon-search"></span></button>
+                        </div>
+                    </td>
+                    <td colspan="2">
+                        <div class="CreateAddressBookAreaInput">
+                            @Html.EditorFor(model => model.Address1, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <th>
+                        <span class="glyphicon glyphicon-info-sign"></span>@Html.DisplayNameFor(model => model.Address2)
+                    </th>
+                    <th>
+                        <span class="glyphicon glyphicon-print"></span>@Html.DisplayNameFor(model => model.Fax)
+                    </th>
+                <tr>
+                    <td>
+                        <div class="CreateAddressBookAreaInput">
+                            @Html.EditorFor(model => model.Address2, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                        </div>
+
+                    </td>
+                    <td colspan="2">
+                        <div class="CreateAddressBookAreaInput">
+                            @Html.EditorFor(model => model.Fax, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "25" } })
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div class="CreateAddressBookBtnWrap">
+            <button class="CreateAddressBookBtn CreateAddressBookBtn1" type="submit">
+                @_Language.Get("등록")
+            </button>
+            <button class="CreateAddressBookBtn CreateAddressBookBtn2" type="button" onclick="addressBookCallAddressBookList()">
+                @_Language.Get("취소")
+            </button>
+        </div>
+    </div>
+}
+
+<script>
+    function addressBookDaumPostCode() {
+        var element_wrap = document.getElementById('popUpLayer1');
+        layOutView();
+        $('#popUpLayer1').css('display', 'block');
+        new daum.Postcode({
+            oncomplete: function (data) {
+                // 검색결과 항목을 클릭했을때 실행할 코드를 작성하는 부분.
+
+                // 각 주소의 노출 규칙에 따라 주소를 조합한다.
+                // 내려오는 변수가 값이 없는 경우엔 공백('')값을 가지므로, 이를 참고하여 분기 한다.
+                var fullAddr = data.address; // 최종 주소 변수
+                var extraAddr = ''; // 조합형 주소 변수
+
+                // 기본 주소가 도로명 타입일때 조합한다.
+                if (data.addressType === 'R') {
+                    //법정동명이 있을 경우 추가한다.
+                    if (data.bname !== '') {
+                        extraAddr += data.bname;
+                    }
+                    // 건물명이 있을 경우 추가한다.
+                    if (data.buildingName !== '') {
+                        extraAddr += (extraAddr !== '' ? ', ' + data.buildingName : data.buildingName);
+                    }
+                    // 조합형주소의 유무에 따라 양쪽에 괄호를 추가하여 최종 주소를 만든다.
+                    fullAddr += (extraAddr !== '' ? ' (' + extraAddr + ')' : '');
+                }
+
+                $('#PostCode').val(data.zonecode);
+                $('#Address1').val(fullAddr);
+                $('#Address2').focus();
+                layerCloseMain();
+            },
+            width: '100%',
+            height: '500px'
+        }).embed(element_wrap);
+    }
+</script>

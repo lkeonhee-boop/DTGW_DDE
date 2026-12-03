@@ -1,0 +1,160 @@
+﻿
+@{
+    Layout = null;
+
+    string returnWindow = (string)ViewBag.ReturnWindow;
+    AjaxOptions sharedUIDocumentListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "sharedUISelectDocumentList",
+        Url = "/SharedUI/SelectDocumentList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+<script>
+    var head = $('head').html();
+    $('head').append("<link href='/Content/SharedUI/SelectAccountList.css' rel='stylesheet' />");
+</script>
+
+<input type="hidden" id="callReturnDocumentWindow" value="@returnWindow" />
+<div class="SharedUIWindowWrap">
+    <div class="SharedUIWindowTop">
+        <div id="selectDocumentMove" class="SharedUIWindowTitleWrapS SharedUIWindowCursorMove">
+            <div class="SharedUIWindowTitle">
+                <i class="fa fa-history SharedUIWindowTitleIcon"></i>
+                <span class="SharedUIWindowTitleText">@_Language.Get("양식선택")</span>
+            </div>
+            <div class="SharedUIWindowTitle2">
+                <span class="SharedUIWindowTitle2MenuName">@ViewBag.ReturnManuName</span>
+                <span class="SharedUIWindowTitle2Text">@_Language.Get("에서 호출")</span>
+            </div>
+        </div>
+        <div class="SharedUIWindowBtnWrap">
+            <button type="button" class="SharedUIWindowCloseBtn" onclick="closeSelectDocumentWindow()">
+                <span class="glyphicon glyphicon-remove"></span>
+            </button>
+        </div>
+            <input type="hidden" id="sharedUISelectDocID" value="@ViewBag.FirstDocID" />
+            <input type="hidden" id="sharedUISelectDocType" value="@ViewBag.DocType" />
+            @using (Ajax.BeginForm(null, null, sharedUIDocumentListOpts, new { id = "sharedUIDocumentListFrm" }))
+            {
+                <div class="SharedUIWindowBtnWrap">
+                    <div class="indexSearchBoxWrap">
+                        <input class="form-control" placeholder="@_Language.Get("문서제목"), @_Language.Get("문서내용")" name="searchStr" type="text" style="border-color:#fff;">
+                    </div>
+                    <div class="indexSearchIconWrap">
+                        <button class="btn btn-default" type="submit" id="sharedUISelectDocumentSubmitBtn" style="border-color:#fff; background:#fff; height:30px;">
+                            <span class="glyphicon glyphicon-search" style="color:#808080;"></span>
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+    <div class="clearfix SharedUIWindowContentsWrap">
+        <div id="sharedUISelectDocumentList" class="SharedUIWindowLeft">
+            @Html.Action("SelectDocumentList", "SharedUI")
+        </div>
+
+        <div class="SharedUIWindowRight">
+            <div id="sharedUISelectDocumentView" class="SelectDocumentViewWrap">
+                @Html.Action("SelectDocumentView", "SharedUI", new { docType = ViewBag.DocType, docID = ViewBag.FirstDocID })
+            </div>
+        </div>
+        </div>
+
+    </div>
+        <script>
+
+    function sharedUICallSelectDocumentList() {
+        $('#sharedUISelectDocumentSubmitBtn').click();
+    }
+
+
+
+    function sharedUIDeleteDocument(docType, docID) {
+       if (!confirm("@_Language.Get("선택한 양식을 삭제하시겠습니까?")")) {
+            return false;
+        }
+
+        //docType , 0: 없음 1:게시판 > 2:쪽지 > 3:웹메일 > 4:전자결재문서 <<<< 모두 long 타입설계 할것
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { docType: docType, docID: docID },
+            url: "/SharedUI/DeleteDocument",
+            success: function (str) {
+                $('#loading').hide();
+
+                if (str == "success") {
+                    $("#sharedUISelectDocID").val(0);
+                    $("#sharedUISelectDocType").val(0);
+
+                    $('#loading').show();
+                    $.ajax({
+                        type: "GET",
+                        cache: false,
+                        url: "/SharedUI/SelectDocumentList",
+                        success: function (str) {
+                            $('#sharedUISelectDocumentList').html(str);
+                            $('#loading').hide();
+
+                            var ID = $('[name="sharedUISelectDocumentListSelect"]').eq(0).attr('id');
+                            $('#'+ID).click();
+                            sharedUICallSelectDocumentView();
+                        },
+                        error: function (jqXHR, textStatus, errorThrown) {
+                            alert("@_Language.Get("에러가 발생하였습니다")");
+                            $('#loading').hide();
+                        }
+                    });
+                } else {
+                   alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+
+
+
+    function sharedUISelectDocumentApply() {
+        var functionName = "@returnWindow" + "_receiveWindow";
+        window[functionName]();
+    }
+
+    function sharedUICallSelectDocumentView() {
+        var docID = $("#sharedUISelectDocID").val();
+        var docType = $("#sharedUISelectDocType").val();
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { docType: docType, docID: docID },
+            url: "/SharedUI/SelectDocumentView",
+            success: function (str) {
+                $('#sharedUISelectDocumentView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+               alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function sharedUISelectDocumentListSelect(docID, viewIdentity,docType) {
+        $("#sharedUISelectDocID").val(docID);
+        $("#sharedUISelectDocType").val(docType);
+        $("[name=sharedUISelectDocumentListSelect]").removeClass();
+        $("[name=sharedUISelectDocumentListSelect]").addClass("OrganizationTreeFolder OrganizationTreeFolder1");
+        $("#classWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+
+        sharedUICallSelectDocumentView();
+    }
+        </script>

@@ -1,0 +1,250 @@
+﻿.CreateAddressEGroupWrap {
+	padding: 0 10px;
+	margin-top:3px;
+
+}
+
+
+.CreateAddressEGroupTop {
+	height: 50px;
+	margin-top: 0px;
+	border-bottom: 1px solid #d1d1d1;
+}
+
+.CreateAddressEGroupTitle {
+	float: left;
+	margin-top: 15px;
+	padding-left: 2px;
+}
+
+	.CreateAddressEGroupTitle span {
+		font-weight: bold;
+		border-left: 2px solid #5f5f61;
+		padding-left: 10px;
+	}
+
+.CreateAddressEGroupClose {
+	float: right;
+	margin-top: 9px;
+	margin-right: 0px;
+}
+
+	.CreateAddressEGroupClose button {
+		width: 30px;
+		height: 30px;
+		background: #fff;
+		border: none;
+	}
+
+		.CreateAddressEGroupClose button:hover {
+			background: #e5e5e5;
+			border: 1px solid #f7f7f7;
+		}
+
+	.CreateAddressEGroupClose span {
+		font-size: 14px;
+		color: #5f5f61;
+		top: 2px;
+	}
+
+.CreateAddressEGroupArea {
+	padding: 26px 20px 0 20px;
+}
+
+	.CreateAddressEGroupArea table {
+		width: 100%;
+	}
+
+	.CreateAddressEGroupArea tr th {
+		height: 44px;
+		vertical-align: middle;
+	}
+
+	.CreateAddressEGroupArea tr td {
+		vertical-align: top;
+		height: 66px;
+		width: 100%;
+	}
+
+.CreateAddressEGroupAreaInput input {
+	width: 100%;
+	height: 40px;
+	padding-left: 10px;
+	border:1px solid #dadada;
+}
+
+.CreateAddressEGroupAreaErrText {
+	margin-top: 3px;
+}
+
+.CreateAddressEGroupC {
+	color: #ff0000;
+}
+
+
+
+.CreateAddressEGroupUse input {
+	display: none;
+}
+
+.CreateAddressEGroupUse label {
+	cursor: pointer;
+	text-align: center;
+}
+
+	.CreateAddressEGroupUse label:last-child {
+		margin-left: -4px;
+	}
+
+.CreateAddressEGroupUse span {
+	padding: 0 20px;
+	height: 40px;
+	display: inline-block;
+	border:1px solid #dadada;
+	background: #fff;
+	line-height: 40px;
+}
+
+.CreateAddressEGroupUse input:checked + .CreateAddressEGroupUsechk {
+	padding: 0 20px;
+	height: 40px;
+	display: inline-block;
+	background: #5f5f61;
+	color: #fff;
+}
+
+.CreateAddressEGroupBtnWrap {
+	text-align: center;
+	margin-top: 110px;
+}
+
+.CreateAddressEGroupBtn {
+	height: 30px;
+	padding: 0 10px;
+	border-radius: 5px;
+	border: none;
+	margin: 0 4px;
+}
+
+.CreateAddressEGroupBtn1 {
+	background: #5f5f61;
+	border: 1px solid #5f5f61;
+	color: #fff;
+}
+
+	.CreateAddressEGroupBtn1:hover {
+		background: #555557;
+	}
+
+.CreateAddressEGroupBtn2 {
+	background: #fff;
+	color: #000;
+	border: 1px solid #b7b7b7;
+}
+
+	.CreateAddressEGroupBtn2:hover {
+		background: #e5e5e5;
+		color: #000;
+	}
+
+
+
+
+
+
+/*Delete 추가*/
+
+.DeleteAddressGroupArea {
+	padding: 0 10px;
+}
+
+	.DeleteAddressGroupArea table {
+		width: 100%;
+	}
+.DeleteAddressGroupAlert {
+    margin: 20px 0px 0px 0px;
+    border: 1px solid #dc3545;
+    border-radius: 3px;
+    background: #f8eceb;
+}
+
+	.DeleteAddressGroupAlert table td {
+		height: 70px;
+		vertical-align: middle;
+	}
+
+.DeleteAddressGroupAlertIcon {
+	float: left;
+	padding:0 20px;
+	font-size: 24px;
+	color: #dc3545;
+	padding-top:1px;
+	
+}
+.DeleteAddressGroupAlertText {
+	float: left;
+	line-height: 1.6;
+}
+	.DeleteAddressGroupAlertText span {
+		font-weight:700;
+	}
+
+
+.DeleteAddressGroupAreaDiv {
+    margin-top:20px;
+	padding: 24px 0;
+	border-top: 1px solid #d1d1d1;
+	border-bottom: 1px solid #d1d1d1;
+}
+
+
+.DeleteAddressGroupTb th, .DeleteAddressGroupTb td {
+	height: 68px;
+	padding: 10px;
+	vertical-align: middle;
+	word-break: break-all;
+}
+
+.DeleteAddressGroupTb th {
+	/*width: 20%;*/
+	width:210px;
+}
+
+
+	.DeleteAddressGroupTb th > span {
+		border-left: 1px solid #d1d1d1;
+		padding-left: 8px;
+	}
+
+
+	.DeleteAddressGroupTb th .glyphicon {
+		display: inline-block;
+		padding-right: 6px;
+		color: #bdbec3;
+		top: 2px;
+		font-size:14px;
+	}
+
+
+
+
+.DeleteAddressGroupTbText .glyphicon {
+	display: inline-block;
+	padding-right: 6px;
+	color: #929292;
+	top: 1px;
+}
+
+
+
+.DetailAccountBtnWrap {
+	margin-top: 12px;
+	text-align: right;
+}
+
+.DeleteAddressTbIcon1 {
+	height: 16px;
+	padding-left: 20px;
+	display: inline-block;
+	background: url('../Images/Icon/icon_adressbook.png') 0 2px no-repeat;
+}

@@ -1,0 +1,85 @@
+﻿@model IEnumerable<NGI.Core.Models.ExpPaymentDetail>
+@{
+    Layout = null;
+    string comName = "";
+    long parentID = 0;
+    if (Model.Count() > 0) {
+        var fist = Model.FirstOrDefault();
+        comName = fist.Vendorname;
+        parentID = fist.DetailID;
+    }
+    int i = 1;
+    string idKey = "custom9Doc_" + parentID;
+}
+
+<div class="DocListDetailWrap">
+	<div class="DocListDetailTop clearfix">
+		<div class="DocListDetailTitle">
+			<i class="glyphicon glyphicon-search SharedUIWindowTitleIcon"></i>
+			<span>@_Language.Get("세부 내역") : [@comName] @_Language.Get("미지급금 내역")</span>
+		</div>
+	</div>
+	<div class="DocListDetailContent clearfix">
+
+		@foreach (var item in Model)
+		{
+			<div class="DocListDetailList clearfix">
+				<div class="fLeft DocListDetailListNum DivEllipsis">
+					<span>@i.ToString()</span>
+				</div>
+                <div class="fLeft">
+                    <div class="clearfix pBottom5">
+                        <div class="fLeft pRight10 divisionLineR">
+                            <span class="font-weight-bold">@_Language.Get("매입일자")</span> :
+                            <span>@item.InDate.ToString("yyyy-MM-dd")</span>
+                        </div>
+                        <div class="fLeft pLeft10 pRight10 divisionLineR">
+                            <span class="font-weight-bold">@_Language.Get("지급처")</span> :
+                            <span>@item.Vendorname</span>
+                        </div>
+                        <div class="fLeft pLeft10">
+                            <span class="font-weight-bold">Description</span> :
+                            <span>@item.Description</span>
+                        </div>
+                    </div>
+                    <div class="clearfix">
+                        <div class="fLeft pRight10 divisionLineR">
+                            <span class="font-weight-bold">@_Language.Get("금액")</span> :
+                            @if (item.Currencycode == "KRW")
+                            {
+                                <span>@item.Amountcur.ToString("#,##0")</span>
+                            }
+                            else
+                            {
+                                <span>@item.Amountcur.ToString("#,##0.00")</span>
+                            }
+                        </div>
+                        <div class="fLeft pLeft10 pRight10 divisionLineR">
+                            <span class="font-weight-bold">@_Language.Get("통화")</span> :
+                            <span>@item.Currencycode</span>
+                        </div>
+                        <div class="fLeft pLeft10">
+                            <span class="font-weight-bold">@_Language.Get("환율")</span> :
+                            <span>@item.Exchrate.ToString("#,##0.00000")</span>
+                        </div>
+                    </div>
+                    <div class="clearfix">
+                        <div class="fLeft pRight10 divisionLineR">
+                            <span class="font-weight-bold">@_Language.Get("원화금액")</span> :
+                            <span>@item.Amountmst.ToString("#,##0")</span>
+                        </div>
+                        <div class="fLeft pLeft10 pRight10 divisionLineR">
+                            <span class="font-weight-bold">Invoice</span> :
+                            <span>@item.Invoice</span>
+                        </div>
+                    </div>
+                </div>
+			</div>
+
+			i = i + 1;
+		}
+			<div class="mTop10">
+				<button type="button" class="DefaultBtn" onclick="custom9DocCallDetailView('@parentID','@idKey')">@_Language.Get("닫기")</button>
+			</div>
+		</div>
+</div>

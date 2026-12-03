@@ -1,0 +1,610 @@
+﻿
+.DeptManagerBtnSearch {
+    float: left;
+    width: 274px;
+}
+
+.DeptManagerBtnSearchBox {
+    float: left;
+    width: 240px;
+}
+
+    .DeptManagerBtnSearchBox input {
+        height: 30px;
+        border-radius: 0px;
+        border-right: 0px;
+        ime-mode: active;
+        border-radius: 5px 0px 0px 5px;
+    }
+
+.DeptManagerBtnSearchIcon {
+    float: left;
+    margin-left: 0px;
+}
+
+    .DeptManagerBtnSearchIcon button {
+        padding: 5px 10px;
+        border-radius: 0px 5px 5px 0px;
+    }
+
+
+
+
+
+
+.DeptManagerBtn {
+	float: left;
+	margin-left: 5px;
+}
+
+.DeptManagerBtn button {
+	padding: 0 10px;
+	height: 30px;
+	margin: 0px 0 0 5px;
+	border-radius: 5px;
+	border:1px solid #dadada;
+	background:#fff;
+}
+	.DeptManagerBtn button .glyphicon {
+		color:#aaa;
+		top:0px;
+		padding:0 8px 0 1px;
+		font-size:10px;
+	}
+.DeptManagerBtnIcon1 span {
+	padding: 6px 0 0 24px;
+	display: inline-block;
+	height: 100%;
+	background: url('../Images/Icon/btn_add.png') 0 center no-repeat;
+}
+.DeptManagerBtnIcon3 span {
+	padding: 6px 0 0 22px;
+	display: inline-block;
+	height: 100%;
+	background: url('../Images/Icon/btn_edit.png') -2px 4px no-repeat;
+}
+
+.DeptManagerBtn button:hover {
+	background: #e5e5e5;
+}
+
+
+.btn-default:hover {
+    color: #333333;
+    background-color: #ebebeb;
+}
+
+
+
+
+/*DeptListView*/
+.DeptListViewWarp {
+	width: 100%;
+}
+
+.DeptListViewTop {
+	margin: 5px 4px 14px 4px;
+}
+
+	.DeptListViewTop:after {
+		content: "";
+		clear: both;
+		display: table;
+	}
+
+.DeptListViewTitle {
+	float: left;
+}
+
+.AccountInfomationTopTitleText {
+	display: inline-block;
+	margin-left: 6px;
+	padding-top: 2px;
+	font-weight: bold;
+}
+
+.DeptListViewTopSearch {
+	float: left;
+	padding-top: 2px;
+	padding-left: 8px;
+}
+
+.DeptListViewTopSearchIcon {
+	border-left: 2px solid #d1d1d1;
+	padding: 0 4px 0 10px;
+}
+
+	.DeptListViewTopSearchIcon span {
+		color: #424244;
+		font-size: 10px;
+	}
+
+.DeptListViewPage {
+	padding-top: 2px;
+	float: right;
+}
+
+
+.DeptListViewTb {
+	width: 100%;
+}
+
+.DeptListViewHeadTR {
+	height: 36px;
+}
+
+.DeptListViewHeadTR {
+	border-top: 2px solid #d1d1d1;
+	border-bottom: 1px solid #d1d1d1;
+}
+
+	.DeptListViewHeadTR th {
+		text-align: center;
+		vertical-align: middle;
+		padding: 0 10px;
+	}
+
+
+.DeptListViewBodyTR {
+	height: 52px;
+	border-bottom:1px solid #dadada;
+	cursor: pointer;
+}
+
+	.DeptListViewBodyTR td {
+		text-align: center;
+		vertical-align: middle;
+		word-break: break-all;
+		padding: 0 10px;
+	}
+	.DeptListViewBodyTR td.left {
+		text-align: left;
+		padding-left: 10px;
+	}
+
+	.DeptListViewBodyTR td.center {
+		text-align: center;
+	}
+
+	.DeptListViewBodyTR td.right {
+		text-align: right;
+		padding-left: 10px;
+	}
+
+	.DeptListViewBodyTR:hover {
+		background: #e5e5e5;
+	}
+
+.DeptListViewBodyTRSelect {
+	background: #e4ebf2;
+}
+
+
+.DeptListViewBodyTREmpty {
+	height: 390px;
+	border-bottom:1px solid #dadada;
+}
+
+	.DeptListViewBodyTREmpty td {
+		text-align: center;
+		vertical-align: middle;
+	}
+
+	.DeptListViewBodyTREmpty span {
+		font-size: 14px;
+		display: inline-block;
+		padding-left: 28px;
+		height: 20px;
+		background: url('../Images/Icon/empty.png') 0 1px no-repeat;
+	}
+
+
+
+
+
+
+
+/*
+    Dept Create
+*/
+
+.DeptCreateWrap {
+	padding: 0 5px;
+}
+
+
+.DeptCreateTop {
+	height: 50px;
+	margin-top: 0px;
+	border-bottom: 1px solid #d1d1d1;
+}
+
+.DeptCreateTitle {
+	float: left;
+	margin-top: 15px;
+	padding-left: 2px;
+}
+
+	.DeptCreateTitle span {
+		font-weight: bold;
+		border-left: 2px solid #5f5f61;
+		padding-left: 10px;
+	}
+
+.DeptCreateClose {
+	float: right;
+	margin-top: 9px;
+	margin-right: 0px;
+}
+
+	.DeptCreateClose button {
+		width: 30px;
+		height: 30px;
+		background: #fff;
+		border: none;
+	}
+
+		.DeptCreateClose button:hover {
+			background: #e5e5e5;
+			border: 1px solid #f7f7f7;
+		}
+
+	.DeptCreateClose span {
+		font-size: 14px;
+		color: #5f5f61;
+		top: 2px;
+	}
+
+.DeptCreateArea {
+	padding: 14px 20px 0 20px;
+}
+
+	.DeptCreateArea table {
+		width: 100%;
+	}
+
+	.DeptCreateArea tr th {
+		height: 38px;
+		vertical-align: middle;
+	}
+
+	.DeptCreateArea tr td {
+		vertical-align: top;
+		height: 58px;
+		width: 100%;
+	}
+
+.DeptCreateCAreaInput input {
+	width: 100%;
+	height: 38px;
+	padding-left: 10px;
+	border:1px solid #dadada;
+}
+
+.DeptCreateErrText {
+	margin-top: 2px;
+}
+
+.DeptCreateC {
+	color: #ff0000;
+}
+
+
+
+.DeptCreateUse input {
+	display: none;
+}
+
+.DeptCreateUse label {
+	cursor: pointer;
+	text-align: center;
+}
+
+	.DeptCreateUse label:last-child {
+		margin-left: -4px;
+	}
+
+.DeptCreateUse span {
+	padding: 0 16px;
+	height: 38px;
+	display: inline-block;
+	border:1px solid #dadada;
+	background: #fff;
+	line-height: 38px;
+}
+
+.DeptCreateUse input:checked + .DeptCreateUsechk {
+	padding: 0 16px;
+	height: 38px;
+	display: inline-block;
+	background: #5f5f61;
+	color: #fff;
+}
+
+.DeptCreateBtnWrap {
+	text-align: center;
+	margin-top: 32px;
+}
+
+.DeptCreateBtn {
+	height: 30px;
+	padding: 0 10px;
+	border-radius: 5px;
+	border: none;
+	margin: 0 4px;
+}
+
+.DeptCreateBtn1 {
+	background: #5f5f61;
+	border: 1px solid #5f5f61;
+	/*background: #424244;
+	border: 1px solid #424244;*/
+	color: #fff;
+}
+
+	.DeptCreateBtn1:hover {
+		background: #555557;
+	}
+
+.DeptCreateBtn2 {
+	background: #fff;
+	color: #000;
+	border: 1px solid #b7b7b7;
+}
+
+	.DeptCreateBtn2:hover {
+		background: #e5e5e5;
+		color: #000;
+	}
+
+
+
+
+/*
+    Postion
+*/
+
+.PositionManagerBtn {
+	text-align: right;
+	height: 100%;
+	margin: 0 5px;
+	padding-top: 6px;
+	float: right;
+}
+
+	.PositionManagerBtn button {
+		padding: 0 10px;
+		height: 30px;
+		margin: 0px 0 0 6px;
+		border-radius: 5px;
+		border:1px solid #dadada;
+		background: #fff;
+	}
+
+		.PositionManagerBtn button .glyphicon {
+			color: #aaa;
+			top: 0px;
+			padding: 0 8px 0 1px;
+			font-size: 10px;
+		}
+
+.DeptManagerBtnIcon1 span {
+	padding: 6px 0 0 24px;
+	display: inline-block;
+	height: 100%;
+	background: url('../Images/Icon/btn_add.png') 0 center no-repeat;
+}
+
+.DeptManagerBtnIcon3 span {
+	padding: 6px 0 0 22px;
+	display: inline-block;
+	height: 100%;
+	background: url('../Images/Icon/btn_edit.png') -2px 4px no-repeat;
+}
+
+.PositionManagerBtn button:hover {
+	background: #e5e5e5;
+}
+
+
+
+
+
+
+/*PositionList*/
+
+#sortablePosition {
+    list-style-type: none;
+    margin: 0;
+    width: 100%;
+    padding: 10px 10px 10px 15px;
+}
+
+    #sortablePosition .portlet-header-position {
+        float: left;
+        width: 15%;
+        height: 126px;
+        margin: 7px;
+        cursor: move;
+    }
+
+
+.PositionHeader {
+	text-align: center;
+	/*background: #ed7b7b;	
+	background: #58b6d3;*/
+	background: #e4ebf2;
+	font-size: 14px;
+	color: #000;
+	cursor: pointer;
+	width: 100%;
+	height: 32px;
+	padding-top: 7px;
+	text-overflow: ellipsis;
+	overflow: hidden;
+	word-break: break-all;
+}
+
+    .PositionHeader.selectHeader, .PositionHeader:hover {
+        background: #e5e5e5;
+    }
+		.PositionHeader:hover span {
+			color: #929292;
+		}
+	.PositionHeader span {
+		font-size: 14px;
+		color: #5f5f61;
+		margin-right: 5px;
+	}
+
+
+/*positionCreate*/
+
+	.PositionCreateWrap {
+		padding: 10px 15px;
+	}
+
+
+.PositionCreateTop {
+	height: 50px;
+	margin-top: 0px;
+	border-bottom: 1px solid #d1d1d1;
+}
+
+.PositionCreateTitle {
+	float: left;
+	margin-top: 15px;
+	padding-left: 2px;
+}
+
+	.PositionCreateTitle span {
+		font-weight: bold;
+		border-left: 2px solid #5f5f61;
+		padding-left: 10px;
+	}
+
+.PositionCreateClose {
+	float: right;
+	margin-top: 9px;
+	margin-right: 0px;
+}
+
+	.PositionCreateClose button {
+		width: 30px;
+		height: 30px;
+		background: #fff;
+		border: none;
+	}
+
+		.PositionCreateClose button:hover {
+			background: #e5e5e5;
+			border: 1px solid #f7f7f7;
+		}
+
+	.PositionCreateClose span {
+		font-size: 14px;
+		color: #5f5f61;
+		top: 2px;
+	}
+
+.PositionCreateArea {
+	padding: 16px 20px 0 20px;
+}
+
+	.PositionCreateArea table {
+		width: 100%;
+	}
+
+	.PositionCreateArea tr th {
+		height: 44px;
+		vertical-align: middle;
+	}
+
+	.PositionCreateArea tr td {
+		vertical-align: top;
+		height: 60px;
+		width: 100%;
+	}
+
+.PositionCreateAreaInput input {
+	width: 100%;
+	height: 40px;
+	padding-left: 10px;
+	border:1px solid #dadada;
+}
+
+.PositionCreateAreaErrText {
+	margin-top: 2px;
+}
+
+.PositionCreateC {
+	color: #ff0000;
+}
+
+
+
+.PositionCreateUse input {
+	display: none;
+}
+
+.PositionCreateUse label {
+	cursor: pointer;
+	text-align: center;
+}
+
+	.PositionCreateUse label:last-child {
+		margin-left: -4px;
+	}
+
+.PositionCreateUse span {
+	padding: 0 20px;
+	height: 40px;
+	display: inline-block;
+	border:1px solid #dadada;
+	background: #fff;
+	line-height: 40px;
+}
+
+.PositionCreateUse input:checked + .PositionCreateUsechk {
+	padding: 0 20px;
+	height: 40px;
+	display: inline-block;
+	background: #5f5f61;
+	color: #fff;
+}
+
+.PositionCreateBtnWrap {
+	text-align: center;
+	margin-top: 80px;
+}
+
+.PositionCreateBtn {
+	height: 30px;
+	padding: 0 10px;
+	border-radius: 5px;
+	border: none;
+	margin: 0 4px;
+}
+
+.PositionCreateBtn1 {
+	background: #5f5f61;
+	border: 1px solid #5f5f61;
+	/*background: #424244;
+	border: 1px solid #424244;*/
+	color: #fff;
+}
+
+	.PositionCreateBtn1:hover {
+		background: #555557;
+	}
+
+.PositionCreateBtn2 {
+	background: #fff;
+	color: #000;
+	border: 1px solid #b7b7b7;
+}
+
+	.PositionCreateBtn2:hover {
+		background: #e5e5e5;
+		color: #000;
+	}

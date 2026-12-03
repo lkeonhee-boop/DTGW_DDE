@@ -1,0 +1,61 @@
+﻿@model IEnumerable<NGI.Core.Models.HelpGroup>
+@{
+    Layout = null;
+    string idKey = "";
+    List<bool> ChildExistChkList = (List<bool>)ViewBag.ChildExistChkList;
+    int i = 0;
+}
+
+@foreach (var item in Model)
+{
+
+    idKey = "treeHelp_" + item.ID + "_0";
+    string chkChild = "display:none;";
+    string spacer = "display:block;";
+    var existChild = ChildExistChkList[i];
+
+    if (!existChild)
+    {
+        existChild = item.Help.Any();
+    }
+
+    if (existChild)
+    {
+        chkChild = "display:block;";
+        spacer = "display:none;";
+    }
+
+    <table>
+        <tr>
+            <td class="OrganizationTreeIcon">
+                <div id="imgOpen_@idKey" style="display:none;">
+                    <a href="/Help/HelpGroupSubList?groupID=@item.ID" id="view_@idKey" data-ajax-update="#@idKey" data-ajax-mode="replace" data-ajax-loading="#loading" data-ajax="true" data-ajax-begin="changeHelpGroupTreeAllow('@idKey','0')">
+                        <img id="plusImg_@idKey" src="~/Content/Images/tree/tree_arrow01.png" alt="">
+                    </a>
+                </div>
+                <div id="imgClose_@idKey" style="@chkChild">
+                    <a href="/Help/Clear" id="clear_@idKey" data-ajax-update="#@idKey" data-ajax-mode="replace" data-ajax-loading="#loading" data-ajax="true" data-ajax-begin="changeHelpGroupTreeAllow('@idKey','1')">
+                        <img id="minusImg_@idKey" src="~/Content/Images/tree/tree_arrow02.png" alt="">
+                    </a>
+                </div>
+                <div id="spacer_@idKey" style="width:16px;@spacer">
+                </div>
+            </td>
+            <td>
+                <table>
+                    <tr class="OrganizationTreeFolder OrganizationTreeFolder1">
+                        <td class="folder"><img src="~/Content/Images/tree/icon_folder.png" /> </td>
+                        <td class="OrganizationTreeMenu">
+                            @item.Name
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+    <div class="OrganizationTreeNextDepth" id="@idKey">
+        @Html.Action("HelpGroupSubList", "Help", new { groupID = item.ID })
+    </div>
+
+    i = i + 1;
+}

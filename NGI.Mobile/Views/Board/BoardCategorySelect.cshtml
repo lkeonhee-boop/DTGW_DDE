@@ -1,0 +1,15 @@
+﻿
+@{
+    Layout = null;
+}
+
+@if (ViewBag.BoardCategoryLists != null)
+{
+    <div class="PostListSelect fRight pBottom10">
+        @Html.DropDownList("boardCategoryID", (IEnumerable<SelectListItem>)ViewBag.BoardCategoryLists, new { onchange = "callBoardTypeList()", @class = "LineSelect fLeft mLeft10" })
+    </div>
+}
+else
+{
+    <input type="hidden" name="boardCategoryID" id="boardCategoryID" value="0" />
+}

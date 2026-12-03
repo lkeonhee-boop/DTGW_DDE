@@ -1,0 +1,310 @@
+﻿
+@{
+    ViewBag.Title = "Index";
+    var toDay = DateTime.Now;
+    string startDayStr = toDay.AddMonths(-1).ToString("yyyy-MM-dd");
+    string endDayStr = toDay.ToString("yyyy-MM-dd");
+
+    AjaxOptions boardPostInfomationOpts = new AjaxOptions
+    {
+        UpdateTargetId = "boardPostInfomation",
+        Url = "/Board/BoardTypeList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST",
+        OnComplete = "$('html, body').animate({ scrollTop: '0px' }, 150);"
+    };
+
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+}
+
+@section Header{
+    <link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+    <link href="~/Content/Board/Index.css" rel="stylesheet" />
+}
+<input type="hidden" id="isContentView" value="0" />
+<input type="hidden" name="viewCheck" id="viewCheck" value="0" />
+<input type="hidden" name="maxPage" id="maxPage" value="0" />
+
+<div class="IndexWrap">
+    <div class="IndexTop">
+
+        @using (Ajax.BeginForm(null, null, boardPostInfomationOpts, new { id = "boardPostInfomationFrm" }))
+        {
+            <div class="clearfix ">
+                <input type="hidden" name="boardID" id="boardBoardID" value="@ViewBag.FirstBoardID" />
+
+                <input type="hidden" name="boardWaitingPost" id="boardWaitingPost" value="0" />
+                <input type="hidden" name="page" id="page" value="1" />
+                <div class="fRight pBottom10">
+                    <div class="fLeft mLeft10">
+                        <input class="DefaultSearchInput" placeholder="@_Language.Get("제목"), @_Language.Get("내용"), @_Language.Get("직원명")" name="searchStr" id="boardSearchStr" type="text" onkeypress="if(event.keyCode==13){return false;}">
+                    </div>
+                    <div class="fLeft">
+                        <button class="DefaultSearchBtn" type="button" onclick="callBoardTypeList()">
+                            <span class="glyphicon glyphicon-search DefaultIconN"></span>
+                        </button>
+                        <input type="submit" id="boardPostInfomationSubmitBtn" style="display:none;" />
+                    </div>
+                </div>
+                <div class="fRight pBottom10">
+                    <div class="DefaultCalendar">
+                        <input type="text" name="startDateStr" id="boardStartDate" style="text-align:center;" onkeypress="if(event.keyCode==13){return false;}" class="date-picker" autocomplete="off" />
+                        <label for="boardStartDate">
+                            <span class="glyphicon glyphicon-calendar"></span>
+                        </label>
+                    </div>
+                    <div class="DefaultCalendarText">
+                        ~
+                    </div>
+                    <div class="DefaultCalendar">
+                        <input type="text" name="endDateStr" id="boardEndDate" style="text-align:center;" onkeypress="if(event.keyCode==13){return false;}" class="date-picker" autocomplete="off" />
+                        <label for="boardEndDate">
+                            <span class="glyphicon glyphicon-calendar"></span>
+                        </label>
+                    </div>
+                    <div class="fLeft mLeft10">
+                        <button type="button" class="DefaultBtn" onclick="callBoardTypeList()">
+                            <i class="fa fa-refresh DefaultIconN"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="clearfix ">
+                <div id="boardCategorySelectView">
+                    @Html.Action("BoardCategorySelect", "Board", new { boardID = ViewBag.FirstBoardID })
+                </div>
+                <!--한개 일 때 width:296px-->
+                <div class="PostListSelect fRight pBottom10">
+                    <select class="LineSelect fLeft mLeft10" name="sorting" id="boardSorting" onchange="callBoardTypeList()">
+                        <option value="">@_Language.Get("최신순")</option>
+                        <option value="title">@_Language.Get("제목") @_Language.Get("내림차순")</option>
+                        <option value="title_desc">@_Language.Get("제목") @_Language.Get("오름차순")</option>
+                        <option value="name">@_Language.Get("작성자") @_Language.Get("내림차순")</option>
+                        <option value="name_desc">@_Language.Get("작성자") @_Language.Get("오름차순")</option>
+                    </select>
+                </div>
+            </div>
+        }
+
+    </div>
+
+    <div id="boardPostInfomation" class="IndexListWrap">
+        @Html.Action("BoardTypeList", "Board", new { boardID = ViewBag.FirstBoardID, boardCategoryID = 0, boardWaitingPost = 0 })
+    </div>
+    <div id="pageLoading" style="display:none;text-align:center;width:100%;">
+        <img src="~/Content/Images/loading.gif" style="width:100px;" />
+    </div>
+</div>
+
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+
+<script>
+    function callBoardTypeList() {
+        $('#isContentView').val("0");
+        $("#page").val(1);
+        $('#boardPostInfomationSubmitBtn').click();
+    }
+
+    function boardCallBoardPostView(flag, boardPostID, searchingStr) {
+        $('#isContentView').val("1");
+
+        var url = "/Board/PostView";
+        if (flag == 1) {
+            url = "/Board/GallaryView";
+        }
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { boardPostID: boardPostID,searchingStr: searchingStr },
+            url: url,
+            success: function (str) {
+                $('#boardPostInfomation').html(str);
+                $('#loading').hide();
+                $('html, body').animate({ scrollTop: '0px' }, 150);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function boardDeleteBoardPost(boardPostID) {
+         if (confirm("@_Language.Get("게시글을 삭제하시겠습니까?") \n @_Language.Get("하위에 자식글도 모두 삭제 처리됩니다")")) {
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { boardPostID: boardPostID },
+                url: "/Board/DeleteBoardPost",
+                success: function (str) {
+                    $('#loading').hide();
+                    if (str == "success") {
+                        callBoardTypeList();
+                    } else {
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    $('#loading').hide();
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            });
+        } else {
+            return false;
+        }
+    }
+
+
+    function boardBoardListSelect(boardID, viewIdentity) {
+        $("#boardBoardID").val(boardID);
+
+        $("[name=boardBoardListSelect]").removeClass("SubMenuListSelect");
+        $("#classWrap_" + viewIdentity).addClass("SubMenuListSelect");
+        //승인대기리스트 체크 초기화변경
+        if ($('#boardWaitingApprovalChk').length > 0) {
+            $('#boardWaitingApprovalChk').prop('checked', false)
+        }
+        //카테고리 아이디 초기화 변경
+        if ($('#BoardCategoryID').length > 0) {
+            $('#BoardCategoryID').val(0);
+        }
+
+        //갤러리게시판 리스트 정렬값 초기화 변경
+        $('#boardSorting').val("");
+        controllSubMenu();//선택후 서브메뉴 접기
+        //boardCallPostList();
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { boardID: boardID},
+            url: "/Board/BoardCategorySelect",
+            success: function (str) {
+                $('#boardCategorySelectView').html(str);
+                $('#loading').hide();
+                callBoardTypeList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+
+
+    $(function () {
+		var isCurScrollPos = $(this).scrollTop();
+        if (isCurScrollPos == 0) {
+            $('#TopToBtnDivWrap').css('display', 'none');
+        } else {
+            $('#TopToBtnDivWrap').css('display', 'block');
+		}
+
+		$(window).scroll(function () {
+			var iCurScrollPos = $(this).scrollTop();
+			if (iCurScrollPos == 0) {
+				$('#TopToBtnDivWrap').css('display', 'none');
+			} else {
+                $('#TopToBtnDivWrap').css('display', 'block');
+
+                var isContentView = $('#isContentView').val();
+                if (isContentView != "1") {
+                    var maxPage = $('#maxPage').val();
+				    var page = $('#page').val();
+
+                    var viewCheck = $('#viewCheck').val();
+                    if (parseInt(viewCheck) == 0) {
+                        chkView = true;
+                    }
+
+                    if (parseInt(maxPage) > parseInt(page)) {
+					    var scrollHeight = $(document).height();
+					    var scrollPosition = $(window).height() + $(window).scrollTop() + 5;//추후 재계산 해야함
+					    //console.log(scrollHeight + "//" + scrollPosition);
+
+					    if (scrollPosition > scrollHeight && chkView) {
+						    //alert("chkLoad");
+						    $('#viewCheck').val("1");
+						    $('#pageLoading').show();
+
+						    var boardID = $('#boardBoardID').val();
+                            var boardCategoryID = $('#boardCategoryID').val();
+                            var boardWaitingPost = $('#boardWaitingPost').val();
+                            var startDateStr = $('#boardStartDate').val();
+                            var endDateStr = $('#boardEndDate').val();
+                            var searchStr = $('#boardSearchStr').val();
+                            var sorting = $('#boardSorting').val();
+
+                            var chkPage = parseInt(page) + 1;
+                            //int? page, int? pageCount, int boardID, int boardCategoryID, int boardWaitingPost, string startDateStr, string endDateStr, string searchStr, string sorting
+						    $('#page').val(chkPage);
+						    $.ajax({
+							    type: "GET",
+							    cache: false,
+                                data: { page: chkPage, boardID: boardID, boardCategoryID: boardCategoryID, boardWaitingPost: boardWaitingPost, startDateStr: startDateStr, endDateStr: endDateStr, searchStr: searchStr, sorting: sorting },
+							    url: "/Board/BoardTypeList",
+							    success: function (str) {
+								    $('#pageLoading').hide();
+								    $('#viewCheck').val("0");
+								    $('#boardPostInfomation').append(str);
+							    },
+							    error: function (jqXHR, textStatus, errorThrown) {
+								    $('#pageLoading').hide();
+								    $('#viewCheck').val("0");
+								    alert("@_Language.Get("에러가 발생하였습니다")");
+							    }
+						    });
+
+                        }
+
+                    }else if (parseInt(maxPage) == parseInt(page)) {
+                        //var scrollHeight = $(document).height();
+                        //var scrollPosition = $(window).height() + $(window).scrollTop();
+                        //console.log(scrollHeight + "//" + scrollPosition);
+                        //if (scrollPosition == scrollHeight) {
+                            //alert("@_Language.Get("더이상 레코드가 존재하지 않습니다")");
+
+                        //}
+                    }
+                }
+
+
+			}
+		});
+
+		$('#scrollToTop').click(function (e) {
+			$('html, body').animate({ scrollTop: '0px' }, 150);
+        });
+
+        $("#boardStartDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            maxDate: '@endDayStr',
+            date: '@startDayStr'
+        });
+
+        $("#boardEndDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            minDate: '@startDayStr',
+            date: '@endDayStr'
+        });
+
+        $("#boardStartDate").on("dp.change", function (e) {
+            $('#boardEndDate').data("DateTimePicker").minDate(e.date);
+        });
+        $("#boardEndDate").on("dp.change", function (e) {
+            $('#boardStartDate').data("DateTimePicker").maxDate(e.date);
+        });
+
+    });
+</script>

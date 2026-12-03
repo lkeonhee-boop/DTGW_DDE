@@ -1,0 +1,463 @@
+﻿.IndexScheduleFiltering img {
+	margin-right: 4px;
+}
+
+
+/*라디오버튼*/
+
+
+.IndexScheduleFiltering input {
+	display: none;
+}
+
+.IndexScheduleFiltering label {
+	height: 30px;
+	padding: 5px 10px 0 10px;
+	cursor: pointer;
+	background: #fff;
+	border:1px solid #dadada;
+	font-weight: normal;
+	margin-bottom: 0px;
+	margin-right: 5px;
+	border-radius: 5px;
+}
+
+.IndexScheduleFilteringChk4 .glyphicon {
+	top: 2px;
+	margin-right: 6px;
+	color: #b5b7c3;
+	font-size: 13px;
+}
+
+.IndexScheduleFilteringChk2 span {
+	display: inline-block;
+	padding-left: 22px;
+	background: url('../Images/Icon/icon_company.png') 0 1px no-repeat;
+}
+
+.IndexScheduleFilteringChk3 span {
+	display: inline-block;
+	padding-left: 22px;
+	background: url('../Images/Icon/icon_userGroup_b.png') 0 1px no-repeat;
+}
+
+.IndexScheduleFiltering input:checked + label.IndexScheduleFilteringChk1 {
+	background: #e4ebf2;
+	font-weight: bold;
+}
+
+.IndexScheduleFiltering input:checked + label.IndexScheduleFilteringChk2 {
+	border: 1px solid #479b78;
+	color: #479b78;
+	font-weight: bold;
+}
+
+.IndexScheduleFiltering input:checked + label.IndexScheduleFilteringChk3 {
+	border: 1px solid #526ea7;
+	color: #526ea7;
+	font-weight: bold;
+}
+
+.IndexScheduleFiltering input:checked + label.IndexScheduleFilteringChk4 {
+	border: 1px solid #e87c87;
+	color: #e87c87;
+	font-weight: bold;
+}
+
+	.IndexScheduleFiltering input:checked + label.IndexScheduleFilteringChk4 .glyphicon {
+		color: #e87c87;
+	}
+
+
+.IndexScheduleFiltering input:checked + label.IndexScheduleFilteringChk2 span {
+	background: url('../Images/Icon/icon_company_Schedule.png') 0 1px no-repeat;
+}
+
+.IndexScheduleFiltering input:checked + label.IndexScheduleFilteringChk3 span {
+	background: url('../Images/Icon/icon_userGroup_Schedule.png') 0 1px no-repeat;
+}
+
+
+
+
+
+
+
+
+
+/*자원예약등록*/
+.MyScheduleTitle {
+	float: left;
+	width: calc(100% - 60px);
+	height: 40px;
+	background: #5bc3b9;
+	cursor: move;
+	line-height: 41px;
+	padding-left: 14px;
+	font-size: 16px;
+	font-weight: bold;
+	color: #fff;
+}
+
+	.MyScheduleTitle span {
+		margin-right: 12px;
+		font-size: 14px;
+	}
+
+
+.MyScheduleCloseBtn {
+	width: 30px;
+	height: 30px;
+	border: none;
+	background: none;
+	margin: 2px 10px 0 0;
+}
+
+	.MyScheduleCloseBtn:hover {
+		border: 1px solid #8be1d9;
+		border-radius: 5px;
+		background: #6ad0c6;
+	}
+
+	.MyScheduleCloseBtn span {
+		color: #fff;
+		font-size: 12px;
+	}
+
+
+
+
+
+
+
+.MyScheduleContent {
+	width: 100%;
+	height: 100%;
+	border: 1px solid #5bc3b9;
+	padding: 28px 28px 26px 28px;
+}
+
+
+.MyScheduleAreaDiv {
+	padding: 0px 0 8px 0;
+}
+
+
+
+
+.MyScheduleTblTr th {
+	height: 30px;
+	padding-top: 5px;
+	vertical-align: top;
+}
+
+.MyScheduleTblTr td {
+	vertical-align: top;
+	height: 52px;
+}
+
+	.MyScheduleTblTr td.MyScheduleTd {
+		vertical-align: top;
+		height: 38px;
+	}
+
+
+
+/*달력*/
+
+.CreateResourceCalendar {
+	float: left;
+	margin-bottom: 0;
+	vertical-align: middle;
+	width: 45%;
+	line-height: 32px;
+}
+
+	.CreateResourceCalendar input {
+		border:1px solid #dadada;
+		width: calc(100% - 32px);
+		height: 32px;
+		color: #808080;
+		font-size: 12px;
+		border-right: 0px;
+		margin-bottom: 0;
+		padding-left: 8px;
+	}
+
+	.CreateResourceCalendar label {
+		width: 32px;
+		height: 32px;
+		margin-left: -5px;
+		text-align: center;
+		background-color: #fff;
+		border:1px solid #dadada;
+		color: #b5b7c3;
+		font-size: 12px;
+		cursor: pointer;
+		border-left: 0px;
+		line-height: 30px;
+		margin-bottom: 0px;
+	}
+
+	.CreateResourceCalendar .glyphicon {
+		font-size: 14px;
+		top: 2px;
+	}
+
+.CreateSurveyCalendar label:hover {
+	background: #e5e5e5;
+	color: #929292;
+}
+
+
+
+.CreateResourceCalendarText {
+	width: 10%;
+	float: left;
+	text-align: center;
+	/*padding: 5px 0 0 0;*/
+	font-size: 14px;
+	line-height: 32px;
+}
+
+
+
+.MyScheduleInput {
+	float: left;
+	width: calc(100% - 120px);
+}
+
+.MyScheduleInputFull {
+	width: 100%;
+}
+
+	.MyScheduleInput input, .MyScheduleInputFull input, .MyScheduleInputFull select {
+		width: 100%;
+		height: 32px;
+		padding-left: 8px;
+		border:1px solid #dadada;
+	}
+
+.MyScheduleSelect {
+	float: right;
+}
+
+.MyScheduleSelect {
+	float: right;
+}
+
+.MyScheduleChk2 {
+	float: right;
+}
+
+
+.MyScheduleChk {
+	float: left;
+	margin-right: 10px;
+}
+
+	.MyScheduleChk input, .MyScheduleChk2 input {
+		display: none;
+	}
+
+.MyScheduleChkLabel {
+	padding: 0 20px;
+	height: 32px;
+	/*width: 100%;*/
+	cursor: pointer;
+	background: #fff;
+	border:1px solid #dadada;
+	border-radius: 5px;
+	margin-bottom: 0;
+	font-weight: normal;
+	line-height: 30px;
+}
+
+
+.MyScheduleChk input:checked + .MyScheduleChkLabel, .MyScheduleChk2 input:checked + .MyScheduleChkLabel {
+	color: #09a999;
+	border: 1px solid #4cbeb3;
+	background: #f8fdfd;
+	font-weight: bold;
+}
+
+.MyScheduleChk i {
+	font-size: 14px;
+	margin-right: 8px;
+	color: #bdbec3;
+}
+
+.MyScheduleChk input:checked + .MyScheduleChkLabel i {
+	color: #09a999;
+}
+
+.MyScheduleChk .glyphicon {
+	top: 2px;
+}
+
+.MyScheduleInputErrText {
+	margin-top: 2px;
+}
+
+.MyScheduleInputErrTextLeft {
+	float: left;
+	width: 55%;
+}
+
+.MyScheduleInputErrTextLeft2 {
+	float: left;
+	width: 45%;
+}
+
+.MyScheduleTblTr th .fa, .MyScheduleTblTr th .glyphicon {
+	display: inline-block;
+	padding: 0 8px 0 2px;
+	color: #bdbec3;
+}
+
+
+
+
+.MyScheduleContentBtnWrap {
+	text-align: right;
+	padding-top: 30px;
+}
+
+
+
+
+
+
+
+.MyScheduleRadioHead {
+	display: inline-block;
+	position: relative;
+	padding-left: 20px;
+	cursor: pointer;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	margin-bottom: 0px;
+	margin-right: 10px;
+	line-height: 28px;
+}
+
+	/* Hide the browser's default radio button */
+	.MyScheduleRadioHead input {
+		position: absolute;
+		opacity: 0;
+		cursor: pointer;
+	}
+
+	/* Create a custom radio button */
+	.MyScheduleRadioHead .Radiochkmark {
+		position: absolute;
+		top: 8px;
+		left: 0;
+		height: 14px;
+		width: 14px;
+		background-color: #fff;
+		border-radius: 50%;
+		border: 1px solid #bdbec3;
+	}
+
+
+	/* When the radio button is checked, add a blue background */
+	.MyScheduleRadioHead input:checked ~ .Radiochkmark {
+		background-color: #bdbec3;
+	}
+
+	/* Create the indicator (the dot/circle - hidden when not checked) */
+	.MyScheduleRadioHead .Radiochkmark:after {
+		content: "";
+		position: absolute;
+		display: none;
+	}
+
+	/* Show the indicator (dot/circle) when checked */
+	.MyScheduleRadioHead input:checked ~ .Radiochkmark:after {
+		display: block;
+	}
+
+	/* Style the indicator (dot/circle) */
+	.MyScheduleRadioHead .Radiochkmark:after {
+		top: 3px;
+		left: 3px;
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: white;
+	}
+
+
+.MyScheduleRadioMark {
+	display: inline-block;
+	height: 30px;
+	line-height: 28px;
+	margin-left: 6px;
+	padding: 0 20px;
+	vertical-align: middle;
+	border-radius: 5px;
+}
+
+.MyScheduleRadioMark2 {
+	display: inline-block;
+	height: 30px;
+	line-height: 28px;
+	margin-left: 6px;
+	padding: 0 10px;
+	vertical-align: middle;
+	border-radius: 5px;
+}
+
+.MyScheduleRadioMarkColor1 {
+	border: 1px solid #e87c87;
+	color: #e87c87;
+}
+
+	.MyScheduleRadioMarkColor1 i {
+		margin-right: 8px;
+	}
+
+.MyScheduleRadioMarkColor2 {
+	border: 1px solid #526ea7;
+	color: #526ea7;
+}
+
+	.MyScheduleRadioMarkColor2 span {
+		display: inline-block;
+		padding-left: 24px;
+		background: url('../Images/Icon/icon_userGroup_Schedule.png') 0 center no-repeat;
+	}
+
+.MyScheduleRadioMarkColor3 {
+	border: 1px solid #479b78;
+	color: #479b78;
+}
+
+	.MyScheduleRadioMarkColor3 span {
+		display: inline-block;
+		padding-left: 24px;
+		background: url('../Images/Icon/icon_company_Schedule.png') 0 center no-repeat;
+	}
+
+.MyScheduleRadioMarkColor4 {
+	border: 1px solid #f19838;
+	color: #f19838;
+}
+
+.MyScheduleRadioMarkColor5 {
+	border: 1px solid #a2be1c;
+	color: #a2be1c;
+}
+
+.MyScheduleRadioMarkColor6 {
+	border: 1px solid #4dc8c3;
+	color: #4dc8c3;
+}
+
+.MyScheduleRadioMarkColor7 {
+	border: 1px solid #aa7fde;
+	color: #aa7fde;
+}

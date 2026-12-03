@@ -1,0 +1,450 @@
+﻿@model IEnumerable<NGI.Core.Models.ApprovalLine>
+@{
+    Layout = null;
+    var apps = Model.Where(m => m.ApprovalType != 1).OrderBy(m => m.OrderNo).ToList();
+
+    // 1- 2- 3- 4- 5-
+    //-6 -7- 8- 9- 10-
+    //-11-12-13-14-15-
+
+    double a = apps.Count();
+    double b = 5;
+    double c = a / b;
+    int totalRowCount = (int)System.Math.Truncate(c); // 몫
+    double remainder = a % b;  // 나머지
+    if (remainder > 0)
+    {
+        totalRowCount = totalRowCount + 1;
+    }
+}
+<style>
+    .ApprovalLineViewProfileImgColor6 {
+        border: 3px solid #6a6969; /*검토*/
+    }
+
+    .ApprovalLineViewLine6:after {
+        background: #6a6969; /*검토*/
+    }
+</style>
+<div class="ApprovalLineViewWrap">
+    @for (var i = 0; i < totalRowCount; i++)
+    {
+        int z = 1;//순서 클래스 컨트롤
+
+        double remainder2 = i % 2;  // 나머지
+
+        var cols = apps.Where(m => m.OrderNo < (5 * (i + 1) + 1) && m.OrderNo > (i * 5)).OrderBy(m => m.OrderNo).ToList();
+        if (remainder2 != 0)
+        {
+            z = 5;
+        }
+
+        string preApprovalTypeName = "";
+
+
+        <div class="ApprovalLineViewBox">
+            @foreach (var item in cols)
+            {
+                string imgStr = "/Content/Images/Icon/profile.png";
+                var account = item.Account;
+                var accountName = item.OrderNo + " [" + item.ApprovalTypeStr + "]" + " : " + item.Account.Department.DepartmentName + " " + item.Account.AccountName;
+
+                if (account.AccountDetail.Count() > 0)
+                {
+                    var accoutDetail = account.AccountDetail.FirstOrDefault();
+                    if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                    {
+                        imgStr = accoutDetail.ImagePath;
+                    }
+                }
+
+                string classImage = "ApprovalLineViewBoxImg" + z;
+                string classLine = "ApprovalLineViewBoxLine" + z;
+
+
+                string imgClass = "";
+                string appLineClass = "";
+                string bottomLineColor = "";
+
+                //홀수라인-짝수라인 짝수라인인 경우는 이전 레코드가 실제 다음결재자임
+                if (remainder2 == 0)
+                {
+                    if (item.ApprovalType == 2 && item.IsApproval)
+                    {
+                        imgClass = "ApprovalLineViewProfileImgColor2";
+                        appLineClass = "ApprovalLineViewLine2";
+                        bottomLineColor = "ApprovalLineViewLine2";
+                    }
+
+                    if ((item.ApprovalType == 4 || item.ApprovalType == 5) && item.IsApproval)
+                    {
+                        imgClass = "ApprovalLineViewProfileImgColor1";
+                        appLineClass = "ApprovalLineViewLine1";
+                        bottomLineColor = "ApprovalLineViewLine1";
+                    }
+                    if ((item.ApprovalType == 6) && item.IsApproval)
+                    {
+                        imgClass = "ApprovalLineViewProfileImgColor6";
+                        appLineClass = "ApprovalLineViewLine6";
+                        bottomLineColor = "ApprovalLineViewLine6";
+                    }
+                }
+                else
+                {
+                    var nextAl = apps.Where(m => m.OrderNo < item.OrderNo).LastOrDefault();
+                    if (nextAl != null)
+                    {
+                        if (nextAl.ApprovalType == 2 && nextAl.IsApproval)
+                        {
+                            appLineClass = "ApprovalLineViewLine2";
+                        }
+
+                        if (nextAl.ApprovalType == 4 && nextAl.IsApproval)
+                        {
+                            appLineClass = "ApprovalLineViewLine1";
+                        }
+                        if (nextAl.ApprovalType == 6 && nextAl.IsApproval)
+                        {
+                            appLineClass = "ApprovalLineViewLine6";
+                        }
+                    }
+
+                    if (item.OrderNo == apps.Count() && item.IsApproval)
+                    {
+                        appLineClass = "ApprovalLineViewLine2";//최종결재자인 경우 결재 하였을때 클래스
+                    }
+
+                    if (item.ApprovalType == 2 && item.IsApproval)
+                    {
+                        imgClass = "ApprovalLineViewProfileImgColor2";
+                        bottomLineColor = "ApprovalLineViewLine2";
+                    }
+
+                    if (item.ApprovalType == 4 && item.IsApproval)
+                    {
+                        imgClass = "ApprovalLineViewProfileImgColor1";
+                        bottomLineColor = "ApprovalLineViewLine1";
+                    }
+                    if (item.ApprovalType == 6 && item.IsApproval)
+                    {
+                        imgClass = "ApprovalLineViewProfileImgColor6";
+                        bottomLineColor = "ApprovalLineViewLine6";
+                    }
+                }
+
+                string currentAniClass = "";
+                if (item.IsCurrent)
+                {
+                    if (item.ApprovalType == 2)
+                    {
+                        currentAniClass = "ApprovalLineRipple ApprovalLineRipple2";
+                    }
+                    else
+                    {
+                        currentAniClass = "ApprovalLineRipple ApprovalLineRipple1";
+                    }
+                }
+
+
+
+                string appDate = "";
+                string appDeliveryStr = "";
+                if (item.ApprovalLineHistory.Where(m => m.ApprovalTypeID == item.ApprovalType).Any())
+                {
+                    var alh = item.ApprovalLineHistory.Where(m => m.ApprovalTypeID == item.ApprovalType).LastOrDefault();
+                    if (alh != null)
+                    {
+                        appDate = alh.RegDate.ToString("yyyy-MM-dd");
+                        appDeliveryStr = alh.Comment;
+                    }
+                }
+
+                <div class="@classImage">
+                    <div class="ApprovalLineViewProfile @currentAniClass" title="@accountName">
+                        <div class="ApprovalLineViewProfileImg @imgClass">
+                            <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                            @{
+                                //홀수라인-짝수라인 짝수라인인 경우는 이전 레코드가 실제 다음결재자임
+                                if (remainder2 == 0)
+                                {
+                                    //내가 반려한 적이 있는 경우(시작은 안그림) : Left
+                                    var returnChk = item.ApprovalLineHistory.Where(m => m.ApprovalTypeID == 3).OrderByDescending(m => m.ID).Any();
+
+                                    if (returnChk && z != 1)
+                                    {
+                                        <div class="ApprovalLineViewLineReturnLeft"></div>
+                                    }
+
+                                    //내가 반려를 받은적이 있는 경우(5번째는 안그림) : right
+                                    var nextAl = apps.Where(m => m.OrderNo > item.OrderNo).FirstOrDefault();
+                                    if (nextAl != null && z != 5)
+                                    {
+                                        var nextReturnChk = nextAl.ApprovalLineHistory.Where(m => m.ApprovalTypeID == 3).Any();
+                                        if (nextReturnChk)
+                                        {
+                                            <div class="ApprovalLineViewLineReturnRight"></div>
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    //내가 반려한 적이 있는 경우(시작은 안그림) : Left
+                                    var returnChk = item.ApprovalLineHistory.Where(m => m.ApprovalTypeID == 3).OrderByDescending(m => m.ID).Any();
+
+                                    if (returnChk && z != 5)
+                                    {
+                                        <div class="ApprovalLineViewLineReturnRight"></div>
+                                    }
+
+                                    //짝수라인인 경우 이전 레코드가 다음결재자임
+                                    var nextAl = apps.Where(m => m.OrderNo > item.OrderNo).FirstOrDefault();
+                                    if (nextAl != null && z != 1)
+                                    {
+                                        var nextReturnChk = nextAl.ApprovalLineHistory.Where(m => m.ApprovalTypeID == 3).Any();
+                                        if (nextReturnChk)
+                                        {
+                                            <div class="ApprovalLineViewLineReturnLeft"></div>
+                                        }
+                                    }
+
+                                }
+                            }
+                        </div>
+
+                        @if (z == 5 && remainder2 == 0 && item.OrderNo != apps.Count())
+                        {
+                            //홀수라인일때 아래선
+                            <div class="ApprovalLineViewLineBottom2 @bottomLineColor">
+                                <div class="ApprovalLineViewLineBottomTextRight" title="@appDeliveryStr">
+                                    @if (!item.IsApproval && !String.IsNullOrEmpty(appDate))
+                                    {
+                                        var ApprovalTypeStr = "회수";
+                                        @ApprovalTypeStr<br />@appDate
+                                    }
+                                    else
+                                    {
+                                        @item.ApprovalTypeStr<br />@appDate
+                                    }
+                                </div>
+                            </div>
+                            @*꺾이는 부분 오른쪽일 때 반려*@
+                            var nextAl = apps.Where(m => m.OrderNo > item.OrderNo).FirstOrDefault();
+                            var alHistory = nextAl.ApprovalLineHistory.Where(m => m.ApprovalTypeID == 3).LastOrDefault();
+                            if (alHistory != null)
+                            {
+                                <div class="ApprovalLineViewLineReturnRightLast">
+                                    <div class="ApprovalLineViewLineReturnRightLastText" title="@alHistory.Comment">
+                                        @_Language.Get(alHistory.ApprovalType.Name)<br />
+                                        @alHistory.RegDate.ToString("yyyy-MM-dd")
+                                    </div>
+                                </div>
+                            }
+
+                        }
+
+                        @if (z == 1 && remainder2 != 0 && item.OrderNo != apps.Count())
+                        {
+                            //짝수라인일때 아래선
+                            <div class="ApprovalLineViewLineBottom2 @bottomLineColor">
+                                <div class="ApprovalLineViewLineBottomTextLeft" title="@appDeliveryStr">
+                                    @if (!item.IsApproval && !String.IsNullOrEmpty(appDate))
+                                    {
+                                        var ApprovalTypeStr = "회수";
+                                        @ApprovalTypeStr<br />@appDate
+                                    }
+                                    else
+                                    {
+                                        @item.ApprovalTypeStr<br />@appDate
+                                    }
+                                </div>
+                            </div>
+                            @*꺾이는 부분 왼쪽일 때 반려*@
+                            var nextAl = apps.Where(m => m.OrderNo > item.OrderNo).FirstOrDefault();
+                            var alHistory = nextAl.ApprovalLineHistory.Where(m => m.ApprovalTypeID == 3).LastOrDefault();
+                            if (alHistory != null)
+                            {
+                                <div class="ApprovalLineViewLineReturnLeftFirst">
+                                    <div class="ApprovalLineViewLineReturnLeftFirstText" title="@alHistory.Comment">
+                                        @_Language.Get(alHistory.ApprovalType.Name)<br />
+                                        @alHistory.RegDate.ToString("yyyy-MM-dd")
+                                    </div>
+                                </div>
+                            }
+
+                        }
+
+                    </div>
+                </div>
+
+                if (z != 5 && item.OrderNo != apps.Count() && remainder2 == 0)
+                {
+                    //홀수라인일때 우측선
+
+                    <div class="@classLine">
+                        <div class="ApprovalLineViewLine @appLineClass">
+                            <div class="ApprovalLineViewLineText" title="@appDeliveryStr">
+                                @if (!item.IsApproval && !String.IsNullOrEmpty(appDate))
+                                {
+                                    var ApprovalTypeStr = "회수";
+                                    @ApprovalTypeStr<br />@appDate
+                                }
+                                else
+                                {
+                                    @item.ApprovalTypeStr<br />@appDate
+                                }
+                            </div>
+                            @{
+                                var nextAl = apps.Where(m => m.OrderNo > item.OrderNo).FirstOrDefault();
+
+                                if (nextAl != null)
+                                {
+                                    var nextReturnChk = nextAl.ApprovalLineHistory.Where(m => m.ApprovalTypeID == 3).LastOrDefault();
+                                    if (nextReturnChk != null)
+                                    {
+                                        @* 반려일 경우 중간 라인, 텍스트 표시*@
+                                        <div class="ApprovalLineViewLineReturnCenter">
+                                            <div class="ApprovalLineViewLineReturnCenterText" title="@nextReturnChk.Comment">
+                                                @_Language.Get(nextReturnChk.ApprovalType.Name)<br />
+                                                @nextReturnChk.RegDate.ToString("yyyy-MM-dd")
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                            }
+                        </div>
+                    </div>
+                }
+                else if (z != 5 && remainder2 != 0)
+                {
+                    //짝수 라인일때 우측선
+                    //짝수 라인일때는 이전 사람의 결재정보를 표시해야함
+                    var preApp = cols.Where(m => m.OrderNo < item.OrderNo).LastOrDefault();
+                    preApprovalTypeName = preApp.ApprovalTypeStr;
+
+                    if (preApp.ApprovalLineHistory.Any())
+                    {
+                        var alh = preApp.ApprovalLineHistory.Where(m => m.ApprovalTypeID == preApp.ApprovalType).LastOrDefault();
+                        if (alh != null)
+                        {
+                            appDate = alh.RegDate.ToString("yyyy-MM-dd");
+                            appDeliveryStr = alh.Comment;
+                        }
+
+                    }
+
+                    <div class="@classLine">
+                        <div class="ApprovalLineViewLine @appLineClass">
+                            <div class="ApprovalLineViewLineText" title="@appDeliveryStr">
+                                @preApprovalTypeName<br />@appDate
+                            </div>
+                            @{
+                                var returnChk = item.ApprovalLineHistory.Where(m => m.ApprovalTypeID == 3).LastOrDefault();
+                                if (returnChk != null)
+                                {
+                                    @* 반려일 경우 중간 라인, 텍스트 표시*@
+                                    <div class="ApprovalLineViewLineReturnCenter">
+                                        <div class="ApprovalLineViewLineReturnCenterText" title="@returnChk.Comment">
+                                            @_Language.Get(returnChk.ApprovalType.Name)<br />
+                                            @returnChk.RegDate.ToString("yyyy-MM-dd")
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                }
+
+                if (remainder2 != 0)
+                {
+                    z = z - 1;
+                }
+                else
+                {
+                    z = z + 1;
+                }
+
+            }
+        </div>
+    }
+
+    <div class="ApprovalLineViewReferenceBox">
+        <div class="mTop10">
+            <div class="lHeight30 pLeft10">
+                <i class="glyphicon glyphicon-user DefaultIconN14 mRight5"></i>@_Language.Get("참조자")
+            </div>
+        </div>
+        <div class=" clearfix">
+            @{
+                var reffers = Model.Where(m => m.ApprovalType == 1).OrderBy(m => m.Account.Position.OrderNo).ToList();
+            }
+            @foreach (var item in reffers)
+            {
+                var account = item.Account;
+                string imgStr = "/Content/Images/Icon/profile.png";
+                if (account.AccountDetail.Count() > 0)
+                {
+                    var accoutDetail = account.AccountDetail.FirstOrDefault();
+                    if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                    {
+                        imgStr = accoutDetail.ImagePath;
+                    }
+                }
+
+                if (item.IsApproval)
+                {
+                    <!--읽은 후 참조자-->
+                    <div class="ApprovalLineViewUserListDiv ApprovalLineViewUserListDivC">
+                        <table class="TblDefault TblFixed ApprovalLineViewUserListDivTb2">
+                            <tbody>
+                                <tr>
+                                    <td scope="col" width="40px">
+                                        <div class="DefaultProfileImg">
+                                            <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="ApprovalLineViewReferenceName2 DivEllipsis ApprovalLineViewReferenceText">
+                                            @account.AccountName
+                                        </div>
+                                        <div class="ApprovalLineViewReferenceName2 DivEllipsis ApprovalLineViewReferenceText">
+                                            @account.Department.DepartmentName
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                }
+                else
+                {
+
+                    <!--읽기 전 참조자-->
+                    <div class="ApprovalLineViewUserListDiv ApprovalLineViewUserListDivB">
+                        <table class="TblDefault TblFixed ApprovalLineViewUserListDivTb2">
+                            <tbody>
+                                <tr>
+                                    <td scope="col" width="40px">
+                                        <div class="DefaultProfileImg">
+                                            <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                        </div>
+                                    </td>
+                                    <td scope="col" width="*">
+                                        <div class="ApprovalLineViewReferenceName2 DivEllipsis ">
+                                            @item.Account.AccountName
+                                        </div>
+                                        <div class="ApprovalLineViewReferenceName2 DivEllipsis ">
+                                            @account.Department.DepartmentName
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                }
+            }
+
+        </div>
+    </div>
+</div>

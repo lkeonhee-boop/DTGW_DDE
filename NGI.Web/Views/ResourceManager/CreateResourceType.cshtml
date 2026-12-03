@@ -1,0 +1,224 @@
+﻿@model NGI.Core.Models.ResourceType
+@{
+    Layout = null;
+    AjaxOptions ajaxCreateResourceManagerTypeOpts = new AjaxOptions
+    {
+        UpdateTargetId = "resourceManagerResourceInfomation",
+        Url = "/ResourceManager/CreateResourceType",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+@using (Ajax.BeginForm(ajaxCreateResourceManagerTypeOpts))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="ResourceDetailWrap">
+        <div class="ResourceDetailTop">
+            <div class="ResourceDetailTitle">
+                <span>@_Language.Get("자원 분류 등록")</span>
+            </div>
+            <div class="ResourceDetailClose">
+                <button type="button" onclick="resourceManagerCallResourceTypeInfomation()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="CreateResourceTypeArea">
+            <table class="DefaultTbl">
+                <tbody>
+                    <tr>
+                        <th>@_Language.Get("자원 분류 아이콘")</th>
+                    </tr>
+                    <tr>
+                        <td class="">
+                            <div class="CreateResourceTypeSelect">
+                                <label>
+                                    <input type="radio" value="fa fa-car" name="IconClass" checked />
+                                    <span class="CreateResourceTypeSelectChk">
+                                        <i class="fa fa-car"></i>
+                                    </span>
+                                </label>
+                                <label>
+                                    <input type="radio" value="fa fa-users" name="IconClass" />
+                                    <span class="CreateResourceTypeSelectChk">
+                                        <i class="fa fa-users"></i>
+                                    </span>
+                                </label>
+                                <label>
+                                    <input type="radio" value="fa fa-wrench" name="IconClass" />
+                                    <span class="CreateResourceTypeSelectChk">
+                                        <i class="fa fa-wrench"></i>
+                                    </span>
+                                </label>
+                                <label>
+                                    <input type="radio" value="fa fa-motorcycle" name="IconClass" />
+                                    <span class="CreateResourceTypeSelectChk">
+                                        <i class="fa fa-motorcycle"></i>
+                                    </span>
+                                </label>
+                                <label>
+                                    <input type="radio" value="fa fa-bicycle" name="IconClass" />
+                                    <span class="CreateResourceTypeSelectChk">
+                                        <i class="fa fa-bicycle"></i>
+                                    </span>
+                                </label>
+                                <label>
+                                    <input type="radio" value="fa fa-medkit" name="IconClass" />
+                                    <span class="CreateResourceTypeSelectChk">
+                                        <i class="fa fa-medkit"></i>
+                                    </span>
+                                </label>
+
+                                <label>
+                                    <input type="radio" value="fa fa-book" name="IconClass" />
+                                    <span class="CreateResourceTypeSelectChk">
+                                        <i class="fa fa-book"></i>
+                                    </span>
+                                </label>
+                                <label>
+                                    <input type="radio" value="fa fa-camera" name="IconClass" />
+                                    <span class="CreateResourceTypeSelectChk">
+                                        <i class="fa fa-camera"></i>
+                                    </span>
+                                </label>
+                                <label>
+                                    <input type="radio" value="fa fa-archive" name="IconClass" />
+                                    <span class="CreateResourceTypeSelectChk">
+                                        <i class="fa fa-archive"></i>
+                                    </span>
+                                </label>
+                                <label>
+                                    <input type="radio" value="fa fa-plug" name="IconClass" />
+                                    <span class="CreateResourceTypeSelectChk">
+                                        <i class="fa fa-plug"></i>
+                                    </span>
+                                </label>
+                                <label>
+                                    <input type="radio" value="fa fa-print" name="IconClass" />
+                                    <span class="CreateResourceTypeSelectChk">
+                                        <i class="fa fa-print"></i>
+                                    </span>
+                                </label>
+                                <label>
+                                    <input type="radio" value="fa fa-tablet" name="IconClass" />
+                                    <span class="CreateResourceTypeSelectChk">
+                                        <i class="fa fa-tablet"></i>
+                                    </span>
+                                </label>
+                                <label>
+                                    <input type="radio" value="fa fa-laptop" name="IconClass" />
+                                    <span class="CreateResourceTypeSelectChk">
+                                        <i class="fa fa-laptop"></i>
+                                    </span>
+                                </label>
+                                <label>
+                                    <input type="radio" value="fa fa-desktop" name="IconClass" />
+                                    <span class="CreateResourceTypeSelectChk">
+                                        <i class="fa fa-desktop"></i>
+                                    </span>
+                                </label>
+                                <label>
+                                    <input type="radio" value="fa fa-headphones" name="IconClass" />
+                                    <span class="CreateResourceTypeSelectChk">
+                                        <i class="fa fa-headphones"></i>
+                                    </span>
+                                </label>
+                                <label>
+                                    <input type="radio" value="fa fa-briefcase" name="IconClass" />
+                                    <span class="CreateResourceTypeSelectChk">
+                                        <i class="fa fa-briefcase"></i>
+                                    </span>
+                                </label>
+                                <label>
+                                    <input type="radio" value="fa fa-umbrella" name="IconClass" />
+                                    <span class="CreateResourceTypeSelectChk">
+                                        <i class="fa fa-umbrella"></i>
+                                    </span>
+                                </label>
+                                <label>
+                                    <input type="radio" value="fa fa-bed" name="IconClass" />
+                                    <span class="CreateResourceTypeSelectChk">
+                                        <i class="fa fa-bed"></i>
+                                    </span>
+                                </label>
+                                <label>
+                                    <input type="radio" value="fa fa-star" name="IconClass" />
+                                    <span class="CreateResourceTypeSelectChk">
+                                        <i class="fa fa-star"></i>
+                                    </span>
+                                </label>
+                                <label>
+                                    <input type="radio" value="fa fa-coffee" name="IconClass" />
+                                    <span class="CreateResourceTypeSelectChk">
+                                        <i class="fa fa-coffee"></i>
+                                    </span>
+                                </label>
+                                <label>
+                                    <input type="radio" value="fa fa-cutlery" name="IconClass" />
+                                    <span class="CreateResourceTypeSelectChk">
+                                        <i class="fa fa-cutlery"></i>
+                                    </span>
+                                </label>
+                                <label>
+                                    <input type="radio" value="fa fa-balance-scale" name="IconClass" />
+                                    <span class="CreateResourceTypeSelectChk">
+                                        <i class="fa fa-balance-scale"></i>
+                                    </span>
+                                </label>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th><span class="asterisk-danger">*</span>@Html.DisplayNameFor(model => model.Name)</th>
+                    </tr>
+                    <tr>
+                        <td class="">
+                            <div class="CreateResourceTypeAreaInput">
+                                @Html.EditorFor(model => model.Name, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                            </div>
+                            <div class="CreateResourceTypeAreaErrText">
+                                @Html.ValidationMessageFor(model => model.Name, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>@_Language.Get("사용여부")</th>
+                    </tr>
+                    <tr>
+                        <td class="">
+                            @{
+                                string chk1 = "";
+                                string chk2 = "checked";
+                                if (Model.StateFlag)
+                                {
+                                    chk1 = "checked";
+                                    chk2 = "";
+                                }
+                            }
+                            <div class="CreateResourceTypeUse">
+                                <label>
+                                    <input type="radio" value="true" name="StateFlag" @chk1 />
+                                    <span class="CreateResourceTypeUsechk NS">@_Language.Get("예")</span>
+                                </label>
+                                <label>
+                                    <input type="radio" value="false" name="StateFlag" @chk2 />
+                                    <span class="CreateResourceTypeUsechk NS">@_Language.Get("아니오")</span>
+                                </label>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="CreateAccountGroupBtnWrap">
+            <button class="IndexDefaultBtnC" type="submit">
+                @_Language.Get("등록")
+            </button>
+            <button class="IndexDefaultBtn" type="button" onclick="resourceManagerCallResourceTypeInfomation()">
+                @_Language.Get("취소")
+            </button>
+        </div>
+    </div>
+}

@@ -1,0 +1,151 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.ExpAccount>
+@using PagedList.Mvc;
+
+@{
+    Layout = null;
+    string searchingStr = (string)ViewBag.SearchStr;
+}
+<div class="ExpAccountListWrap">
+    <div class="PostInfomationTop">
+        <div class="PostInfomationTopSearch">
+            @if (!string.IsNullOrEmpty(searchingStr))
+            {
+                <span class="">
+                    <span class="glyphicon glyphicon-search"></span>
+                </span>
+                <span class="">
+                    @_Language.Get("조회 결과"):
+                    <span> @ViewBag.totalCount </span>
+                    @_Language.Get("개")
+                </span>
+                <span>
+                    @_Language.Get("조회 단어"):
+                    <span class="SearchList">
+                        @searchingStr
+                    </span>
+                </span>
+            }
+
+        </div>
+
+        <div class="PostInfomationTopPage">
+            <span>
+                Total :
+                <span> @ViewBag.totalCount </span>
+            </span>
+            <span>
+                [
+                <span>@ViewBag.page</span>
+                page /
+                <span>@ViewBag.MaxPage</span>
+                page ]
+            </span>
+        </div>
+    </div>
+    <div class="AddressBookListContent">
+        <table class="PostInfomationTb">
+            <thead>
+                <tr class="PostInfomationHeadTR">
+
+                    <th scope="col" width="15%">
+                        <span class="Sorting" name="expManagerAccountListSort" id="expManagerAccountCode" onclick="expManagerAccountListSort('expManagerAccountCode')">@_Language.Get("계정코드")</span>
+                    </th>
+                    <th scope="col" width="*">
+                        <span class="Sorting" name="expManagerAccountListSort" id="expManagerAccountName" onclick="expManagerAccountListSort('expManagerAccountName')">@_Language.Get("계정명")</span>
+                    </th>
+                    <th scope="col" width="30%">
+                        <span class="Sorting" name="expManagerAccountListSort" id="expManagerAccountEName" onclick="expManagerAccountListSort('expManagerAccountEName')">@_Language.Get("표시계정명")</span>
+                    </th>
+                    <th scope="col" width="8%">
+                        <span class="Sorting" name="expManagerAccountListSort" id="expManagerAccountType" onclick="expManagerAccountListSort('expManagerAccountType')">@_Language.Get("공제여부")</span>
+                    </th>
+                    <th scope="col" width="8%">
+                        <span class="Sorting" name="expManagerAccountListSort" id="expManagerAccountUse" onclick="expManagerAccountListSort('expManagerAccountUse')">@_Language.Get("사용여부")</span>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    var idKey = "expaccountAccountList_" + item.ID;
+
+                    //ondblclick="accountManagerDetailView('@item.ID')"  onclick="accountManagerSelectAccount('@idKey','@item.ID')"
+
+                    <tr class="PostInfomationBodyTR" id="expaccountList_@idKey" name="expaccountAccountList" onclick="expaccountManagerSelectAccount('@idKey','@item.ID')">
+                        <td class="tCenter">
+                            @if (!string.IsNullOrEmpty(searchingStr))
+                            {
+                                <span>@Html.Raw(item.MainAccountID.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+                            }
+                            else
+                            {
+                                <span>@item.MainAccountID</span>
+                            }
+                        </td>
+                        <td class="tLeft">
+                            @if (!string.IsNullOrEmpty(searchingStr))
+                            {
+                                <span>@Html.Raw(item.Name.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+                            }
+                            else
+                            {
+                                <span>@item.Name</span>
+                            }
+                        </td>
+                        <td class="tLeft">
+                            @if (!string.IsNullOrEmpty(searchingStr))
+                            {
+                                <span>@Html.Raw(item.NameEng.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+                            }
+                            else
+                            {
+                                <span>@item.NameEng</span>
+                            }
+                        </td>
+                        <td class="tCenter">
+
+                            <span>@item.TaxYnFlagStr</span>
+
+                        </td>
+                        <td class="tCenter">
+
+                            <span>@item.UseYnFlagStr</span>
+
+                        </td>
+                    </tr>
+                }
+
+                @if (Model.Count() == 0)
+                {
+                    <!--Empty List-->
+                    <tr class="AddressBookBodyTREmpty">
+                        <td colspan="5" style="height:60px;">
+                            <span class="AddressBookBodyTREmptyIcon">Empty List</span>
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+        </table>
+    </div>
+    <div class="pageRap" style="width:100%;text-align:center;margin:25px 0px 0px 0px;padding:0px;">
+        @Html.PagedListPager(Model, page => Url.Action("ExpAccountList", new { page, useType = ViewBag.UseType, expAccountManagerCorporationID = ViewBag.ExpAccountManagerCorporationID, searchStr = ViewBag.SearchStr, sorting = ViewBag.Sorting }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "expAccountManagerExpAccountListView", LoadingElementId = "loading" }))
+    </div>
+</div>
+
+
+<script>
+    var accountID = $('#expaccountAccountID').val();
+    if (accountID != null && accountID != "0") {
+        var viewIdentity = "expaccountAccountList_" + accountID;
+        $("[name=expaccountAccountList]").removeClass("ExpAccountListTRSelect");
+        $("#expaccountList_" + viewIdentity).addClass("ExpAccountListTRSelect");
+    }
+
+    if (typeof this["expManagerAccountListChangeClass"] != "undefined") {
+        expManagerAccountListChangeClass();
+    }
+    
+    $('#expAccountManagerTempPage').val("@ViewBag.page");
+
+</script>

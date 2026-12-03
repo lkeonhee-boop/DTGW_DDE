@@ -1,0 +1,280 @@
+﻿@model NGI.Core.Models.ResourceReservation
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    var toDay = DateTime.Now;
+    string startDayStr = Model.StartDate.ToString("yyyy-MM-dd HH:mm:ss");
+    string endDayStr = Model.EndDate.ToString("yyyy-MM-dd HH:mm:ss");
+
+    ResourceTarget rt = (ResourceTarget)ViewBag.Resource;
+
+    var resourceType = rt.ResourceType;
+    string iconClass = resourceType.IconClass;
+    string imgStr = "/Content/Images/Icon/Board/board_noImage3.png";
+    var detail = rt.ResourceDetail.FirstOrDefault();
+    if (detail != null)
+    {
+        if (!string.IsNullOrEmpty(detail.ImagePath))
+        {
+            imgStr = detail.ImagePath + "?a=" + toDay.ToString("yyyyMMddHHmmss");
+        }
+    }
+
+    string allDayChk = "";
+
+    if (Model.StartDate.Date.ToString("yyyy-MM-dd") == Model.EndDate.Date.ToString("yyyy-MM-dd") && Model.StartDate.Hour == 0 && Model.StartDate.Minute == 0 && Model.EndDate.Hour == 23 && Model.EndDate.Minute == 59)
+    {
+        allDayChk = "checked";
+    }
+
+    AjaxOptions ajaxCreateResourceManagerTypeOpts = new AjaxOptions
+    {
+        UpdateTargetId = "resourceScheduleWindow",
+        Url = "/Resource/ResourceSchadule",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+
+    //본인의 일정인지 체크
+    bool isMySchadule = true;
+    int _accountID = (Int32)ViewBag.UserID;
+    if (Model.ID != 0 && _accountID != Model.AccountID)
+    {
+        isMySchadule = false;
+    }
+
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+
+}
+<link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+
+
+@using (Ajax.BeginForm(ajaxCreateResourceManagerTypeOpts))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.ID)
+    @Html.HiddenFor(m => m.ResourceTargetID)
+    @Html.HiddenFor(m => m.AccountID)
+
+    <div class="SharedUIWindowWrap">
+        <div class="SharedUIWindowTop ">
+            <div id="resourceSchaduleMove" class="SharedUIWindowTitleWrap SharedUIWindowCursorMove">
+                <div class="SharedUIWindowTitle">
+                    @if (Model.ID == 0)
+                    {
+                        <i class="fa fa-calendar SharedUIWindowTitleIcon"></i><span class="SharedUIWindowTitleText">@_Language.Get("자원예약 등록")</span>
+                    }
+                    else
+                    {
+                        <span class="fa fa-calendar SharedUIWindowTitleIcon"></span><span class="SharedUIWindowTitleText" style="color:#e87c87;">@_Language.Get("자원예약 수정")/@_Language.Get("삭제")</span>
+                    }
+
+                </div>
+            </div>
+
+            <div class="SharedUIWindowBtnWrap">
+                <button type="button" class="SharedUIWindowCloseBtn" onclick="closeResourceSchaduleWindow()">
+                    <span class="glyphicon glyphicon-remove" style=""></span>
+                </button>
+            </div>
+        </div>
+
+        <div id="sharedUISelectDocumentList" class="SharedUIWindowContentWrap">
+            <div class="ResourceSchaduleContent clearfix">
+                <div class="ResourceSchaduleContentTop clearfix">
+                    <div class="ResourceSchaduleContentTopTitle">
+                        <span><i class="fa @iconClass"></i>@resourceType.Name [ @rt.Name ] @_Language.Get("예약")</span>
+                    </div>
+
+                    <div class="RresourceSchaduleContentTopChk">
+                        @if (isMySchadule)
+                        {
+                            <input type="checkbox" id="resourceAllDay" value="true" name="IsAllDay" @allDayChk onchange="resourceChangeAllDay()">
+                            <label for="resourceAllDay" class="NS">
+                                <span class=""><i class="fa fa-calendar-check-o"></i>@_Language.Get("하루 종일 예약")</span>
+                            </label>
+                        }
+                        else
+                        {
+                            <input type="checkbox" value="true" id="resourceAllDay" name="IsAllDay" @allDayChk disabled>
+                            <label for="resourceAllDay" class="NS">
+                                <span class=""><i class="fa fa-calendar-check-o"></i>@_Language.Get("하루 종일 예약")</span>
+                            </label>
+                        }
+                    </div>
+                </div>
+                <div class="ResourceSchaduleAreaDiv">
+                    <table class="DefaultTbl ">
+                        <tr>
+                            <td scope="col" width="44%" class="tTop tLeft ">
+
+                                <div class="ResourceSchaduleImg ">
+                                    <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/Board/board_noImage3.png';" />
+                                </div>
+
+                            </td>
+                            <td scope="col" width="56%" class="tTop">
+                                <table class=" DefaultTbl ResourceSchaduleTbl">
+                                    <tr class="ResourceSchaduleTblTr">
+                                        <th>
+                                            <span class="glyphicon glyphicon-calendar"></span>@_Language.Get("시작 일시")
+                                        </th>
+
+                                    </tr>
+                                    <tr class="ResourceSchaduleTblTr">
+                                        <td>
+                                            <div class="ResourceSchaduleInput">
+                                                <div class="ResourceSchaduleCalendar" style="position: relative;">
+                                                    @if (isMySchadule)
+                                                    {
+                                                        <input autocomplete="off" class="text-box single-line" id="resourceStartDate" name="StartDate" type="datetime" value="@startDayStr" onkeypress="if(event.keyCode==13){return false;}">
+                                                        <label for="resourceStartDate">
+                                                            <span class="glyphicon glyphicon-calendar"></span>
+                                                        </label>
+                                                    }
+                                                    else
+                                                    {
+                                                        @startDayStr
+                                                    }
+                                                </div>
+                                            </div>
+                                            <div class="ResourceSchaduleInputErrText">
+                                                @Html.ValidationMessageFor(model => model.StartDate, "", new { @class = "text-danger" })
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr class="ResourceSchaduleTblTr">
+                                        <th>
+                                            <span class="glyphicon glyphicon-calendar"></span>@_Language.Get("종료 일시")
+                                        </th>
+                                    </tr>
+                                    <tr class="ResourceSchaduleTblTr">
+                                        <td>
+                                            <div class="ResourceSchaduleInput">
+                                                <div class="ResourceSchaduleCalendar" style="position: relative;">
+                                                    @if (isMySchadule)
+                                                    {
+                                                        <input autocomplete="off" class="text-box single-line" id="resourceEndDate" name="EndDate" type="datetime" value="@endDayStr" onkeypress="if(event.keyCode==13){return false;}">
+                                                        <label for="resourceEndDate">
+                                                            <span class="glyphicon glyphicon-calendar"></span>
+                                                        </label>
+                                                    }
+                                                    else
+                                                    {
+                                                        @endDayStr
+                                                    }
+
+                                                </div>
+                                                <div class="ResourceSchaduleInputErrText">
+                                                    @Html.ValidationMessageFor(model => model.EndDate, "", new { @class = "text-danger" })
+                                                </div>
+                                            </div>
+
+                                        </td>
+                                    </tr>
+
+
+                                </table>
+                            </td>
+                        </tr>
+                        <tr class="ResourceSchaduleTblTr">
+                            <th colspan="2">
+                                <span class="glyphicon glyphicon-info-sign"></span>@_Language.Get("예약 내용")
+                            </th>
+
+                        </tr>
+                        <tr class="ResourceSchaduleTblTr">
+                            <td colspan="2">
+                                <div class="ResourceSchaduleInput">
+                                    @if (isMySchadule)
+                                    {
+                                        <input type="text" id="resourceSchaduleTitle" name="Title" maxlength="30" value="@Model.Title" onkeypress="if(event.keyCode==13){return false;}" />
+                                    }
+                                    else
+                                    {
+                                        @Model.Title
+                                    }
+                                </div>
+                                <div class="ResourceSchaduleInputErrText">
+                                    @Html.ValidationMessageFor(model => model.Title, "", new { @class = "text-danger" })
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="RresourceSchaduleContentBtnWrap">
+                    @if (isMySchadule)
+                    {
+                        if (Model.ID == 0)
+                        {
+                    <button type="submit" class="IndexDefaultBtn">@_Language.Get("등록")</button>
+                        }
+                        else
+                        {
+                <button type="submit" class="IndexDefaultBtn">@_Language.Get("수정")</button>
+                <button type="button" class="IndexDefaultBtn" onclick="resourceDeleteSchadule(@Model.ID)">@_Language.Get("삭제")</button>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+}
+
+
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+
+
+<script>
+    @if (!isMySchadule) {
+    <text>
+    $('#resourceCalendarDiary').fullCalendar('refetchEvents');
+        $('#resourceCalendarDiary').fullCalendar('unselect');
+    </text>
+    }
+
+    $(function () {
+        $("#resourceStartDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD HH:mm',
+            maxDate: '@endDayStr',
+            date: '@startDayStr'
+        });
+
+        $("#resourceEndDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD HH:mm',
+            minDate: '@startDayStr',
+            date: '@endDayStr'
+        });
+
+        $("#resourceStartDate").on("dp.change", function (e) {
+            $('#resourceEndDate').data("DateTimePicker").minDate(e.date);
+        });
+        $("#resourceEndDate").on("dp.change", function (e) {
+            $('#resourceStartDate').data("DateTimePicker").maxDate(e.date);
+        });
+
+        $('#resourceStartDate').datetimepicker({
+            stepping: 15
+        });
+
+        $('#resourceEndDate').datetimepicker({
+            stepping: 15
+        });
+
+
+    });
+
+
+</script>
+
+

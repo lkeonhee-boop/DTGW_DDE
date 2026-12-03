@@ -1,0 +1,886 @@
+﻿@model IEnumerable<NGI.Core.Models.ProjectAttachment>
+@using NGI.Core.ViewModels;
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    //MDI <=> SDI 에 따라서 그리드의 리사이즈 함수 호출 여부 판단
+    string UIWidth = (string)ViewBag.UIWIDTH;
+
+    //all, editor,schedule
+    string eventFilter = (string)ViewBag.EventFilter;
+    int todoGridID = 1;
+    int workingGridID = 0;
+    int doneGridID = 0;
+
+    List<ProjectEventVM> todos = (List<ProjectEventVM>)ViewBag.TodoVms;
+    List<ProjectEventVM> workings = (List<ProjectEventVM>)ViewBag.WorkingVms;
+    List<ProjectEventVM> dones = (List<ProjectEventVM>)ViewBag.DoneVms;
+
+    workingGridID = (todoGridID + todos.Count() + 1);
+    doneGridID = (workingGridID + workings.Count() + 1);
+}
+
+<script src="~/Scripts/kanbanTodo/web-animations.min.js"></script>
+<script src="~/Scripts/kanbanTodo/hammer.min.js"></script>
+<script src="~/Scripts/kanbanTodo/muuri.js"></script>
+
+<div class="project">
+    <div class="project-column todo">
+        <div class="EventViewBtn EventViewTodoBtn">
+            <button type="button" onclick="projectCreateEventEditor()"><i class="glyphicon glyphicon-plus"></i>Editor</button>
+            <button type="button" onclick="projectCreateEventSchedule()"><i class="glyphicon glyphicon-plus"></i>Schedule</button>
+        </div>
+        <div class="project-column-content-wrapper">
+            <div class="project-column-content">
+                @foreach (var item in todos)
+                {
+                    ProjectContent pc = null;
+                    ProjectScheduleReservation psr = null;
+
+                    bool isContent = false;
+                    string id = "";
+                    string regDate = "";
+                    string tagColor = "#f4f4f4";
+                    if (item.ProjectContent != null)
+                    {
+                        isContent = true;
+                        pc = item.ProjectContent;
+                        id = "0_" + pc.ID;
+                        regDate = pc.RegDate.ToString("yyyy-MM-dd HH:mm");
+                        tagColor = pc.TagColor;
+                    }
+                    else
+                    {
+                        if (item.ProjectScheduleReservation != null)
+                        {
+                            psr = item.ProjectScheduleReservation;
+                            id = "1_" + psr.ID;
+                            regDate = psr.RegDate.ToString("yyyy-MM-dd HH:mm");
+                            tagColor = psr.TagColor;
+                        }
+                    }
+
+
+                    <div class="project-item" id="@todoGridID">
+                        <div class="project-item-content" id="@id">
+                            <div class="project-item-header">
+                                <span></span>
+                            </div>
+                            <table class="DefaultTbl TblFixed">
+                                <tr>
+                                    <td class="EventViewTblSection1">
+                                        @if (isContent)
+                                        {
+                                            regDate = pc.RegDate.ToString("yyyy-MM-dd HH:mm");
+
+                                            <div class="EventViewEdit">
+                                                @Html.Raw(pc.Content)
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            regDate = psr.RegDate.ToString("yyyy-MM-dd HH:mm");
+
+                                            string startDate = "";
+                                            string endDate = "";
+                                            string sheduleContent = "";
+                                            if (psr.ScheduleReservation != null)
+                                            {
+                                                startDate = psr.ScheduleReservation.StartDate.ToString("yyyy.MM.dd HH:mm");
+                                                endDate = psr.ScheduleReservation.EndDate.ToString("yyyy.MM.dd HH:mm");
+                                                sheduleContent = psr.ScheduleReservation.Title;
+                                            }
+
+                                            <div class="EventViewSchedule">
+                                                <div class="EventViewScheduleDate">
+                                                    <i class="fa fa-calendar"></i>Start : @startDate <br /><i class="fa fa-calendar"></i>End : @endDate
+                                                </div>
+                                                <div class="EventViewScheduleText">
+                                                    @sheduleContent
+                                                </div>
+                                            </div>
+                                        }
+
+                                        <div class="DefaultTbl">
+                                            <table class="DefaultTbl">
+                                                <tr>
+                                                    <td class="EventViewInfo">
+                                                        <div class="EventViewInfoDate">
+                                                            <i class="fa fa-calendar"></i>@regDate
+                                                        </div>
+                                                        <div class="EventViewInfoBtn">
+                                                            @if (isContent)
+                                                            {
+                                                                <button type="button" class="EventViewInfoBtnWindow" onclick="projectCallContentViewer(@pc.ID)"></button>
+                                                            }
+                                                            <button type="button" onclick="projectEditEvent('@id')"><i class="glyphicon glyphicon-pencil"></i></button>
+                                                            <button type="button" onclick="projectDeleteEvent('@id')"><i class="glyphicon glyphicon-trash"></i></button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                        <div class="DefaultTbl">
+                                            <table class="DefaultTbl">
+                                                <tr>
+                                                    <td class="EventViewProfileWrap">
+                                                        @if (isContent)
+                                                        {
+                                                            var accounts = pc.ProjectContentAccount.OrderBy(m => m.Account.Position.OrderNo).ToList();
+
+                                                            foreach (var account in accounts)
+                                                            {
+                                                                string accountName = account.Account.AccountName + " " + account.Account.Position.PositionName;
+
+                                                                string imgStr = "/Content/Images/Icon/profile2.png";
+                                                                if (account.Account.AccountDetail.Count() > 0)
+                                                                {
+                                                                    var accoutDetail = account.Account.AccountDetail.FirstOrDefault();
+                                                                    if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                                                                    {
+                                                                        imgStr = accoutDetail.ImagePath;
+                                                                    }
+                                                                }
+
+                                                                <div class="EventViewProfile" title="@accountName">
+                                                                    <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile2.png';" />
+                                                                </div>
+                                                            }
+
+
+                                                        }
+                                                        else
+                                                        {
+                                                            var accounts = psr.ProjectScheduleReservationAccount.OrderBy(m => m.Account.Position.OrderNo).ToList();
+
+                                                            foreach (var account in accounts)
+                                                            {
+                                                                string accountName = account.Account.AccountName + " " + account.Account.Position.PositionName;
+
+                                                                string imgStr = "/Content/Images/Icon/profile2.png";
+                                                                if (account.Account.AccountDetail.Count() > 0)
+                                                                {
+                                                                    var accoutDetail = account.Account.AccountDetail.FirstOrDefault();
+                                                                    if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                                                                    {
+                                                                        imgStr = accoutDetail.ImagePath;
+                                                                    }
+                                                                }
+
+                                                                <div class="EventViewProfile" title="@accountName">
+                                                                    <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile2.png';" />
+                                                                </div>
+                                                            }
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                    </td>
+                                    <td class="EventViewTblSection2">
+                                        <div class="EventViewTag" style="background:@tagColor;"></div>
+                                    </td>
+                                </tr>
+                            </table>
+
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="project-column working">
+        <div class="project-column-content-wrapper">
+            <div class="project-column-content">
+                @foreach (var item in workings)
+                {
+                    ProjectContent pc = null;
+                    ProjectScheduleReservation psr = null;
+
+                    bool isContent = false;
+                    string id = "";
+                    string regDate = "";
+                    string tagColor = "#f4f4f4";
+                    if (item.ProjectContent != null)
+                    {
+                        isContent = true;
+                        pc = item.ProjectContent;
+                        id = "0_" + pc.ID;
+                        regDate = pc.RegDate.ToString("yyyy-MM-dd HH:mm");
+                        tagColor = pc.TagColor;
+                    }
+                    else
+                    {
+                        if (item.ProjectScheduleReservation != null)
+                        {
+                            psr = item.ProjectScheduleReservation;
+                            id = "1_" + psr.ID;
+                            regDate = psr.RegDate.ToString("yyyy-MM-dd HH:mm");
+                            tagColor = psr.TagColor;
+                        }
+                    }
+
+
+                    <div class="project-item" id="@workingGridID">
+                        <div class="project-item-content" id="@id">
+                            <div class="project-item-header">
+                                <span></span>
+                            </div>
+                            <table class="DefaultTbl TblFixed">
+                                <tr>
+                                    <td class="EventViewTblSection1">
+                                        @if (isContent)
+                                        {
+                                            regDate = pc.RegDate.ToString("yyyy-MM-dd HH:mm");
+
+                                            <div class="EventViewEdit">
+                                                @Html.Raw(pc.Content)
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            regDate = psr.RegDate.ToString("yyyy-MM-dd HH:mm");
+
+                                            string startDate = "";
+                                            string endDate = "";
+                                            string sheduleContent = "";
+                                            if (psr.ScheduleReservation != null)
+                                            {
+                                                startDate = psr.ScheduleReservation.StartDate.ToString("yyyy.MM.dd HH:mm");
+                                                endDate = psr.ScheduleReservation.EndDate.ToString("yyyy.MM.dd HH:mm");
+                                                sheduleContent = psr.ScheduleReservation.Title;
+                                            }
+
+                                            <div class="EventViewSchedule">
+                                                <div class="EventViewScheduleDate">
+                                                    <i class="fa fa-calendar"></i>Start : @startDate <br /><i class="fa fa-calendar"></i>End : @endDate
+                                                </div>
+                                                <div class="EventViewScheduleText">
+                                                    @sheduleContent
+                                                </div>
+                                            </div>
+                                        }
+
+                                        <div class="DefaultTbl">
+                                            <table class="DefaultTbl">
+                                                <tr>
+                                                    <td class="EventViewInfo">
+                                                        <div class="EventViewInfoDate">
+                                                            <i class="fa fa-calendar"></i>@regDate
+                                                        </div>
+                                                        <div class="EventViewInfoBtn">
+                                                            @if (isContent)
+                                                            {
+                                                                <button type="button" class="EventViewInfoBtnWindow" onclick="projectCallContentViewer(@pc.ID)"></button>
+                                                            }
+                                                            <button type="button" onclick="projectEditEvent('@id')"><i class="glyphicon glyphicon-pencil"></i></button>
+                                                            <button type="button" onclick="projectDeleteEvent('@id')"><i class="glyphicon glyphicon-trash"></i></button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                        <div class="DefaultTbl">
+                                            <table class="DefaultTbl">
+                                                <tr>
+                                                    <td class="EventViewProfileWrap">
+                                                        @if (isContent)
+                                                        {
+                                                            var accounts = pc.ProjectContentAccount.OrderBy(m => m.Account.Position.OrderNo).ToList();
+
+                                                            foreach (var account in accounts)
+                                                            {
+                                                                string accountName = account.Account.AccountName + " " + account.Account.Position.PositionName;
+
+                                                                string imgStr = "/Content/Images/Icon/profile2.png";
+                                                                if (account.Account.AccountDetail.Count() > 0)
+                                                                {
+                                                                    var accoutDetail = account.Account.AccountDetail.FirstOrDefault();
+                                                                    if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                                                                    {
+                                                                        imgStr = accoutDetail.ImagePath;
+                                                                    }
+                                                                }
+
+                                                                <div class="EventViewProfile" title="@accountName">
+                                                                    <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile2.png';" />
+                                                                </div>
+                                                            }
+
+
+                                                        }
+                                                        else
+                                                        {
+                                                            var accounts = psr.ProjectScheduleReservationAccount.OrderBy(m => m.Account.Position.OrderNo).ToList();
+
+                                                            foreach (var account in accounts)
+                                                            {
+                                                                string accountName = account.Account.AccountName + " " + account.Account.Position.PositionName;
+
+                                                                string imgStr = "/Content/Images/Icon/profile2.png";
+                                                                if (account.Account.AccountDetail.Count() > 0)
+                                                                {
+                                                                    var accoutDetail = account.Account.AccountDetail.FirstOrDefault();
+                                                                    if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                                                                    {
+                                                                        imgStr = accoutDetail.ImagePath;
+                                                                    }
+                                                                }
+
+                                                                <div class="EventViewProfile" title="@accountName">
+                                                                    <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile2.png';" />
+                                                                </div>
+                                                            }
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                    </td>
+                                    <td class="EventViewTblSection2">
+                                        <div class="EventViewTag" style="background:@tagColor;"></div>
+                                    </td>
+                                </tr>
+                            </table>
+
+                        </div>
+                    </div>
+                }
+
+            </div>
+        </div>
+    </div>
+
+    <div class="project-column done">
+        <div class="project-column-content-wrapper">
+            <div class="project-column-content">
+                @foreach (var item in dones)
+                {
+                    ProjectContent pc = null;
+                    ProjectScheduleReservation psr = null;
+
+                    bool isContent = false;
+                    string id = "";
+                    string regDate = "";
+                    string tagColor = "#f4f4f4";
+                    if (item.ProjectContent != null)
+                    {
+                        isContent = true;
+                        pc = item.ProjectContent;
+                        id = "0_" + pc.ID;
+                        regDate = pc.RegDate.ToString("yyyy-MM-dd HH:mm");
+                        tagColor = pc.TagColor;
+                    }
+                    else
+                    {
+                        if (item.ProjectScheduleReservation != null)
+                        {
+                            psr = item.ProjectScheduleReservation;
+                            id = "1_" + psr.ID;
+                            regDate = psr.RegDate.ToString("yyyy-MM-dd HH:mm");
+                            tagColor = psr.TagColor;
+                        }
+                    }
+
+
+                    <div class="project-item" id="@doneGridID">
+                        <div class="project-item-content" id="@id">
+                            <div class="project-item-header">
+                                <span></span>
+                            </div>
+                            <table class="DefaultTbl TblFixed">
+                                <tr>
+                                    <td class="EventViewTblSection1">
+                                        @if (isContent)
+                                        {
+                                            regDate = pc.RegDate.ToString("yyyy-MM-dd HH:mm");
+
+                                            <div class="EventViewEdit">
+                                                @Html.Raw(pc.Content)
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            regDate = psr.RegDate.ToString("yyyy-MM-dd HH:mm");
+
+                                            string startDate = "";
+                                            string endDate = "";
+                                            string sheduleContent = "";
+                                            if (psr.ScheduleReservation != null)
+                                            {
+                                                startDate = psr.ScheduleReservation.StartDate.ToString("yyyy.MM.dd HH:mm");
+                                                endDate = psr.ScheduleReservation.EndDate.ToString("yyyy.MM.dd HH:mm");
+                                                sheduleContent = psr.ScheduleReservation.Title;
+                                            }
+
+                                            <div class="EventViewSchedule">
+                                                <div class="EventViewScheduleDate">
+                                                    <i class="fa fa-calendar"></i>Start : @startDate <br /><i class="fa fa-calendar"></i>End : @endDate
+                                                </div>
+                                                <div class="EventViewScheduleText">
+                                                    @sheduleContent
+                                                </div>
+                                            </div>
+                                        }
+
+                                        <div class="DefaultTbl">
+                                            <table class="DefaultTbl">
+                                                <tr>
+                                                    <td class="EventViewInfo">
+                                                        <div class="EventViewInfoDate">
+                                                            <i class="fa fa-calendar"></i>@regDate
+                                                        </div>
+                                                        <div class="EventViewInfoBtn">
+                                                            @if (isContent)
+                                                            {
+                                                                <button type="button" class="EventViewInfoBtnWindow" onclick="projectCallContentViewer(@pc.ID)"></button>
+                                                            }
+                                                            <button type="button" onclick="projectEditEvent('@id')"><i class="glyphicon glyphicon-pencil"></i></button>
+                                                            <button type="button" onclick="projectDeleteEvent('@id')"><i class="glyphicon glyphicon-trash"></i></button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                        <div class="DefaultTbl">
+                                            <table class="DefaultTbl">
+                                                <tr>
+                                                    <td class="EventViewProfileWrap">
+                                                        @if (isContent)
+                                                        {
+                                                            var accounts = pc.ProjectContentAccount.OrderBy(m => m.Account.Position.OrderNo).ToList();
+
+                                                            foreach (var account in accounts)
+                                                            {
+                                                                string accountName = account.Account.AccountName + " " + account.Account.Position.PositionName;
+
+                                                                string imgStr = "/Content/Images/Icon/profile2.png";
+                                                                if (account.Account.AccountDetail.Count() > 0)
+                                                                {
+                                                                    var accoutDetail = account.Account.AccountDetail.FirstOrDefault();
+                                                                    if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                                                                    {
+                                                                        imgStr = accoutDetail.ImagePath;
+                                                                    }
+                                                                }
+
+                                                                <div class="EventViewProfile" title="@accountName">
+                                                                    <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile2.png';" />
+                                                                </div>
+                                                            }
+                                                        }
+                                                        else
+                                                        {
+                                                            var accounts = psr.ProjectScheduleReservationAccount.OrderBy(m => m.Account.Position.OrderNo).ToList();
+
+                                                            foreach (var account in accounts)
+                                                            {
+                                                                string accountName = account.Account.AccountName + " " + account.Account.Position.PositionName;
+
+                                                                string imgStr = "/Content/Images/Icon/profile2.png";
+                                                                if (account.Account.AccountDetail.Count() > 0)
+                                                                {
+                                                                    var accoutDetail = account.Account.AccountDetail.FirstOrDefault();
+                                                                    if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                                                                    {
+                                                                        imgStr = accoutDetail.ImagePath;
+                                                                    }
+                                                                }
+
+                                                                <div class="EventViewProfile" title="@accountName">
+                                                                    <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile2.png';" />
+                                                                </div>
+                                                            }
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                    </td>
+                                    <td class="EventViewTblSection2" style="">
+                                        <div class="EventViewTag" style="background:@tagColor;"></div>
+                                    </td>
+                                </tr>
+                            </table>
+
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@*그리드의 끝*@
+@*첨부파일 시작*@
+
+<script src="~/Scripts/filedrop.js"></script>
+<input type="hidden" id="projectAttachmentFileCount" value="@Model.Count()" />
+<div class="EventViewAttach">
+    <div class="EventViewAttachDrop" id="projectDropSection">
+        <span class="fa fa-upload EventViewAttachDropIcon"></span><br />
+        <span class="EventViewAttachDropText">Drag &amp; Drop Files</span><br />
+        <span class="EventViewAttachDropText2">(Max 100MB)</span>
+        @*<button type="button" id="projectbtnupload" onclick="projectfileuploader()"><i class="glyphicon glyphicon-plus"></i></button>*@
+    </div>
+    <button type="button" id="projectbtnupload" style="display:none;"><i class="glyphicon glyphicon-plus"></i></button>
+
+    @foreach (var file in Model)
+    {
+        string fileName = file.FileName;
+        string[] chk = fileName.Split('.');
+        string iconImgStr = "txt2.png";
+        var account = file.Account;
+        string uploadName = account.AccountName + " " + account.Position.PositionName;
+        string imgStr = "/Content/Images/Icon/profile2.png";
+        if (account.AccountDetail.Count() > 0)
+        {
+            var accoutDetail = account.AccountDetail.FirstOrDefault();
+            if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+            {
+                imgStr = accoutDetail.ImagePath;
+            }
+        }
+
+        bool chkImage = false;
+        bool isMp4 = false;
+        switch (chk[1].ToLower())
+        {
+            case "csv":
+                iconImgStr = "csv2.png";
+                break;
+            case "pdf":
+                iconImgStr = "pdf2.png";
+                break;
+            case "xls":
+            case "xlsx":
+                iconImgStr = "xls2.png";
+                break;
+            case "doc":
+            case "docx":
+                iconImgStr = "word2.png";
+                break;
+            case "ppt":
+            case "pptx":
+                iconImgStr = "ppt2.png";
+                break;
+            case "hwp":
+                iconImgStr = "hwp2.png";
+                break;
+            case "mp3":
+                iconImgStr = "mp32.png";
+                break;
+            case "txt":
+                iconImgStr = "txt2.png";
+                break;
+            case "mp4":
+                iconImgStr = fileName;
+                chkImage = true;
+                isMp4 = true;
+                break;
+            case "zip":
+                iconImgStr = "zip2.png";
+                break;
+            case "jpg":
+            case "jpeg":
+            case "gif":
+            case "png":
+            case "bmp":
+                iconImgStr = fileName;
+                chkImage = true;
+                break;
+        }
+
+
+        //이미지-동영상 EventViewAttachImgFileName
+
+        string imagClassName = "EventViewAttachFileName";
+        if (chkImage)
+        {
+            imagClassName = "EventViewAttachImgFileName";
+        }
+
+        <div class="EventViewAttachBox">
+            <table class="DefaultTbl TblFixed">
+                <tr>
+                    <td class="EventViewTblSection1">
+                        <div class="clearfix EventViewAttachTitle">
+                            <div class="EventViewProfile EventViewAttachProfile" title="@uploadName">
+                                <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile2.png';" />
+                            </div>
+                            @if (!chkImage)
+                            {
+                                <div class="EventViewAttachFileImg">
+                                    <img src="~/Content/Images/board/@iconImgStr" />
+                                </div>
+                            }
+
+                            <div class="DivEllipsis @imagClassName" title="@fileName">
+                                @file.FileName
+                            </div>
+                            <div class="EventViewInfoBtn EventViewAttachFileBtn">
+                                <button type="button" class="glyphicon glyphicon-download-alt" onclick="projectDownloadAttachment('@file.ID')"></button>
+                            </div>
+                        </div>
+
+                        @if (chkImage)
+                        {
+                            if (isMp4)
+                            {
+                                <div class="EventViewAttachImgView">
+                                    <div id="playerProjectView_@file.ID" style="clear:both;margin:20px auto;text-align:center;"></div>
+                                </div>
+                                <script>
+                                    $(function () {
+                                        jwplayer('playerProjectView_@file.ID').setup({
+                                            file: '@file.FilePath',
+                                            title: '@fileName',
+                                            width: '100%',
+                                            height: '',
+                                            autostart: false,
+                                            logo: {
+                                                file: '/Content/Images/logo.png'
+                                            },
+                                            mute: false,
+                                            repeat: false,
+                                            skin: {
+                                                name: "six"
+                                            },
+                                            aspectratio: '4:3'
+
+                                        });
+                                    });
+                                </script>
+                            }
+                            else
+                            {
+                                <div class="EventViewAttachImgView">
+                                    <img src="@file.FilePath" onerror="this.onerror=null;this.src='/Content/Images/Icon/image_attach.png';" />
+                                </div>
+                            }
+
+                        }
+
+                        <div class="DefaultTbl EventViewAttachInfoWrap">
+                            <table class="DefaultTbl">
+                                <tr>
+                                    <td class="EventViewInfo">
+                                        <div class="EventViewInfoDate">
+                                            <i class="fa fa-calendar"></i>@file.RegDate.ToString("yyyy-MM-dd")
+                                        </div>
+                                        <div class="EventViewInfoBtn">
+                                            @if (chkImage)
+                                            {
+                                                <button type="button" onclick="projectCallViewer(@file.ID)" class="EventViewInfoBtnWindow"></button>
+                                            }
+                                            <button type="button" onclick="projectDeleteProjectAttachment(@file.ID)"><i class="glyphicon glyphicon-trash"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+    }
+
+    @if (Model.Count() == 0)
+    {
+        <div class="EmptyListList">
+            <div class="EmptyListListIcon">
+            </div>
+            <div class="EmptyListListTitle">
+                <span>@_Language.Get("프로젝트 관련 첨부파일이 없습니다")</span>
+            </div>
+        </div>
+    }
+</div>
+@*첨부파일 끝*@
+
+<script>
+    var itemContainers = [].slice.call(document.querySelectorAll('.project-column-content'));
+    var columnGrids = [];
+    var projectGrid;
+
+    itemContainers.forEach(function (container) {
+
+        var grid = new Muuri(container, {
+            items: '.project-item',
+            layoutDuration: 400,
+            layoutEasing: 'ease',
+            dragEnabled: true,
+            dragSort: function () {
+                return columnGrids;
+            },
+            dragStartPredicate : {
+                handle : '.project-item-header'
+            },
+            dragSortInterval: 0,
+            dragContainer: document.body,
+            dragReleaseDuration: 400,
+            dragReleaseEasing: 'ease'
+            })
+            .on('dragStart', function (item) {
+                item.getElement().style.width = item.getWidth() + 'px';
+                item.getElement().style.height = item.getHeight() + 'px';
+                $('.project-column-content').css('border-color','#ddd');
+            })
+            .on('dragReleaseEnd', function (item) {
+                $('.project-column-content').css('border-color','transparent');
+                item.getElement().style.width = '';
+                item.getElement().style.height = '';
+
+                var moveID = item._child.id;
+                //console.log(moveID);
+                columnGrids.forEach(function (grid) {
+                    //console.log(grid);
+                    var arr = grid.getItems();
+                    for (var i = 0; i < arr.length; i++) {
+                        var div = arr[i]._element;
+                        var childDiv = arr[i]._child;
+                        if (childDiv.id == moveID) {
+                            if (parseInt(grid._id) == parseInt(div.id)) {
+                                if (i == 0 && arr.length == 1) {
+                                    //나만 혼자 있는 경우 => 움직임이 없음
+                                } else {
+                                    if (i > 0) {
+                                        //앞에거 하고 비교
+                                        var j = i - 1;
+                                        if (parseInt(arr[j]._id) == (parseInt(arr[i]._id) - 1)) {
+                                            //앞에것의 itemID 비교한 결과 움직임이 없음
+                                        } else {
+                                            //console.log("1)new gridID : "+grid._id + ", itemID:" + arr[i]._id+", 실제ID:"+childDiv.id+", new orderNo:"+(i+1) +", ori gridID:"+div.id);
+                                            var newOrder = (i + 1);
+                                            projectMoveSortingEvent(-1,childDiv.id,newOrder);
+                                        }
+                                    } else {
+                                        //뒤에거 하고 비교
+                                        var j = i + 1;
+                                        if (parseInt(arr[j]._id) == (parseInt(arr[i]._id) + 1)) {
+                                            //뒤에거 itemID 비교한 결과 움직임이 없음
+                                        } else {
+                                            //console.log("2)new gridID : "+grid._id + ", itemID:" + arr[i]._id+", 실제ID:"+childDiv.id+", new orderNo:"+(i+1) +", ori gridID:"+div.id);
+                                            var newOrder = (i + 1);
+                                            projectMoveSortingEvent(-1,childDiv.id,newOrder);
+                                        }
+                                    }
+                                }
+                            } else {
+                                //console.log("3)new gridID : "+grid._id + ", itemID:" + arr[i]._id+", 실제ID:"+childDiv.id+", new orderNo:"+(i+1) +", ori gridID:"+div.id);
+                                var newOrder = (i + 1);
+                                var todoGrid = parseInt('@todoGridID');
+                                var workingGrid = parseInt('@workingGridID');
+                                var doneGrid = parseInt('@doneGridID');
+                                var newGrid = 0;
+                                //console.log(grid._id + "//"+todoGrid);
+                                switch (parseInt(grid._id)) {
+                                    case todoGrid:
+                                        newGrid = 0;
+                                        break;
+                                    case workingGrid:
+                                        newGrid = 1;
+                                        break;
+                                    case doneGrid:
+                                        newGrid = 2;
+                                        break;
+                                }
+                                projectMoveSortingEvent(newGrid,childDiv.id,newOrder);
+                            }
+                        }
+                    }
+                    grid.refreshItems();
+                });
+            })
+            .on('layoutStart', function () {
+                // Let's keep the board grid up to date with the
+                // dimensions changes of column grids.
+                projectGrid.refreshItems().layout();
+            })
+            .on('layoutEnd', function () {
+                // Let's keep the board grid up to date with the
+                // dimensions changes of column grids.
+                projectGrid.refreshItems().layout();
+
+            });
+
+        // Add the column grid reference to the column grids
+        // array, so we can access it later on.
+        columnGrids.push(grid);
+
+    });
+
+    projectGrid = new Muuri('.project', {
+        layoutDuration: 400,
+        layoutEasing: 'ease',
+        dragEnabled: false,
+        dragSortInterval: 0,
+        dragReleaseDuration: 400,
+        dragReleaseEasing: 'ease'
+    });
+
+    $(function () {
+        projectResizeWindow();
+
+        var sendProjectID = $('#projectProjectID').val();
+
+        $("#projectDropSection").filedrop({
+            fallback_id: 'projectBtnUpload',
+            fallback_dropzoneClick: true,
+            url: '/Project/FileUploader?projectID='+sendProjectID,
+            //allowedfiletypes: ['image/jpeg', 'image/png', 'image/gif', 'application/pdf', 'application/doc'],
+            allowedfileextensions: ['.doc', '.docx', '.pdf', '.jpg', '.jpeg', '.png', '.gif', '.xls', '.xlsx', '.ppt', '.pptx', '.hwp', '.bmp', '.zip','.mp4','.txt'],
+            paramname: 'fileData',
+            maxfiles: 10, //Maximum Number of Files allowed at a time.
+            maxfilesize: 100, //Maximum File Size in MB.
+            dragOver: function () {
+            },
+            dragLeave: function () {
+            },
+            drop: function () {
+            },
+            uploadStarted: function (e) {
+            },
+            uploadFinished: function (i, file, response, time) {
+                //$('#uploadedFiles').append(file.name + '<br />')
+            },
+            afterAll: function (e) {
+                projectCallEventListView();
+                //To do some task after all uploads done.
+            }
+        });
+
+
+    });
+
+    @if (UIWidth != "1400px")
+    {
+        <text>
+        $('#windowID_26').resize(function() {
+            projectResizeWindow();
+        });
+
+        </text>
+    }
+
+    function projectResizeWindow() {
+        //console.log("projectResizeWindow");
+        columnGrids.forEach(function (grid) {
+            var arr = grid.getItems();
+            for (var i = 0; i < arr.length; i++) {
+                var itemRe = arr[i];
+                itemRe.getElement().style.width = '';
+                itemRe.getElement().style.height = '';
+                if (itemRe.getElement().offsetHeight != itemRe.getHeight()) {
+                    grid.refreshItems(itemRe).layout();
+                }
+            }
+            grid.refreshItems();
+        });
+        projectGrid.refreshItems().layout();
+    }
+</script>
+

@@ -1,0 +1,459 @@
+﻿@model IEnumerable<NGI.Core.Models.AccountGroup>
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    List<AccountGroup> groups = (List<AccountGroup>)ViewBag.GroupList;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+    int menuID = (Int32)ViewBag.MenuID;
+}
+
+<div class="ControlBox">
+    <div class="ControlBoxTitle">
+        <div class="ControlBoxTitleLeft">
+            <label for="selectedGroupAll">
+                <input type="checkbox" value="" style="width:20px;height:20px;" id="selectedGroupAll" onchange="checkSelectedGroupAll()" />
+                <span class="NS">@_Language.Get("전체선택")</span>
+            </label>
+        </div>
+        <div class="ControlBoxTitleRight">
+            @_Language.Get("메뉴 사용가능한 그룹")
+        </div>
+    </div>
+
+    <div id="sortableSelectedGroup" class="connectedSortable ControlBoxGrid">
+        @foreach (var item in Model)
+        {
+            string imgStr = "icon_userGroup_notUse.png";
+            if (item.StateFlag)
+            {
+                imgStr = "icon_userGroup.png";
+            }
+            string accountCount = item.Account.Count().ToString();
+
+            var gma = item.GroupMenuAuth.Where(m => m.MenuID == menuID).FirstOrDefault();
+            var idKey = "authGroup_" + gma.ID;
+            string chkCreate = "";
+            string chkUpdate = "";
+            string chkDelete = "";
+            if (gma != null)
+            {
+                if (gma.CreateAuth)
+                {
+                    chkCreate = "checked";
+                }
+                if (gma.UpdateAuth)
+                {
+                    chkUpdate = "checked";
+                }
+                if (gma.DeleteAuth)
+                {
+                    chkDelete = "checked";
+                }
+            }
+
+            if (item.FixedAuthority)
+            {
+                <div style="width:100%;height:35px;margin-bottom:5px;border:1px solid #ccc;">
+                    <div style="float:left;height:35px;padding:5px 0px 0px 5px;">
+                        <img src="~/Content/Images/tree/@imgStr" />
+                    </div>
+                    <div style="width:Calc(100% - 190px);float:left;padding:7px 0px 0px 5px;text-overflow:ellipsis;white-space:nowrap;word-wrap:normal;overflow:hidden;">
+                        @item.AccountGroupName [@accountCount] <span class="text-danger">@_Language.Get("고정그룹")</span>
+                    </div>
+                    <div class="ControllMenuByGroupCUDWrap" style="">
+                        <div class="ControllMenuByGroupCUDBox" style="">
+                            <div class="ControllMenuByGroupCUDBoxText" style="">
+                                <span class="text-danger">write</span>
+                            </div>
+                            <div class="ControllMenuByGroupCUDBoxChk" style="">
+                                <input type="checkbox" name="@idKey" disabled id="authGMenuCreate_@idKey" value="true" @chkCreate onchange="editAuthGMenu('@idKey',@gma.ID)" />
+                                <label for="authGMenuCreate_@idKey"></label>
+                            </div>
+                        </div>
+                        <div class="ControllMenuByGroupCUDBox" style="">
+                            <div class="ControllMenuByGroupCUDBoxText" style="">
+                                <span class="text-danger">update</span>
+                            </div>
+                            <div class="ControllMenuByGroupCUDBoxChk" style="">
+                                <input type="checkbox" name="@idKey" disabled id="authGMenuUpdate_@idKey" value="true" @chkUpdate onchange="editAuthGMenu('@idKey',@gma.ID)" />
+                                <label for="authGMenuUpdate_@idKey"></label>
+                            </div>
+                        </div>
+                        <div class="ControllMenuByGroupCUDBox" style="">
+                            <div class="ControllMenuByGroupCUDBoxText" style="">
+                                <span class="text-danger">delete</span>
+                            </div>
+                            <div class="ControllMenuByGroupCUDBoxChk" style="">
+                                <input type="checkbox" name="@idKey" disabled id="authGMenuDelete_@idKey" value="true" @chkDelete onchange="editAuthGMenu('@idKey',@gma.ID)" />
+                                <label for="authGMenuDelete_@idKey"></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div groupID="@item.ID" parentID="sortableSelectedGroup" style="width:100%;height:35px;margin-bottom:5px;border:1px solid #ccc;">
+                    <div class="portlet-header" style="float:left;width:12px;cursor:move;">
+                        <div style="float:left;width:5px;height:35px;background-color:#58b6d3;">
+                        </div>
+                        <div style="float:left;width:5px;height:35px;background-color:#58b6d3;margin-left:2px;">
+                        </div>
+                    </div>                    
+                     <div class="DefaultBodyChk ControlBoxChk">
+                        <input type="checkbox" id="selectedGroupByMenu_@item.ID" name="selectedGroup" value="@item.ID" onchange="checkSelectedGroupAllOrNot()" />
+                        <label for="selectedGroupByMenu_@item.ID"></label>
+                    </div>
+                    <div style="float:left;height:35px;padding:5px 0px 0px 3px;">
+                        <img src="~/Content/Images/tree/@imgStr" />
+                    </div>
+                    <div style="width:Calc(100% - 240px);float:left;padding:7px 0px 0px 5px;text-overflow:ellipsis;white-space:nowrap;word-wrap:normal;overflow:hidden;">
+                        @item.AccountGroupName [@accountCount]
+                    </div>
+                    <div class="ControllMenuByGroupCUDWrap">
+                        <div class="ControllMenuByGroupCUDBox">
+                            <div class="ControllMenuByGroupCUDBoxText">
+                                <span class="text-danger">write</span>
+                            </div>
+                            <div class="ControllMenuByGroupCUDBoxChk" style="">
+                                <input type="checkbox" name="@idKey" id="authGMenuCreate_@idKey" value="true" @chkCreate onchange="editAuthGMenu('@idKey',@gma.ID)" />
+                                <label for="authGMenuCreate_@idKey"></label>
+                            </div>
+                        </div>
+                        <div class="ControllMenuByGroupCUDBox">
+                            <div class="ControllMenuByGroupCUDBoxText">
+                                <span class="text-danger">update</span>
+                            </div>
+                            <div class="ControllMenuByGroupCUDBoxChk">
+                                <input type="checkbox" name="@idKey" id="authGMenuUpdate_@idKey" value="true" @chkUpdate onchange="editAuthGMenu('@idKey',@gma.ID)" />
+                                <label for="authGMenuUpdate_@idKey"></label>
+                            </div>
+                        </div>
+                        <div class="ControllMenuByGroupCUDBox" style="">
+                            <div class="ControllMenuByGroupCUDBoxText" style="">
+                                <span class="text-danger">delete</span>
+                            </div>
+                            <div class="ControllMenuByGroupCUDBoxChk">
+                                <input type="checkbox" name="@idKey" id="authGMenuDelete_@idKey" value="true" @chkDelete onchange="editAuthGMenu('@idKey',@gma.ID)" />
+                                <label for="authGMenuDelete_@idKey"></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>
+<div class="ControlBoxBtn">
+    <div class="ControlBoxBtnDiv">
+        <button class="btn btn-default" type="button" title="Exclude" onclick="deleteGroupFromMenu()">
+            <span class="glyphicon glyphicon glyphicon-chevron-right"></span>
+        </button>
+        <button class="btn btn-default" type="button" title="Include" onclick="addGroupToMenu()">
+            <span class="glyphicon glyphicon glyphicon-chevron-left"></span>
+        </button>
+    </div>
+</div>
+<div class="ControlBox">
+    <div class="ControlBoxTitle">
+        <div class="ControlBoxTitleLeft">
+            <label for="selectGroupAll">
+                <input type="checkbox" value="" id="selectGroupAll" onchange="checkSelectGroupAll()" />
+                <span class="NS">@_Language.Get("전체선택")</span>
+            </label>
+        </div>
+        <div class="ControlBoxTitleRight">
+            @_Language.Get("전체그룹")
+        </div>
+    </div>
+    <div id="sortableSelectGroup" class="connectedSortable ControlBoxGrid">
+        @if (groups != null)
+        {
+            foreach (var item in groups)
+            {
+                var chk = false;
+
+                if (Model != null)
+                {
+                    chk = Model.Where(m => m.ID == item.ID).Any();
+                }
+
+                string imgStr = "icon_userGroup_notUse.png";
+                if (item.StateFlag)
+                {
+                    imgStr = "icon_userGroup.png";
+                }
+                string accountCount = item.Account.Count().ToString();
+
+                if (chk)
+                {
+                    <div style="width:100%;height:35px;border:1px dotted #e1e1e1;margin-bottom:5px;background:#e1e1e1;">
+                        <div style="float:left;height:35px;padding:5px 0px 0px 3px;margin-left:10px;">
+                            <img src="~/Content/Images/tree/@imgStr" />
+                        </div>
+                        <div style="width:Calc(100% - 50px);float:left;padding:7px 0px 0px 5px;text-overflow:ellipsis;white-space:nowrap;word-wrap:normal;overflow:hidden;">
+                            @item.AccountGroupName [@accountCount]
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    if (item.FixedAuthority)
+                    {
+                        <div style="width:100%;height:35px;margin-bottom:5px;border:1px solid #ccc;">
+                            <div style="float:left;height:35px;padding:5px 0px 0px 5px;">
+                                <img src="~/Content/Images/tree/@imgStr" />
+                            </div>
+                            <div style="width:Calc(100% - 25px);float:left;padding:7px 0px 0px 5px;text-overflow:ellipsis;white-space:nowrap;word-wrap:normal;overflow:hidden;">
+                                @item.AccountGroupName [@accountCount] <span class="text-danger">@_Language.Get("고정그룹")</span>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div groupID="@item.ID" parentID="sortableSelectGroup" style="width:100%;height:35px;margin-bottom:5px;border:1px solid #ccc;">
+                            <div class="portlet-header" style="float:left;width:12px;cursor:move;">
+                                <div style="float:left;width:5px;height:35px;background-color:#58b6d3;">
+                                </div>
+                                <div style="float:left;width:5px;height:35px;background-color:#58b6d3;margin-left:2px;">
+                                </div>
+                            </div>
+                            <div style="float:left;height:35px;padding:7px 0px 0px 5px;">
+
+                            </div>
+                            <div class="DefaultBodyChk ControlBoxChk">
+                                <input type="checkbox" id="allGroupByMenu_@item.ID" name="selectGroup" value="@item.ID" onchange="checkSelectGroupAllOrNot()" />
+                                <label for="allGroupByMenu_@item.ID"></label>
+                            </div>
+                            <div style="float:left;height:35px;padding:5px 0px 0px 3px;">
+                                <img src="~/Content/Images/tree/@imgStr" />
+                            </div>
+                            <div style="width:Calc(100% - 75px);float:left;padding:7px 0px 0px 5px;text-overflow:ellipsis;white-space:nowrap;word-wrap:normal;overflow:hidden;">
+                                @item.AccountGroupName [@accountCount]
+                            </div>
+                        </div>
+                    }
+
+
+                }
+            }
+        }
+    </div>
+</div>
+
+
+<script>
+
+    $(function () {
+        $("#sortableSelectedGroup, #sortableSelectGroup").sortable({
+            connectWith: ".connectedSortable",
+            handle: ".portlet-header",
+            placeholder: "portlet-placeholder",
+            start: function (event, ui) {
+                $(ui.item[0]).show().css('width', '280px');
+            },
+            stop: function (event, ui) {
+                $(ui.item[0]).css('width', '100%');
+            },
+            update: function (event, ui) {
+                var groupID = ui.item.attr("groupID");
+                var parentID = ui.item.attr("parentID");
+                var containerID = $(this).attr("id");
+                if (parentID != containerID) {
+                    @if (!menuAuth[1]) {
+                        <text>
+                        alert("@_Language.Get("수정할 권한이 없습니다")");
+                        callControllGroupByMenu();
+                        return false;
+                        </text>
+                    }
+                    //Move
+                    var menuID = $('#authManagerAuthMenuMenuID').val();
+                    var idKey = [];
+                    idKey.push(groupID);
+                    var url = "/AuthManager/DeleteGroupsFromMenu";
+                    if (parentID == "sortableSelectGroup") {
+                        url = "/AuthManager/AddGroupsToMenu";
+                    }
+
+                    $('#loading').show();
+                    $.ajax({
+                        type: "POST",
+                        cache: false,
+                        data: { idKey: idKey, menuID: menuID },
+                        url: url,
+                        success: function (str) {
+                            $('#loading').hide();
+                            callControllGroupByMenu();//메뉴는 메뉴리스트를 다시 호출하지 않아도됨 그룹만 그룹의 직원숫자변경때문임
+                        },
+                        error: function (jqXHR, textStatus, errorThrown) {
+                            alert("@_Language.Get("에러가 발생하였습니다")");
+                            $('#loading').hide();
+                        }
+                    });
+                }
+            }
+        }).disableSelection();
+    });
+
+
+    function deleteGroupFromMenu() {
+        @if (!menuAuth[1]) {
+            <text>
+        alert("@_Language.Get("수정할 권한이 없습니다")");
+            callControllAccountByGroup();
+            return false;
+            </text>
+        }
+
+        var menuID = $('#authManagerAuthMenuMenuID').val();
+        var totalCheckboxes = $('input[name="selectedGroup"]:checked').length;
+        if (totalCheckboxes == 0 || menuID == "") {
+            alert("@_Language.Get("선택된 값이 존재하지 않습니다")");
+            return false;
+        }
+
+        var idKey = [];
+        $('input[name="selectedGroup"]:checked').each(function () {
+            idKey.push($(this).attr("value"));
+        });
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { idKey: idKey, menuID: menuID },
+            url: "/AuthManager/DeleteGroupsFromMenu",
+            success: function (str) {
+                callControllGroupByMenu();
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function addGroupToMenu() {
+        @if (!menuAuth[1]) {
+            <text>
+            alert("@_Language.Get("수정할 권한이 없습니다")");
+            callControllAccountByGroup();
+            return false;
+            </text>
+        }
+
+        var menuID = $('#authManagerAuthMenuMenuID').val();
+
+        var totalCheckboxes = $('input[name="selectGroup"]:checked').length;
+        if (totalCheckboxes == 0 || menuID == "") {
+            alert("@_Language.Get("선택된 값이 존재하지 않습니다")");
+            return false;
+        }
+
+        var idKey = [];
+        $('input[name="selectGroup"]:checked').each(function () {
+            idKey.push($(this).attr("value"));
+        });
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { idKey: idKey, menuID: menuID },
+            url: "/AuthManager/AddGroupsToMenu",
+            success: function (str) {
+                callControllGroupByMenu();
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function checkSelectedGroupAll() {
+        if ($('#selectedGroupAll').prop('checked')) {
+            $('input[name="selectedGroup"]').prop('checked', true);
+        } else {
+            $('input[name="selectedGroup"]').prop('checked', false);
+        }
+    }
+
+    function checkSelectedGroupAllOrNot() {
+        var allCount = $('input[name="selectedGroup"]').length;
+        var checkCount = $('input[name="selectedGroup"]:checked').length;
+        if (allCount == checkCount) {
+            $('#selectedGroupAll').prop('checked', true);
+        } else {
+            $('#selectedGroupAll').prop('checked', false);
+        }
+    }
+
+
+
+
+    function checkSelectGroupAll() {
+        if ($('#selectGroupAll').prop('checked')) {
+            $('input[name="selectGroup"]').prop('checked', true);
+        } else {
+            $('input[name="selectGroup"]').prop('checked', false);
+        }
+    }
+
+    function checkSelectGroupAllOrNot() {
+        var allCount = $('input[name="selectGroup"]').length;
+        var checkCount = $('input[name="selectGroup"]:checked').length;
+        if (allCount == checkCount) {
+            $('#selectGroupAll').prop('checked', true);
+        } else {
+            $('#selectGroupAll').prop('checked', false);
+        }
+    }
+
+    function editAuthGMenu(idKey, id) {
+        @if (!menuAuth[1]) {
+            <text>
+        alert("@_Language.Get("수정할 권한이 없습니다")");
+            
+            callControllMenuByGroup();
+            return false;
+            </text>
+        }
+
+        var create = false;
+        if ($('#authGMenuCreate_' + idKey).prop('checked')) {
+            create = true;
+        }
+
+        var update = false;
+        if ($('#authGMenuUpdate_' + idKey).prop('checked')) {
+            update = true;
+        }
+        var deletea = false;
+        if ($('#authGMenuDelete_' + idKey).prop('checked')) {
+            deletea = true;
+        }
+
+        $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { gmaID: id, createAuth: create,updateAuth: update,deleteAuth: deletea },
+                url: "/AuthManager/UpdateGroupMenuAuth",
+                success: function (str) {
+                    $('#loading').hide();
+                    callControllGroupByMenu();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+
+    }
+
+
+</script>

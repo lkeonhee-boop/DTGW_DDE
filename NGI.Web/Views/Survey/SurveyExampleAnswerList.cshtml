@@ -1,0 +1,91 @@
+﻿@model IEnumerable<NGI.Core.Models.SurveyAnswer>
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    bool isAnonymous = (bool)ViewBag.IsAnonymous;
+    SurveyExample se = (SurveyExample)ViewBag.SurveyExample;
+}
+
+<div class="QuestionManagerResult">
+    <div class="QuestionManageResultTitle">
+        <span class="PostViewTextC2">@_Language.Get("설문 답변")</span>
+    </div>
+    <div class="QuestionManagerResultGrid clearfix">
+        @foreach (var item in Model)
+        {
+
+            if (isAnonymous)
+            {
+                <div class="QuestionManagerResultDiv3">
+                    <table>
+                        <tr class="">
+                            <td class="tLeft tdEllipsis tMiddle">
+                                @item.SubjectiveAnswer
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            }
+            else
+            {
+                var account = item.SurveyAccount.Account;
+                string userImgStr = "/Content/Images/Icon/profile.png";
+                if (!string.IsNullOrEmpty(account.AccountDetail.FirstOrDefault().ImagePath))
+                {
+                    userImgStr = account.AccountDetail.FirstOrDefault().ImagePath;
+                }
+                if (item.SurveyExample.IsSubjectiveExample)
+                {
+                    <div class="QuestionManagerResultDiv2">
+                        <table>
+                            <tr class="QuestionManagerResultDiv2Tr1">
+                                <td rowspan="2" scope="col" width="48px">
+                                    <div class="PostInfomationBodyImg">
+                                        <img src="@userImgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                    </div>
+                                </td>
+                                <td scope="col" width="*" class="tLeft tdEllipsis ">
+                                    <div class="QuestionManagerResultDivText DivEllipsis">
+                                        @account.AccountName
+                                    </div>
+                                    <div class="QuestionManagerResultDivText2 DivEllipsis">
+                                        @account.Department.DepartmentName
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="QuestionManagerResultDiv2Tr2">
+                                <td class="tLeft tdEllipsis ">
+                                    @item.SubjectiveAnswer
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="QuestionManagerResultDiv">
+                        <table>
+                            <tr>
+                                <td scope="col" width="40px" class="tMiddle	">
+                                    <div class="QuestionManagerResultDivImg">
+                                        <img src="@userImgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                    </div>
+                                </td>
+                                <td scope="col" width="*" class="tLeft tdEllipsis tMiddle">
+                                    <div class="QuestionManagerResultDivText DivEllipsis">
+                                        @account.AccountName
+                                    </div>
+                                    <div class="QuestionManagerResultDivText2 DivEllipsis">
+                                        @account.Department.DepartmentName
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                }
+
+            }
+        }
+    </div>
+</div>
+

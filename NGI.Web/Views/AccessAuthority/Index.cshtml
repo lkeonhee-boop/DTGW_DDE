@@ -1,0 +1,387 @@
+﻿
+@{
+    ViewBag.Title = _Language.Get("접근권한관리");
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+    AjaxOptions accessAuthorityAccountListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "accessAuthorityAccountListView",
+        Url = "/AccessAuthority/AccountList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+
+}
+<script>
+    var head = $('head').html();
+    $('head').append("<link href='/Content/AccessAuthority/Index.css' rel='stylesheet' />");
+
+</script>
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+	<div class="indexWrapTbl" style="min-height:730px;">
+		<div class="indexWrapSection1">
+			@if (UIWidth == "1400px")
+			{
+				//상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+				<div class="windowTitle">
+					@_Language.Get("접근권한관리")
+				</div>
+			}
+		<div class="indexLeftAuthWrap">
+			<span class="indexAuthText">@_Language.Get("접근권한관리는 메뉴권한만 적용됩니다")</span>
+		</div>
+		</div>
+        <div class="indexWrapSection2 clearfix">
+
+            <input type="hidden" id="accessAuthorityAccountID" value="@ViewBag.FirstID" />
+
+            <div class="indexWrapSection2Menu" style="width:400px;">
+                @using (Ajax.BeginForm(null, null, accessAuthorityAccountListOpts, new { id = "accessAuthorityAccountListFrm" }))
+                {
+                    <div class="clearfix AccountListSearch">
+                        <div class="indexSearchBoxWrap">
+                            <input class="form-control" placeholder="@_Language.Get("직원명"), Email" name="searchStr" type="text">
+                        </div>
+                        <div class="indexSearchIconWrap">
+                            <button class="btn btn-default" type="submit">
+                                <span class="glyphicon glyphicon-search"></span>
+                            </button>
+                        </div>
+                    </div>
+                }
+
+                <div class="AccountList" id="accessAuthorityAccountListView">
+                    @Html.Action("AccountList", "AccessAuthority")
+                </div>
+            </div>
+            <div class="indexWrapSection2Contents" id="accessAuthorityInfoView" style="width:calc(100% - 400px)">
+                @Html.Action("AccessAuthorityView", "AccessAuthority", new { accountID = ViewBag.FirstID })
+            </div>
+        </div>
+	</div>
+</div>
+     
+<script>
+    function accessAuthoritySelectAccount(viewIdentity, accountID) {
+        if ($('#account_' + viewIdentity).hasClass('AccountListBoxSelect')) {
+            //$('#accessAuthorityAccountID').val("");
+            //$("[name=accessAuthorityAccountList]").removeClass("AccountListBoxSelect");
+        } else {
+            $('#accessAuthorityAccountID').val(accountID);
+            $("[name=accessAuthorityAccountList]").removeClass("AccountListBoxSelect");
+            $("#account_" + viewIdentity).addClass("AccountListBoxSelect");
+            accessAuthorityCallAccessAuthorityView();
+        }
+    }
+
+    function accessAuthorityCallAccessAuthorityView() {
+        var accountID = $('#accessAuthorityAccountID').val();
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { accountID: accountID },
+            url: "/AccessAuthority/AccessAuthorityView",
+            success: function (str) {
+                $('#accessAuthorityInfoView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+
+    function accessAuthorityCollapsable(flag, idKey, deptID) {
+        if (flag == "open") {
+            $('#closeImg_' + idKey).css("display", "block");
+            $('#openImg_' + idKey).css("display", "none");
+            accessAuthorityOpenChildTreeView(deptID, idKey,"");
+        } else {
+            $('#closeImg_' + idKey).css("display", "none");
+            $('#openImg_' + idKey).css("display", "block");
+
+            $('#accessAuthorityChildTreeView_' + idKey).html("");
+        }
+    }
+
+    function accessAuthorityChangeCheckBox(deptID, idKey) {
+        //alert(deptID);
+        if ($('#check_' + idKey).prop("checked") == true) {
+            $('#check_' + idKey).prop("checked", false);
+        }
+        else {
+            $('#check_' + idKey).prop("checked", true);
+        }
+
+        accessAuthorityChangeDeptAuthority(deptID, idKey);
+    }
+
+    function accessAuthorityChangeDeptAuthority(deptID, idKey) {
+
+        var accountID = $('#accessAuthorityAccountID').val();
+
+        var chk = false;
+        if ($('#check_' + idKey).prop("checked") == true) {
+            chk = true;
+        }
+        //alert(deptID + "////" + idKey + "///" + chk);
+
+        if (chk) {
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { accountID: accountID, deptID: deptID },
+                url: "/AccessAuthority/CheckDeptAuthority",//부모가 존재하는지 체크
+                success: function (str) {
+                    $('#loading').hide();
+
+                    var chkProcess = false;
+                    if (str == "fail") {
+                        if (confirm("@_Language.Get("상위부서에 이미 권한이 존재합니다") \n @_Language.Get("상위부서 권한을 삭제하고 선택부서의 권한을 설정하시겠습니까?")")) {
+                            chkProcess = true;
+                        } else {
+                            $('#check_' + idKey).prop("checked", false);
+                            chkProcess = false;
+                        }
+                    } else {
+                        chkProcess = true;
+                    }
+
+                    if (chkProcess) {
+                        $('#loading').show();
+                        $.ajax({
+                            type: "POST",
+                            cache: false,
+                            data: { accountID: accountID, deptID: deptID },
+                            url: "/AccessAuthority/AddDeptAuthority",
+                            success: function (str) {
+                                $('#loading').hide();
+                                if (str == "fail") {
+                                    alert("@_Language.Get("에러가 발생하였습니다")");
+                                } else {
+                                    alert("@_Language.Get("부서권한이 추가되었습니다")");
+                                    //부모나 자식이 이미 권한이 있었던 경우 해당부서의 체크박스를 false 처리 해야 한다
+
+                                    if (str == "1") {
+
+                                        //자식뷰를 다시 불러야 함
+                                        accessAuthorityOpenChildTreeView(deptID, idKey,"open");
+
+                                    } else {
+                                        var arr = str.split('/');
+                                        var pID = arr[1];
+                                        $('#check_accessAuthorityDept_' + pID).prop("checked", false);
+                                    }
+
+                                    accessAuthorityCallPermissionAccessView();
+
+                                }
+                            },
+                            error: function (jqXHR, textStatus, errorThrown) {
+                                alert("@_Language.Get("에러가 발생하였습니다")");
+                                $('#loading').hide();
+                            }
+                        });
+                    }
+
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        } else {
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { accountID: accountID, deptID: deptID },
+                url: "/AccessAuthority/DeleteDeptAuthority",
+                success: function (str) {
+                    $('#loading').hide();
+                    if (str == "success") {
+                        alert("@_Language.Get("부서권한이 삭제되었습니다")");
+
+                        accessAuthorityCallPermissionAccessView();
+                    } else {
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+
+        }
+
+    }
+
+    function accessAuthorityDeleteAuthorityOnPermissionView(deptID) {
+        var accountID = $('#accessAuthorityAccountID').val();
+
+        $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { accountID: accountID, deptID: deptID },
+                url: "/AccessAuthority/DeleteDeptAuthority",
+                success: function (str) {
+                    $('#loading').hide();
+                    if (str == "success") {
+                        alert("@_Language.Get("부서권한이 삭제되었습니다")");
+
+                        $('#loading').show();
+                        $.ajax({
+                            type: "POST",
+                            cache: false,
+                            data: { accountID: accountID},
+                            url: "/AccessAuthority/PermissionAccessView",
+                            success: function (str) {
+                                $('#loading').hide();
+                                $('#accessAuthorityPermissionAccessView').html(str);
+                                //체크박스 존재하면 풀기
+                                var idKey = "accessAuthorityDept_" + deptID;
+                                if ($('#check_' + idKey).length > 0) {
+                                    if ($('#check_' + idKey).prop("checked") == true) {
+                                        $('#check_' + idKey).prop("checked", false);
+                                    }
+                                }
+
+                            },
+                            error: function (jqXHR, textStatus, errorThrown) {
+                                alert("@_Language.Get("에러가 발생하였습니다")");
+                                $('#loading').hide();
+                            }
+                        });
+
+
+                    } else {
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+    }
+
+    function accessAuthorityCallPermissionAccessView() {
+        var accountID = $('#accessAuthorityAccountID').val();
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { accountID: accountID},
+            url: "/AccessAuthority/PermissionAccessView",
+            success: function (str) {
+                $('#loading').hide();
+                $('#accessAuthorityPermissionAccessView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+
+
+
+    function accessAuthorityOpenChildTreeView(deptID, idKey, flag) {
+        var accountID = $('#accessAuthorityAccountID').val();
+
+        $('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                data: { accountID: accountID, deptID: deptID, flag: flag },
+                url: "/AccessAuthority/DepartmentTree",
+                success: function (str) {
+                    $('#loading').hide();
+                    $('#accessAuthorityChildTreeView_' + idKey).html(str);
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+    }
+
+    function accessAuthorityChangeAccessAuthorityLevel(accountID, flag) {
+        //flag  base = 기존보안등급, access = 접근권한관리
+        var baseLevel = $('#accessAuthorityBaseLevel').val();
+        var baseVal = $('#accessAuthorityBaseLevelVal').val();
+        var accessLevel = $('#accessAccountManagerAccessLevel').val();
+        var accessVal = $('#accessAccountManagerAccessLevelVal').val();
+
+       // alert(flag + "//////" + accountID + "//////" + accessLevel.type);
+
+        if (flag == "base") {
+            if (accessLevel == "-1") {
+                if (!confirm("@_Language.Get("접근권한이 이미 최상위 입니다") \n @_Language.Get("권한을 변경 하시겠습니까?")")) {
+                    $('#accessAuthorityBaseLevel').val(baseVal);
+                    return false;
+                }
+            }
+
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { accountID: accountID, accessLevel: accessLevel, baseLevel: baseLevel, flag: flag },
+                url: "/AccessAuthority/EditAccessAuthority",
+                success: function (str) {
+                    alert("@_Language.Get("권한이 변경되었습니다")");
+                    $('#accessAuthorityBaseLevelVal').val(baseLevel);
+                    $('#loading').hide();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+
+        } else {
+            if (baseLevel == "SS") {
+                if (!confirm("@_Language.Get("보안등급이 이미 최상위 입니다") \n @_Language.Get("권한을 변경 하시겠습니까?")")) {
+                    $('#accessAccountManagerAccessLevel').val(accessVal);
+                    return false;
+                }
+            }
+
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { accountID: accountID, accessLevel: accessLevel, baseLevel: baseLevel, flag: flag },
+                url: "/AccessAuthority/EditAccessAuthority",
+                success: function (str) {
+                    alert("@_Language.Get("권한이 변경되었습니다")");
+                    $('#accessAccountManagerAccessLevelVal').val(accessLevel);
+                    $('#loading').hide();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+
+
+
+
+
+
+
+
+    }
+</script>

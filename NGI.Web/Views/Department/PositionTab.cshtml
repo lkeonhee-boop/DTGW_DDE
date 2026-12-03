@@ -1,0 +1,95 @@
+﻿
+@{
+    Layout = null;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+    AjaxOptions ajaxPositionManagerViewOpts = new AjaxOptions
+    {
+        UpdateTargetId = "positionManagerPositionList",
+        Url = "/Department/PositionList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+<div style="width:100%;height:100%;">
+        <div style="height:50px;">
+            <div class="PositionManagerBtn">
+                <input type="hidden" id="positionPositionID" value="" />
+                @using (Ajax.BeginForm(ajaxPositionManagerViewOpts))
+                {
+                    <input type="submit" id="positionMangerSubmitBtn" style="display:none;" />
+                }
+            <button id="positionMangerBtn" onclick="positionManagerGetList()" class="PositionManagerBtn1" type="button">@_Language.Get("조회")</button>
+                @if (menuAuth[0])
+                {
+            <button class="PositionManagerBtn1" onclick="positionManagerCreatePostion()" type="button">@_Language.Get("추가")</button>
+                }
+
+                @if (menuAuth[1])
+                {
+
+            <button class="PositionManagerBtn2" onclick="positionManagerEditPostion()" type="button">@_Language.Get("수정")</button>
+                }
+            </div>
+        </div>
+        <div style="height:Calc(100% - 50px);">
+            <div id="positionManagerPositionList" class="indexListWrapYAutoSlider" style="border:1px solid #ccc">
+                @Html.Action("PositionList", "Department")
+            </div>
+        </div>
+</div>
+
+<script>
+    function positionManagerGetList() {
+        $('#positionMangerSubmitBtn').click();
+    }
+
+    function positionSelectPosition(viewIdentity,productID) {
+        $('[name=positionHeader]').removeClass();
+        $('[name=positionHeader]').addClass('PositionHeader');
+        $('#' + viewIdentity).addClass('selectHeader');
+        $('#positionPositionID').val(productID);
+    }
+
+    function positionManagerCreatePostion() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/Department/CreatePosition",
+            success: function (str) {
+                $('#positionManagerPositionList').html(str);
+                $('#loading').hide();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                     alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+        });
+    }
+
+    function positionManagerEditPostion() {
+        var positionCode = $('#positionPositionID').val();
+        if (positionCode == "") {
+            alert("@_Language.Get("수정할 직급을 선택하세요")");
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { positionID: positionCode },
+            url: "/Department/EditPosition",
+            success: function (str) {
+                $('#positionManagerPositionList').html(str);
+                $('#loading').hide();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                   alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+        });
+    }
+
+</script>

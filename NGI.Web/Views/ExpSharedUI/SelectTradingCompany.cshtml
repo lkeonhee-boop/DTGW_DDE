@@ -1,0 +1,110 @@
+﻿
+@{
+    Layout = null;
+    AjaxOptions expSharedUISelectTradingCompanyListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "expSharedUISelectTradingCompanyListView",
+        Url = "/ExpSharedUI/CustomerList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+<div class="SharedUIWindowWrap">
+    <div class="SharedUIWindowTop">
+        <div class="SharedUIWindowTitleWrap">
+            <div class="SharedUIWindowTitle">
+                <i class="fa fa-info-circle SharedUIWindowTitleIcon"></i>
+                <span class="SharedUIWindowTitleText">@_Language.Get("지급거래처 선택")</span>
+            </div>
+        </div>
+        <div class="SharedUIWindowBtnWrap">
+            <button type="button" class="SharedUIWindowCloseBtn" onclick="layerCloseMain()">
+                <span class="glyphicon glyphicon-remove"></span>
+            </button>
+        </div>
+    </div>
+    <div class="SharedUIWindowContentWrap clearfix">
+        @using (Ajax.BeginForm(null, null, expSharedUISelectTradingCompanyListOpts, new { id = "expSharedUISelectTradingCompanyListFrm" }))
+        {
+            <input type="hidden" name="caller" value="@ViewBag.Caller" />
+
+            <div class="clearfix ExpSharedUiListTop">
+                <div class="fRight">
+                    <div class="indexSearchBoxWrap">
+                        <input class="form-control" placeholder="@_Language.Get("거래처명"), @_Language.Get("사업자등록번호")" name="searchStr" type="text">
+                    </div>
+                    <div class="indexSearchIconWrap">
+                        <button class="btn btn-default" type="submit">
+                            <span class="glyphicon glyphicon-search"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+        <div class="ExpSharedUiListWrap" id="expSharedUISelectTradingCompanyListView">
+            @Html.Action("CustomerList", "ExpSharedUI", new { caller = ViewBag.Caller })
+        </div>
+        <div class="ExpSharedUiBtn">
+            <button type="button" class="IndexDefaultBtn" onclick="layerCloseMain()">@_Language.Get("닫기")</button>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    function expSharedUISelectCustomerCallBackFunction(id, name) {
+        var chk = "@ViewBag.Caller";
+        //temp에 직접저장해야 하므로 분기처리 해야함
+        var callerName1 = "custom1DocCustomer_" + "@ViewBag.ID";
+        var callerName2 = "custom2DocCustomer_" + "@ViewBag.ID";
+        var callerName5 = "custom5DocCustomer_"+"@ViewBag.CustomType"+"_"+ "@ViewBag.ID";
+        var callerName8 = "custom8DocCustomer_" + "@ViewBag.ID";
+        var callerName10 = "custom10DocCustomer_" + "@ViewBag.ID";
+        switch (chk) {
+            case callerName1:
+            case callerName2:
+            case callerName5:
+            case callerName8:
+            case callerName10:
+                $('#loading').show();
+                $.ajax({
+                    type: "POST",
+                    cache: false,
+                    data: {caller: "@ViewBag.Caller", id : "@ViewBag.ID", custID: id,customType:"@ViewBag.CustomType"},
+                    url: "/ExpSharedUI/CustomDocSaveCustomer",
+                    success: function (str) {
+                        $('#loading').hide();
+                        switch (chk) {
+                            case callerName1:
+                                approvalCustomCallCustom1ListWithCustom1SubList();
+                                break;
+                            case callerName2:
+                                approvalCustomCallCustom2ListWithCustom2SubList();
+                                break;
+                            case callerName5:
+                                approvalCustomCallCustom5ListWithCustom5SubList();
+                                break;
+                            case callerName8:
+                                custom8DocCallCustom8ListView();
+                                break;
+                            case callerName10:
+                                approvalCustom10CallCustom10SubList();
+                                break;
+                        }
+
+                        layerCloseMain();
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        $('#loading').hide();
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                });
+                break;
+            default:
+                var functionName = "@ViewBag.Caller"+"_receiveWindow";
+                window[functionName](id,name);
+                break;
+        }
+    }
+</script>

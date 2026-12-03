@@ -1,0 +1,844 @@
+﻿
+@{
+    Layout = null;
+}
+	<div class="DashBoardBoxWrap">
+		<div class="DashBoardBox">
+			<div class="DashBoardTop clearfix">
+				<div class="DashBoardTitle">
+					<i class="fa fa-clipboard DefaultIcon"></i>@_Language.Get("승인/반려하기")
+				</div>
+				<div class="DashBoardCount">
+                    <span>@ViewBag.MyBoxCount</span>
+				</div>
+				<div class="DashBoardMore" onclick="approvalSelectBox('myBox',0)">
+					More<i class="fa fa-angle-right"></i>
+				</div>
+			</div>
+			<div class="DashBoardTHead TbListBox">
+				<table class="TblDefault">
+					<thead>
+						<tr class="TbListBoxTHeadTR">
+							<th scope="col" width="12%">
+								<span class="Sorting" name="approvalMyBoxDashboardSort" id="approvalMyBoxSortDocNo" onclick="approvalMyBoxSort('approvalMyBoxSortDocNo')">@_Language.Get("문서번호")</span>
+							</th>
+							<th scope="col" width="12%">
+								<span class="Sorting" name="approvalMyBoxDashboardSort" id="approvalMyBoxSortDocType" onclick="approvalMyBoxSort('approvalMyBoxSortDocType')">
+									@_Language.Get("문서서식")
+								</span>
+							</th>
+							<th scope="col" width="*">
+								<span class="Sorting" name="approvalMyBoxDashboardSort" id="approvalMyBoxSortTitle" onclick="approvalMyBoxSort('approvalMyBoxSortTitle')">
+									@_Language.Get("제목")
+								</span>
+							</th>
+							<th scope="col" width="12%">
+								<span class="Sorting" name="approvalMyBoxDashboardSort" id="approvalMyBoxSortAccount" onclick="approvalMyBoxSort('approvalMyBoxSortAccount')">
+									@_Language.Get("작성자")
+								</span>
+							</th>
+							<th scope="col" width="12%" >
+								<span class="Sorting" name="approvalMyBoxDashboardSort" id="approvalMyBoxSortDept" onclick="approvalMyBoxSort('approvalMyBoxSortDept')">
+									@_Language.Get("작성부서")
+								</span>
+							</th>
+							<th scope="col" width="10%">
+								<span>
+									@_Language.Get("문서작성일")
+								</span>
+							</th>
+							<th scope="col" width="10%">
+								<span>
+									@_Language.Get("결재요청일")
+								</span>
+							</th>
+						</tr>
+					</thead>
+				</table>
+			</div>
+			<input type="hidden" id="approvalMyBoxSorting" value=""/>
+			<div class="DashBoardTBody" id="DashBoardMyBoxView">
+				@Html.Action("DashBoardMyBox", "Approval")
+			</div>
+		</div>
+        <div class="DashBoardBox">
+            <div class="DashBoardTop clearfix">
+                <div class="DashBoardTitle">
+                    <i class="fa fa-hourglass-half DefaultIcon"></i>@_Language.Get("진행중인문서")
+                </div>
+                <div class="DashBoardCount">
+                    <span>@ViewBag.ApprovalIngCount</span>
+                </div>
+                <div class="DashBoardMore" onclick="approvalSelectBox('ing',0)">
+                    More<i class="fa fa-angle-right"></i>
+                </div>
+            </div>
+            <div class="DashBoardTHead TbListBox">
+                <table class="TblDefault">
+                    <thead>
+						<tr class="TbListBoxTHeadTR">
+							<th scope="col" width="12%">
+								<span class="Sorting" name="approvalIngBoxDashboardSort" id="approvalIngBoxSortDocNo" onclick="approvalIngBoxSort('approvalIngBoxSortDocNo')">@_Language.Get("문서번호")</span>
+							</th>
+							<th scope="col" width="12%">
+								<span class="Sorting" name="approvalIngBoxDashboardSort" id="approvalIngBoxSortDocType" onclick="approvalIngBoxSort('approvalIngBoxSortDocType')">
+									@_Language.Get("문서서식")
+								</span>
+							</th>
+							<th scope="col" width="*">
+								<span class="Sorting" name="approvalIngBoxDashboardSort" id="approvalIngBoxSortTitle" onclick="approvalIngBoxSort('approvalIngBoxSortTitle')">
+									@_Language.Get("제목")
+								</span>
+							</th>
+							<th scope="col" width="14%">
+								<span class="Sorting" name="approvalIngBoxDashboardSort" id="approvalIngBoxSortAccount" onclick="approvalIngBoxSort('approvalIngBoxSortAccount')">
+									@_Language.Get("결재자")
+								</span>
+							</th>
+							<th scope="col" width="10%">
+								<span class="Sorting" name="approvalIngBoxDashboardSort" id="approvalIngBoxSortDept" onclick="approvalIngBoxSort('approvalIngBoxSortDept')">
+									@_Language.Get("결재부서")
+								</span>
+							</th>
+							<th scope="col" width="10%">
+								<span>
+									@_Language.Get("문서작성일")
+								</span>
+							</th>
+							<th scope="col" width="10%">
+								<span>
+									@_Language.Get("결재요청일")
+								</span>
+							</th>
+						</tr>
+                    </thead>
+                </table>
+            </div>
+            <input type="hidden" id="approvalIngBoxSorting" value="" />
+            <div class="DashBoardTBody" id="DashBoardIngBoxView">
+                @Html.Action("DashBoardIngBox", "Approval")
+            </div>
+        </div>
+        <div class="DashBoardBox">
+            <div class="DashBoardTop clearfix">
+                <div class="DashBoardTitle">
+                    <i class="fa fa-times  DefaultIcon"></i>@_Language.Get("반려문서")
+                </div>
+                <div class="DashBoardCount">
+                    <span>@ViewBag.ApprovalReturnBoxCount</span>
+                </div>
+                <div class="DashBoardMore" onclick="approvalSelectBox('return',0)">
+                    More<i class="fa fa-angle-right"></i>
+                </div>
+            </div>
+            <div class="DashBoardTHead TbListBox">
+                <table class="TblDefault">
+                    <thead>
+                        <tr class="TbListBoxTHeadTR">
+                            <th scope="col" width="12%">
+                                <span class="Sorting" name="approvalReturnBoxDashboardSort" id="approvalReturnBoxSortDocNo" onclick="approvalReturnBoxSort('approvalReturnBoxSortDocNo')">@_Language.Get("문서번호")</span>
+                            </th>
+                            <th scope="col" width="12%">
+                                <span class="Sorting" name="approvalReturnBoxDashboardSort" id="approvalReturnBoxSortDocType" onclick="approvalReturnBoxSort('approvalReturnBoxSortDocType')">
+                                    @_Language.Get("문서서식")
+                                </span>
+                            </th>
+                            <th scope="col" width="*">
+                                <span class="Sorting" name="approvalReturnBoxDashboardSort" id="approvalReturnBoxSortTitle" onclick="approvalReturnBoxSort('approvalReturnBoxSortTitle')">
+                                    @_Language.Get("제목")
+                                </span>
+                            </th>
+                            <th scope="col" width="14%">
+                                <span class="Sorting" name="approvalReturnBoxDashboardSort" id="approvalReturnBoxSortAccount" onclick="approvalReturnBoxSort('approvalReturnBoxSortAccount')">
+                                    @_Language.Get("작성자")
+                                </span>
+                            </th>
+                            <th scope="col" width="12%">
+                                <span class="Sorting" name="approvalReturnBoxDashboardSort" id="approvalReturnBoxSortDept" onclick="approvalReturnBoxSort('approvalReturnBoxSortDept')">
+                                    @_Language.Get("작성부서")
+                                </span>
+                            </th>
+                            <th scope="col" width="10%">
+                                <span>
+                                    @_Language.Get("문서작성일")
+                                </span>
+                            </th>
+                            <th scope="col" width="10%">
+                                <span>
+                                    @_Language.Get("결재요청일")
+                                </span>
+                            </th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+            <input type="hidden" id="approvalReturnBoxSorting" value="" />
+            <div class="DashBoardTBody">
+                @Html.Action("DashBoardReturnBox", "Approval")
+            </div>
+        </div>
+        <div class="DashBoardBox mb-0">
+            <div class="DashBoardTop clearfix">
+                <div class="DashBoardTitle">
+                    <i class="glyphicon glyphicon-ok DefaultIcon"></i>@_Language.Get("결재완료문서")
+                </div>
+                <div class="DashBoardMore" onclick="approvalSelectBox('end',0)">
+                    More<i class="fa fa-angle-right"></i>
+                </div>
+            </div>
+            <div class="DashBoardTHead TbListBox">
+                <table class="TblDefault">
+                    <thead>
+                        <tr class="TbListBoxTHeadTR">
+                            <th scope="col" width="20%">
+                                <span class="Sorting" name="approvalEndBoxDashboardSort" id="approvalEndBoxSortDocNo" onclick="approvalEndBoxSort('approvalEndBoxSortDocNo')">@_Language.Get("문서번호")</span>
+                            </th>
+                            <th scope="col" width="12%">
+                                <span class="Sorting" name="approvalEndBoxDashboardSort" id="approvalEndBoxSortDocType" onclick="approvalEndBoxSort('approvalEndBoxSortDocType')">
+                                    @_Language.Get("문서서식")
+                                </span>
+                            </th>
+                            <th scope="col" width="*">
+                                <span class="Sorting" name="approvalEndBoxDashboardSort" id="approvalEndBoxSortTitle" onclick="approvalEndBoxSort('approvalEndBoxSortTitle')">
+                                    @_Language.Get("제목")
+                                </span>
+                            </th>
+                            <th scope="col" width="10%">
+                                <span>
+                                    @_Language.Get("문서작성일")
+                                </span>
+                            </th>
+                            <th scope="col" width="11%">
+                                <span>
+                                    @_Language.Get("결재완료일")
+                                </span>
+                            </th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+            <input type="hidden" id="approvalEndBoxSorting" value="" />
+            <div class="DashBoardTBody" id="DashBoardEndBoxView">
+                @Html.Action("DashBoardEndBox", "Approval")
+            </div>
+        </div>
+	</div>
+
+    <script>
+       
+    function approvalCallDashBoardEndBox() {
+            var sorting = $('#approvalEndBoxSorting').val();
+		$('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                data: { sorting: sorting },
+                url: '/Approval/DashBoardEndBox',
+                success: function (str) {
+                    $('#loading').hide();
+                    $('#DashBoardEndBoxView').html(str);
+                    sortApprovalEndBoxChangeClass();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                   alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+			});
+	}
+
+    function sortApprovalEndBoxChangeClass() {
+        var sort = $('#approvalEndBoxSorting').val();
+        $('[name=approvalEndBoxDashboardSort]').removeClass();
+        $('[name=approvalEndBoxDashboardSort]').addClass('Sorting');
+        switch (sort) {
+            case "docNo":
+                $('#approvalEndBoxSortDocNo').removeClass('Sorting');
+                $('#approvalEndBoxSortDocNo').addClass('SortingUp');
+                break;
+            case "docNo_desc":
+                $('#approvalEndBoxSortDocNo').removeClass('Sorting');
+                $('#approvalEndBoxSortDocNo').addClass('SortingDown');
+                break;
+            case "docType":
+                $('#approvalEndBoxSortDocType').removeClass('Sorting');
+                $('#approvalEndBoxSortDocType').addClass('SortingUp');
+                break;
+            case "docType_desc":
+                $('#approvalEndBoxSortDocType').removeClass('Sorting');
+                $('#approvalEndBoxSortDocType').addClass('SortingDown');
+                break;
+            case "title":
+                $('#approvalEndBoxSortTitle').removeClass('Sorting');
+                $('#approvalEndBoxSortTitle').addClass('SortingUp');
+                break;
+            case "title_desc":
+                $('#approvalEndBoxSortTitle').removeClass('Sorting');
+                $('#approvalEndBoxSortTitle').addClass('SortingDown');
+                break;
+            case "account":
+                $('#approvalEndBoxSortAccount').removeClass('Sorting');
+                $('#approvalEndBoxSortAccount').addClass('SortingUp');
+                break;
+            case "account_desc":
+                $('#approvalEndBoxSortAccount').removeClass('Sorting');
+                $('#approvalEndBoxSortAccount').addClass('SortingDown');
+                break;
+            case "dept":
+                $('#approvalEndBoxSortDept').removeClass('Sorting');
+                $('#approvalEndBoxSortDept').addClass('SortingUp');
+                break;
+            case "dept_desc":
+                $('#approvalEndBoxSortDept').removeClass('Sorting');
+                $('#approvalEndBoxSortDept').addClass('SortingDown');
+                break;
+            case "regDate":
+                $('#approvalEndBoxSortRegDate').removeClass('Sorting');
+                $('#approvalEndBoxSortRegDate').addClass('SortingUp');
+                break;
+            case "regDate_desc":
+                $('#approvalEndBoxSortRegDate').removeClass('Sorting');
+                $('#approvalEndBoxSortRegDate').addClass('SortingDown');
+                break;
+            case "appDate":
+                $('#approvalEndBoxSortAppDate').removeClass('Sorting');
+                $('#approvalEndBoxSortAppDate').addClass('SortingUp');
+                break;
+            case "appDate_desc":
+                $('#approvalEndBoxSortAppDate').removeClass('Sorting');
+                $('#approvalEndBoxSortAppDate').addClass('SortingDown');
+                break;
+        }
+    }
+
+    function approvalEndBoxSort(sort) {
+        var chkClass = $('#' + sort).attr('class');
+        switch (sort) {
+            case "approvalEndBoxSortDocNo":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalEndBoxSorting').val("docNo");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalEndBoxSorting').val("docNo_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalEndBoxSorting').val("");
+                }
+                break;
+            case "approvalEndBoxSortDocType":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalEndBoxSorting').val("docType");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalEndBoxSorting').val("docType_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalEndBoxSorting').val("");
+                }
+                break;
+            case "approvalEndBoxSortTitle":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalEndBoxSorting').val("title");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalEndBoxSorting').val("title_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalEndBoxSorting').val("");
+                }
+                break;
+            case "approvalEndBoxSortAccount":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalEndBoxSorting').val("account");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalEndBoxSorting').val("account_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalEndBoxSorting').val("");
+                }
+                break;
+            case "approvalEndBoxSortDept":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalEndBoxSorting').val("dept");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalEndBoxSorting').val("dept_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalEndBoxSorting').val("");
+                }
+                break;
+            case "approvalEndBoxSortRegDate":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalEndBoxSorting').val("regDate");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalEndBoxSorting').val("regDate_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalEndBoxSorting').val("");
+                }
+                break;
+            case "approvalEndBoxSortAppDate":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalEndBoxSorting').val("appDate");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalEndBoxSorting').val("appDate_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalEndBoxSorting').val("");
+                }
+                break;
+        }
+        approvalCallDashBoardEndBox();
+	}
+
+    function approvalCallDashBoardReturnBox() {
+            var sorting = $('#approvalReturnBoxSorting').val();
+		$('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                data: { sorting: sorting },
+                url: '/Approval/DashBoardReturnBox',
+                success: function (str) {
+                    $('#loading').hide();
+                    $('#DashBoardReturnBoxView').html(str);
+                    sortApprovalReturnBoxChangeClass();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                   alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+			});
+	}
+
+    function sortApprovalReturnBoxChangeClass() {
+        var sort = $('#approvalReturnBoxSorting').val();
+        $('[name=approvalReturnBoxDashboardSort]').removeClass();
+        $('[name=approvalReturnBoxDashboardSort]').addClass('Sorting');
+        switch (sort) {
+            case "docNo":
+                $('#approvalReturnBoxSortDocNo').removeClass('Sorting');
+                $('#approvalReturnBoxSortDocNo').addClass('SortingUp');
+                break;
+            case "docNo_desc":
+                $('#approvalReturnBoxSortDocNo').removeClass('Sorting');
+                $('#approvalReturnBoxSortDocNo').addClass('SortingDown');
+                break;
+            case "docType":
+                $('#approvalReturnBoxSortDocType').removeClass('Sorting');
+                $('#approvalReturnBoxSortDocType').addClass('SortingUp');
+                break;
+            case "docType_desc":
+                $('#approvalReturnBoxSortDocType').removeClass('Sorting');
+                $('#approvalReturnBoxSortDocType').addClass('SortingDown');
+                break;
+            case "title":
+                $('#approvalReturnBoxSortTitle').removeClass('Sorting');
+                $('#approvalReturnBoxSortTitle').addClass('SortingUp');
+                break;
+            case "title_desc":
+                $('#approvalReturnBoxSortTitle').removeClass('Sorting');
+                $('#approvalReturnBoxSortTitle').addClass('SortingDown');
+                break;
+            case "account":
+                $('#approvalReturnBoxSortAccount').removeClass('Sorting');
+                $('#approvalReturnBoxSortAccount').addClass('SortingUp');
+                break;
+            case "account_desc":
+                $('#approvalReturnBoxSortAccount').removeClass('Sorting');
+                $('#approvalReturnBoxSortAccount').addClass('SortingDown');
+                break;
+            case "dept":
+                $('#approvalReturnBoxSortDept').removeClass('Sorting');
+                $('#approvalReturnBoxSortDept').addClass('SortingUp');
+                break;
+            case "dept_desc":
+                $('#approvalReturnBoxSortDept').removeClass('Sorting');
+                $('#approvalReturnBoxSortDept').addClass('SortingDown');
+                break;
+            case "regDate":
+                $('#approvalReturnBoxSortRegDate').removeClass('Sorting');
+                $('#approvalReturnBoxSortRegDate').addClass('SortingUp');
+                break;
+            case "regDate_desc":
+                $('#approvalReturnBoxSortRegDate').removeClass('Sorting');
+                $('#approvalReturnBoxSortRegDate').addClass('SortingDown');
+                break;
+            case "appDate":
+                $('#approvalReturnBoxSortAppDate').removeClass('Sorting');
+                $('#approvalReturnBoxSortAppDate').addClass('SortingUp');
+                break;
+            case "appDate_desc":
+                $('#approvalReturnBoxSortAppDate').removeClass('Sorting');
+                $('#approvalReturnBoxSortAppDate').addClass('SortingDown');
+                break;
+        }
+    }
+
+    function approvalReturnBoxSort(sort) {
+        var chkClass = $('#' + sort).attr('class');
+        switch (sort) {
+            case "approvalReturnBoxSortDocNo":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalReturnBoxSorting').val("docNo");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalReturnBoxSorting').val("docNo_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalReturnBoxSorting').val("");
+                }
+                break;
+            case "approvalReturnBoxSortDocType":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalReturnBoxSorting').val("docType");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalReturnBoxSorting').val("docType_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalReturnBoxSorting').val("");
+                }
+                break;
+            case "approvalReturnBoxSortTitle":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalReturnBoxSorting').val("title");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalReturnBoxSorting').val("title_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalReturnBoxSorting').val("");
+                }
+                break;
+            case "approvalReturnBoxSortAccount":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalReturnBoxSorting').val("account");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalReturnBoxSorting').val("account_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalReturnBoxSorting').val("");
+                }
+                break;
+            case "approvalReturnBoxSortDept":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalReturnBoxSorting').val("dept");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalReturnBoxSorting').val("dept_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalReturnBoxSorting').val("");
+                }
+                break;
+            case "approvalReturnBoxSortRegDate":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalReturnBoxSorting').val("regDate");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalReturnBoxSorting').val("regDate_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalReturnBoxSorting').val("");
+                }
+                break;
+            case "approvalReturnBoxSortAppDate":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalReturnBoxSorting').val("appDate");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalReturnBoxSorting').val("appDate_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalReturnBoxSorting').val("");
+                }
+                break;
+        }
+        approvalCallDashBoardReturnBox();
+	}
+
+    function approvalCallDashBoardIngBox() {
+            var sorting = $('#approvalIngBoxSorting').val();
+		$('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                data: { sorting: sorting },
+                url: '/Approval/DashBoardIngBox',
+                success: function (str) {
+                    $('#loading').hide();
+                    $('#DashBoardIngBoxView').html(str);
+                    sortApprovalIngBoxChangeClass();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                   alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+			});
+	}
+
+    function sortApprovalIngBoxChangeClass() {
+        var sort = $('#approvalIngBoxSorting').val();
+        $('[name=approvalIngBoxDashboardSort]').removeClass();
+        $('[name=approvalIngBoxDashboardSort]').addClass('Sorting');
+        switch (sort) {
+            case "docNo":
+                $('#approvalIngBoxSortDocNo').removeClass('Sorting');
+                $('#approvalIngBoxSortDocNo').addClass('SortingUp');
+                break;
+            case "docNo_desc":
+                $('#approvalIngBoxSortDocNo').removeClass('Sorting');
+                $('#approvalIngBoxSortDocNo').addClass('SortingDown');
+                break;
+            case "docType":
+                $('#approvalIngBoxSortDocType').removeClass('Sorting');
+                $('#approvalIngBoxSortDocType').addClass('SortingUp');
+                break;
+            case "docType_desc":
+                $('#approvalIngBoxSortDocType').removeClass('Sorting');
+                $('#approvalIngBoxSortDocType').addClass('SortingDown');
+                break;
+            case "title":
+                $('#approvalIngBoxSortTitle').removeClass('Sorting');
+                $('#approvalIngBoxSortTitle').addClass('SortingUp');
+                break;
+            case "title_desc":
+                $('#approvalIngBoxSortTitle').removeClass('Sorting');
+                $('#approvalIngBoxSortTitle').addClass('SortingDown');
+                break;
+            case "account":
+                $('#approvalIngBoxSortAccount').removeClass('Sorting');
+                $('#approvalIngBoxSortAccount').addClass('SortingUp');
+                break;
+            case "account_desc":
+                $('#approvalIngBoxSortAccount').removeClass('Sorting');
+                $('#approvalIngBoxSortAccount').addClass('SortingDown');
+                break;
+            case "dept":
+                $('#approvalIngBoxSortDept').removeClass('Sorting');
+                $('#approvalIngBoxSortDept').addClass('SortingUp');
+                break;
+            case "dept_desc":
+                $('#approvalIngBoxSortDept').removeClass('Sorting');
+                $('#approvalIngBoxSortDept').addClass('SortingDown');
+                break;
+            case "regDate":
+                $('#approvalIngBoxSortRegDate').removeClass('Sorting');
+                $('#approvalIngBoxSortRegDate').addClass('SortingUp');
+                break;
+            case "regDate_desc":
+                $('#approvalIngBoxSortRegDate').removeClass('Sorting');
+                $('#approvalIngBoxSortRegDate').addClass('SortingDown');
+                break;
+            case "appDate":
+                $('#approvalIngBoxSortAppDate').removeClass('Sorting');
+                $('#approvalIngBoxSortAppDate').addClass('SortingUp');
+                break;
+            case "appDate_desc":
+                $('#approvalIngBoxSortAppDate').removeClass('Sorting');
+                $('#approvalIngBoxSortAppDate').addClass('SortingDown');
+                break;
+        }
+    }
+
+    function approvalIngBoxSort(sort) {
+        var chkClass = $('#' + sort).attr('class');
+        switch (sort) {
+            case "approvalIngBoxSortDocNo":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalIngBoxSorting').val("docNo");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalIngBoxSorting').val("docNo_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalIngBoxSorting').val("");
+                }
+                break;
+            case "approvalIngBoxSortDocType":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalIngBoxSorting').val("docType");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalIngBoxSorting').val("docType_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalIngBoxSorting').val("");
+                }
+                break;
+            case "approvalIngBoxSortTitle":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalIngBoxSorting').val("title");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalIngBoxSorting').val("title_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalIngBoxSorting').val("");
+                }
+                break;
+            case "approvalIngBoxSortAccount":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalIngBoxSorting').val("account");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalIngBoxSorting').val("account_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalIngBoxSorting').val("");
+                }
+                break;
+            case "approvalIngBoxSortDept":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalIngBoxSorting').val("dept");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalIngBoxSorting').val("dept_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalIngBoxSorting').val("");
+                }
+                break;
+            case "approvalIngBoxSortRegDate":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalIngBoxSorting').val("regDate");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalIngBoxSorting').val("regDate_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalIngBoxSorting').val("");
+                }
+                break;
+            case "approvalIngBoxSortAppDate":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalIngBoxSorting').val("appDate");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalIngBoxSorting').val("appDate_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalIngBoxSorting').val("");
+                }
+                break;
+        }
+        approvalCallDashBoardIngBox();
+	}
+
+	function approvalCallDashBoardMyBox() {
+        var sorting = $('#approvalMyBoxSorting').val();
+		$('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                data: { sorting: sorting },
+                url: '/Approval/DashBoardMyBox',
+                success: function (str) {
+                    $('#loading').hide();
+                    $('#DashBoardMyBoxView').html(str);
+                    sortApprovalMyBoxChangeClass();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                   alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+			});
+	}
+
+    function sortApprovalMyBoxChangeClass() {
+        var sort = $('#approvalMyBoxSorting').val();
+        $('[name=approvalMyBoxDashboardSort]').removeClass();
+        $('[name=approvalMyBoxDashboardSort]').addClass('Sorting');
+        switch (sort) {
+            case "docNo":
+                $('#approvalMyBoxSortDocNo').removeClass('Sorting');
+                $('#approvalMyBoxSortDocNo').addClass('SortingUp');
+                break;
+            case "docNo_desc":
+                $('#approvalMyBoxSortDocNo').removeClass('Sorting');
+                $('#approvalMyBoxSortDocNo').addClass('SortingDown');
+                break;
+            case "docType":
+                $('#approvalMyBoxSortDocType').removeClass('Sorting');
+                $('#approvalMyBoxSortDocType').addClass('SortingUp');
+                break;
+            case "docType_desc":
+                $('#approvalMyBoxSortDocType').removeClass('Sorting');
+                $('#approvalMyBoxSortDocType').addClass('SortingDown');
+                break;
+            case "title":
+                $('#approvalMyBoxSortTitle').removeClass('Sorting');
+                $('#approvalMyBoxSortTitle').addClass('SortingUp');
+                break;
+            case "title_desc":
+                $('#approvalMyBoxSortTitle').removeClass('Sorting');
+                $('#approvalMyBoxSortTitle').addClass('SortingDown');
+                break;
+            case "account":
+                $('#approvalMyBoxSortAccount').removeClass('Sorting');
+                $('#approvalMyBoxSortAccount').addClass('SortingUp');
+                break;
+            case "account_desc":
+                $('#approvalMyBoxSortAccount').removeClass('Sorting');
+                $('#approvalMyBoxSortAccount').addClass('SortingDown');
+                break;
+            case "dept":
+                $('#approvalMyBoxSortDept').removeClass('Sorting');
+                $('#approvalMyBoxSortDept').addClass('SortingUp');
+                break;
+            case "dept_desc":
+                $('#approvalMyBoxSortDept').removeClass('Sorting');
+                $('#approvalMyBoxSortDept').addClass('SortingDown');
+                break;
+            case "regDate":
+                $('#approvalMyBoxSortRegDate').removeClass('Sorting');
+                $('#approvalMyBoxSortRegDate').addClass('SortingUp');
+                break;
+            case "regDate_desc":
+                $('#approvalMyBoxSortRegDate').removeClass('Sorting');
+                $('#approvalMyBoxSortRegDate').addClass('SortingDown');
+                break;
+            case "appDate":
+                $('#approvalMyBoxSortAppDate').removeClass('Sorting');
+                $('#approvalMyBoxSortAppDate').addClass('SortingUp');
+                break;
+            case "appDate_desc":
+                $('#approvalMyBoxSortAppDate').removeClass('Sorting');
+                $('#approvalMyBoxSortAppDate').addClass('SortingDown');
+                break;
+        }
+    }
+
+    function approvalMyBoxSort(sort) {
+        var chkClass = $('#' + sort).attr('class');
+        switch (sort) {
+            case "approvalMyBoxSortDocNo":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalMyBoxSorting').val("docNo");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalMyBoxSorting').val("docNo_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalMyBoxSorting').val("");
+                }
+                break;
+            case "approvalMyBoxSortDocType":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalMyBoxSorting').val("docType");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalMyBoxSorting').val("docType_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalMyBoxSorting').val("");
+                }
+                break;
+            case "approvalMyBoxSortTitle":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalMyBoxSorting').val("title");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalMyBoxSorting').val("title_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalMyBoxSorting').val("");
+                }
+                break;
+            case "approvalMyBoxSortAccount":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalMyBoxSorting').val("account");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalMyBoxSorting').val("account_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalMyBoxSorting').val("");
+                }
+                break;
+            case "approvalMyBoxSortDept":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalMyBoxSorting').val("dept");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalMyBoxSorting').val("dept_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalMyBoxSorting').val("");
+                }
+                break;
+            case "approvalMyBoxSortRegDate":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalMyBoxSorting').val("regDate");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalMyBoxSorting').val("regDate_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalMyBoxSorting').val("");
+                }
+                break;
+            case "approvalMyBoxSortAppDate":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalMyBoxSorting').val("appDate");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalMyBoxSorting').val("appDate_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalMyBoxSorting').val("");
+                }
+                break;
+        }
+        approvalCallDashBoardMyBox();
+	}
+    </script>

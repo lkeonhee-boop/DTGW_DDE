@@ -1,0 +1,216 @@
+﻿@using NGI.Core.Models;
+@{
+    Layout = null;
+    List<ExpCurrency> currencies = (List<ExpCurrency>)ViewBag.Currencies;
+    string chk1 = "";
+    string chk2 = "checked";
+    bool includeVat = (bool)ViewBag.IncludeVat;
+    if (includeVat) { 
+        chk1 = "checked";
+        chk2 = "";
+    }
+    int currencyID = (int)ViewBag.ExpCurrencyID;
+}
+
+    <div class="CustomDocManagerWrap">
+        <div class="clearfix">
+            <div class="fRight">
+                <div class="fLeft mRight10">
+                    <label class="lHeight30">@_Language.Get("단위") : </label>
+                    <select class="CustomDocSelect" name="ExpCurrencyID">
+                        @foreach (var cur in currencies)
+                        {
+                            string selectedStr = "";
+                            if (currencyID == cur.ID) { 
+                                selectedStr = "selected";
+                            }
+                            <option value="@cur.ID" @selectedStr>@cur.Code</option>
+                        }
+                    </select>
+                </div>
+                <div class="IndexFilteringDIV">
+                    <input type="radio" id="custom3DocIncludeVatYes" name="IncludeVat" value="true" @chk1>
+                    <label for="custom3DocIncludeVatYes" class="IndexFilteringFirst">
+                        <span>@_Language.Get("부가세포함")</span>
+                    </label>
+                    <input type="radio" id="custom3DocIncludeVatNo" name="IncludeVat" value="false" @chk2>
+                    <label for="custom3DocIncludeVatNo" class="IndexFilteringlast">
+                        <span>@_Language.Get("부가세별도")</span>
+                    </label>
+                </div>
+                <div class="fLeft">
+                    <button type="button" class="IndexDefaultBtn m-0" onclick="approvalCustom1AddExpPurchaseRequest()"><i class="fa fa-plus DefaultIcon"></i>@_Language.Get("추가")</button>
+                </div>
+            </div>
+        </div>
+        <div id="Custom3ListView">
+            @Html.Action("Custom3List", "ApprovalCustom")
+        </div>
+    </div>
+
+<script>
+    function custom3DocChangeUnitAmo(eprtID, idKey) {
+        var unitAmo = $('#unitAmo_' + idKey).val();
+        if (unitAmo.indexOf(',') > -1) {
+            unitAmo = unitAmo.replace(/,/gi, "")
+        }
+
+        if (isNaN(unitAmo) || unitAmo == "") {
+            unitAmo = 0;
+        }
+
+        if (unitAmo == 0) {
+            alert("@_Language.Get("단가에는 0값이 들어갈 수 없습니다")");
+            $('#unitAmo_' + idKey).focus();
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: {eprtID: eprtID, unitAmo: unitAmo},
+            url: "/ApprovalCustom/Custom3ChangeUnitAmo",
+            success: function (str) {
+                $('#loading').hide();
+                var qut = $('#quantity_' + idKey).val();
+                var amo = unitAmo * qut;
+                $('#amount_' + idKey).text(numberWithCommas(amo));
+                //approvalCustom3CallCustom3List();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+    function custom3DocChangeUnit(eprtID, idKey) {
+        var unitID = $('#unit_' + idKey).val();
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: {eprtID: eprtID, unitID: unitID},
+            url: "/ApprovalCustom/Custom3ChangeUnit",
+            success: function (str) {
+                $('#loading').hide();
+                //approvalCustom3CallCustom3List();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom3DocChangeQuantity(eprtID,idKey) {
+        var quantity = $('#quantity_' + idKey).val();
+        if (quantity.indexOf(',') > -1) {
+            quantity = quantity.replace(/,/gi, "")
+        }
+
+        if (isNaN(quantity) || quantity == "") {
+            quantity = 0;
+        }
+
+        if (quantity == 0) {
+            alert("@_Language.Get("수량에는 0값이 들어갈 수 없습니다")");
+            $('#quantity_' + idKey).focus();
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: {eprtID: eprtID, quantity: quantity},
+            url: "/ApprovalCustom/Custom3ChangeQuantity",
+            success: function (str) {
+                $('#loading').hide();
+                var uAmo = $('#unitAmo_' + idKey).val();
+                var amo = quantity * uAmo;
+                $('#amount_' + idKey).text(numberWithCommas(amo));
+                //approvalCustom3CallCustom3List();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+    function custom3DocChangeName(eprtID,idKey) {
+        var name = $('#name_' + idKey).val();
+        if (name == "") {
+            alert("@_Language.Get("품명에는 빈값이 들어갈 수 없습니다")");
+            $('#name_' + idKey).focus();
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: {eprtID: eprtID, name: name},
+            url: "/ApprovalCustom/Custom3ChangeName",
+            success: function (str) {
+                $('#loading').hide();
+                //approvalCustom3CallCustom3List();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom3DocDeleteExpPurchaseRequest(eprtID) {
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: {eprtID: eprtID},
+            url: "/ApprovalCustom/Custom3DeleteExpPurchaseRequest",
+            success: function (str) {
+                $('#loading').hide();
+                approvalCustom3CallCustom3List();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+    function approvalCustom1AddExpPurchaseRequest() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/ApprovalCustom/Custom3AddExpPurchaseRequestList",
+            success: function (str) {
+                $('#loading').hide();
+                approvalCustom3CallCustom3List();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function approvalCustom3CallCustom3List() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/ApprovalCustom/Custom3List",
+            success: function (str) {
+                $('#loading').hide();
+                $('#Custom3ListView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+</script>

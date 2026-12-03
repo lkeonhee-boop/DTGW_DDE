@@ -1,0 +1,523 @@
+﻿@model NGI.Core.Models.ApprovalDocument
+@using NGI.Core.Models;
+@{
+    Layout = null;
+}
+
+@if (Model != null)
+{
+
+    int meID = (Int32)ViewBag.USERID;
+    List<ApprovalLineHistory> alHistories = (List<ApprovalLineHistory>)ViewBag.Alhs;
+    alHistories = alHistories.Where(m => m.ApprovalTypeID != 1).ToList();
+    string callType = (string)ViewBag.CallType;
+
+    string corName = Model.ApprovalCorporation.Name;
+    string writeName = Model.Account.AccountName;
+    string deptName = Model.Account.Department.DepartmentName;
+    string docTypeName = Model.ApprovalDocumentType.Name;
+    int customType = Model.ApprovalDocumentType.CustomType;
+
+
+    <form id="sharedUIConvertorPDFApproval" action="/SharedUI/ConvertorPDF" method="POST">
+        <input type="hidden" name="pdfContent" value="@Model.DocumentContent" />
+        <input type="hidden" name="appLine" id="approvalAppLineHtml" value="" />
+        <input type="hidden" name="customDocumnetContent" id="approvedCustomDocumnetContent" value="" />
+        <input type="hidden" id="approvalcheckPage" name="checkPage" value="Landscape" />
+        <input type="hidden" name="pdfType" value="approval" />
+        <input type="hidden" name="docType" value="@docTypeName" />
+        <input type="hidden" name="title" value="@Model.Title" />
+        <input type="hidden" name="docNumber" value="@Model.DocumentNo" />
+        <input type="hidden" name="keepYear" value="@Model.KeepYear" />
+        <input type="hidden" name="isSecurity" value="@Model.IsSecurityStr" />
+        <input type="hidden" name="corName" value="@corName" />
+        <input type="hidden" name="regDate" value="@Model.RegDate.ToString("yyyy-MM-dd")" />
+        <input type="hidden" name="name" value="@writeName" />
+        <input type="hidden" name="deptName" value="@deptName" />
+        <input type="hidden" name="docID" value="@Model.ID" />
+
+        <input type="submit" style="display:none;" id="approvalDocumentDownloadPDFBtn" />
+    </form>
+    <script>
+        function approvalDocumentDownloadPDF(flag) {
+            $('#approvalcheckPage').val(flag);
+            var html = $('#approvalCreateApprovalLineTabView').html();
+            $('#approvalAppLineHtml').val(html);
+            var html2 = $('#approvedCustomDocumnetContentView').html();
+            $('#approvedCustomDocumnetContent').val(html2);
+            $('#approvalDocumentDownloadPDFBtn').click();
+        }
+    </script>
+
+    <div class="ApprovalDocumentViewWrap">
+        <div class="CustomDocViewBtn clearfix">
+            <div class="indexRightBtnWrap CreatePostBtn ApprovalBtnWrap">
+                <button type="button" class="IndexDefaultBtn" onclick="approvalDocumentDownloadPDF('Landscape')">PDF[@_Language.Get("가로")]<i class="glyphicon glyphicon-download-alt" style="margin:0 0 0 6px"></i></button>
+                <button type="button" class="IndexDefaultBtn" onclick="approvalDocumentDownloadPDF('Portrait')">PDF[@_Language.Get("세로")]<i class="glyphicon glyphicon-download-alt" style="margin:0 0 0 6px"></i></button>
+
+                @if (!string.IsNullOrEmpty(callType))
+                {
+                    if (callType == "approved")
+                    {
+                        <button type="button" class="IndexDefaultBtn" onclick="approvalCallApprovalDocumentListWithPage()">
+                            <i class="fa fa-list-ul"></i>@_Language.Get("목록")
+                        </button>
+                    }
+
+                    if (callType == "total")
+                    {
+                        <button type="button" class="IndexDefaultBtn" onclick="approvalCallApprovalAllDocumentListWithPage()">
+                            <i class="fa fa-list-ul"></i>@_Language.Get("목록")
+                        </button>
+                    }
+                }
+                else
+                {
+                    <button type="button" class="IndexDefaultBtn" onclick="approvedCallApprovalDocumentList()">
+                        <i class="fa fa-list-ul"></i>@_Language.Get("목록")
+                    </button>
+                }
+
+            </div>
+        </div>
+        <div class="CreateDocumentTitle">
+            @docTypeName
+        </div>
+        <div class="CreateDocumentLine">
+            <div class="CreateDocumentLineTabWrap clearfix">
+                <div class="MailConfigTab">
+                    <ul class="nav nav-tabs" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active show" onclick="approvalChangeApprovalLineTabRead('1','@Model.ID')" style="cursor:pointer;" data-toggle="tab">@_Language.Get("결재선")</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" onclick="approvalChangeApprovalLineTabRead('0','@Model.ID')" style="cursor:pointer;" data-toggle="tab">@_Language.Get("결재선") Flow</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="CreateDocumentLineContents clearfix" id="approvalCreateApprovalLineTabView">
+                @Html.Action("ApprovalLineFormat", "Approval", new { docID = Model.ID })
+            </div>
+        </div>
+        <div class="CreateDocumentInfo">
+            <div class="CreateDocumentInfoBox">
+                <table class="DefaultTbl">
+                    <colgroup>
+                        <col width="15%" />
+                        <col width="35%" />
+                        <col width="15%" />
+                        <col width="35%" />
+                    </colgroup>
+                    <tr style="display:none;">
+                        <td><i class="fa fa-calendar-check-o DefaultIcon"></i>@_Language.Get("보존년한")</td>
+                        <td>@Model.KeepYear @_Language.Get("년")</td>
+                    </tr>
+                    <tr>
+                        <td><i class="fa fa-sort-numeric-asc DefaultIcon"></i>@_Language.Get("문서번호")</td>
+                        <td>@Model.DocumentNo</td>
+                        <td class="CreateDocumentInfoTitleBar">
+                            <i class="glyphicon glyphicon-lock DefaultIcon"></i>@_Language.Get("보안문서 여부")
+                        </td>
+                        <td>@Model.IsSecurityStr</td>
+                    </tr>
+                    <tr>
+                        <td><i class="fa fa-building DefaultIcon"></i>@_Language.Get("사업부")</td>
+                        <td>@corName</td>
+                        <td class="CreateDocumentInfoTitleBar">
+                            <i class="fa fa-calendar DefaultIcon"></i>@_Language.Get("작성일자")
+                        </td>
+                        <td>
+                            @Model.RegDate.ToString("yyyy-MM-dd")
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><i class="glyphicon glyphicon-user DefaultIcon"></i>@_Language.Get("작성자")</td>
+                        <td>@writeName</td>
+                        <td class="CreateDocumentInfoTitleBar">
+                            <span class="CreateDocumentInfoIcon">@_Language.Get("작성부서")</span>
+                        </td>
+                        <td>@deptName</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="ApprovalDocViewTitle">
+            <i class="glyphicon glyphicon-edit DefaultIcon"></i>@Model.Title
+        </div>
+        <div class="CreatePostTitleSub">
+            @{
+                string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+            }
+
+            @switch (lang.ToLower())
+            {
+                default:
+                    <div class="CreatePostTitleSubBox">
+                        <div class="CreatePostTitleSubHeader">
+                            본 인(본 팀)은 아래와 같이
+                            <span id="approvalCreateSubTitle">@Model.Title</span>
+                            을(를) 기획하오니 재가하여 주시기 바랍니다
+                        </div>
+                        <div class="tCenter CreatePostTitleSubFooter">
+                            <span style='margin-right:8px;'>-</span><span>@_Language.Get("아래")</span><span style='margin-left:8px;'>-</span>
+                        </div>
+                    </div>
+                    break;
+                case "en-us":
+                case "zh-cn":
+                    <div class="CreatePostTitleSubBox">
+                        <div class="CreatePostTitleSubHeader">
+                            This person (this team) plans
+                            <span id="approvalCreateSubTitle">@Model.Title</span>
+                            as follows, so please confirm and approve
+                        </div>
+                        <div class="tCenter CreatePostTitleSubFooter">
+                            -<span>@_Language.Get("아래")</span>-
+                        </div>
+                    </div>
+                    break;
+            }
+        </div>
+        <div id="approvedCustomDocumnetContentView">
+            @switch (customType)
+            {
+                case 1:
+                    //1:지출결의서(일반, 법인카드)/Exp.(General, CorpCard)
+                    @Html.Action("Custom1DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                    break;
+                case 2:
+                    //2::지출결의서(교육,출장)/Exp.(Training,BizTrip)
+                    @Html.Action("Custom2DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                    break;
+                case 3:
+                    //3:기안서(구매)/Req. for Purch.
+                    @Html.Action("Custom3DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                    break;
+                case 4:
+                    //4:구매처등록/Vendor Register
+                    @Html.Action("Custom4DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                    break;
+                case 5:
+                    //5:지출결의서E-Tax(거래처)/Exp.E-Tax(Vendor)
+                    @Html.Action("Custom5DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                    break;
+                case 6:
+                    //6:지출결의서E-Tax(임직원)/Exp.E-Tax(Employee)
+                    @Html.Action("Custom6DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                    break;
+                case 7:
+                    //7:선급금신청서/CashAdv.Request
+                    @Html.Action("Custom7DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                    break;
+                case 8:
+                    //8:기타전표/General Journal
+                    @Html.Action("Custom8DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                    break;
+                case 9:
+                    //9:지급기안서/Payment Approval
+                    @Html.Action("Custom9DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                    break;
+                case 10:
+                    //10:선급금정산서/CashAdv.Settlement
+                    @Html.Action("Custom10DocumentView", "ApprovalCustom", new { docID = Model.ID })
+                    break;
+            }
+        </div>
+        <div class="ApprovalDocViewContent" id="approvalApprovedDocumentContent">
+            @Html.Raw(Model.DocumentContent)
+        </div>
+
+        <div class="ApprovalDocViewAttach clearfix">
+            <!--전달-->
+            <div class="ApprovalDocViewAttachSection1">
+                <div class="clearfix ApprovalDocViewAttachTitle">
+                    <div class="float-left">
+                        @_Language.Get("전달사항")
+                    </div>
+                    <div class="float-right ApprovalDocViewAttachMark">
+                        <span class="ApprovalDocViewAttachMark1">@_Language.Get("결재")</span>
+                        <span class="ApprovalDocViewAttachMark2">@_Language.Get("합의")</span>
+                        <span class="ApprovalDocViewAttachMark3">@_Language.Get("반려")</span>
+                        @*<span class="ApprovalDocViewAttachMark1">@_Language.Get("결재완료")</span>*@
+                    </div>
+                </div>
+                <div class="ApprovalDocViewAttachContent1">
+                    @if (alHistories.Count() > 0)
+                    {
+                        foreach (var item in alHistories)
+                        {
+                            if (!string.IsNullOrEmpty(item.Comment))
+                            {
+                                string comment = item.Comment.Replace("\r\n", "<br/>");
+                                if (string.IsNullOrEmpty(comment))
+                                {
+                                    comment = "[" + _Language.Get(item.ApprovalType.Name) + "]";
+                                }
+                                Account account = null;
+                                if (item.ApprovalTypeID == 6)
+                                {
+                                    var alPHistories = Model.ApprovalParalleLine.Where(m => m.ID == item.ApprovalLineID).FirstOrDefault();
+                                    account = alPHistories.Account;
+                                }
+                                else
+                                {
+                                    account = item.ApprovalLine.Account;
+                                }
+
+                                if (meID == account.ID)
+                                {
+                                    <!--내가 보낸 S-->
+
+                                    <div class="ApprovalDocViewReplyDiv d-flex justify-content-end ">
+                                        <div class="ApprovalDocViewReplyCotainer ApprovalDocViewReplyCotainerS">
+                                            <div class="MessageBoxAllCotainerText">
+                                                @Html.Raw(comment)
+                                            </div>
+                                        </div>
+                                        <div class="ApprovalDocViewReplyDateSend" style="">
+                                            <span class="ApprovalDocViewReplyDateBar">@item.RegDate.ToString("yyyy-MM-dd HH:mm")</span>
+                                            <span>@_Language.Get(item.ApprovalType.Name)</span>
+                                        </div>
+                                    </div>
+
+                                    <!--내가 보낸 E-->
+                                }
+                                else
+                                {
+                                    <!--받은 S-->
+                                    string appTypeClass = "ApprovalDocViewReplyProfileImg1";
+                                    switch (item.ApprovalTypeID)
+                                    {
+                                        default:
+                                            appTypeClass = "ApprovalDocViewReplyProfileImg1";
+                                            break;
+                                        case 3:
+                                            appTypeClass = "ApprovalDocViewReplyProfileImg3";
+                                            break;
+                                        case 2:
+                                            appTypeClass = "ApprovalDocViewReplyProfileImg2";
+                                            break;
+                                    }
+
+                  //  account = item.ApprovalLine.Account;
+
+                    string accountName = account.AccountName + " " + account.Position.PositionName;
+                    string imgStr = "/Content/Images/Icon/profile.png";
+                    if (account.AccountDetail.Count() > 0)
+                    {
+                        var accoutDetail = account.AccountDetail.FirstOrDefault();
+                        if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                        {
+                            imgStr = accoutDetail.ImagePath;
+                        }
+                    }
+
+
+                                    <div class="ApprovalDocViewReplyDiv d-flex">
+                                        <div class="ApprovalDocViewReplyProfile">
+                                            @*ApprovalDocViewReplyProfileImg1 결재 결재완료
+                                                ApprovalDocViewReplyProfileImg2 합의
+                                                ApprovalDocViewReplyProfileImg2 반려*@
+                                            <div class="ApprovalDocViewReplyProfileImg @appTypeClass">
+                                                <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                            </div>
+                                            <div class="ApprovalDocViewReplyProfileText DivEllipsis">
+                                                @account.AccountName
+                                            </div>
+                                            <div class="ApprovalDocViewReplyProfileText DivEllipsis">
+                                                @account.Department.DepartmentName
+                                            </div>
+                                        </div>
+                                        <div class="ApprovalDocViewReplyCotainer ApprovalDocViewReplyCotainerR">
+                                            <div class="ApprovalDocViewReplyCotainerText">
+                                                @Html.Raw(comment)
+                                            </div>
+                                        </div>
+                                        <div class="ApprovalDocViewReplyDate" style="">
+                                            <span class="ApprovalDocViewReplyDateBar">@item.RegDate.ToString("yyyy-MM-dd HH:mm")</span>
+                                            @if (item.ApprovalTypeID == 6)
+                                            {
+                                                <span>@_Language.Get("검토")</span>
+                                            }
+                                            else
+                                            {
+                                                <span>@_Language.Get(item.ApprovalType.Name)</span>
+                                            }
+                                        </div>
+                                    </div>
+                                    <!--받은 E-->
+                                }
+                            }
+
+                        }
+                    }
+                    else
+                    {
+                        <div class="EmptyListList">
+                            <div class="EmptyListListIcon">
+                            </div>
+                            <div class="EmptyListListTitle">
+                                <span>@_Language.Get("전달사항이 없습니다")</span>
+                            </div>
+                        </div>
+                    }
+
+
+                </div>
+            </div>
+
+            <!--관련문서-->
+            <!--<div class="ApprovalDocViewAttachSection2">
+                <div class="clearfix ApprovalDocViewAttachTitle">
+                    <div class="float-left">
+                        @_Language.Get("관련문서") (@Model.ApprovalRefferenceDocument.Count())
+                    </div>
+                </div>
+                <input type="hidden" id="approvedDocumentIDs" value="" />-->@*첨부된 문서ID 보관*@
+                <!--<div class="ApprovalDocViewAttachContent1">
+                    @Html.Action("ApprovedDocumentAttachmentList", "Approval", new { docID = Model.ID, callType = ViewBag.CallType })
+                </div>
+            </div>-->
+
+            <!--첨부파일-->
+            @*<div class="ApprovalDocViewAttachSection2">
+                <div class="clearfix ApprovalDocViewAttachTitle">
+                    <div class="float-left">
+                        @_Language.Get("첨부파일") (@Model.ApprovalAttachment.Count())
+                    </div>
+                    @if (Model.ApprovalAttachment.Count() > 0)
+                    {
+                        <div class="EventViewTitleAttachBtn" onclick="approvalDownloadZip(@Model.ID)">
+                            <button type="button"><i class="fa fa-file-archive-o"></i>@_Language.Get("전체 파일 다운로드") (.zip)</button>
+                        </div>
+                    }
+
+                </div>
+                <div class="ApprovalDocViewAttachContent1" id="ApprovedDocumentAttachmentFilesView">
+                    @Html.Action("ApprovedDocumentAttachmentFiles", "Approval", new { docID = Model.ID, callType = ViewBag.CallType })
+                </div>
+            </div>*@
+
+        </div>
+
+        <div class="ApprovalDocViewComment">
+            <div class="Comment">
+                <div class="CommentTitle">
+                    <span class="CommentTitleC"><i class="fa fa-commenting"></i>@_Language.Get("댓글")  (<span>@Model.ApprovalComment.Count()</span>)</span>
+                </div>
+                <div class="CommentList">
+                    @{
+                        var comments = Model.ApprovalComment.OrderBy(m => m.RegDate).ToList();
+                    }
+
+                    @foreach (var item in comments)
+                    {
+                        var account = item.ApprovalLine.Account;
+
+                        string accountName = account.AccountName + " " + account.Position.PositionName;
+                        string imgStr = "/Content/Images/Icon/profile.png";
+                        if (account.AccountDetail.Count() > 0)
+                        {
+                            var accoutDetail = account.AccountDetail.FirstOrDefault();
+                            if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                            {
+                                imgStr = accoutDetail.ImagePath;
+                            }
+                        }
+
+                        string comment = item.Comment.Replace("\r\n", "<br/>");
+
+                        <div class="CommentListDiv">
+                            <table class="">
+                                <tr>
+                                    <td rowspan="2" scope="col" width="42px" class="tLeft tTop">
+                                        <div class="PostInfomationBodyImg" style="margin:0">
+                                            <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                        </div>
+                                    </td>
+                                    <td colspan="2" scope="col" width="*" class="tLeft tMiddle CommentListInfo">
+                                        <span>
+                                            @account.Department.DepartmentName
+                                        </span>
+                                        <span class="CommentListPosition">
+                                            [@account.Position.PositionName]
+                                        </span>
+                                        <span class="CommentListName">
+                                            @account.AccountName
+                                        </span>
+                                        <span class="CommentListdate PostViewTextC">@item.RegDate.ToString("yyyy-MM-dd HH:mm")</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="tLeft tMiddle">
+                                        @Html.Raw(comment)
+                                    </td>
+                                    <td scope="col" width="30%" class="tBottom tRight">
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    }
+
+                </div>
+            </div>
+
+        </div>
+        <div class="progress" style="height:3px; margin-top:20px;">
+            <div class="progress-bar" style="width:0%; height:3px; background:red;">
+            </div>
+        </div>
+        <div class="PostViewBtn clearfix">
+
+            <div class="indexRightBtnWrap CreatePostBtn ApprovalBtnWrap">
+                <button type="button" class="IndexDefaultBtn" onclick="approvalDocumentDownloadPDF('Landscape')">PDF[@_Language.Get("가로")]<i class="glyphicon glyphicon-download-alt" style="margin:0 0 0 6px"></i></button>
+                <button type="button" class="IndexDefaultBtn" onclick="approvalDocumentDownloadPDF('Portrait')">PDF[@_Language.Get("세로")]<i class="glyphicon glyphicon-download-alt" style="margin:0 0 0 6px"></i></button>
+                @if (!string.IsNullOrEmpty(callType))
+                {
+                    if (callType == "approved")
+                    {
+                        <button type="button" class="IndexDefaultBtn" onclick="approvalCallApprovalDocumentListWithPage()">
+                            <i class="fa fa-list-ul"></i>@_Language.Get("목록")
+                        </button>
+                    }
+
+                    if (callType == "total")
+                    {
+                        <button type="button" class="IndexDefaultBtn" onclick="approvalCallApprovalAllDocumentListWithPage()">
+                            <i class="fa fa-list-ul"></i>@_Language.Get("목록")
+                        </button>
+                    }
+                }
+                else
+                {
+                    <button type="button" class="IndexDefaultBtn" onclick="approvedCallApprovalDocumentList()">
+                        <i class="fa fa-list-ul"></i>@_Language.Get("목록")
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+
+
+
+}
+else
+{
+    <div class="EmptyListPage">
+        <div class="EmptyListPageIcon">
+        </div>
+        <div class="EmptyListPageTitle">
+            This document has already been deleted
+        </div>
+    </div>
+}
+
+
+
+
+
+
+
+

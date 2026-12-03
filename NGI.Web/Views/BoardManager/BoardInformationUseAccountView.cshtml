@@ -1,0 +1,105 @@
+﻿@model IEnumerable<NGI.Core.Models.BoardAccount>
+@{
+    Layout = null;
+
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+    int[] useAccountIDs = new int[] { };
+    if (Model.Count() > 0)
+    {
+        useAccountIDs = Model.Select(m => m.AccountID).ToArray();
+    }
+}
+
+<input type="hidden" id="boardManagerUseAccountIDs0" value="" />
+<script>
+    var stringArray = @Html.Raw(Json.Encode(useAccountIDs));
+    $('#boardManagerUseAccountIDs0').val(stringArray);
+</script>
+
+@foreach (var item in Model)
+{
+    //일부사용자의 삭제 및 권한 변경
+    var useAccount = item.Account;
+    string userImgStr = "/Content/Images/Icon/profile.png";
+    if (!string.IsNullOrEmpty(useAccount.AccountDetail.FirstOrDefault().ImagePath))
+    {
+        userImgStr = useAccount.AccountDetail.FirstOrDefault().ImagePath;
+    }
+    string userStateImgStr = "icon_user_notUse.png";
+    if (useAccount.StateFlag)
+    {
+        userStateImgStr = "icon_user.png";
+    }
+
+    string idKey = "boardManagerUseAccount_" + item.ID;
+
+    <div class="BoardInfomationTbListDiv BoardInfomationTbListDiv1">
+        <table>
+            <tr>
+                <td scope="col" width="50px" class="TblFixed">
+                    <div class="BoardInfomationTbListDivImg">
+                        <img src="@userImgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                    </div>
+                </td>
+                <td scope="col" width="*" class="TblFixed">
+                    <table class="TblFixed">
+                        <tr>
+                            <td>
+                                <div class="BoardInfomationTbListDivName">
+                                    <img src="~/Content/Images/tree/@userStateImgStr" />
+                                    @useAccount.AccountName
+                                </div>
+                                <div class="BoardInfomationTbListDivRight">
+                                    <button type="button" class="BoardInfomationTbListDivDletebtn" onclick="boardManagerDeleteUserAccount('@item.ID')"><span class="glyphicon glyphicon-trash"></span></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="BoardInfomationTbListDivLeft">
+                                    <span class="BoardInfomationTbListDivIcon">@useAccount.Department.DepartmentName</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
+                </td>
+                <td scope="col" width="153px" class="TblFixed">
+                    @{
+                        string authChk0 = "";
+                        if (item.CreateAuth)
+                        {
+                            authChk0 = "checked";
+                        }
+                        string authChk1 = "";
+                        if (item.UpdateAuth)
+                        {
+                            authChk1 = "checked";
+                        }
+                        string authChk2 = "";
+                        if (item.DeleteAuth)
+                        {
+                            authChk2 = "checked";
+                        }
+
+                        string userAuthDisabled = "disabled";
+                        if (menuAuth[1])
+                        {
+                            userAuthDisabled = "";
+                        }
+
+                    }
+                    <div class="BoardInfomationContentSelectHeadChk BoardInfomationContentSelectHeadChk2  BoardInfomationTbListDivRight">
+                        <input type="checkbox" id="boardManagerUseAccountAuth0_@idKey" name="@idKey" @authChk0 onchange="boardManagerChangeAccountEachAuth('@item.ID','@idKey')" value="true" @userAuthDisabled />
+                        <label for="boardManagerUseAccountAuth0_@idKey" class="NS">write</label>
+                        <input type="checkbox" id="boardManagerUseAccountAuth1_@idKey" name="@idKey" @authChk1 onchange="boardManagerChangeAccountEachAuth('@item.ID','@idKey')" value="true" @userAuthDisabled />
+                        <label for="boardManagerUseAccountAuth1_@idKey" class="NS">update</label>
+                        <input type="checkbox" id="boardManagerUseAccountAuth2_@idKey" name="@idKey" @authChk2 onchange="boardManagerChangeAccountEachAuth('@item.ID','@idKey')" value="true" @userAuthDisabled />
+                        <label for="boardManagerUseAccountAuth2_@idKey" class="NS">delete</label>
+                    </div>
+                </td>
+            </tr>
+
+        </table>
+    </div>
+}

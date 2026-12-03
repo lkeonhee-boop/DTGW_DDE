@@ -1,0 +1,204 @@
+﻿@model IEnumerable<NGI.Core.Models.ApprovalLineHistory>
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    var alHistories = Model.Where(m => m.ApprovalTypeID != 1).OrderBy(p => p.RegDate).ToList();
+
+    int meID = (Int32)ViewBag.USERID;
+    int oriMeID = meID;
+
+    List<ApprovalLine> apls = (List<ApprovalLine>)ViewBag.Apls;
+    List<ApprovalParalleLine> appls = (List<ApprovalParalleLine>)ViewBag.Appls;
+
+    var currentAl = apls.Where(m => m.IsCurrent).FirstOrDefault();
+
+    bool chkParalle = false; //검토여부
+    var apa = appls.Where(m => m.AccountID == meID).FirstOrDefault();
+
+    List<ApprovalLineHistory> alHistories2 = (List<ApprovalLineHistory>)ViewBag.AppLineHis;
+
+    if (currentAl != null)
+    {
+        if (currentAl.DelegatorID == meID)
+        {
+            meID = currentAl.AccountID;
+        }
+        if (apa != null)
+        {
+            if (currentAl.ApprovalType == 6)
+            {
+                meID = currentAl.AccountID;
+                chkParalle = true;
+            }
+            meID = currentAl.AccountID;
+            chkParalle = true;
+        }
+    }
+
+}
+<style>
+
+    .ApprovalDocViewAttachMark6 {
+        border-color: #000000; /*검토*/
+    }
+
+    .ApprovalDocViewReplyProfileImg6 {
+        border: 4px solid #000000 /*반려*/
+    }
+</style>
+<div class="">
+    <div class="display-inline w-100 ApprovalDocViewAttachTitle">
+        <div class="float-right ApprovalDocViewAttachMark fSize0">
+            <span class="ApprovalDocViewAttachMark1">@_Language.Get("결재")</span>
+            <span class="ApprovalDocViewAttachMark2">@_Language.Get("합의")</span>
+            <span class="ApprovalDocViewAttachMark6">@_Language.Get("검토")</span>
+            <span class="ApprovalDocViewAttachMark3">@_Language.Get("반려")</span>
+            @*<span class="ApprovalDocViewAttachMark1">@_Language.Get("결재완료")</span>*@
+        </div>
+    </div>
+    <div class="ApprovalDocViewAttachContent1">
+        @if (alHistories.Count() > 0)
+        {
+            foreach (var item in alHistories)
+            {
+                if (!string.IsNullOrEmpty(item.Comment))
+                {
+                    string comment = item.Comment.Replace("\r\n", "<br/>");
+                    if (string.IsNullOrEmpty(comment))
+                    {
+                        comment = "[" + _Language.Get(item.ApprovalType.Name) + "]";
+                    }
+                    Account account = null;
+                    if(item.ApprovalTypeID == 6)
+                    {
+                        account = appls.Where(m => m.ID == item.ApprovalLineID).Select(m=>m.Account).FirstOrDefault();
+                    }else
+                    {
+                        account = item.ApprovalLine.Account;
+                    }
+
+                    if (meID == account.ID)
+                    {
+                        <!--내가 보낸 S-->
+
+                        <div class="ApprovalDocViewReplyDiv d-flex justify-content-end ">
+                            <div class="ApprovalDocViewReplyCotainer ApprovalDocViewReplyCotainerS">
+                                <div class="MessageBoxAllCotainerText">
+                                    @Html.Raw(comment)
+                                </div>
+                            </div>
+                            <div class="ApprovalDocViewReplyDateSend">
+                                <span class="ApprovalDocViewReplyDateBar">@item.RegDate.ToString("yyyy-MM-dd HH:mm")</span>
+                                @if (item.ApprovalTypeID == 6)
+                                {
+                                    <span>@_Language.Get("검토")</span>
+                                }else
+                                {
+                                    <span>@_Language.Get(item.ApprovalType.Name)</span>
+                                }
+                            </div>
+                        </div>
+                        <!--내가 보낸 E-->
+                    }
+                    else
+                    {
+                        string appTypeClass = "ApprovalDocViewReplyProfileImg1";
+                        int approvaltype = 4;
+                        string strName = "검토";
+                        var alPHistories = appls.Where(m => m.ID == item.ApprovalLineID).FirstOrDefault();
+                        if (alPHistories != null)
+                        {
+                            var tepe = alHistories2.Where(m => m.ApprovalLine.AccountID == alPHistories.GroupID).FirstOrDefault();
+                            approvaltype = tepe.ApprovalTypeID;
+                        }
+                        else
+                        {
+                            approvaltype = item.ApprovalTypeID;
+                        }
+                        switch (approvaltype)
+                        {
+                            default:
+                                appTypeClass = "ApprovalDocViewReplyProfileImg1";
+                                break;
+                            case 3:
+                                appTypeClass = "ApprovalDocViewReplyProfileImg3";
+                                strName = "반려";
+                                break;
+                            case 2:
+                                appTypeClass = "ApprovalDocViewReplyProfileImg2";
+                                break;
+                            case 6:
+                                appTypeClass = "ApprovalDocViewReplyProfileImg6";
+                                break;
+                        }
+
+                        //var account = item.ApprovalLine.Account;
+
+                        string accountName = account.AccountName + " " + account.Position.PositionName;
+                        string imgStr = "/Content/Images/Icon/profile.png";
+                        if (account.AccountDetail.Count() > 0)
+                        {
+                            var accoutDetail = account.AccountDetail.FirstOrDefault();
+                            if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                            {
+                                imgStr = accoutDetail.ImagePath;
+                            }
+                        }
+
+                        <!--받은 S-->
+                        <div class="ApprovalDocViewReplyDiv d-flex">
+                            <div class="ApprovalDocViewReplyProfile">
+                                @*ApprovalDocViewReplyProfileImg1 결재 결재완료
+                                    ApprovalDocViewReplyProfileImg2 합의
+                                    ApprovalDocViewReplyProfileImg3 반려*@
+                                <div class="ApprovalDocViewReplyProfileImg @appTypeClass">
+                                    <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                </div>
+                                <div class="ApprovalDocViewReplyProfileText DivEllipsis">
+                                    @account.AccountName
+                                </div>
+                                <div class="ApprovalDocViewReplyProfileText DivEllipsis">
+                                    @account.Department.DepartmentName
+                                </div>
+                            </div>
+                            <div class="ApprovalDocViewReplyCotainer ApprovalDocViewReplyCotainerR">
+                                <div class="ApprovalDocViewReplyCotainerText">
+                                    @Html.Raw(comment)
+                                </div>
+                            </div>
+                            <div class="ApprovalDocViewReplyDate" style="">
+                                <span class="ApprovalDocViewReplyDateBar">@item.RegDate.ToString("yyyy-MM-dd HH:mm")</span>
+                                @if (item.ApprovalTypeID == 6)
+                                {
+                                    <span>@_Language.Get(strName)</span>
+                                }
+                                else
+                                {
+                                    <span>@_Language.Get(item.ApprovalType.Name)</span>
+                                }                                
+                            </div>
+                        </div>
+                        <!--받은 E-->
+
+                    }
+
+
+
+                }
+
+            }
+
+        }
+        else
+        {
+            <div class="ApprovalEmptyList">
+                <div class="ApprovalEmptyListTitle">
+                    <i class="fa fa-inbox DefaultIconN14 mRight5"></i>
+                    <span>@_Language.Get("전달사항이 없습니다")</span>
+                </div>
+            </div>
+        }
+
+    </div>
+
+</div>

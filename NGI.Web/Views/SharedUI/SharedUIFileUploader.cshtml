@@ -1,0 +1,109 @@
+﻿
+@{
+    Layout = null;
+    string idName = (string)ViewBag.IdName;
+
+    uint capacityLimit = (UInt32)ViewBag.CapacityLimit;
+    string limitStr = "";
+    if (capacityLimit == 0)
+    {
+        limitStr = _Language.Get("승인 용량") + " Max 2 GB";
+        capacityLimit = 1073741824;
+    }
+    else
+    {
+        limitStr = _Language.Get("승인 용량") + " " + capacityLimit + "MB";
+    }
+    capacityLimit = (capacityLimit * 1024) * 1024;//byte
+    string fileExts = (string)ViewBag.FileExts;
+
+    bool chkParameter = false;
+    if (ViewBag.CallBackParemeter != null)
+    {
+        chkParameter = (bool)ViewBag.CallBackParemeter;
+    }
+
+    //전자결재인 경우 프로세스 로직제어를 해야함
+    var controllerName = HttpContext.Current.Request.RequestContext.RouteData.Values["controller"].ToString();
+}
+
+<script>
+    var head = $('head').html();
+    $('head').append("<link href='/Content/SharedUI/SharedComponent.css' rel='stylesheet' />");
+</script>
+
+<input type="hidden" id="maxLimit" value="@capacityLimit" />
+
+<div class="CreateAttachTitle clearfix">
+    <div class="CreateAttachTitleLeft">
+        <i class="fa fa-upload AttachTitleIcon"></i>@_Language.Get("파일 첨부")
+    </div>
+    <div class="CreateAttachRight CreatePostBtn">
+        <span class="CreateAttachSize" id="fileTotalByte_@idName">@_Language.Get("현재") 0 Byte</span> <span class="CreateAttachSize CreateAttachSize2"> @limitStr</span>
+        <button type="button" class="IndexDefaultBtn" onclick="clickFileButton()"><i class="glyphicon glyphicon-level-up"></i> @_Language.Get("파일 추가")</button>
+    </div>
+</div>
+
+<input type="file" name="files" id="fileuploader_@idName" multiple="multiple" style="display:none;" />
+@*<div class="CreateAttachGrid clearfix">
+    자바스크립트로 동적생성
+    </div>*@
+
+<input type="hidden" id="returnParameter_@idName" value="" />
+
+
+<script>
+    var returnParemeter = false;
+    @if (chkParameter)
+    {
+    <text> returnParemeter = true; </text>
+    }
+
+    var pluginFile = $('#fileuploader_@idName').fileUploader({
+        maxSize: @capacityLimit,
+        idName: '@idName',
+        tagName: 'fileTotalByte',
+        callbackFunc: "resultCallback",
+        @if (!string.IsNullOrEmpty(fileExts))
+        {
+                <text> ext: ['jpg', 'gif', 'jpeg', 'png', 'bmp', 'mp4', 'msg'] </text>
+        }
+    });
+
+    function clickFileButton() {
+        $('#fileuploader_@idName').click();
+    }
+
+    function checkFileUploader(id) {
+
+        @if (controllerName.ToLower() == "approval") {
+            <Text>
+        progressStep2();
+            </Text>
+        }
+
+        $('#returnParameter_@idName').val(id);//파일업로드를 콜할때 주어진 ID값 임시저장
+        if (pluginFile.fileCount() > 0) {
+            pluginFile.submit({ parentId: id, appName: "@ViewBag.AppName" });
+        } else {
+            resultCallback();
+        }
+    }
+
+    function resultCallback() {
+        @if (controllerName.ToLower() == "approval") {
+            <Text>
+        progressStep3();
+            </Text>
+        }
+
+        var functionName = "@ViewBag.CallBackFunction";
+        //사용하는 쪽에서 구현
+        if (returnParemeter) {//파일업로드를 콜할때 주어진 ID값을 리턴해야할때 활용
+            var objectID = $('#returnParameter_@idName').val();
+            window[functionName](objectID);
+        } else {
+            window[functionName]();
+        }
+    }
+</script>

@@ -1,0 +1,47 @@
+﻿@model IEnumerable<NGI.Core.Models.AddressEGroup>
+@{
+    Layout = null;
+    string returnVal = (string)ViewBag.ReturnVal;
+    string idKey = returnVal + "_addressEGroup_0";
+}
+
+
+<table>
+    <tr>
+        <td>
+            <table>
+                <tr class="OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect" name="organizationListSelect_@returnVal" id="classWrap_@idKey" onclick="sendOrganizationTree('0','0','@idKey','@returnVal')">
+                    <td class="folder" style="padding-top:2px;">
+                        <span class="glyphicon glyphicon-user"></span>
+                    </td>
+                    <td class="OrganizationTreeMenu">
+                        @_Language.Get("개인주소록 전체")
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+
+<div class="OrganizationTreeNextDepth" style="margin-left: 10px;" id="@idKey">
+    @foreach (var item in Model)
+    {
+        idKey = returnVal + "_addressEGroup_" + item.ID;
+        <table>
+            <tr>
+                <td>
+                    <table>
+                        <tr class="OrganizationTreeFolder OrganizationTreeFolder1" name="organizationListSelect_@returnVal" id="classWrap_@idKey" onclick="sendOrganizationTree('@item.ID','0','@idKey','@returnVal')">
+                            <td class="folder">
+                                <img src="~/Content/Images/tree/icon_adress.png" />
+                            </td>
+                            <td class="OrganizationTreeMenu">
+                                <span>@item.GroupName</span>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    }
+</div>

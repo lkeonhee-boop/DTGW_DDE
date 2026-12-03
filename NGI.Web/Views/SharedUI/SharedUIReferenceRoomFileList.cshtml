@@ -1,0 +1,149 @@
+﻿@using NGI.Core.Models;
+@{
+    Layout = null;
+}
+
+@if (ViewBag.Files != null)
+{
+    string appName = (string)ViewBag.appName;
+    bool isGallary = (bool)ViewBag.IsGallary;
+    bool chkDuplicate = (bool)ViewBag.chkDuplicate;
+    bool chkNotImage = (bool)ViewBag.chkNotImage;
+
+    List<ShareFile> files = (List<ShareFile>)ViewBag.Files;
+
+    int?[] includeContentIDs = (int?[])ViewBag.includeContentIDs;
+
+    List<int?> chkincludeContentIDs = new List<int?>();
+    if (includeContentIDs != null)
+    {
+        chkincludeContentIDs = includeContentIDs.ToList();
+    }
+
+    foreach (var item in files)
+    {
+        string idKey = "shareUIFile_" + appName + "_" + item.ID;
+
+        string fileName = item.FileName;
+        string[] chk = fileName.Split('.');
+        string iconImgStr = "txt2.png";
+        switch (chk[1].ToLower())
+        {
+            case "csv":
+                iconImgStr = "csv2.png";
+                break;
+            case "pdf":
+                iconImgStr = "pdf2.png";
+                break;
+            case "xls":
+            case "xlsx":
+                iconImgStr = "xls2.png";
+                break;
+            case "doc":
+            case "docx":
+                iconImgStr = "word2.png";
+                break;
+            case "ppt":
+            case "pptx":
+                iconImgStr = "ppt2.png";
+                break;
+            case "hwp":
+                iconImgStr = "hwp2.png";
+                break;
+            case "mp3":
+                iconImgStr = "mp32.png";
+                break;
+            case "txt":
+                iconImgStr = "txt2.png";
+                break;
+            case "mp4":
+                iconImgStr = "wmv2.png";
+                break;
+            case "zip":
+                iconImgStr = "zip2.png";
+                break;
+            case "jpg":
+            case "jpeg":
+            case "gif":
+            case "png":
+            case "bmp":
+                iconImgStr = fileName;
+                break;
+        }
+
+        int counter = 0;
+        decimal number = (decimal)item.FileSize;
+        while (Math.Round(number / 1024) >= 1)
+        {
+            number = number / 1024;
+            counter++;
+        }
+
+        string[] suffixes = { "Bytes", "KB", "MB", "GB", "TB", "PB" };
+        string fileSize = string.Format("{0:n1} {1}", number, suffixes[counter]);
+
+        string chkStr = "";
+        bool chkExist = chkincludeContentIDs.Where(m => m == item.ID).Any();
+        if (chkExist)
+        {
+            chkStr = "checked";
+        }
+
+        <div class="CreateAttachDiv">
+            <table class="CreateAttachDivTitleTb">
+                <tr>
+                    <td scope="col" width="*" class="tdEllipsis">
+                        @if (chk[1].ToLower() == "jpg" || chk[1].ToLower() == "jpeg" || chk[1].ToLower() == "gif" || chk[1].ToLower() == "png" || chk[1].ToLower() == "bmp" || chk[1].ToLower() == "mp4")
+                        {
+                            <div class="CreateAttachChkDiv">
+                                <input type="checkbox" id="CreateAttachchk_@idKey" @chkStr name="shareUIInContentFile_@appName" value="@item.ID" />
+                                <label for="CreateAttachchk_@idKey" class="NS"><i class="glyphicon glyphicon-ok"></i>@_Language.Get("본문에 표시")</label>
+                            </div>
+                        }
+                    </td>
+                    <td scope="col" width="26px">
+                        <button type="button" class="CreateAttachhBtn" onclick="deleteSharedUIReferenceRoomFileList('@appName','@item.ID')"><i class="glyphicon glyphicon-remove"></i></button>
+                    </td>
+                </tr>
+            </table>
+            <div class="CreateAttachDivContent">
+                <table class="CreateAttachDivContentTb">
+                    <tr>
+                        <td rowspan="2" scope="col" width="53px" class="tLeft AttachDivImg">
+                            @if (chk[1].ToLower() == "jpg" || chk[1].ToLower() == "jpeg" || chk[1].ToLower() == "gif" || chk[1].ToLower() == "png" || chk[1].ToLower() == "bmp")
+                            {
+                                <img src="@item.FilePath" onerror="this.onerror=null;this.src='/Content/Images/board/nonefile2.png';" />
+                            }
+                            else
+                            {
+                                <img src="/Content/Images/board/@iconImgStr" onerror="this.onerror=null;this.src='/Content/Images/board/nonefile2.png';" />
+                            }
+                        </td>
+                        <td scope="col" width="*" class="tLeft tdEllipsis tBottom" title="@item.FileName">
+                            @item.FileName
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tLeft tdEllipsis tTop">
+                            <span class="AttachDateC">@fileSize</span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    }
+
+    <script>
+        var stringArray = @Html.Raw(Json.Encode(@ViewBag.ReferFileIDs));
+        $('#referFileIDs_@appName').val(stringArray);
+
+		@if (chkDuplicate) {
+            <text>alert("@_Language.Get("이미 첨부된 파일은 다시 첨부되지 않습니다")");</text>
+        }
+
+		@if (chkNotImage && isGallary) {
+            <text>alert("@_Language.Get("갤러리 게시판에서는 이미지")+/MP4+@_Language.Get("파일만 첨부됩니다")");</text>
+        }
+    </script>
+
+}

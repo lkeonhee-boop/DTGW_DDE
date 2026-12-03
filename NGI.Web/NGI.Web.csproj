@@ -1,0 +1,2004 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\packages\EntityFramework.6.4.0\build\EntityFramework.props" Condition="Exists('..\packages\EntityFramework.6.4.0\build\EntityFramework.props')" />
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\TypeScript\Microsoft.TypeScript.Default.props" Condition="Exists('$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\TypeScript\Microsoft.TypeScript.Default.props')" />
+  <Import Project="..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.0\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props" Condition="Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.0\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" />
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>
+    </ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{51A93BAF-7948-4AFD-A68F-5605DAA07BF4}</ProjectGuid>
+    <ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>NGI.Web</RootNamespace>
+    <AssemblyName>NGI.Web</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <MvcBuildViews>false</MvcBuildViews>
+    <UseIISExpress>true</UseIISExpress>
+    <Use64BitIISExpress />
+    <IISExpressSSLPort />
+    <IISExpressAnonymousAuthentication />
+    <IISExpressWindowsAuthentication />
+    <IISExpressUseClassicPipelineMode />
+    <UseGlobalApplicationHostFile />
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+    <TypeScriptToolsVersion>Latest</TypeScriptToolsVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <TypeScriptTarget>ES5</TypeScriptTarget>
+    <TypeScriptJSXEmit>React</TypeScriptJSXEmit>
+    <TypeScriptModuleKind />
+    <TypeScriptCompileOnSaveEnabled>True</TypeScriptCompileOnSaveEnabled>
+    <TypeScriptNoImplicitAny>False</TypeScriptNoImplicitAny>
+    <TypeScriptRemoveComments>False</TypeScriptRemoveComments>
+    <TypeScriptOutFile />
+    <TypeScriptOutDir />
+    <TypeScriptGeneratesDeclarations>False</TypeScriptGeneratesDeclarations>
+    <TypeScriptNoEmitOnError>True</TypeScriptNoEmitOnError>
+    <TypeScriptSourceMap>True</TypeScriptSourceMap>
+    <TypeScriptMapRoot />
+    <TypeScriptSourceRoot />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.4.0\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.4.0\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
+    <Reference Include="EPPlus, Version=4.5.3.2, Culture=neutral, PublicKeyToken=ea159fdaa78159a1, processorArchitecture=MSIL">
+      <HintPath>..\packages\EPPlus.4.5.3.2\lib\net40\EPPlus.dll</HintPath>
+    </Reference>
+    <Reference Include="ICSharpCode.SharpZipLib, Version=1.2.0.246, Culture=neutral, PublicKeyToken=1b03e6acf1164f73, processorArchitecture=MSIL">
+      <HintPath>..\packages\SharpZipLib.1.2.0\lib\net45\ICSharpCode.SharpZipLib.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNet.SignalR.Core, Version=2.4.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.SignalR.Core.2.4.1\lib\net45\Microsoft.AspNet.SignalR.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNet.SignalR.SystemWeb, Version=2.4.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.SignalR.SystemWeb.2.4.1\lib\net45\Microsoft.AspNet.SignalR.SystemWeb.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="Microsoft.IdentityModel.Clients.ActiveDirectory, Version=5.2.6.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.IdentityModel.Clients.ActiveDirectory.5.2.6\lib\net45\Microsoft.IdentityModel.Clients.ActiveDirectory.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin, Version=2.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Owin.2.1.0\lib\net45\Microsoft.Owin.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Host.SystemWeb, Version=2.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Owin.Host.SystemWeb.2.1.0\lib\net45\Microsoft.Owin.Host.SystemWeb.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security, Version=2.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Owin.Security.2.1.0\lib\net45\Microsoft.Owin.Security.dll</HintPath>
+    </Reference>
+    <Reference Include="NETS.SSO.Client.AuthCheck, Version=1.0.0.0, Culture=neutral, PublicKeyToken=8230bb1ad77cf36a, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>bin\NETS.SSO.Client.AuthCheck.dll</HintPath>
+    </Reference>
+    <Reference Include="NETS.SSO.Client.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=8230bb1ad77cf36a, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>bin\NETS.SSO.Client.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="NETS.SSO.Client.Common.Crypto, Version=1.0.0.0, Culture=neutral, PublicKeyToken=8230bb1ad77cf36a, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>bin\NETS.SSO.Client.Common.Crypto.dll</HintPath>
+    </Reference>
+    <Reference Include="NETS.SSO.MVC.Client.Web, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>bin\NETS.SSO.MVC.Client.Web.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=12.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.12.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="NReco.PdfGenerator, Version=1.2.0.0, Culture=neutral, PublicKeyToken=231663d50a41b451, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>bin\NReco.PdfGenerator.dll</HintPath>
+    </Reference>
+    <Reference Include="OpenPop, Version=2.0.6.1120, Culture=neutral, PublicKeyToken=6bdb97f144b7efc8, processorArchitecture=MSIL">
+      <HintPath>..\packages\OpenPop.NET.2.0.6.1120\lib\net40\OpenPop.dll</HintPath>
+    </Reference>
+    <Reference Include="Owin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=f0ebd12fd5e55cc5, processorArchitecture=MSIL">
+      <HintPath>..\packages\Owin.1.0\lib\net40\Owin.dll</HintPath>
+    </Reference>
+    <Reference Include="PagedList, Version=1.17.0.0, Culture=neutral, PublicKeyToken=abbb863e9397c5e1, processorArchitecture=MSIL">
+      <HintPath>..\packages\PagedList.1.17.0.0\lib\net40\PagedList.dll</HintPath>
+    </Reference>
+    <Reference Include="PagedList.Mvc, Version=4.5.0.0, Culture=neutral, PublicKeyToken=abbb863e9397c5e1, processorArchitecture=MSIL">
+      <HintPath>..\packages\PagedList.Mvc.4.5.0.0\lib\net40\PagedList.Mvc.dll</HintPath>
+    </Reference>
+    <Reference Include="Park.Framework, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>bin\Park.Framework.dll</HintPath>
+    </Reference>
+    <Reference Include="PresentationCore" />
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.Composition" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.IdentityModel" />
+    <Reference Include="System.IO, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.IO.4.3.0\lib\net462\System.IO.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Net.Http, Version=4.1.1.3, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Net.Http.4.3.4\lib\net46\System.Net.Http.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Net.Http.Formatting, Version=5.2.7.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebApi.Client.5.2.7\lib\net45\System.Net.Http.Formatting.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.4.3.0\lib\net462\System.Runtime.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=4.0.4.1, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.4.5.2\lib\netstandard2.0\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Security.Cryptography.Algorithms, Version=4.2.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.Algorithms.4.3.0\lib\net463\System.Security.Cryptography.Algorithms.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.Encoding, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.Encoding.4.3.0\lib\net46\System.Security.Cryptography.Encoding.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.Primitives, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.Primitives.4.3.0\lib\net46\System.Security.Cryptography.Primitives.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.X509Certificates, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.X509Certificates.4.3.0\lib\net461\System.Security.Cryptography.X509Certificates.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.ServiceModel" />
+    <Reference Include="System.Web.DynamicData" />
+    <Reference Include="System.Web.Entity" />
+    <Reference Include="System.Web.ApplicationServices" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Web.Helpers, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.7\lib\net45\System.Web.Helpers.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Http, Version=5.2.7.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebApi.Core.5.2.7\lib\net45\System.Web.Http.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Mvc, Version=5.2.7.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.Mvc.5.2.7\lib\net45\System.Web.Mvc.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.Razor.3.2.7\lib\net45\System.Web.Razor.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.WebPages, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.7\lib\net45\System.Web.WebPages.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.WebPages.Deployment, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.7\lib\net45\System.Web.WebPages.Deployment.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.WebPages.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.7\lib\net45\System.Web.WebPages.Razor.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Web.Abstractions" />
+    <Reference Include="System.Web.Routing" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Web.Services" />
+    <Reference Include="System.EnterpriseServices" />
+    <Reference Include="Microsoft.Web.Infrastructure, Version=1.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.Web.Infrastructure.1.0.0.0\lib\net40\Microsoft.Web.Infrastructure.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Net.Http.WebRequest">
+    </Reference>
+    <Reference Include="System.Web.Optimization">
+      <HintPath>..\packages\Microsoft.AspNet.Web.Optimization.1.1.3\lib\net40\System.Web.Optimization.dll</HintPath>
+    </Reference>
+    <Reference Include="Unity.Abstractions, Version=5.11.4.0, Culture=neutral, PublicKeyToken=489b6accfaf20ef0, processorArchitecture=MSIL">
+      <HintPath>..\packages\Unity.5.11.4\lib\net47\Unity.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Unity.Container, Version=5.11.5.0, Culture=neutral, PublicKeyToken=489b6accfaf20ef0, processorArchitecture=MSIL">
+      <HintPath>..\packages\Unity.5.11.4\lib\net47\Unity.Container.dll</HintPath>
+    </Reference>
+    <Reference Include="Unity.Mvc5, Version=1.4.0.0, Culture=neutral, PublicKeyToken=43da31bc42a85347, processorArchitecture=MSIL">
+      <HintPath>..\packages\Unity.Mvc5.1.4.0\lib\net45\Unity.Mvc5.dll</HintPath>
+    </Reference>
+    <Reference Include="Unity.WebApi, Version=5.4.0.0, Culture=neutral, PublicKeyToken=43da31bc42a85347, processorArchitecture=MSIL">
+      <HintPath>..\packages\Unity.WebAPI.5.4.0\lib\net45\Unity.WebApi.dll</HintPath>
+    </Reference>
+    <Reference Include="WebGrease">
+      <Private>True</Private>
+      <HintPath>..\packages\WebGrease.1.6.0\lib\WebGrease.dll</HintPath>
+    </Reference>
+    <Reference Include="Antlr3.Runtime">
+      <Private>True</Private>
+      <HintPath>..\packages\Antlr.3.5.0.2\lib\Antlr3.Runtime.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform">
+      <HintPath>..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.0\lib\net45\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="App_Start\BundleConfig.cs" />
+    <Compile Include="App_Start\FilterConfig.cs" />
+    <Compile Include="App_Start\RouteConfig.cs" />
+    <Compile Include="App_Start\UnityConfig.cs" />
+    <Compile Include="Connected Services\DTIRWebService\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
+    <Compile Include="Controllers\AccessAuthorityController.cs" />
+    <Compile Include="Controllers\AccountController.cs" />
+    <Compile Include="Controllers\AccountManagerController.cs" />
+    <Compile Include="Controllers\AddressBookController.cs" />
+    <Compile Include="Controllers\ApprovalController.cs" />
+    <Compile Include="Controllers\ApprovalCustomController.cs" />
+    <Compile Include="Controllers\ApprovalLinkController.cs" />
+    <Compile Include="Controllers\ApprovalManagerController.cs" />
+    <Compile Include="Controllers\InterfaceManagerController.cs" />
+    <Compile Include="Controllers\AuditController.cs" />
+    <Compile Include="Controllers\AuthManagerController.cs" />
+    <Compile Include="Controllers\BaseController.cs" />
+    <Compile Include="Controllers\BoardController.cs" />
+    <Compile Include="Controllers\BoardManagerController.cs" />
+    <Compile Include="Controllers\DepartmentController.cs" />
+    <Compile Include="Controllers\ExpAccountManagerController.cs" />
+    <Compile Include="Controllers\ExpApprovalController.cs" />
+    <Compile Include="Controllers\ExpCardManagerController.cs" />
+    <Compile Include="Controllers\ExpCardUserController.cs" />
+    <Compile Include="Controllers\ExpExpenseCardManagerController.cs" />
+    <Compile Include="Controllers\ExpExpenseCardController.cs" />
+    <Compile Include="Controllers\ExpSeparationManagerController.cs" />
+    <Compile Include="Controllers\ExpSharedUIController.cs" />
+    <Compile Include="Controllers\ExpStandRemarkController.cs" />
+    <Compile Include="Controllers\ExpTaxManagerController.cs" />
+    <Compile Include="Controllers\FundExeLookupController.cs" />
+    <Compile Include="Controllers\FundExeManagerController.cs" />
+    <Compile Include="Controllers\HelpController.cs" />
+    <Compile Include="Controllers\HurdlesController.cs" />
+    <Compile Include="Controllers\MainController.cs" />
+    <Compile Include="Controllers\MenuController.cs" />
+    <Compile Include="Controllers\MessageController.cs" />
+    <Compile Include="Controllers\MonthDueDateManageController.cs" />
+    <Compile Include="Controllers\MonthDeadLineController.cs" />
+    <Compile Include="Controllers\ProjectController.cs" />
+    <Compile Include="Controllers\ProjectManagerController.cs" />
+    <Compile Include="Controllers\ReferenceRoomController.cs" />
+    <Compile Include="Controllers\ResourceController.cs" />
+    <Compile Include="Controllers\ResourceManagerController.cs" />
+    <Compile Include="Controllers\ScheduleController.cs" />
+    <Compile Include="Controllers\ScheduleManagerController.cs" />
+    <Compile Include="Controllers\SharedUIController.cs" />
+    <Compile Include="Controllers\SurveyController.cs" />
+    <Compile Include="Controllers\SurveyManagerController.cs" />
+    <Compile Include="Controllers\VOCManagerController.cs" />
+    <Compile Include="Controllers\WebMailAttachmentController.cs" />
+    <Compile Include="Controllers\WebMailController.cs" />
+    <Compile Include="Controllers\WebMailManagerController.cs" />
+    <Compile Include="Filters\AjaxOnlyAttribute.cs" />
+    <Compile Include="Filters\AuditTrail.cs" />
+    <Compile Include="Filters\CheckAuthAttribute.cs" />
+    <Compile Include="Filters\DynamicAjaxOnly.cs" />
+    <Compile Include="Filters\LoginCheck.cs" />
+    <Compile Include="Global.asax.cs">
+      <DependentUpon>Global.asax</DependentUpon>
+    </Compile>
+    <Compile Include="Hubs\ChatHub.cs" />
+    <Compile Include="Hubs\LoginHub.cs" />
+    <Compile Include="Models\HomeIndexViewModel.cs" />
+    <Compile Include="Models\LogonViewModel.cs" />
+    <Compile Include="OutConfig\ClientConfiguration.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Startup.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="agentconfig.xml" />
+    <None Include="Connected Services\DTIRWebService\Arrays.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\DTIRWebService\configuration91.svcinfo" />
+    <None Include="Connected Services\DTIRWebService\configuration.svcinfo" />
+    <Content Include="App1_Offline.htm" />
+    <Content Include="Connected Services\DTIRWebService\NGI.Web.DTIRWebService.CreateEALedgerjournalTableResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <Content Include="Connected Services\DTIRWebService\NGI.Web.DTIRWebService.CreateEALedgerjournalTransResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <Content Include="Connected Services\DTIRWebService\NGI.Web.DTIRWebService.CreateLedgerjournalResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <Content Include="Connected Services\DTIRWebService\NGI.Web.DTIRWebService.CreateVendorBankAccountResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <Content Include="Connected Services\DTIRWebService\NGI.Web.DTIRWebService.CreateVendorResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <Content Include="Connected Services\DTIRWebService\NGI.Web.DTIRWebService.Infolog.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <Content Include="Connected Services\DTIRWebService\NGI.Web.DTIRWebService.CreateEAPaymentJournalApprovalResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <Content Include="Connected Services\DTIRWebService\NGI.Web.DTIRWebService.CheckVendorAndBankAccountResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
+    <None Include="Connected Services\DTIRWebService\datacontracts.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\DTIRWebService\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+    <Content Include="Content\AccessAuthority\Index.css" />
+    <Content Include="Content\AccountManager\CreateEditAccount.css" />
+    <Content Include="Content\AccountManager\Index.css" />
+    <Content Include="Content\AddressBook\AddressBookList.css" />
+    <Content Include="Content\AddressBook\CreateAddressBook.css" />
+    <Content Include="Content\AddressBook\CreateAddressGroup.css" />
+    <Content Include="Content\AddressBook\Index.css" />
+    <Content Include="Content\ApprovalLink\ApprovalCustom.css" />
+    <Content Include="Content\ApprovalLink\ApprovqlDocLine.css" />
+    <Content Include="Content\ApprovalLink\Index.css" />
+    <Content Include="Content\ApprovalLink\SharedComponent.css" />
+    <Content Include="Content\ApprovalManager\CreateCoporation.css" />
+    <Content Include="Content\ApprovalManager\Index.css" />
+    <Content Include="Content\Approval\ApprovalCustom.css" />
+    <Content Include="Content\Approval\Index.css" />
+    <Content Include="Content\Approval\SelectDocumentType.css" />
+    <Content Include="Content\Audit\Index.css" />
+    <Content Include="Content\AuthManager\CreateAccountGroup.css" />
+    <Content Include="Content\AuthManager\EditAccountGroup.css" />
+    <Content Include="Content\AuthManager\Index.css" />
+    <Content Include="Content\BoardManager\CreateBoard.css" />
+    <Content Include="Content\BoardManager\Index.css" />
+    <Content Include="Content\Board\CreateEditPost.css" />
+    <Content Include="Content\Board\GallaryList.css" />
+    <Content Include="Content\Board\Index.css" />
+    <Content Include="Content\Board\PostView.css" />
+    <Content Include="Content\bootstrap-grid.css" />
+    <Content Include="Content\bootstrap-grid.min.css" />
+    <Content Include="Content\bootstrap-reboot.css" />
+    <Content Include="Content\bootstrap-reboot.min.css" />
+    <Content Include="Content\bootstrap.css" />
+    <Content Include="Content\bootstrap.min.css" />
+    <Content Include="Content\Department\Index.css" />
+    <Content Include="Content\ExpAccountManager\Index.css" />
+    <Content Include="Content\ExpCardManager\Index.css" />
+    <Content Include="Content\ExpExpenseCard\Index.css" />
+    <Content Include="Content\ExpSeparationManager\Index.css" />
+    <Content Include="Content\ExpStandRemark\Index.css" />
+    <Content Include="Content\font-awesome\css\font-awesome.css" />
+    <Content Include="Content\font-awesome\css\font-awesome.min.css" />
+    <Content Include="Content\font-awesome\fonts\fontawesome-webfont.svg" />
+    <Content Include="Content\FundExeManager\Index.css" />
+    <Content Include="Content\Help\Index.css" />
+    <Content Include="Content\Hurdles\Error.css" />
+    <Content Include="Content\Images\Account\id.png" />
+    <Content Include="Content\Images\Account\key.png" />
+    <Content Include="Content\Images\Account\login.png" />
+    <Content Include="Content\Images\Account\login2.png" />
+    <Content Include="Content\Images\Account\login_chk_.png" />
+    <Content Include="Content\Images\Account\pw.png" />
+    <Content Include="Content\Images\bgcolor.png" />
+    <Content Include="Content\Images\bgcolor2.png" />
+    <Content Include="Content\Images\board\big_file.png" />
+    <Content Include="Content\Images\board\Board\board_image.png" />
+    <Content Include="Content\Images\board\Board\board_noImage.png" />
+    <Content Include="Content\Images\board\Board\board_noImage2.png" />
+    <Content Include="Content\Images\board\Board\board_noImage3.png" />
+    <Content Include="Content\Images\board\Board\board_select.png" />
+    <Content Include="Content\Images\board\Board\board_select_w.png" />
+    <Content Include="Content\Images\board\Board\board_slider.png" />
+    <Content Include="Content\Images\board\Board\icon_notice.png" />
+    <Content Include="Content\Images\board\Board\icon_notice_b.png" />
+    <Content Include="Content\Images\board\Board\icon_preview.png" />
+    <Content Include="Content\Images\board\board_empty.png" />
+    <Content Include="Content\Images\board\board_file.png" />
+    <Content Include="Content\Images\board\board_icon.png" />
+    <Content Include="Content\Images\board\board_noimg.png" />
+    <Content Include="Content\Images\board\board_notice.png" />
+    <Content Include="Content\Images\board\board_photobox.png" />
+    <Content Include="Content\Images\board\board_postadd.png" />
+    <Content Include="Content\Images\board\board_reply2.png" />
+    <Content Include="Content\Images\board\csv.png" />
+    <Content Include="Content\Images\board\csv2.png" />
+    <Content Include="Content\Images\board\hwp.png" />
+    <Content Include="Content\Images\board\hwp2.png" />
+    <Content Include="Content\Images\board\mp3.png" />
+    <Content Include="Content\Images\board\mp32.png" />
+    <Content Include="Content\Images\board\nonefile.png" />
+    <Content Include="Content\Images\board\nonefile2.png" />
+    <Content Include="Content\Images\board\pdf.png" />
+    <Content Include="Content\Images\board\pdf2.png" />
+    <Content Include="Content\Images\board\ppt.png" />
+    <Content Include="Content\Images\board\ppt2.png" />
+    <Content Include="Content\Images\board\txt.png" />
+    <Content Include="Content\Images\board\txt2.png" />
+    <Content Include="Content\Images\board\wmv.png" />
+    <Content Include="Content\Images\board\wmv2.png" />
+    <Content Include="Content\Images\board\word.png" />
+    <Content Include="Content\Images\board\word2.png" />
+    <Content Include="Content\Images\board\xls.png" />
+    <Content Include="Content\Images\board\xls2.png" />
+    <Content Include="Content\Images\board\zip.png" />
+    <Content Include="Content\Images\board\zip2.png" />
+    <Content Include="Content\Images\cover.jpg" />
+    <Content Include="Content\Images\Etc\error.png" />
+    <Content Include="Content\Images\Etc\error2.png" />
+    <Content Include="Content\Images\Etc\error3.png" />
+    <Content Include="Content\Images\Etc\error4.png" />
+    <Content Include="Content\Images\Etc\errpage.png" />
+    <Content Include="Content\Images\h1_plex.png" />
+    <Content Include="Content\Images\Icon\1_조중현.gif" />
+    <Content Include="Content\Images\Icon\Board\board_image.png" />
+    <Content Include="Content\Images\Icon\Board\board_noImage.png" />
+    <Content Include="Content\Images\Icon\Board\board_noImage2.png" />
+    <Content Include="Content\Images\Icon\Board\board_noImage3.png" />
+    <Content Include="Content\Images\Icon\Board\board_select.png" />
+    <Content Include="Content\Images\Icon\Board\board_select_w.png" />
+    <Content Include="Content\Images\Icon\Board\board_slider.png" />
+    <Content Include="Content\Images\Icon\Board\icon_notice.png" />
+    <Content Include="Content\Images\Icon\Board\icon_notice_b.png" />
+    <Content Include="Content\Images\Icon\Board\icon_preview.png" />
+    <Content Include="Content\Images\Icon\btn_add.png" />
+    <Content Include="Content\Images\Icon\btn_add2.png" />
+    <Content Include="Content\Images\Icon\btn_calendar.png" />
+    <Content Include="Content\Images\Icon\btn_chk.png" />
+    <Content Include="Content\Images\Icon\btn_chk2.png" />
+    <Content Include="Content\Images\Icon\btn_chk3.png" />
+    <Content Include="Content\Images\Icon\btn_edit.png" />
+    <Content Include="Content\Images\Icon\btn_minus.png" />
+    <Content Include="Content\Images\Icon\btn_pw.png" />
+    <Content Include="Content\Images\Icon\btn_pw_r.png" />
+    <Content Include="Content\Images\Icon\close_btn.png" />
+    <Content Include="Content\Images\Icon\editProfile_profile.png" />
+    <Content Include="Content\Images\Icon\editProfile_sign.png" />
+    <Content Include="Content\Images\Icon\empty.png" />
+    <Content Include="Content\Images\Icon\gcon1.png" />
+    <Content Include="Content\Images\Icon\gcon2.png" />
+    <Content Include="Content\Images\Icon\gcon3.png" />
+    <Content Include="Content\Images\Icon\gcon6.png" />
+    <Content Include="Content\Images\Icon\icon_add.png" />
+    <Content Include="Content\Images\Icon\icon_adressbook.png" />
+    <Content Include="Content\Images\Icon\icon_alarm.png" />
+    <Content Include="Content\Images\Icon\icon_anonymous.png" />
+    <Content Include="Content\Images\Icon\icon_anonymous_chk.png" />
+    <Content Include="Content\Images\Icon\icon_answer.png" />
+    <Content Include="Content\Images\Icon\icon_approval.png" />
+    <Content Include="Content\Images\Icon\icon_approval_sign1.png" />
+    <Content Include="Content\Images\Icon\icon_approval_sign2.png" />
+    <Content Include="Content\Images\Icon\icon_approval_sign3.png" />
+    <Content Include="Content\Images\Icon\icon_approval_sign4.png" />
+    <Content Include="Content\Images\Icon\icon_approval_sign5.png" />
+    <Content Include="Content\Images\Icon\icon_approval_sign6.png" />
+    <Content Include="Content\Images\Icon\icon_arrow.png" />
+    <Content Include="Content\Images\Icon\icon_bar.png" />
+    <Content Include="Content\Images\Icon\icon_bar2.png" />
+    <Content Include="Content\Images\Icon\icon_calendar.png" />
+    <Content Include="Content\Images\Icon\icon_chat.png" />
+    <Content Include="Content\Images\Icon\icon_company.png" />
+    <Content Include="Content\Images\Icon\icon_company_Schedule.png" />
+    <Content Include="Content\Images\Icon\icon_empty.png" />
+    <Content Include="Content\Images\Icon\icon_empty2.png" />
+    <Content Include="Content\Images\Icon\icon_empty_mail.png" />
+    <Content Include="Content\Images\Icon\icon_expand.png" />
+    <Content Include="Content\Images\Icon\icon_folder_plus.png" />
+    <Content Include="Content\Images\Icon\icon_Group.png" />
+    <Content Include="Content\Images\Icon\icon_Mail.png" />
+    <Content Include="Content\Images\Icon\icon_Mail_Btn.png" />
+    <Content Include="Content\Images\Icon\icon_mail_err.png" />
+    <Content Include="Content\Images\Icon\icon_mail_logo.png" />
+    <Content Include="Content\Images\Icon\icon_mail_send.png" />
+    <Content Include="Content\Images\Icon\icon_message.png" />
+    <Content Include="Content\Images\Icon\icon_question.png" />
+    <Content Include="Content\Images\Icon\icon_userGroup_b.png" />
+    <Content Include="Content\Images\Icon\icon_userGroup_b2.png" />
+    <Content Include="Content\Images\Icon\icon_userGroup_Schedule.png" />
+    <Content Include="Content\Images\Icon\ico_pricebulet.png" />
+    <Content Include="Content\Images\Icon\iindex_btn1.png" />
+    <Content Include="Content\Images\Icon\image.png" />
+    <Content Include="Content\Images\Icon\image2.png" />
+    <Content Include="Content\Images\Icon\image_attach.png" />
+    <Content Include="Content\Images\Icon\menu01.png" />
+    <Content Include="Content\Images\Icon\menu02.png" />
+    <Content Include="Content\Images\Icon\menu03.png" />
+    <Content Include="Content\Images\Icon\menu04.png" />
+    <Content Include="Content\Images\Icon\menu05.png" />
+    <Content Include="Content\Images\Icon\menu06.png" />
+    <Content Include="Content\Images\Icon\menuLeftMenu_10.png" />
+    <Content Include="Content\Images\Icon\menuLeftMenu_11.png" />
+    <Content Include="Content\Images\Icon\menuLeftMenu_12.png" />
+    <Content Include="Content\Images\Icon\menuLeftMenu_13.png" />
+    <Content Include="Content\Images\Icon\menuLeftMenu_14.png" />
+    <Content Include="Content\Images\Icon\menuLeftMenu_15.png" />
+    <Content Include="Content\Images\Icon\menuLeftMenu_16.png" />
+    <Content Include="Content\Images\Icon\menuLeftMenu_17.png" />
+    <Content Include="Content\Images\Icon\menuLeftMenu_18.png" />
+    <Content Include="Content\Images\Icon\menuLeftMenu_19.png" />
+    <Content Include="Content\Images\Icon\menuLeftMenu_2.png" />
+    <Content Include="Content\Images\Icon\menuLeftMenu_20.png" />
+    <Content Include="Content\Images\Icon\menuLeftMenu_21.png" />
+    <Content Include="Content\Images\Icon\menuLeftMenu_22.png" />
+    <Content Include="Content\Images\Icon\menuLeftMenu_25.png" />
+    <Content Include="Content\Images\Icon\menuLeftMenu_26.png" />
+    <Content Include="Content\Images\Icon\menuLeftMenu_27.png" />
+    <Content Include="Content\Images\Icon\menuLeftMenu_28.png" />
+    <Content Include="Content\Images\Icon\menuLeftMenu_29.png" />
+    <Content Include="Content\Images\Icon\menuLeftMenu_4.png" />
+    <Content Include="Content\Images\Icon\menuLeftMenu_5.png" />
+    <Content Include="Content\Images\Icon\menuLeftMenu_6.png" />
+    <Content Include="Content\Images\Icon\menuLeftMenu_7.png" />
+    <Content Include="Content\Images\Icon\menuLeftMenu_8.png" />
+    <Content Include="Content\Images\Icon\menuLeftMenu_9.png" />
+    <Content Include="Content\Images\Icon\menuLeftMenu_dashboard.png" />
+    <Content Include="Content\Images\Icon\menuLeftMenu_profile.png" />
+    <Content Include="Content\Images\Icon\menu_mail.png" />
+    <Content Include="Content\Images\Icon\menu_profile.png" />
+    <Content Include="Content\Images\Icon\menu_profile2.png" />
+    <Content Include="Content\Images\Icon\menu_profile_edit.png" />
+    <Content Include="Content\Images\Icon\menu_R01.png" />
+    <Content Include="Content\Images\Icon\menu_R02.png" />
+    <Content Include="Content\Images\Icon\menu_R03.png" />
+    <Content Include="Content\Images\Icon\menu_R04.png" />
+    <Content Include="Content\Images\Icon\menu_user.png" />
+    <Content Include="Content\Images\Icon\no_profile.png" />
+    <Content Include="Content\Images\Icon\no_sign.png" />
+    <Content Include="Content\Images\Icon\profile.png" />
+    <Content Include="Content\Images\Icon\profile2.png" />
+    <Content Include="Content\Images\Icon\tb_icon01.png" />
+    <Content Include="Content\Images\Icon\search_btn2.png" />
+    <Content Include="Content\Images\Icon\share.png" />
+    <Content Include="Content\Images\Icon\tb_icon01.png" />
+    <Content Include="Content\Images\Icon\tb_icon02.png" />
+    <Content Include="Content\Images\Icon\tb_iconSorting.png" />
+    <Content Include="Content\Images\Icon\tb_iconSortingDown.png" />
+    <Content Include="Content\Images\Icon\tb_iconSortingUp.png" />
+    <Content Include="Content\Images\Icon\voc.png" />
+    <Content Include="Content\Images\icon_empty.png" />
+    <Content Include="Content\Images\icon_empty2.png" />
+    <Content Include="Content\Images\loader.gif" />
+    <Content Include="Content\Images\loading.gif" />
+    <Content Include="Content\Images\logo.png" />
+    <Content Include="Content\Images\logo\logo.jpg" />
+    <Content Include="Content\Images\pattern_bg.png" />
+    <Content Include="Content\Images\Timeline\timeline01.png" />
+    <Content Include="Content\Images\Timeline\timeline02.png" />
+    <Content Include="Content\Images\Timeline\timeline03.png" />
+    <Content Include="Content\Images\tree\bg_tree_branch.gif" />
+    <Content Include="Content\Images\tree\bg_tree_branch_last.gif" />
+    <Content Include="Content\Images\tree\bg_tree_default.gif" />
+    <Content Include="Content\Images\tree\bg_tree_line.gif" />
+    <Content Include="Content\Images\tree\icon_adress.png" />
+    <Content Include="Content\Images\tree\icon_adress_notUse.png" />
+    <Content Include="Content\Images\tree\icon_answer_notUse.png" />
+    <Content Include="Content\Images\tree\icon_answer_use.png" />
+    <Content Include="Content\Images\tree\icon_company_notUse.png" />
+    <Content Include="Content\Images\tree\icon_company_use.png" />
+    <Content Include="Content\Images\tree\icon_faq_notUse.png" />
+    <Content Include="Content\Images\tree\icon_faq_use.png" />
+    <Content Include="Content\Images\tree\icon_folder.png" />
+    <Content Include="Content\Images\tree\icon_folder_notUse.png" />
+    <Content Include="Content\Images\tree\icon_gallery_chk.png" />
+    <Content Include="Content\Images\tree\icon_gallery_notUse.png" />
+    <Content Include="Content\Images\tree\icon_gallery_use.png" />
+    <Content Include="Content\Images\tree\icon_game_notUse.png" />
+    <Content Include="Content\Images\tree\icon_game_use.png" />
+    <Content Include="Content\Images\tree\icon_help_notUse.png" />
+    <Content Include="Content\Images\tree\icon_help_use.png" />
+    <Content Include="Content\Images\tree\icon_license_chk.png" />
+    <Content Include="Content\Images\tree\icon_license_notUse.png" />
+    <Content Include="Content\Images\tree\icon_license_use.png" />
+    <Content Include="Content\Images\tree\icon_license_use_w.png" />
+    <Content Include="Content\Images\tree\icon_m.png" />
+    <Content Include="Content\Images\tree\icon_menu.png" />
+    <Content Include="Content\Images\tree\icon_organization.png" />
+    <Content Include="Content\Images\tree\icon_p.png" />
+    <Content Include="Content\Images\tree\icon_project.png" />
+    <Content Include="Content\Images\tree\icon_project_notUse.png" />
+    <Content Include="Content\Images\tree\icon_question.png" />
+    <Content Include="Content\Images\tree\icon_question_notUse.png" />
+    <Content Include="Content\Images\tree\icon_share.png" />
+    <Content Include="Content\Images\tree\icon_user.png" />
+    <Content Include="Content\Images\tree\icon_userGroup.png" />
+    <Content Include="Content\Images\tree\icon_userGroup_notUse.png" />
+    <Content Include="Content\Images\tree\icon_user_notUse.png" />
+    <Content Include="Content\Images\tree\lnavi-home.gif" />
+    <Content Include="Content\Images\tree\tree_arrow01.png" />
+    <Content Include="Content\Images\tree\tree_arrow02.png" />
+    <Content Include="Content\Images\tree\utizen_nonephoto.png" />
+    <Content Include="Content\Images\windowUpDown.png" />
+    <Content Include="Content\Login\Login.css" />
+    <Content Include="Content\Main\AccountInformation.css" />
+    <Content Include="Content\Main\ChatRoom.css" />
+    <Content Include="Content\Main\DashBoard.css" />
+    <Content Include="Content\Main\Index.css" />
+    <Content Include="Content\Main\IndexSDI.css" />
+    <Content Include="Content\Menu\WindowMenu.css" />
+    <Content Include="Content\Message\CreateMessage.css" />
+    <Content Include="Content\Message\Index.css" />
+    <Content Include="Content\MonthDeadLine\Index.css" />
+    <Content Include="Content\PagedList.css" />
+    <Content Include="Content\ProjectManager\Index.css" />
+    <Content Include="Content\Project\CreateProject.css" />
+    <Content Include="Content\Project\Index.css" />
+    <Content Include="Content\ReferenceRoom\CreateFolder.css" />
+    <Content Include="Content\ReferenceRoom\Index.css" />
+    <Content Include="Content\ResourceManager\CreateResourceType.css" />
+    <Content Include="Content\ResourceManager\Index.css" />
+    <Content Include="Content\Resource\Index.css" />
+    <Content Include="Content\ScheduleManager\CreateScheduleBaseHoliday.css" />
+    <Content Include="Content\ScheduleManager\Index.css" />
+    <Content Include="Content\Schedule\Index.css" />
+    <Content Include="Content\SharedUI\SelectAccountList.css" />
+    <Content Include="Content\SharedUI\SelectAccountWindow.css" />
+    <Content Include="Content\SharedUI\SharedComponent.css" />
+    <Content Include="Content\Shared\fonts\glyphicons-halflings-regular.svg" />
+    <Content Include="Content\Shared\Glypicon.css" />
+    <Content Include="Content\Shared\_Layout.css" />
+    <Content Include="Content\Shared\_LayoutChatRoom.css" />
+    <Content Include="Content\Shared\_LayoutLogin.css" />
+    <Content Include="Content\Shared\_LayoutSDI.css" />
+    <Content Include="Content\Shared\_LayoutSelectCompany.css" />
+    <Content Include="Content\splitter\jquery.enhsplitter.css" />
+    <Content Include="Content\SurveyManager\CreateSurvey.css" />
+    <Content Include="Content\SurveyManager\Index.css" />
+    <Content Include="Content\SurveyManager\QuestionManager.css" />
+    <Content Include="Content\Survey\Index.css" />
+    <Content Include="Content\Survey\SurveyQuestionTab.css" />
+    <Content Include="Content\WebMailManager\index.css" />
+    <Content Include="Content\WebMail\CreateWebMail.css" />
+    <Content Include="Content\WebMail\Index.css" />
+    <Content Include="Content\WebMail\MailConfig.css" />
+    <Content Include="Content\WebMail\SDIAddCss.css" />
+    <Content Include="favicon.ico" />
+    <Content Include="Global.asax" />
+    <Content Include="Content\Site.css" />
+    <Content Include="Scripts\bootstrap-datetimepicker\dist\css\bootstrap-datetimepicker.min.css" />
+    <Content Include="Scripts\bootstrap-datetimepicker\dist\js\bootstrap-datetimepicker.min.js" />
+    <Content Include="Scripts\bootstrap.bundle.js" />
+    <Content Include="Scripts\bootstrap.bundle.min.js" />
+    <Content Include="Scripts\bootstrap.js" />
+    <Content Include="Scripts\bootstrap.min.js" />
+    <Content Include="Scripts\chartJs\chart-2.7.1.js" />
+    <Content Include="Scripts\chartJs\chart-2.7.1.min.js" />
+    <Content Include="Scripts\CheckConnection.js" />
+    <Content Include="Content\font-awesome\fonts\fontawesome-webfont.eot" />
+    <Content Include="Content\font-awesome\fonts\fontawesome-webfont.ttf" />
+    <Content Include="Content\font-awesome\fonts\fontawesome-webfont.woff" />
+    <Content Include="Content\font-awesome\fonts\fontawesome-webfont.woff2" />
+    <Content Include="Content\font-awesome\fonts\FontAwesome.otf" />
+    <Content Include="Content\Shared\fonts\glyphicons-halflings-regular.eot" />
+    <Content Include="Content\Shared\fonts\glyphicons-halflings-regular.ttf" />
+    <Content Include="Content\Shared\fonts\glyphicons-halflings-regular.woff" />
+    <Content Include="Content\Shared\fonts\glyphicons-halflings-regular.woff2" />
+    <Content Include="Content\bootstrap.min.css.map" />
+    <Content Include="Content\bootstrap.css.map" />
+    <Content Include="Content\bootstrap-reboot.min.css.map" />
+    <Content Include="Content\bootstrap-reboot.css.map" />
+    <Content Include="Content\bootstrap-grid.min.css.map" />
+    <Content Include="Content\bootstrap-grid.css.map" />
+    <None Include="Connected Services\DTIRWebService\service.wsdl" />
+    <None Include="Connected Services\DTIRWebService\service.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\DTIRWebService\tempuri.org.wsdl" />
+    <None Include="Connected Services\DTIRWebService\tempuri.org.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Properties\PublishProfiles\CustomProfile.pubxml" />
+    <None Include="Properties\PublishProfiles\FolderProfile.pubxml" />
+    <Content Include="Scripts\ckeditor\adapters\jquery.js" />
+    <Content Include="Scripts\ckeditor\CHANGES.md" />
+    <Content Include="Scripts\ckeditor\ckeditor.js" />
+    <Content Include="Scripts\ckeditor\config.js" />
+    <Content Include="Scripts\ckeditor\contents.css" />
+    <Content Include="Scripts\ckeditor\lang\af.js" />
+    <Content Include="Scripts\ckeditor\lang\ar.js" />
+    <Content Include="Scripts\ckeditor\lang\az.js" />
+    <Content Include="Scripts\ckeditor\lang\bg.js" />
+    <Content Include="Scripts\ckeditor\lang\bn.js" />
+    <Content Include="Scripts\ckeditor\lang\bs.js" />
+    <Content Include="Scripts\ckeditor\lang\ca.js" />
+    <Content Include="Scripts\ckeditor\lang\cs.js" />
+    <Content Include="Scripts\ckeditor\lang\cy.js" />
+    <Content Include="Scripts\ckeditor\lang\da.js" />
+    <Content Include="Scripts\ckeditor\lang\de-ch.js" />
+    <Content Include="Scripts\ckeditor\lang\de.js" />
+    <Content Include="Scripts\ckeditor\lang\el.js" />
+    <Content Include="Scripts\ckeditor\lang\en-au.js" />
+    <Content Include="Scripts\ckeditor\lang\en-ca.js" />
+    <Content Include="Scripts\ckeditor\lang\en-gb.js" />
+    <Content Include="Scripts\ckeditor\lang\en.js" />
+    <Content Include="Scripts\ckeditor\lang\eo.js" />
+    <Content Include="Scripts\ckeditor\lang\es-mx.js" />
+    <Content Include="Scripts\ckeditor\lang\es.js" />
+    <Content Include="Scripts\ckeditor\lang\et.js" />
+    <Content Include="Scripts\ckeditor\lang\eu.js" />
+    <Content Include="Scripts\ckeditor\lang\fa.js" />
+    <Content Include="Scripts\ckeditor\lang\fi.js" />
+    <Content Include="Scripts\ckeditor\lang\fo.js" />
+    <Content Include="Scripts\ckeditor\lang\fr-ca.js" />
+    <Content Include="Scripts\ckeditor\lang\fr.js" />
+    <Content Include="Scripts\ckeditor\lang\gl.js" />
+    <Content Include="Scripts\ckeditor\lang\gu.js" />
+    <Content Include="Scripts\ckeditor\lang\he.js" />
+    <Content Include="Scripts\ckeditor\lang\hi.js" />
+    <Content Include="Scripts\ckeditor\lang\hr.js" />
+    <Content Include="Scripts\ckeditor\lang\hu.js" />
+    <Content Include="Scripts\ckeditor\lang\id.js" />
+    <Content Include="Scripts\ckeditor\lang\is.js" />
+    <Content Include="Scripts\ckeditor\lang\it.js" />
+    <Content Include="Scripts\ckeditor\lang\ja.js" />
+    <Content Include="Scripts\ckeditor\lang\ka.js" />
+    <Content Include="Scripts\ckeditor\lang\km.js" />
+    <Content Include="Scripts\ckeditor\lang\ko.js" />
+    <Content Include="Scripts\ckeditor\lang\ku.js" />
+    <Content Include="Scripts\ckeditor\lang\lt.js" />
+    <Content Include="Scripts\ckeditor\lang\lv.js" />
+    <Content Include="Scripts\ckeditor\lang\mk.js" />
+    <Content Include="Scripts\ckeditor\lang\mn.js" />
+    <Content Include="Scripts\ckeditor\lang\ms.js" />
+    <Content Include="Scripts\ckeditor\lang\nb.js" />
+    <Content Include="Scripts\ckeditor\lang\nl.js" />
+    <Content Include="Scripts\ckeditor\lang\no.js" />
+    <Content Include="Scripts\ckeditor\lang\oc.js" />
+    <Content Include="Scripts\ckeditor\lang\pl.js" />
+    <Content Include="Scripts\ckeditor\lang\pt-br.js" />
+    <Content Include="Scripts\ckeditor\lang\pt.js" />
+    <Content Include="Scripts\ckeditor\lang\ro.js" />
+    <Content Include="Scripts\ckeditor\lang\ru.js" />
+    <Content Include="Scripts\ckeditor\lang\si.js" />
+    <Content Include="Scripts\ckeditor\lang\sk.js" />
+    <Content Include="Scripts\ckeditor\lang\sl.js" />
+    <Content Include="Scripts\ckeditor\lang\sq.js" />
+    <Content Include="Scripts\ckeditor\lang\sr-latn.js" />
+    <Content Include="Scripts\ckeditor\lang\sr.js" />
+    <Content Include="Scripts\ckeditor\lang\sv.js" />
+    <Content Include="Scripts\ckeditor\lang\th.js" />
+    <Content Include="Scripts\ckeditor\lang\tr.js" />
+    <Content Include="Scripts\ckeditor\lang\tt.js" />
+    <Content Include="Scripts\ckeditor\lang\ug.js" />
+    <Content Include="Scripts\ckeditor\lang\uk.js" />
+    <Content Include="Scripts\ckeditor\lang\vi.js" />
+    <Content Include="Scripts\ckeditor\lang\zh-cn.js" />
+    <Content Include="Scripts\ckeditor\lang\zh.js" />
+    <Content Include="Scripts\ckeditor\LICENSE.md" />
+    <Content Include="Scripts\ckeditor\package.json" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\a11yhelp.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\af.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\ar.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\az.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\bg.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\ca.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\cs.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\cy.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\da.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\de-ch.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\de.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\el.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\en-au.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\en-gb.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\en.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\eo.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\es-mx.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\es.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\et.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\eu.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\fa.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\fi.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\fo.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\fr-ca.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\fr.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\gl.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\gu.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\he.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\hi.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\hr.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\hu.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\id.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\it.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\ja.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\km.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\ko.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\ku.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\lt.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\lv.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\mk.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\mn.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\nb.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\nl.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\no.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\oc.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\pl.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\pt-br.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\pt.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\ro.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\ru.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\si.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\sk.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\sl.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\sq.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\sr-latn.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\sr.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\sv.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\th.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\tr.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\tt.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\ug.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\uk.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\vi.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\zh-cn.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\zh.js" />
+    <Content Include="Scripts\ckeditor\plugins\a11yhelp\dialogs\lang\_translationstatus.txt" />
+    <Content Include="Scripts\ckeditor\plugins\about\dialogs\about.js" />
+    <Content Include="Scripts\ckeditor\plugins\about\dialogs\hidpi\logo_ckeditor.png" />
+    <Content Include="Scripts\ckeditor\plugins\about\dialogs\logo_ckeditor.png" />
+    <Content Include="Scripts\ckeditor\plugins\clipboard\dialogs\paste.js" />
+    <Content Include="Scripts\ckeditor\plugins\colordialog\dialogs\colordialog.css" />
+    <Content Include="Scripts\ckeditor\plugins\colordialog\dialogs\colordialog.js" />
+    <Content Include="Scripts\ckeditor\plugins\copyformatting\cursors\cursor-disabled.svg" />
+    <Content Include="Scripts\ckeditor\plugins\copyformatting\cursors\cursor.svg" />
+    <Content Include="Scripts\ckeditor\plugins\copyformatting\styles\copyformatting.css" />
+    <Content Include="Scripts\ckeditor\plugins\dialog\dialogDefinition.js" />
+    <Content Include="Scripts\ckeditor\plugins\div\dialogs\div.js" />
+    <Content Include="Scripts\ckeditor\plugins\find\dialogs\find.js" />
+    <Content Include="Scripts\ckeditor\plugins\flash\dialogs\flash.js" />
+    <Content Include="Scripts\ckeditor\plugins\flash\images\placeholder.png" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\af.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\ar.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\az.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\bg.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\bn.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\bs.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\ca.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\cs.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\cy.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\da.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\de-ch.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\de.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\el.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\en-au.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\en-ca.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\en-gb.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\en.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\eo.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\es-mx.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\es.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\et.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\eu.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\fa.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\fi.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\fo.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\fr-ca.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\fr.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\gl.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\gu.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\he.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\hi.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\hr.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\hu.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\id.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\is.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\it.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\ja.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\ka.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\km.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\ko.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\ku.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\lt.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\lv.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\mk.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\mn.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\ms.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\nb.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\nl.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\no.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\oc.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\pl.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\pt-br.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\pt.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\ro.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\ru.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\si.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\sk.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\sl.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\sq.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\sr-latn.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\sr.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\sv.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\th.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\tr.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\tt.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\ug.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\uk.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\vi.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\zh-cn.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\lang\zh.js" />
+    <Content Include="Scripts\ckeditor\plugins\font\plugin.js" />
+    <Content Include="Scripts\ckeditor\plugins\forms\dialogs\button.js" />
+    <Content Include="Scripts\ckeditor\plugins\forms\dialogs\checkbox.js" />
+    <Content Include="Scripts\ckeditor\plugins\forms\dialogs\form.js" />
+    <Content Include="Scripts\ckeditor\plugins\forms\dialogs\hiddenfield.js" />
+    <Content Include="Scripts\ckeditor\plugins\forms\dialogs\radio.js" />
+    <Content Include="Scripts\ckeditor\plugins\forms\dialogs\select.js" />
+    <Content Include="Scripts\ckeditor\plugins\forms\dialogs\textarea.js" />
+    <Content Include="Scripts\ckeditor\plugins\forms\dialogs\textfield.js" />
+    <Content Include="Scripts\ckeditor\plugins\forms\images\hiddenfield.gif" />
+    <Content Include="Scripts\ckeditor\plugins\icons.png" />
+    <Content Include="Scripts\ckeditor\plugins\icons_hidpi.png" />
+    <Content Include="Scripts\ckeditor\plugins\iframe\dialogs\iframe.js" />
+    <Content Include="Scripts\ckeditor\plugins\iframe\images\placeholder.png" />
+    <Content Include="Scripts\ckeditor\plugins\image\dialogs\image.js" />
+    <Content Include="Scripts\ckeditor\plugins\image\images\noimage.png" />
+    <Content Include="Scripts\ckeditor\plugins\link\dialogs\anchor.js" />
+    <Content Include="Scripts\ckeditor\plugins\link\dialogs\link.js" />
+    <Content Include="Scripts\ckeditor\plugins\link\images\anchor.png" />
+    <Content Include="Scripts\ckeditor\plugins\link\images\hidpi\anchor.png" />
+    <Content Include="Scripts\ckeditor\plugins\liststyle\dialogs\liststyle.js" />
+    <Content Include="Scripts\ckeditor\plugins\magicline\images\hidpi\icon-rtl.png" />
+    <Content Include="Scripts\ckeditor\plugins\magicline\images\hidpi\icon.png" />
+    <Content Include="Scripts\ckeditor\plugins\magicline\images\icon-rtl.png" />
+    <Content Include="Scripts\ckeditor\plugins\magicline\images\icon.png" />
+    <Content Include="Scripts\ckeditor\plugins\pagebreak\images\pagebreak.gif" />
+    <Content Include="Scripts\ckeditor\plugins\pastefromword\filter\default.js" />
+    <Content Include="Scripts\ckeditor\plugins\preview\preview.html" />
+    <Content Include="Scripts\ckeditor\plugins\scayt\CHANGELOG.md" />
+    <Content Include="Scripts\ckeditor\plugins\scayt\dialogs\dialog.css" />
+    <Content Include="Scripts\ckeditor\plugins\scayt\dialogs\options.js" />
+    <Content Include="Scripts\ckeditor\plugins\scayt\dialogs\toolbar.css" />
+    <Content Include="Scripts\ckeditor\plugins\scayt\LICENSE.md" />
+    <Content Include="Scripts\ckeditor\plugins\scayt\skins\moono-lisa\scayt.css" />
+    <Content Include="Scripts\ckeditor\plugins\showblocks\images\block_address.png" />
+    <Content Include="Scripts\ckeditor\plugins\showblocks\images\block_blockquote.png" />
+    <Content Include="Scripts\ckeditor\plugins\showblocks\images\block_div.png" />
+    <Content Include="Scripts\ckeditor\plugins\showblocks\images\block_h1.png" />
+    <Content Include="Scripts\ckeditor\plugins\showblocks\images\block_h2.png" />
+    <Content Include="Scripts\ckeditor\plugins\showblocks\images\block_h3.png" />
+    <Content Include="Scripts\ckeditor\plugins\showblocks\images\block_h4.png" />
+    <Content Include="Scripts\ckeditor\plugins\showblocks\images\block_h5.png" />
+    <Content Include="Scripts\ckeditor\plugins\showblocks\images\block_h6.png" />
+    <Content Include="Scripts\ckeditor\plugins\showblocks\images\block_p.png" />
+    <Content Include="Scripts\ckeditor\plugins\showblocks\images\block_pre.png" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\dialogs\smiley.js" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\angel_smile.gif" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\angel_smile.png" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\angry_smile.gif" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\angry_smile.png" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\broken_heart.gif" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\broken_heart.png" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\confused_smile.gif" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\confused_smile.png" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\cry_smile.gif" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\cry_smile.png" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\devil_smile.gif" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\devil_smile.png" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\embaressed_smile.gif" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\embarrassed_smile.gif" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\embarrassed_smile.png" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\envelope.gif" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\envelope.png" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\heart.gif" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\heart.png" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\kiss.gif" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\kiss.png" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\lightbulb.gif" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\lightbulb.png" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\omg_smile.gif" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\omg_smile.png" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\regular_smile.gif" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\regular_smile.png" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\sad_smile.gif" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\sad_smile.png" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\shades_smile.gif" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\shades_smile.png" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\teeth_smile.gif" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\teeth_smile.png" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\thumbs_down.gif" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\thumbs_down.png" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\thumbs_up.gif" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\thumbs_up.png" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\tongue_smile.gif" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\tongue_smile.png" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\tounge_smile.gif" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\whatchutalkingabout_smile.gif" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\whatchutalkingabout_smile.png" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\wink_smile.gif" />
+    <Content Include="Scripts\ckeditor\plugins\smiley\images\wink_smile.png" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\af.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\ar.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\az.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\bg.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\ca.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\cs.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\cy.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\da.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\de-ch.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\de.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\el.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\en-au.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\en-ca.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\en-gb.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\en.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\eo.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\es-mx.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\es.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\et.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\eu.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\fa.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\fi.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\fr-ca.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\fr.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\gl.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\he.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\hr.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\hu.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\id.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\it.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\ja.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\km.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\ko.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\ku.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\lt.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\lv.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\nb.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\nl.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\no.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\oc.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\pl.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\pt-br.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\pt.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\ro.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\ru.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\si.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\sk.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\sl.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\sq.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\sv.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\th.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\tr.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\tt.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\ug.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\uk.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\vi.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\zh-cn.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\zh.js" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\lang\_translationstatus.txt" />
+    <Content Include="Scripts\ckeditor\plugins\specialchar\dialogs\specialchar.js" />
+    <Content Include="Scripts\ckeditor\plugins\tableselection\styles\tableselection.css" />
+    <Content Include="Scripts\ckeditor\plugins\tabletools\dialogs\tableCell.js" />
+    <Content Include="Scripts\ckeditor\plugins\table\dialogs\table.js" />
+    <Content Include="Scripts\ckeditor\plugins\templates\dialogs\templates.css" />
+    <Content Include="Scripts\ckeditor\plugins\templates\dialogs\templates.js" />
+    <Content Include="Scripts\ckeditor\plugins\templates\templates\default.js" />
+    <Content Include="Scripts\ckeditor\plugins\templates\templates\images\template1.gif" />
+    <Content Include="Scripts\ckeditor\plugins\templates\templates\images\template2.gif" />
+    <Content Include="Scripts\ckeditor\plugins\templates\templates\images\template3.gif" />
+    <Content Include="Scripts\ckeditor\plugins\widget\images\handle.png" />
+    <Content Include="Scripts\ckeditor\plugins\wsc\dialogs\ciframe.html" />
+    <Content Include="Scripts\ckeditor\plugins\wsc\dialogs\tmpFrameset.html" />
+    <Content Include="Scripts\ckeditor\plugins\wsc\dialogs\wsc.css" />
+    <Content Include="Scripts\ckeditor\plugins\wsc\dialogs\wsc.js" />
+    <Content Include="Scripts\ckeditor\plugins\wsc\dialogs\wsc_ie.js" />
+    <Content Include="Scripts\ckeditor\plugins\wsc\LICENSE.md" />
+    <Content Include="Scripts\ckeditor\plugins\wsc\skins\moono-lisa\wsc.css" />
+    <Content Include="Scripts\ckeditor\README.md" />
+    <Content Include="Scripts\ckeditor\skins\moono-lisa\dialog.css" />
+    <Content Include="Scripts\ckeditor\skins\moono-lisa\dialog_ie.css" />
+    <Content Include="Scripts\ckeditor\skins\moono-lisa\dialog_ie8.css" />
+    <Content Include="Scripts\ckeditor\skins\moono-lisa\dialog_iequirks.css" />
+    <Content Include="Scripts\ckeditor\skins\moono-lisa\editor.css" />
+    <Content Include="Scripts\ckeditor\skins\moono-lisa\editor_gecko.css" />
+    <Content Include="Scripts\ckeditor\skins\moono-lisa\editor_ie.css" />
+    <Content Include="Scripts\ckeditor\skins\moono-lisa\editor_ie8.css" />
+    <Content Include="Scripts\ckeditor\skins\moono-lisa\editor_iequirks.css" />
+    <Content Include="Scripts\ckeditor\skins\moono-lisa\icons.png" />
+    <Content Include="Scripts\ckeditor\skins\moono-lisa\icons_hidpi.png" />
+    <Content Include="Scripts\ckeditor\skins\moono-lisa\images\arrow.png" />
+    <Content Include="Scripts\ckeditor\skins\moono-lisa\images\close.png" />
+    <Content Include="Scripts\ckeditor\skins\moono-lisa\images\hidpi\close.png" />
+    <Content Include="Scripts\ckeditor\skins\moono-lisa\images\hidpi\lock-open.png" />
+    <Content Include="Scripts\ckeditor\skins\moono-lisa\images\hidpi\lock.png" />
+    <Content Include="Scripts\ckeditor\skins\moono-lisa\images\hidpi\refresh.png" />
+    <Content Include="Scripts\ckeditor\skins\moono-lisa\images\lock-open.png" />
+    <Content Include="Scripts\ckeditor\skins\moono-lisa\images\lock.png" />
+    <Content Include="Scripts\ckeditor\skins\moono-lisa\images\refresh.png" />
+    <Content Include="Scripts\ckeditor\skins\moono-lisa\images\spinner.gif" />
+    <Content Include="Scripts\ckeditor\skins\moono-lisa\readme.md" />
+    <Content Include="Scripts\ckeditor\styles.js" />
+    <Content Include="Scripts\esm\popper-utils.js" />
+    <Content Include="Scripts\esm\popper-utils.min.js" />
+    <Content Include="Scripts\esm\popper.js" />
+    <Content Include="Scripts\esm\popper.min.js" />
+    <Content Include="Scripts\esm\popper.min.js.map" />
+    <Content Include="Scripts\esm\popper.js.map" />
+    <Content Include="Scripts\esm\popper-utils.min.js.map" />
+    <Content Include="Scripts\esm\popper-utils.js.map" />
+    <Content Include="Scripts\bootstrap.min.js.map" />
+    <Content Include="Scripts\bootstrap.js.map" />
+    <Content Include="Scripts\bootstrap.bundle.min.js.map" />
+    <Content Include="Scripts\bootstrap.bundle.js.map" />
+    <Content Include="Scripts\ckeditor\plugins\scayt\README.md" />
+    <Content Include="Scripts\ckeditor\plugins\wsc\README.md" />
+    <None Include="Scripts\jquery-3.4.1.intellisense.js" />
+    <Content Include="Scripts\filedrop.js" />
+    <Content Include="Scripts\fullcalendar\CHANGELOG.txt" />
+    <Content Include="Scripts\fullcalendar\CONTRIBUTING.txt" />
+    <Content Include="Scripts\fullcalendar\fullcalendar.css" />
+    <Content Include="Scripts\fullcalendar\fullcalendar.js" />
+    <Content Include="Scripts\fullcalendar\fullcalendar.min.css" />
+    <Content Include="Scripts\fullcalendar\fullcalendar.min.js" />
+    <Content Include="Scripts\fullcalendar\fullcalendar.print.css" />
+    <Content Include="Scripts\fullcalendar\gcal.js" />
+    <Content Include="Scripts\fullcalendar\lang-all.js" />
+    <Content Include="Scripts\fullcalendar\lang\ar-ma.js" />
+    <Content Include="Scripts\fullcalendar\lang\ar-sa.js" />
+    <Content Include="Scripts\fullcalendar\lang\ar-tn.js" />
+    <Content Include="Scripts\fullcalendar\lang\ar.js" />
+    <Content Include="Scripts\fullcalendar\lang\bg.js" />
+    <Content Include="Scripts\fullcalendar\lang\ca.js" />
+    <Content Include="Scripts\fullcalendar\lang\cs.js" />
+    <Content Include="Scripts\fullcalendar\lang\da.js" />
+    <Content Include="Scripts\fullcalendar\lang\de-at.js" />
+    <Content Include="Scripts\fullcalendar\lang\de.js" />
+    <Content Include="Scripts\fullcalendar\lang\el.js" />
+    <Content Include="Scripts\fullcalendar\lang\en-au.js" />
+    <Content Include="Scripts\fullcalendar\lang\en-ca.js" />
+    <Content Include="Scripts\fullcalendar\lang\en-gb.js" />
+    <Content Include="Scripts\fullcalendar\lang\en-ie.js" />
+    <Content Include="Scripts\fullcalendar\lang\en-nz.js" />
+    <Content Include="Scripts\fullcalendar\lang\es.js" />
+    <Content Include="Scripts\fullcalendar\lang\fa.js" />
+    <Content Include="Scripts\fullcalendar\lang\fi.js" />
+    <Content Include="Scripts\fullcalendar\lang\fr-ca.js" />
+    <Content Include="Scripts\fullcalendar\lang\fr-ch.js" />
+    <Content Include="Scripts\fullcalendar\lang\fr.js" />
+    <Content Include="Scripts\fullcalendar\lang\he.js" />
+    <Content Include="Scripts\fullcalendar\lang\hi.js" />
+    <Content Include="Scripts\fullcalendar\lang\hr.js" />
+    <Content Include="Scripts\fullcalendar\lang\hu.js" />
+    <Content Include="Scripts\fullcalendar\lang\id.js" />
+    <Content Include="Scripts\fullcalendar\lang\is.js" />
+    <Content Include="Scripts\fullcalendar\lang\it.js" />
+    <Content Include="Scripts\fullcalendar\lang\ja.js" />
+    <Content Include="Scripts\fullcalendar\lang\ko.js" />
+    <Content Include="Scripts\fullcalendar\lang\lt.js" />
+    <Content Include="Scripts\fullcalendar\lang\lv.js" />
+    <Content Include="Scripts\fullcalendar\lang\nb.js" />
+    <Content Include="Scripts\fullcalendar\lang\nl.js" />
+    <Content Include="Scripts\fullcalendar\lang\pl.js" />
+    <Content Include="Scripts\fullcalendar\lang\pt-br.js" />
+    <Content Include="Scripts\fullcalendar\lang\pt.js" />
+    <Content Include="Scripts\fullcalendar\lang\ro.js" />
+    <Content Include="Scripts\fullcalendar\lang\ru.js" />
+    <Content Include="Scripts\fullcalendar\lang\sk.js" />
+    <Content Include="Scripts\fullcalendar\lang\sl.js" />
+    <Content Include="Scripts\fullcalendar\lang\sr-cyrl.js" />
+    <Content Include="Scripts\fullcalendar\lang\sr.js" />
+    <Content Include="Scripts\fullcalendar\lang\sv.js" />
+    <Content Include="Scripts\fullcalendar\lang\th.js" />
+    <Content Include="Scripts\fullcalendar\lang\tr.js" />
+    <Content Include="Scripts\fullcalendar\lang\uk.js" />
+    <Content Include="Scripts\fullcalendar\lang\vi.js" />
+    <Content Include="Scripts\fullcalendar\lang\zh-cn.js" />
+    <Content Include="Scripts\fullcalendar\lang\zh-tw.js" />
+    <Content Include="Scripts\fullcalendar\lib\cupertino\images\animated-overlay.gif" />
+    <Content Include="Scripts\fullcalendar\lib\cupertino\images\ui-bg_diagonals-thick_90_eeeeee_40x40.png" />
+    <Content Include="Scripts\fullcalendar\lib\cupertino\images\ui-bg_flat_15_cd0a0a_40x100.png" />
+    <Content Include="Scripts\fullcalendar\lib\cupertino\images\ui-bg_glass_100_e4f1fb_1x400.png" />
+    <Content Include="Scripts\fullcalendar\lib\cupertino\images\ui-bg_glass_50_3baae3_1x400.png" />
+    <Content Include="Scripts\fullcalendar\lib\cupertino\images\ui-bg_glass_80_d7ebf9_1x400.png" />
+    <Content Include="Scripts\fullcalendar\lib\cupertino\images\ui-bg_highlight-hard_100_f2f5f7_1x100.png" />
+    <Content Include="Scripts\fullcalendar\lib\cupertino\images\ui-bg_highlight-hard_70_000000_1x100.png" />
+    <Content Include="Scripts\fullcalendar\lib\cupertino\images\ui-bg_highlight-soft_100_deedf7_1x100.png" />
+    <Content Include="Scripts\fullcalendar\lib\cupertino\images\ui-bg_highlight-soft_25_ffef8f_1x100.png" />
+    <Content Include="Scripts\fullcalendar\lib\cupertino\images\ui-icons_2694e8_256x240.png" />
+    <Content Include="Scripts\fullcalendar\lib\cupertino\images\ui-icons_2e83ff_256x240.png" />
+    <Content Include="Scripts\fullcalendar\lib\cupertino\images\ui-icons_3d80b3_256x240.png" />
+    <Content Include="Scripts\fullcalendar\lib\cupertino\images\ui-icons_72a7cf_256x240.png" />
+    <Content Include="Scripts\fullcalendar\lib\cupertino\images\ui-icons_ffffff_256x240.png" />
+    <Content Include="Scripts\fullcalendar\lib\cupertino\jquery-ui.min.css" />
+    <Content Include="Scripts\fullcalendar\lib\jquery-ui.custom.min.js" />
+    <Content Include="Scripts\fullcalendar\lib\jquery.min.js" />
+    <Content Include="Scripts\fullcalendar\lib\moment.min.js" />
+    <Content Include="Scripts\gageChart\justgage.js" />
+    <Content Include="Scripts\gageChart\raphael-2.1.4.min.js" />
+    <Content Include="Scripts\html2canvas.js" />
+    <Content Include="Scripts\jquery-3.4.1.js" />
+    <Content Include="Scripts\jquery-3.4.1.min.js" />
+    <Content Include="Scripts\jquery-3.4.1.slim.js" />
+    <Content Include="Scripts\jquery-3.4.1.slim.min.js" />
+    <Content Include="Scripts\jquery-3.4.1.slim.min.map" />
+    <Content Include="Scripts\jquery-3.4.1.min.map" />
+    <Content Include="Scripts\jquery.form.js" />
+    <Content Include="Scripts\jquery.form.min.js" />
+    <Content Include="Scripts\jquery.form.min.js.map" />
+    <Content Include="Scripts\jquery.signalR-2.4.1.js" />
+    <Content Include="Scripts\jquery.signalR-2.4.1.min.js" />
+    <Content Include="Scripts\jquery.unobtrusive-ajax.js" />
+    <Content Include="Scripts\jquery.unobtrusive-ajax.min.js" />
+    <None Include="Scripts\jquery.validate-vsdoc.js" />
+    <Content Include="Scripts\jquery.validate.js" />
+    <Content Include="Scripts\jquery.validate.min.js" />
+    <Content Include="Scripts\jquery.validate.unobtrusive.js" />
+    <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
+    <Content Include="Scripts\jqueryUI\AUTHORS.txt" />
+    <Content Include="Scripts\jqueryUI\external\jquery\jquery.js" />
+    <Content Include="Scripts\jqueryUI\images\ui-icons_444444_256x240.png" />
+    <Content Include="Scripts\jqueryUI\images\ui-icons_555555_256x240.png" />
+    <Content Include="Scripts\jqueryUI\images\ui-icons_777620_256x240.png" />
+    <Content Include="Scripts\jqueryUI\images\ui-icons_777777_256x240.png" />
+    <Content Include="Scripts\jqueryUI\images\ui-icons_cc0000_256x240.png" />
+    <Content Include="Scripts\jqueryUI\images\ui-icons_ffffff_256x240.png" />
+    <Content Include="Scripts\jqueryUI\index.html" />
+    <Content Include="Scripts\jqueryUI\jquery-ui.css" />
+    <Content Include="Scripts\jqueryUI\jquery-ui.js" />
+    <Content Include="Scripts\jqueryUI\jquery-ui.min.css" />
+    <Content Include="Scripts\jqueryUI\jquery-ui.min.js" />
+    <Content Include="Scripts\jqueryUI\jquery-ui.structure.css" />
+    <Content Include="Scripts\jqueryUI\jquery-ui.structure.min.css" />
+    <Content Include="Scripts\jqueryUI\jquery-ui.theme.css" />
+    <Content Include="Scripts\jqueryUI\jquery-ui.theme.min.css" />
+    <Content Include="Scripts\jqueryUI\LICENSE.txt" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-af.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-ar-DZ.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-ar.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-az.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-be.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-bg.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-bs.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-ca.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-cs.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-cy-GB.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-da.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-de.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-el.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-en-AU.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-en-GB.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-en-NZ.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-eo.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-es.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-et.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-eu.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-fa.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-fi.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-fo.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-fr-CA.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-fr-CH.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-fr.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-gl.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-he.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-hi.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-hr.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-hu.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-hy.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-id.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-is.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-it-CH.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-it.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-ja.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-ka.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-kk.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-km.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-ko.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-ky.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-lb.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-lt.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-lv.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-mk.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-ml.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-ms.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-nb.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-nl-BE.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-nl.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-nn.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-no.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-pl.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-pt-BR.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-pt.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-rm.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-ro.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-ru.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-sk.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-sl.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-sq.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-sr-SR.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-sr.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-sv.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-ta.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-th.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-tj.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-tr.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-uk.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-vi.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-zh-CN.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-zh-HK.js" />
+    <Content Include="Scripts\jqueryUI\ui\i18n\datepicker-zh-TW.js" />
+    <Content Include="Scripts\jqueryWindow\jqueryWindow.js" />
+    <Content Include="Scripts\jspdf.js" />
+    <Content Include="Scripts\jssorSlider\jssor.core.js" />
+    <Content Include="Scripts\jssorSlider\jssor.slider.js" />
+    <Content Include="Scripts\jssorSlider\jssor.utils.js" />
+    <Content Include="Scripts\jwplayer-7.4.4\jwplayer.flash.swf" />
+    <Content Include="Scripts\jwplayer-7.4.4\jwplayer.js" />
+    <Content Include="Scripts\jwplayer-7.4.4\polyfills.base64.js" />
+    <Content Include="Scripts\jwplayer-7.4.4\polyfills.promise.js" />
+    <Content Include="Scripts\jwplayer-7.4.4\provider.cast.js" />
+    <Content Include="Scripts\jwplayer-7.4.4\provider.caterpillar.js" />
+    <Content Include="Scripts\jwplayer-7.4.4\provider.shaka.js" />
+    <Content Include="Scripts\jwplayer-7.4.4\provider.youtube.js" />
+    <Content Include="Scripts\jwplayer-7.4.4\skins\beelden.css" />
+    <Content Include="Scripts\jwplayer-7.4.4\skins\bekle.css" />
+    <Content Include="Scripts\jwplayer-7.4.4\skins\five.css" />
+    <Content Include="Scripts\jwplayer-7.4.4\skins\glow.css" />
+    <Content Include="Scripts\jwplayer-7.4.4\skins\roundster.css" />
+    <Content Include="Scripts\jwplayer-7.4.4\skins\seven.css" />
+    <Content Include="Scripts\jwplayer-7.4.4\skins\six.css" />
+    <Content Include="Scripts\jwplayer-7.4.4\skins\stormtrooper.css" />
+    <Content Include="Scripts\jwplayer-7.4.4\skins\vapor.css" />
+    <Content Include="Scripts\kanbanTodo\hammer.min.js" />
+    <Content Include="Scripts\kanbanTodo\muuri.js" />
+    <Content Include="Scripts\kanbanTodo\web-animations.min.js" />
+    <Content Include="Scripts\modernizr-2.8.3.js" />
+    <Content Include="Scripts\moment\js\moment-locale-en.js" />
+    <Content Include="Scripts\moment\js\moment-locale-ja.js" />
+    <Content Include="Scripts\moment\js\moment-locale-ko.js" />
+    <Content Include="Scripts\moment\js\moment-locale-zh.js" />
+    <Content Include="Scripts\moment\js\moment-with-locales.js" />
+    <Content Include="Scripts\moment\js\moment-with-locales.min.js" />
+    <Content Include="Scripts\moment\js\moment.js" />
+    <Content Include="Scripts\moment\js\moment.min.js" />
+    <Content Include="Scripts\popper-utils.js" />
+    <Content Include="Scripts\popper-utils.min.js" />
+    <Content Include="Scripts\popper.js" />
+    <Content Include="Scripts\popper.min.js" />
+    <Content Include="Scripts\simplebar\simplebar.css" />
+    <Content Include="Scripts\simplebar\simplebar.js" />
+    <Content Include="Scripts\site-en.js" />
+    <Content Include="Scripts\site-ja.js" />
+    <Content Include="Scripts\site-ko.js" />
+    <Content Include="Scripts\site-zh.js" />
+    <Content Include="Scripts\siteShareFileUploader-en.js" />
+    <Content Include="Scripts\siteShareFileUploader-ja.js" />
+    <Content Include="Scripts\siteShareFileUploader-ko.js" />
+    <Content Include="Scripts\siteShareFileUploader-zh.js" />
+    <Content Include="Scripts\splitter\jquery.enhsplitter.js" />
+    <Content Include="Scripts\toastr\toastr.css" />
+    <Content Include="Scripts\toastr\toastr.js" />
+    <Content Include="Scripts\umd\popper-utils.js" />
+    <Content Include="Scripts\umd\popper-utils.min.js" />
+    <Content Include="Scripts\umd\popper.js" />
+    <Content Include="Scripts\umd\popper.min.js" />
+    <Content Include="UploadResource\Approval\Document_488\sample1 - Copy %282%29.txt" />
+    <Content Include="Web.config" />
+    <Content Include="ConnectionStrings.config" Condition="Exists('ConnectionStrings.config')" />
+    <Content Include="AppSettings.Secrets.config" Condition="Exists('AppSettings.Secrets.config')" />
+    <None Include="ConnectionStrings.config.example" />
+    <None Include="AppSettings.Secrets.config.example" />
+    <Content Include="Web.Debug.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </Content>
+    <Content Include="Web.Release.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </Content>
+    <Content Include="Views\Web.config" />
+    <Content Include="Views\_ViewStart.cshtml" />
+    <Content Include="Scripts\jqueryUI\package.json" />
+    <Content Include="Scripts\jwplayer-7.4.4\jw-icons.ttf" />
+    <Content Include="Scripts\jwplayer-7.4.4\jw-icons.woff" />
+    <Content Include="Views\Shared\_Layout.cshtml" />
+    <Content Include="Views\Shared\_LayoutChatRoom.cshtml" />
+    <Content Include="Views\Shared\_LayoutError.cshtml" />
+    <Content Include="Views\Shared\_LayoutLogin.cshtml" />
+    <Content Include="Views\Shared\_LayoutSDI.cshtml" />
+    <Content Include="Views\Shared\_LayoutSDISignalR.cshtml" />
+    <Content Include="Views\Shared\_LayoutSelectCompany.cshtml" />
+    <Content Include="Views\Shared\_LayoutSignalR.cshtml" />
+    <Content Include="Views\Shared\_UploadLayout.cshtml" />
+    <Content Include="Views\Hurdles\Error.cshtml" />
+    <Content Include="Views\Account\Login.cshtml" />
+    <Content Include="Views\Account\CheckLogin.cshtml" />
+    <Content Include="Views\Main\Index.cshtml" />
+    <Content Include="Views\Main\SDIIndex.cshtml" />
+    <Content Include="Views\Main\EditProfile.cshtml" />
+    <Content Include="Views\Main\Clear.cshtml" />
+    <Content Include="Views\Main\LoginAccounts.cshtml" />
+    <Content Include="Views\Main\ChatRoom.cshtml" />
+    <Content Include="Views\Main\RoomInfoView.cshtml" />
+    <Content Include="Views\Main\FileUpload.cshtml" />
+    <Content Include="Views\Menu\WindowMenu.cshtml" />
+    <Content Include="Views\Menu\WindowLeftMenu.cshtml" />
+    <Content Include="Views\Menu\TopMenuList.cshtml" />
+    <Content Include="Views\Menu\SubMenuList.cshtml" />
+    <Content Include="Views\Menu\Clear.cshtml" />
+    <Content Include="Views\AccountManager\Index.cshtml" />
+    <Content Include="Views\AddressBook\Index.cshtml" />
+    <Content Include="Views\Approval\Index.cshtml" />
+    <Content Include="Views\Audit\Index.cshtml" />
+    <Content Include="Views\AuthManager\Index.cshtml" />
+    <Content Include="Views\Board\Index.cshtml" />
+    <Content Include="Views\BoardManager\Index.cshtml" />
+    <Content Include="Views\Department\Index.cshtml" />
+    <Content Include="Views\Department\DepartmentTab.cshtml" />
+    <Content Include="Views\Department\DeptPath.cshtml" />
+    <Content Include="Views\Department\DeptDepartmentTree.cshtml" />
+    <Content Include="Views\Department\DeptListView.cshtml" />
+    <Content Include="Views\Department\PositionTab.cshtml" />
+    <Content Include="Views\Department\Clear.cshtml" />
+    <Content Include="Views\Help\Index.cshtml" />
+    <Content Include="Views\Message\Index.cshtml" />
+    <Content Include="Views\ReferenceRoom\Index.cshtml" />
+    <Content Include="Views\ResourceManager\Index.cshtml" />
+    <Content Include="Views\Schedule\Index.cshtml" />
+    <Content Include="Views\SurveyManager\Index.cshtml" />
+    <Content Include="Views\Survey\Index.cshtml" />
+    <Content Include="Views\WebMail\Index.cshtml" />
+    <Content Include="Views\Department\DeptCreate.cshtml" />
+    <Content Include="Views\Department\DeptEdit.cshtml" />
+    <Content Include="Views\Department\PositionList.cshtml" />
+    <Content Include="Views\Department\CreatePosition.cshtml" />
+    <Content Include="Views\Department\EditPosition.cshtml" />
+    <Content Include="Views\Audit\AuditAccountTab.cshtml" />
+    <Content Include="Views\Audit\AccountList.cshtml" />
+    <Content Include="Views\Audit\AuditList.cshtml" />
+    <Content Include="Views\Audit\AuditAccount.cshtml" />
+    <Content Include="Views\Audit\AuditAccountGroup.cshtml" />
+    <Content Include="Views\Audit\AuditAuthority.cshtml" />
+    <Content Include="Views\Audit\AuditPosition.cshtml" />
+    <Content Include="Views\Audit\AuditDepartment.cshtml" />
+    <Content Include="Views\Audit\AuditProfile.cshtml" />
+    <Content Include="Views\Audit\AuditMenuTab.cshtml" />
+    <Content Include="Views\Audit\MenuList.cshtml" />
+    <Content Include="Views\AuthManager\CreateAccountGroup.cshtml" />
+    <Content Include="Views\AuthManager\EditAccountGroup.cshtml" />
+    <Content Include="Views\AuthManager\AuthGroup.cshtml" />
+    <Content Include="Views\AuthManager\AccountGroupList.cshtml" />
+    <Content Include="Views\AuthManager\ControllAccountByGroup.cshtml" />
+    <Content Include="Views\AuthManager\ControllMenuByGroup.cshtml" />
+    <Content Include="Views\AuthManager\AuthMenu.cshtml" />
+    <Content Include="Views\AuthManager\MenuList.cshtml" />
+    <Content Include="Views\AuthManager\MenuControllView.cshtml" />
+    <Content Include="Views\AuthManager\ControllGroupByMenu.cshtml" />
+    <Content Include="Views\AuthManager\GroupControllView.cshtml" />
+    <Content Include="Views\AccountManager\AccountInfomation.cshtml" />
+    <Content Include="Views\AccountManager\Clear.cshtml" />
+    <Content Include="Views\AccountManager\DetailAccount.cshtml" />
+    <Content Include="Views\AccountManager\CreateAccount.cshtml" />
+    <Content Include="Views\AccountManager\EditAccount.cshtml" />
+    <Content Include="Views\SharedUI\OrganizationTree.cshtml" />
+    <Content Include="Views\SharedUI\OrganizationDeptTree.cshtml" />
+    <Content Include="Views\SharedUI\OrganizationAccountTree.cshtml" />
+    <Content Include="Views\AddressBook\AddressBookTree.cshtml" />
+    <Content Include="Views\AddressBook\AddressBookList.cshtml" />
+    <Content Include="Views\AddressBook\AddressEBookList.cshtml" />
+    <Content Include="Views\AddressBook\AddressSBookList.cshtml" />
+    <Content Include="Views\AddressBook\AddressAccountList.cshtml" />
+    <Content Include="Views\AddressBook\AddressBookDetail.cshtml" />
+    <Content Include="Views\AddressBook\CreateAddressEGroup.cshtml" />
+    <Content Include="Views\AddressBook\EditAddressEGroup.cshtml" />
+    <Content Include="Views\AddressBook\DeleteAddressEGroup.cshtml" />
+    <Content Include="Views\AddressBook\CreateAddressSGroup.cshtml" />
+    <Content Include="Views\AddressBook\EditAddressSGroup.cshtml" />
+    <Content Include="Views\AddressBook\DeleteAddressSGroup.cshtml" />
+    <Content Include="Views\AddressBook\CreateAddressEBook.cshtml" />
+    <Content Include="Views\AddressBook\CreateAddressSBook.cshtml" />
+    <Content Include="Views\AddressBook\EditAddressEBook.cshtml" />
+    <Content Include="Views\AddressBook\EditAddressSBook.cshtml" />
+    <Content Include="Views\Audit\AuditAddressBook.cshtml" />
+    <Content Include="Views\Resource\Index.cshtml" />
+    <Content Include="Views\ScheduleManager\Index.cshtml" />
+    <Content Include="Views\WebMailManager\Index.cshtml" />
+    <Content Include="Views\ApprovalManager\Index.cshtml" />
+    <Content Include="Views\SharedUI\SelectAccountWindow.cshtml" />
+    <Content Include="Views\SharedUI\AddressEGroup.cshtml" />
+    <Content Include="Views\SharedUI\AddressSGroup.cshtml" />
+    <Content Include="Views\SharedUI\SelectAccountList.cshtml" />
+    <Content Include="Views\SharedUI\SharedEditor.cshtml" />
+    <Content Include="Views\Audit\AuditBoardManger.cshtml" />
+    <Content Include="Views\BoardManager\BoardList.cshtml" />
+    <Content Include="Views\BoardManager\BoardInfomation.cshtml" />
+    <Content Include="Views\BoardManager\CreateBoard.cshtml" />
+    <Content Include="Views\BoardManager\EditBoard.cshtml" />
+    <Content Include="Views\BoardManager\CreateBoardCategory.cshtml" />
+    <Content Include="Views\BoardManager\EditBoardCategory.cshtml" />
+    <Content Include="Views\BoardManager\BoardInformationUseAccountView.cshtml" />
+    <Content Include="Views\BoardManager\BoardInformationBoardManagerView.cshtml" />
+    <Content Include="Views\BoardManager\BoardInformationBoardCategoryView.cshtml" />
+    <Content Include="Views\BoardManager\BoardInformationUseReadingListView.cshtml" />
+    <Content Include="Views\Board\BoardList.cshtml" />
+    <Content Include="Views\Board\BoardTypeList.cshtml" />
+    <Content Include="Views\Board\GallaryList.cshtml" />
+    <Content Include="Views\Board\PostChildList.cshtml" />
+    <Content Include="Views\Board\PostView.cshtml" />
+    <Content Include="Views\Board\GallaryView.cshtml" />
+    <Content Include="Views\Board\CreateBoardPost.cshtml" />
+    <Content Include="Views\Board\EditBoardPost.cshtml" />
+    <Content Include="Views\Board\CreateGallaryPost.cshtml" />
+    <Content Include="Views\Board\EditGallaryPost.cshtml" />
+    <Content Include="Views\Board\BoardAttachmentList.cshtml" />
+    <Content Include="Views\Board\PostList.cshtml" />
+    <Content Include="Views\SharedUI\SharedUISliderView.cshtml" />
+    <Content Include="Views\SharedUI\SharedUIAttachment.cshtml" />
+    <Content Include="Views\SharedUI\SharedUploadedFile.cshtml" />
+    <Content Include="Views\SharedUI\SharedUploadedFileList.cshtml" />
+    <Content Include="Views\SharedUI\SharedUIReadingAccountList.cshtml" />
+    <Content Include="Views\SharedUI\SharedUIComment.cshtml" />
+    <Content Include="Views\SharedUI\SharedUICommentList.cshtml" />
+    <Content Include="Views\SharedUI\SelectDocumentWindow.cshtml" />
+    <Content Include="Views\SharedUI\SelectDocumentList.cshtml" />
+    <Content Include="Views\SharedUI\SelectDocumentView.cshtml" />
+    <Content Include="Views\SharedUI\SharedUIFileUploader.cshtml" />
+    <Content Include="Views\Audit\AuditBoard.cshtml" />
+    <Content Include="Views\Survey\SurveyList.cshtml" />
+    <Content Include="Views\Survey\SurveyInfomationTab.cshtml" />
+    <Content Include="Views\Survey\SurveyQuestionTab.cshtml" />
+    <Content Include="Views\Survey\SurveyResultTab.cshtml" />
+    <Content Include="Views\Survey\SurveyExampleAnswerList.cshtml" />
+    <Content Include="Views\SurveyManager\SurveyList.cshtml" />
+    <Content Include="Views\SurveyManager\SurveyQuestionList.cshtml" />
+    <Content Include="Views\SurveyManager\SurveyInfomation.cshtml" />
+    <Content Include="Views\SurveyManager\SurveyInfomationDetail.cshtml" />
+    <Content Include="Views\SurveyManager\QuestionManager.cshtml" />
+    <Content Include="Views\SurveyManager\QuestionList.cshtml" />
+    <Content Include="Views\SurveyManager\CreateSurvey.cshtml" />
+    <Content Include="Views\SurveyManager\EditSurvey.cshtml" />
+    <Content Include="Views\SurveyManager\SurveyUseAccountView.cshtml" />
+    <Content Include="Views\SurveyManager\SurveyReadingAccountView.cshtml" />
+    <Content Include="Views\Audit\AuditSurveyManger.cshtml" />
+    <Content Include="Views\Audit\AuditSurvey.cshtml" />
+    <Content Include="Views\Resource\ResourceTypeList.cshtml" />
+    <Content Include="Views\Resource\ResourceList.cshtml" />
+    <Content Include="Views\Resource\ResourceSchaduleList.cshtml" />
+    <Content Include="Views\Resource\ResourceDetailView.cshtml" />
+    <Content Include="Views\Resource\ResourceSchadule.cshtml" />
+    <Content Include="Views\ResourceManager\ResourceTypeList.cshtml" />
+    <Content Include="Views\ResourceManager\ResourceList.cshtml" />
+    <Content Include="Views\ResourceManager\ResourcesInfomation.cshtml" />
+    <Content Include="Views\ResourceManager\ResourceInfomation.cshtml" />
+    <Content Include="Views\ResourceManager\CreateResource.cshtml" />
+    <Content Include="Views\ResourceManager\EditResource.cshtml" />
+    <Content Include="Views\ResourceManager\Clear.cshtml" />
+    <Content Include="Views\ResourceManager\CreateResourceType.cshtml" />
+    <Content Include="Views\ResourceManager\EditResourceType.cshtml" />
+    <Content Include="Views\SurveyManager\Clear.cshtml" />
+    <Content Include="Views\Audit\AuditResource.cshtml" />
+    <Content Include="Views\Audit\AuditResourceManager.cshtml" />
+    <Content Include="Views\Audit\AuditSchedule.cshtml" />
+    <Content Include="Views\Audit\AuditScheduleManager.cshtml" />
+    <Content Include="Views\Schedule\MyScheduleList.cshtml" />
+    <Content Include="Views\Schedule\MySchedule.cshtml" />
+    <Content Include="Views\ScheduleManager\ScheduleBaseHolidayView.cshtml" />
+    <Content Include="Views\ScheduleManager\ScheduleHolidayView.cshtml" />
+    <Content Include="Views\ScheduleManager\CreateScheduleBaseHoliday.cshtml" />
+    <Content Include="Views\ScheduleManager\EditScheduleBaseHoliday.cshtml" />
+    <Content Include="Views\ScheduleManager\CreateScheduleHoliday.cshtml" />
+    <Content Include="Views\ScheduleManager\EditScheduleHoliday.cshtml" />
+    <Content Include="Views\Message\MessageBoxList.cshtml" />
+    <Content Include="Views\Message\MessageBoxAll.cshtml" />
+    <Content Include="Views\Message\MessageBoxSend.cshtml" />
+    <Content Include="Views\Message\MessageBoxReceive.cshtml" />
+    <Content Include="Views\Message\MessageView.cshtml" />
+    <Content Include="Views\Message\CreateMessage.cshtml" />
+    <Content Include="Views\Message\ReceiveAccountsView.cshtml" />
+    <Content Include="Views\Audit\AuditMessage.cshtml" />
+    <Content Include="Views\Main\AccountInformation.cshtml" />
+    <Content Include="Views\Main\LoginAccountsView.cshtml" />
+    <Content Include="Views\Main\LoginAccountsOrganization.cshtml" />
+    <Content Include="Views\Main\LoginAccountsOrganizationDeptTree.cshtml" />
+    <Content Include="Views\Main\LoginAccountsOrganizationAccountTree.cshtml" />
+    <Content Include="Views\Main\DashBoard.cshtml" />
+    <Content Include="Views\Main\LoginAccountsList.cshtml" />
+    <Content Include="Views\Menu\PullInfomation.cshtml" />
+    <Content Include="Views\Main\MessangerLoginAccount.cshtml" />
+    <Content Include="Views\Help\SearchingHelpList.cshtml" />
+    <Content Include="Views\Help\HelpGroupList.cshtml" />
+    <Content Include="Views\Help\HelpGroupSubList.cshtml" />
+    <Content Include="Views\Help\HelpList.cshtml" />
+    <Content Include="Views\Help\HelpView.cshtml" />
+    <Content Include="Views\Help\Clear.cshtml" />
+    <Content Include="Views\ReferenceRoom\FolderPath.cshtml" />
+    <Content Include="Views\ReferenceRoom\FolderTree.cshtml" />
+    <Content Include="Views\ReferenceRoom\FileList.cshtml" />
+    <Content Include="Views\ReferenceRoom\FileGrid.cshtml" />
+    <Content Include="Views\ReferenceRoom\FileUpload.cshtml" />
+    <Content Include="Views\ReferenceRoom\CreateFolder.cshtml" />
+    <Content Include="Views\ReferenceRoom\MemoryGageChartView.cshtml" />
+    <Content Include="Views\ReferenceRoom\Clear.cshtml" />
+    <Content Include="Views\Audit\AuditReferenceRoom.cshtml" />
+    <Content Include="Views\SharedUI\SharedUIReferenceRoom.cshtml" />
+    <Content Include="Views\SharedUI\SharedUIReferenceRoomFileList.cshtml" />
+    <Content Include="Views\SharedUI\LoadingInfomationView.cshtml" />
+    <Content Include="Views\WebMailManager\AccountMailMemoryStatusOfUse.cshtml" />
+    <Content Include="Views\WebMail\MailBoxList.cshtml" />
+    <Content Include="Views\WebMail\MailMemoryGageView.cshtml" />
+    <Content Include="Views\WebMail\MailList.cshtml" />
+    <Content Include="Views\WebMail\MailSearchList.cshtml" />
+    <Content Include="Views\WebMail\MailConfig.cshtml" />
+    <Content Include="Views\WebMail\ReCreateWebMail.cshtml" />
+    <Content Include="Views\WebMail\CreateWebMail.cshtml" />
+    <Content Include="Views\WebMail\SendWebMail.cshtml" />
+    <Content Include="Views\WebMail\ReadWebMail.cshtml" />
+    <Content Include="Views\WebMail\ReadWebMailPreviousNext.cshtml" />
+    <Content Include="Views\WebMail\CreateTag.cshtml" />
+    <Content Include="Views\WebMail\EditTag.cshtml" />
+    <Content Include="Views\WebMail\CreateMailBox.cshtml" />
+    <Content Include="Views\WebMail\EditMailBox.cshtml" />
+    <Content Include="Views\WebMail\BaseConfigWebMail.cshtml" />
+    <Content Include="Views\WebMail\WebMailBoxManager.cshtml" />
+    <Content Include="Views\WebMail\AutomaticClassification.cshtml" />
+    <Content Include="Views\WebMail\AutomaticClassificationView.cshtml" />
+    <Content Include="Views\WebMail\AnotherMailAccount.cshtml" />
+    <Content Include="Views\WebMail\SignatureManagement.cshtml" />
+    <Content Include="Views\Project\Index.cshtml" />
+    <Content Include="Views\ProjectManager\Index.cshtml" />
+    <Content Include="Views\Audit\AuditWebMailManager.cshtml" />
+    <Content Include="Views\Audit\AuditWebMail.cshtml" />
+    <Content Include="Views\Audit\AuditProject.cshtml" />
+    <Content Include="Views\SharedUI\SharedUIViewer.cshtml" />
+    <Content Include="Views\Project\ProjectList.cshtml" />
+    <Content Include="Views\Project\ProjectView.cshtml" />
+    <Content Include="Views\Project\EventView.cshtml" />
+    <Content Include="Views\Project\CreateProject.cshtml" />
+    <Content Include="Views\Project\EditProject.cshtml" />
+    <Content Include="Views\Project\CreateProjectContent.cshtml" />
+    <Content Include="Views\Project\EditProjectContent.cshtml" />
+    <Content Include="Views\Project\CreateProjectSchedule.cshtml" />
+    <Content Include="Views\Project\EditProjectSchedule.cshtml" />
+    <Content Include="Views\ApprovalManager\CorporationTab.cshtml" />
+    <Content Include="Views\ApprovalManager\CorporationList.cshtml" />
+    <Content Include="Views\ApprovalManager\AccountControllSubTab.cshtml" />
+    <Content Include="Views\ApprovalManager\DocumentBoxStatusSubTab.cshtml" />
+    <Content Include="Views\ApprovalManager\CreateCorporation.cshtml" />
+    <Content Include="Views\ApprovalManager\EditCorporation.cshtml" />
+    <Content Include="Views\ApprovalManager\DocumentTab.cshtml" />
+    <Content Include="Views\ApprovalManager\DocumentList.cshtml" />
+    <Content Include="Views\ApprovalManager\BaseDocumentConfig.cshtml" />
+    <Content Include="Views\ApprovalManager\CreateDocumentFormat.cshtml" />
+    <Content Include="Views\ApprovalManager\EditDocumentFormat.cshtml" />
+    <Content Include="Views\ApprovalManager\DocumentConfig.cshtml" />
+    <Content Include="Views\ApprovalManager\ApprovalLineForm1.cshtml" />
+    <Content Include="Views\ApprovalManager\ApprovalLineForm2.cshtml" />
+    <Content Include="Views\ApprovalManager\ApprovalLineForm.cshtml" />
+    <Content Include="Views\Approval\ApprovalBoxList.cshtml" />
+    <Content Include="Views\Approval\ApprovalDefaultBoxList.cshtml" />
+    <Content Include="Views\Approval\ApprovalDepartmentBoxList.cshtml" />
+    <Content Include="Views\Approval\ApprovalCorporationBoxList.cshtml" />
+    <Content Include="Views\Approval\ApprovalDocumentBox.cshtml" />
+    <Content Include="Views\Approval\ApprovalDocumentList.cshtml" />
+    <Content Include="Views\Approval\ApprovalDocumentView.cshtml" />
+    <Content Include="Views\Approval\ApprovalLineFormat.cshtml" />
+    <Content Include="Views\Approval\SelectDocumentType.cshtml" />
+    <Content Include="Views\Approval\MakeApprovalLine.cshtml" />
+    <Content Include="Views\Approval\MakeApprovalLineAccount.cshtml" />
+    <Content Include="Views\Approval\MakeApprovalRefLineAccount.cshtml" />
+    <Content Include="Views\Approval\CreateDocument.cshtml" />
+    <Content Include="Views\Approval\AttachmentApprovedDocumentList.cshtml" />
+    <Content Include="Views\Approval\CreateApprovalLineFlow.cshtml" />
+    <Content Include="Views\Approval\CreateApprovalLine.cshtml" />
+    <Content Include="Views\Approval\EditApprovalDocument.cshtml" />
+    <Content Include="Views\Approval\ApprovedDocumentView.cshtml" />
+    <Content Include="Views\Approval\ApprovedDocumentAttachmentList.cshtml" />
+    <Content Include="Views\Approval\ApprovedDocumentAttachmentFiles.cshtml" />
+    <Content Include="Views\Approval\ChangeApprovalLine.cshtml" />
+    <Content Include="Views\Approval\Configuration.cshtml" />
+    <Content Include="Views\Approval\ApprovalLineTab.cshtml" />
+    <Content Include="Views\Approval\ApprovalPersonalLineList.cshtml" />
+    <Content Include="Views\Approval\ApprovalPersonalLineView.cshtml" />
+    <Content Include="Views\Approval\CreatePersonalApprovalLine.cshtml" />
+    <Content Include="Views\Approval\ApprovalLineAccount.cshtml" />
+    <Content Include="Views\Approval\ApprovalRefLineAccount.cshtml" />
+    <Content Include="Views\Approval\EditPersonalApprovalLine.cshtml" />
+    <Content Include="Views\Approval\ApprovalAlertTab.cshtml" />
+    <Content Include="Views\Approval\AlternativeTab.cshtml" />
+    <Content Include="Views\Approval\ApprovalAlternativeList.cshtml" />
+    <Content Include="Views\Approval\ApprovalAlternativeAccountView.cshtml" />
+    <Content Include="Views\Audit\AuditApprovalManager.cshtml" />
+    <Content Include="Views\Audit\AuditApproval.cshtml" />
+    <Content Include="Views\Approval\ApprovalLineView.cshtml" />
+    <Content Include="Views\ExpAccountManager\Index.cshtml" />
+    <Content Include="Views\ExpAccountManager\ExpAccountList.cshtml" />
+    <Content Include="Views\ExpAccountManager\EditExpAccount.cshtml" />
+    <Content Include="Views\Approval\ApprovalAllDocumentBox.cshtml" />
+    <Content Include="Views\Approval\ApprovalAllDocumentList.cshtml" />
+    <Content Include="Views\ExpStandRemark\Index.cshtml" />
+    <Content Include="Views\ExpCardManager\Index.cshtml" />
+    <Content Include="Views\ExpCardUser\Index.cshtml" />
+    <Content Include="Views\ExpExpenseCard\Index.cshtml" />
+    <Content Include="Views\ExpStandRemark\StandRemarkList.cshtml" />
+    <Content Include="Views\ExpStandRemark\CreateStandRemark.cshtml" />
+    <Content Include="Views\ExpSharedUI\SelectExpAccountView.cshtml" />
+    <Content Include="Views\ExpSharedUI\ExpAccountList.cshtml" />
+    <Content Include="Views\ExpCardManager\ExpCardList.cshtml" />
+    <Content Include="Views\ExpCardManager\ExpCardUserList.cshtml" />
+    <Content Include="Views\ExpCardManager\ExpCardView.cshtml" />
+    <Content Include="Views\ExpCardManager\EditCard.cshtml" />
+    <Content Include="Views\ExpSharedUI\SelectUser.cshtml" />
+    <Content Include="Views\ExpSharedUI\SelectTradingCompany.cshtml" />
+    <Content Include="Views\ExpCardUser\ExpCardUserList.cshtml" />
+    <Content Include="Views\ExpExpenseCard\ExpExpenseCardList.cshtml" />
+    <Content Include="Views\ExpExpenseCard\PassExpenseCard.cshtml" />
+    <Content Include="Views\ExpExpenseCard\EditExpenseCard.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom1DocumentManager.cshtml" />
+    <Content Include="Views\ExpSharedUI\SelectCardExpenseList.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom1List.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom1SubList.cshtml" />
+    <Content Include="Views\ExpStandRemark\EditStandRemark.cshtml" />
+    <Content Include="Views\ExpExpenseCardManager\Index.cshtml" />
+    <Content Include="Views\ExpExpenseCardManager\ExpExpenseCardList.cshtml" />
+    <Content Include="Views\ExpSharedUI\AccountList.cshtml" />
+    <Content Include="Views\ExpSharedUI\CustomerList.cshtml" />
+    <Content Include="Views\ExpCardManager\CreateCardUser.cshtml" />
+    <Content Include="Views\ExpSharedUI\SelectCostCenter.cshtml" />
+    <Content Include="Views\ExpSharedUI\SelectCardExpenseView.cshtml" />
+    <Content Include="Views\ExpSharedUI\SelectCostCenterList.cshtml" />
+    <Content Include="Views\ExpSharedUI\SelectExpStandRemark.cshtml" />
+    <Content Include="Views\ExpSharedUI\ExpStandRemarkList.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom3DocumentManager.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom3List.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom3DocumentView.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom4DocumentManager.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom1DocumentView.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom2DocumentManager.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom2List.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom2SubList.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom2DocumentView.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom5DocumentManager.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom5List.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom5SubList.cshtml" />
+    <Content Include="Views\ExpSharedUI\SelectTaxBill.cshtml" />
+    <Content Include="Views\ExpSharedUI\TaxBillList.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom6DocumentManager.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom6List.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom6SubList.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom4DocumentManagerView.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom4DocumentView.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom5DocumentView.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom6DocumentView.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom7DocumentManager.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom7List.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom7SubList.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom7DocumentView.cshtml" />
+    <Content Include="Views\ExpSeparationManager\Index.cshtml" />
+    <Content Include="Views\ExpSeparationManager\SeparationList.cshtml" />
+    <Content Include="Views\ExpSeparationManager\SeparationView.cshtml" />
+    <Content Include="Views\ExpSeparationManager\SeparationSubList.cshtml" />
+    <Content Include="Views\ExpSeparationManager\CreateSeparation.cshtml" />
+    <Content Include="Views\ExpSeparationManager\EditSeparation.cshtml" />
+    <Content Include="Views\ExpSeparationManager\CreateExpSeparateStandRemark.cshtml" />
+    <Content Include="Views\ExpSeparationManager\EditExpSeparateStandRemark.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom8DocumentManager.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom8List.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom8DocumentView.cshtml" />
+    <Content Include="Views\ExpSharedUI\SelectSeparation.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom9DocumentView.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom9DetailList.cshtml" />
+    <Content Include="Views\Approval\ApprovalDashBoard.cshtml" />
+    <Content Include="Views\Approval\ApprovalDashBoardMain.cshtml" />
+    <Content Include="Views\Approval\ApprovalExpMain.cshtml" />
+    <Content Include="Views\Approval\DashBoardMyBox.cshtml" />
+    <Content Include="Views\Approval\DashBoardIngBox.cshtml" />
+    <Content Include="Views\Approval\DashBoardReturnBox.cshtml" />
+    <Content Include="Views\Approval\DashBoardEndBox.cshtml" />
+    <Content Include="Views\Approval\ApprovalExpCardStatus.cshtml" />
+    <Content Include="Views\Approval\ApprovalExpBillStatus.cshtml" />
+    <Content Include="Views\Approval\ApprovalExpCardChart.cshtml" />
+    <Content Include="Views\ExpTaxManager\Index.cshtml" />
+    <Content Include="Views\ExpTaxManager\TaxBillList.cshtml" />
+    <Content Include="Views\Approval\DashBoard.cshtml" />
+    <Content Include="Views\Approval\DashBoardApprovalDocList.cshtml" />
+    <Content Include="Views\Board\DashBoard.cshtml" />
+    <Content Include="Views\Board\DashBoardPostList.cshtml" />
+    <Content Include="Views\Message\DashBoard.cshtml" />
+    <Content Include="Views\Message\DashBoardReceiveMessageList.cshtml" />
+    <Content Include="Views\AddressBook\DashBoard.cshtml" />
+    <Content Include="Views\AddressBook\DashBoardAddressList.cshtml" />
+    <Content Include="Views\Resource\DashBoard.cshtml" />
+    <Content Include="Views\Resource\DashBoardReservationList.cshtml" />
+    <Content Include="Views\Schedule\DashBoard.cshtml" />
+    <Content Include="Views\Schedule\DashBoardScheduleList.cshtml" />
+    <Content Include="Views\SharedUI\Clear.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom9DocumentCreateView.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom9CreateDetailList.cshtml" />
+    <Content Include="Views\ApprovalLink\Index.cshtml" />
+    <Content Include="Views\ApprovalLink\ApprovalDocumentView.cshtml" />
+    <Content Include="Views\ApprovalLink\ApprovedDocumentView.cshtml" />
+    <Content Include="Views\ApprovalLink\ApprovalComment.cshtml" />
+    <Content Include="Views\ApprovalLink\ApprovalAttachmentDoc.cshtml" />
+    <Content Include="Views\ApprovalLink\ApprovalLineView.cshtml" />
+    <Content Include="Views\ApprovalLink\ApprovalLineFormat.cshtml" />
+    <Content Include="Views\ApprovalLink\SharedUIComment.cshtml" />
+    <Content Include="Views\ApprovalLink\SharedUICommentList.cshtml" />
+    <Content Include="Views\ApprovalLink\ApprovalAttachmentFile.cshtml" />
+    <Content Include="Views\ExpApproval\Index.cshtml" />
+    <Content Include="Views\ExpApproval\ApprovalTab.cshtml" />
+    <Content Include="Views\ExpApproval\ApprovedTab.cshtml" />
+    <Content Include="Views\ExpApproval\ApprovalList.cshtml" />
+    <Content Include="Views\ExpApproval\ApprovedList.cshtml" />
+    <Content Include="Views\ExpApproval\ApprovedDocumentView.cshtml" />
+    <Content Include="Views\ExpApproval\ApprovalDocumentView.cshtml" />
+    <Content Include="Views\Approval\ApprovedDocumentsBox.cshtml" />
+    <Content Include="Views\Approval\ApprovedDocumentsList.cshtml" />
+    <Content Include="Views\ApprovalManager\ApprovalLineForm3.cshtml" />
+    <Content Include="Views\ApprovalLink\DocumentView.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom10DocumentManager.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom10List.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom10SubList.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom10DocumentView.cshtml" />
+    <Content Include="Views\ExpSharedUI\SelectPrepayment.cshtml" />
+    <Content Include="Views\ExpSharedUI\PrepaymentList.cshtml" />
+    <Content Include="Views\ExpSharedUI\ExpAccountSelector.cshtml" />
+    <Content Include="Views\AuthManager\ControllAccountByGroupSelectedAccounts.cshtml" />
+    <Content Include="Views\AuthManager\ControllAccountByGroupAccountsAll.cshtml" />
+    <Content Include="Views\AccessAuthority\Index.cshtml" />
+    <Content Include="Views\AccountManager\AccessLevelView.cshtml" />
+    <Content Include="Views\AccessAuthority\AccountList.cshtml" />
+    <Content Include="Views\AccessAuthority\DepartmentTreeView.cshtml" />
+    <Content Include="Views\AccessAuthority\AccessAuthorityView.cshtml" />
+    <Content Include="Views\AccessAuthority\AccessLevelView.cshtml" />
+    <Content Include="Views\Approval\AttachmentApprovedDocumentView.cshtml" />
+    <Content Include="Views\AccessAuthority\DepartmentTree.cshtml" />
+    <Content Include="Views\AccessAuthority\PermissionAccessView.cshtml" />
+    <Content Include="Views\MonthDeadLine\Index.cshtml" />
+    <Content Include="Views\MonthDeadLine\MonthDeadLineList.cshtml" />
+    <Content Include="Views\Audit\AccessAuthority.cshtml" />
+    <Content Include="Views\Approval\ApprovalDocumentRefferenceList%28MVC%29.cshtml" />
+    <Content Include="Views\ExpSharedUI\SelectExpStandRemarkAll.cshtml" />
+    <Content Include="Views\ExpSharedUI\ExpStandRemarkAllList.cshtml" />
+    <Content Include="Views\FundExeManager\Index.cshtml" />
+    <Content Include="Views\FundExeManager\ApprovalList.cshtml" />
+    <Content Include="Views\FundExeManager\StatusHistoryView.cshtml" />
+    <Content Include="Views\Audit\AuditFundExe.cshtml" />
+    <Content Include="UploadResource\Approval\Document_488\BizCard Request Form_F.pdf" />
+    <Content Include="UploadResource\Approval\Document_488\테스트 엑셀.xlsx" />
+    <Content Include="UploadResource\Approval\Document_488\테스트 워드파일.docx" />
+    <Content Include="Views\FundExeLookup\Index.cshtml" />
+    <Content Include="Views\FundExeLookup\ApprovalList.cshtml" />
+    <Content Include="Views\FundExeLookup\StatusHistoryView.cshtml" />
+    <Content Include="Views\VOCManager\Index.cshtml" />
+    <Content Include="Views\VOCManager\VOCManagerList.cshtml" />
+    <Content Include="Views\SharedUI\DocumentDetailWindow.cshtml" />
+    <Content Include="Views\Approval\MakeApprovalParalleLineAccount.cshtml" />
+    <Content Include="Views\ApprovalManager\MakeApprovalAccountLine.cshtml" />
+    <Content Include="Views\ApprovalManager\MakeApprovalWrapView.cshtml" />
+    <Content Include="Views\Approval\ChangeApprovalParalleLineAccountGet.cshtml" />
+    <Content Include="Views\ApprovalManager\AttachFileLimit.cshtml" />
+    <Content Include="Views\ApprovalManager\EditCorporation2.cshtml" />
+    <Content Include="Views\MonthDueDateManage\Index.cshtml" />
+    <Content Include="Views\MonthDueDateManage\MonthDueDateManageList.cshtml" />
+    <Content Include="Views\Approval\ApprovalDocumentRefferenceList.cshtml" />
+    <Content Include="Views\InterfaceManager\Index.cshtml" />
+    <Content Include="Views\InterfaceManager\InterfaceList.cshtml" />
+    <Content Include="Views\InterfaceManager\InterfaceListDetail.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom20DocumentManager.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom20DocumentView.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom20List.cshtml" />
+    <Content Include="Views\ApprovalCustom\Custom20SubList.cshtml" />
+    <Content Include="Views\ApprovalCustom\TrafficAccount.cshtml" />
+    <Content Include="Views\ApprovalCustom\TrafficAccountView.cshtml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="App_Data\" />
+    <Folder Include="UploadResource\ApprovalTemp\" />
+    <Folder Include="UploadResource\BoardTemp\" />
+    <Folder Include="UploadResource\Board\" />
+    <Folder Include="UploadResource\ChatRoom\" />
+    <Folder Include="UploadResource\MemberImages\" />
+    <Folder Include="UploadResource\MemberSigns\" />
+    <Folder Include="UploadResource\MessageTemp\" />
+    <Folder Include="UploadResource\Message\" />
+    <Folder Include="UploadResource\ProjectTemp\" />
+    <Folder Include="UploadResource\Project\" />
+    <Folder Include="UploadResource\ReferenceRoomTemp\" />
+    <Folder Include="UploadResource\ReferenceRoom\" />
+    <Folder Include="UploadResource\ResourceImages\" />
+    <Folder Include="UploadResource\SurveyTemp\" />
+    <Folder Include="UploadResource\Survey\" />
+    <Folder Include="UploadResource\WebMailTemp\" />
+    <Folder Include="UploadResource\WebMail\WebMail_2\" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <Service Include="{4A0DDDB5-7A95-4FBF-97CC-616D07737A77}" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NGI.Common\NGI.Common.csproj">
+      <Project>{1e8e73e4-7659-4be7-9683-52a2fe19b533}</Project>
+      <Name>NGI.Common</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\NGI.Core\NGI.Core.csproj">
+      <Project>{b0644857-b837-4dd3-bd9c-4d74708b4356}</Project>
+      <Name>NGI.Core</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <TypeScriptCompile Include="Scripts\index.d.ts" />
+  </ItemGroup>
+  <ItemGroup>
+    <WCFMetadata Include="Connected Services\" />
+  </ItemGroup>
+  <ItemGroup>
+    <WCFMetadataStorage Include="Connected Services\DTIRWebService\" />
+  </ItemGroup>
+  <PropertyGroup>
+    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
+    <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
+  </PropertyGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\TypeScript\Microsoft.TypeScript.targets" Condition="Exists('$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\TypeScript\Microsoft.TypeScript.targets')" />
+  <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
+  <Target Name="MvcBuildViews" AfterTargets="AfterBuild" Condition="'$(MvcBuildViews)'=='true'">
+    <AspNetCompiler VirtualPath="temp" PhysicalPath="$(WebProjectOutputDir)" />
+  </Target>
+  <ProjectExtensions>
+    <VisualStudio>
+      <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
+        <WebProjectProperties>
+          <UseIIS>True</UseIIS>
+          <AutoAssignPort>True</AutoAssignPort>
+          <DevelopmentServerPort>10684</DevelopmentServerPort>
+          <DevelopmentServerVPath>/</DevelopmentServerVPath>
+          <IISUrl>http://localhost:10685/</IISUrl>
+          <NTLMAuthentication>False</NTLMAuthentication>
+          <UseCustomServer>False</UseCustomServer>
+          <CustomServerUrl>
+          </CustomServerUrl>
+          <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
+        </WebProjectProperties>
+      </FlavorProperties>
+    </VisualStudio>
+  </ProjectExtensions>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>이 프로젝트는 이 컴퓨터에 없는 NuGet 패키지를 참조합니다. 해당 패키지를 다운로드하려면 NuGet 패키지 복원을 사용하십시오. 자세한 내용은 http://go.microsoft.com/fwlink/?LinkID=322105를 참조하십시오. 누락된 파일은 {0}입니다.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.0\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.0\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props'))" />
+    <Error Condition="!Exists('..\packages\EntityFramework.6.4.0\build\EntityFramework.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.4.0\build\EntityFramework.props'))" />
+    <Error Condition="!Exists('..\packages\EntityFramework.6.4.0\build\EntityFramework.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.4.0\build\EntityFramework.targets'))" />
+  </Target>
+  <Import Project="..\packages\EntityFramework.6.4.0\build\EntityFramework.targets" Condition="Exists('..\packages\EntityFramework.6.4.0\build\EntityFramework.targets')" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it.
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target> -->
+</Project>

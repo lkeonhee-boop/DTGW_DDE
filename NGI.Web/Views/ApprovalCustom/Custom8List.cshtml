@@ -1,0 +1,220 @@
+﻿@model IEnumerable<NGI.Core.Models.ExpSeparateFinancialPositionTemp>
+@{
+    Layout = null;
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+
+    int i = 1;
+    decimal sumDebere = 0;
+    decimal sumCredere = 0;
+}
+
+<div class="CustomDocTbListBox">
+	<table class="TblDefault">
+		<colgroup>
+			<col width="*" />
+			<col width="15%" />
+			<col width="15%" />
+			<col width="15%" />
+		</colgroup>
+		<tr class="bBottomC CustomTbBg">
+			<th>
+				<table class="TblDefault bRightE">
+					<colgroup>
+						<col width="10%" />
+						<col width="30%" />
+						<col width="30%" />
+						<col width="30%" />
+					</colgroup>
+					<tr class="CustomTHeadTR">
+						<th rowspan="2">
+							#
+						</th>
+						<th class="bLeftC">
+							@_Language.Get("적요")
+						</th>
+						<th class="bLeftC">
+							@_Language.Get("계정과목명")
+						</th>
+						<th class="bLeftC">
+							@_Language.Get("업체")
+						</th>
+					</tr>
+					<tr class="CustomTHeadTRNoLine">
+						@*<th class="">
+							@_Language.Get("삭제")
+						</th>*@
+						<th colspan="2" class="bLeftC">
+							@_Language.Get("비고")
+						</th>
+						<th class="bLeftC">
+							@_Language.Get("코스트센터")
+						</th>
+					</tr>
+				</table>
+			</th>
+			<th class="pRL5 tCenter bLeftC">
+				@_Language.Get("차변")
+			</th>
+			<th class="pRL5 tCenter bLeftC">
+				@_Language.Get("대변")
+			</th>
+			<th class="pRL5 tCenter bLeftC">
+				@_Language.Get("원화환산금액")
+			</th>
+		</tr>
+		@foreach (var item in Model) {
+
+            sumDebere = sumDebere + item.Debere;
+            sumCredere = sumCredere + item.Credere;
+
+			<tr class="bBottomA tHover">
+				<td>
+					<table class="TblDefault">
+						<colgroup>
+							<col width="10%" />
+							<col width="30%" />
+							<col width="30%" />
+							<col width="30%" />
+						</colgroup>
+						<tr class="CustomTBodyTRNoLine">
+							<td rowspan="2">
+								@i.ToString()
+							</td>
+							<td class="bLeftC bBottomC">
+								<input type="text" class="CustomListTdInput" id="customDoc8StandRemark_@item.ID" onfocus="this.select();" value="@item.StandRemark" onchange="custom8DocChangeInput('customDoc8StandRemark','@item.ID')" onkeypress="if(event.keyCode==13){return false;}" maxlength="50"/>
+							</td>
+							<td class="bLeftC bBottomC">
+                                <div class="CustomListTdText">
+                                    @if (lang == "ko-KR")
+                                    {
+										<span>@item.ExpAccount.Name</span>
+                                    }
+                                    else
+                                    {
+										<span >@item.ExpAccount.NameEng</span>
+                                    }
+                                </div>
+                                <div class="fRight">
+                                    <input type="hidden" value="@item.ExpAccountID" id="expStandRemarkCharCode_custom8DocExpAccount_@item.ID" />
+                                    <button type="button" class="DefaultBtnNoline" onclick="custom8DocSelectExpAccount('@item.ID')" tabindex="-1">
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                </div>
+							</td>
+							<td class="bLeftC bBottomC">
+                                <div class="CustomListTdText">
+                                    @{
+                                        string vendNameClass = "";
+                                        if (item.ExpCustomerID == 1 && item.CorporationNecessary)
+                                        {
+                                            vendNameClass = "text-danger";
+                                        }
+
+                                        string cnhdn = "hidden";
+
+                                    }
+
+                                    @if (item.CorporationNecessary)
+                                    {
+                                        cnhdn = "";
+                                        <span class="@vendNameClass">@item.ExpCustomer.VendName</span>
+                                    }
+                                </div>
+                                <div class="fRight" style="" @cnhdn>
+                                    <button type="button" class="DefaultBtnNoline" onclick="custom8DocSelectCustomer('@item.ID')" tabindex="-1" >
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                    <input type="hidden" value="@item.ExpCustomerID" id="expSharedUI_custom8DocCustomer_@item.ID" />
+                                </div>
+							</td>
+						</tr>
+						<tr class="CustomTBodyTRNoLine">
+							@*<td class="">
+								<button type="button" class="DefaultBtnNoline" onclick="custom8DocDeleteSeparateFinancialPositionTemp('@item.ID')" tabindex="-1">
+									<i class="glyphicon glyphicon-trash "></i>
+								</button>
+							</td>*@
+                            <td colspan="2" class="bLeftC">
+                                <input type="text" class="CustomListTdInput" id="customDoc8Memo_@item.ID" onfocus="this.select();" value="@item.Memo" onchange="custom8DocChangeInput('customDoc8Memo','@item.ID')" onkeypress="if(event.keyCode==13){return false;}" maxlength="150"/>
+                            </td>
+							<td class="bLeftC">
+                                <div class="CustomListTdText">
+                                    @{
+                                        string costCenterClass = "";
+                                        if (item.ExpCostCenterID == 1 && item.CostCenterNecessary)
+                                        {
+                                            costCenterClass = "text-danger";
+                                        }
+
+                                       
+                                    }
+                                    <span class="@costCenterClass">@item.ExpCostCenter.Name</span>
+                                </div>
+                                <div class="fRight" >
+                                    <button type="button" class="DefaultBtnNoline" onclick="custom8DocSelectCostCenter('@item.ID')" tabindex="-1">
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                    <input type="hidden" value="@item.ExpCostCenterID" id="expSharedUI_custom8DocCostCenter_@item.ID" />
+                                </div>
+							</td>
+						</tr>
+					</table>
+				</td>
+                <td class="pLeft10 pRight10 bLeftC">
+				@{ 
+                    string rd1 = "";
+                    string rd2 = "Display: none;";
+                    if (item.IsType)
+                    {
+                        rd1 = "Display: none;";
+                        rd2 = "";
+
+                    }
+
+				}
+                    <input type="text" class="CustomListTdInput tRight" id="customDoc8Debere_@item.ID" onfocus="this.select();" value="@item.Debere.ToString("#,##0.00")" onchange="custom8DocChangeInput('customDoc8Debere','@item.ID')" step="0.01" onkeypress="if(event.keyCode==13){return false;}" maxlength="15" style="@rd1" />
+                </td>
+				<td class="pLeft10 pRight10 bLeftC">
+                    <input type="text" class="CustomListTdInput tRight" id="customDoc8Credere_@item.ID" onfocus="this.select();" value="@item.Credere.ToString("#,##0.00")" onchange="custom8DocChangeInput('customDoc8Credere','@item.ID')" step="0.01" onkeypress="if(event.keyCode==13){return false;}" maxlength="15" style="@rd2"/>
+				</td>
+                <td class="pRight10 pRight10 tRight bLeftC">
+                    @item.KRWAmo.ToString("#,##0.00")
+                </td>
+			</tr>
+
+
+            i = i + 1;
+        }
+		
+		<tr class="CustomListTdTextTrBg3">
+			<td colspan="4">
+				<table class="TblDefault">
+					<colgroup>
+						<col width="*" />
+						<col width="15%" />
+						<col width="15%" />
+						<col width="15%" />
+					</colgroup>
+					<tr class="TbListBoxTFootTR">
+						<td class="tCenter">
+							@_Language.Get("합계")
+						</td>
+                        <td class="tRight bLeftC">
+							@sumDebere.ToString("#,##0.00")
+                        </td>
+                        <td class="tRight bLeftC">
+                            @sumCredere.ToString("#,##0.00")
+                        </td>
+						<td class="bLeftC">
+							-
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+
+	</table>
+</div>
+
+
+

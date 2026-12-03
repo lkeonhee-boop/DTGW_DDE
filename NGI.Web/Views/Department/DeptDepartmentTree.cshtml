@@ -1,0 +1,97 @@
+﻿@model IEnumerable<NGI.Core.Models.Department>
+@{
+    Layout = null;
+    List<bool> childCheckDepartment = (List<bool>)ViewBag.ChildCheckDepartment;
+    int i = 0;
+    string idKey = "";
+}
+
+
+@if (Model.Count() > 0)
+{
+    if (Model.FirstOrDefault().TreeLevel == 0)
+    {
+        idKey = "deptDepartmentTree_0";
+        <table>
+            <tr>
+                <td>
+                    <table>
+                        <tr class="OrganizationTreeFolder OrganizationTreeFolder1" name="deptDepartmentTreeSelect" id="subClassWrap_@idKey" onclick="getDeptPathView('0', '0', '0', '', '@idKey')">
+                            <td class="folder" style="padding-top:2px;"><span class="glyphicon glyphicon-home" style="color:#808080;"></span></td>
+                            <td class="OrganizationTreeMenu">
+                                @_Language.Get("최상위")
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    }
+
+
+    foreach (var item in Model)
+    {
+        string chkChild = "display:none;";
+        string spacer = "display:block;";
+
+        int levelChk = item.TreeLevel + 1;
+        var existChild = childCheckDepartment[i];
+        if (existChild)
+        {
+            spacer = "display:none;";
+            chkChild = "display:block;";
+        }
+        idKey = "deptDepartmentTree_" + item.ID;
+
+        string iconImage = "icon_folder_notUse.png";
+        if (item.StateFlag)
+        {
+            iconImage = "icon_folder.png";
+        }
+
+        <table>
+            <tr>
+                <td class="OrganizationTreeIcon">
+                    <div id="imgOpen_@idKey" style="@chkChild">
+                        <a href="/Department/DeptDepartmentTree?deptID=@item.ID" id="view_@idKey" data-ajax-update="#@idKey" data-ajax-mode="replace" data-ajax-loading="#loading" data-ajax="true" data-ajax-begin="changeDeptCompanyTreeCategoryAllow('@idKey','0')">
+                            <img id="plusImg_@idKey" src="~/Content/Images/tree/icon_p.png" alt="">
+                        </a>
+                    </div>
+                    <div id="imgClose_@idKey" style="display:none;">
+                        <a href="/Department/Clear" id="clear_@idKey" data-ajax-update="#@idKey" data-ajax-mode="replace" data-ajax-loading="#loading" data-ajax="true" data-ajax-begin="changeDeptCompanyTreeCategoryAllow('@idKey','1')">
+                            <img id="minusImg_@idKey" src="~/Content/Images/tree/icon_m.png" alt="">
+                        </a>
+                    </div>
+                    <div id="spacer_@idKey" style="width:16px;@spacer">
+                    </div>
+                </td>
+                <td>
+                    <table>
+                        <tr class="OrganizationTreeFolder OrganizationTreeFolder1" name="deptDepartmentTreeSelect" id="subClassWrap_@idKey" onclick="getDeptPathView('@item.ID', '@item.ParentID', '@item.TreeLevel', '@item.DirectLine', '@idKey')">
+                            <td class="folder"><img src="~/Content/Images/tree/@iconImage" /> </td>
+                            <td class="OrganizationTreeMenu">
+                                <span>@item.DepartmentName</span>
+                                @if (item.IsFixed)
+                                {
+                            <span style="margin-left:5px;">[ @_Language.Get("고정부서") ]</span>
+                                }
+
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+        <div class="OrganizationTreeNextDepth" id="@idKey">
+        </div>
+
+        i = i + 1;
+    }
+
+    <script>
+        if (typeof this["reSelectDeptCategory"] != "undefined") {
+            //사용하는 쪽에서 구현
+            reSelectDeptCategory();
+        }
+    </script>
+}

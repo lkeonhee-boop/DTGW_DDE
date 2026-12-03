@@ -1,0 +1,203 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.ExpCardUser>
+@using PagedList.Mvc;
+@using NGI.Core.Models;
+
+@{
+    Layout = null;
+    string searchingStr = (string)ViewBag.SearchStr;
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var users = Model.Where(m => m.UserType == 1).OrderByDescending(m => m.ExpCardUsePeriod.FirstOrDefault().EndDate).ToList();
+}
+<div class="yScroll100 pTRBL10">
+    <div class="TbListInfo clearfix">
+        <div class="TbListInfoSearch">
+            @if (!string.IsNullOrEmpty(searchingStr))
+            {
+                <span class="">
+                    <span class="glyphicon glyphicon-search"></span>
+                </span>
+                <span class="">
+                    @_Language.Get("조회 결과"):
+                    <span> @ViewBag.totalCount </span>
+                    @_Language.Get("개")
+                </span>
+                <span>
+                    @_Language.Get("조회 단어"):
+                    <span class="SearchList">
+                        @searchingStr
+                    </span>
+                </span>
+            }
+        </div>
+        <div class="TbListInfoPage">
+            <span>
+                Total :
+                <span> @ViewBag.totalCount </span>
+            </span>
+            <span>
+                [
+                <span>@ViewBag.page</span>
+                page /
+                <span>@ViewBag.MaxPage</span>
+                page ]
+            </span>
+        </div>
+    </div>
+    <div class="TbListBox">
+        <table class="TblDefault">
+            <colgroup>
+                <col width="*" />
+                <col width="10%" />
+                <col width="10%" />
+                <col width="10%" />
+                <col width="8%" />
+                <col width="8%" />
+                <col width="10%" />
+                <col width="10%" />
+                <col width="10%" />
+                <col width="10%" />
+            </colgroup>
+            <thead>
+                <tr class="TbListBoxTHeadTR">
+                    <th>
+                        <span class="">@_Language.Get("카드번호")</span>
+                    </th>
+                    <th>
+                        <span class=""> @_Language.Get("소유주")</span>
+                    </th>
+                    <th>
+                        <span class="">@_Language.Get("사원번호")</span>
+                    </th>
+                    <th>
+                        <span class="">@_Language.Get("사원명")</span>
+                    </th>
+                    <th>
+                        <span class="">@_Language.Get("사용시작일")</span>
+                    </th>
+                    <th>
+                        <span class="">@_Language.Get("사용종료일")</span>
+                    </th>
+                    <th>
+                        <span class="">@_Language.Get("사용자")</span>
+                    </th>
+                    <th>
+                        <span class="">@_Language.Get("사용자명")</span>
+                    </th>
+                    <th>
+                        <span class="">@_Language.Get("작성자")</span>
+                    </th>
+                    <th>
+                        <span class="">@_Language.Get("작성자명")</span>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @*@{
+                    ExpCard ec = (ExpCard)ViewBag.Card;
+                }*@
+
+                @foreach (var item in users)
+                {
+                    var cardNumber = item.ExpCard.CardNo;
+
+                    string cardNum = cardNumber;
+
+                    var owner = Model.Where(m => m.UserType == 0 && m.ExpCardID == item.ExpCardID).FirstOrDefault();
+
+                    string userNumber = _Language.Get("미등록");
+                    string userName = _Language.Get("미등록");
+                    string ownerName = _Language.Get("미등록");
+
+                    if (owner != null)
+                    {
+                        userNumber = owner.Account.EmpCd;
+                        userName = owner.Account.AccountName;
+
+                    }
+
+                    ownerName = item.ExpCard.NameEng;
+
+                    if (lang == "ko-KR")
+                    {
+                        ownerName = item.ExpCard.Name;
+                    }
+
+
+
+
+                    var period = item.ExpCardUsePeriod.FirstOrDefault();
+                    var user = item.Account;
+                    var writer = Model.Where(m => m.ID == (item.ID + 1)).FirstOrDefault();
+
+                    var idKey = "expCardUserExpCardUserList_" + item.ID;
+
+                <tr class="TbListBoxTBodyTR tHover">
+                    <td class="tLeft">
+                        @if (!string.IsNullOrEmpty(searchingStr))
+                        {
+                            <span>@Html.Raw(@cardNum.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+                        }
+                        else
+                        {
+                             <span>@cardNum</span>
+                        }
+                    
+                    </td>
+                    <td>
+
+                        @if (!string.IsNullOrEmpty(searchingStr))
+                        {
+                            <span>@Html.Raw(@ownerName.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+                        }
+                        else
+                        {
+                    <span>@ownerName</span>
+                        }
+                    </td>
+                    <td>
+                        @userNumber
+                    </td>
+                    <td>
+                        @userName
+                    </td>
+                    <td>
+                        @period.StartDate.ToString("yyyy-MM-dd")
+                    </td>
+                    <td>
+                        @period.EndDate.ToString("yyyy-MM-dd")
+                    </td>
+                    <td>
+                        @user.EmpCd
+                    </td>
+                    <td>
+                        @user.AccountName
+                    </td>
+                    <td>
+                        @writer.Account.EmpCd
+                    </td>
+                    <td>
+                        @writer.Account.AccountName
+                    </td>
+                </tr>
+                }
+
+                @if (Model.Count() == 0)
+                {
+                    <tr class="TbListBoxTBodyTREmpty">
+                        <td colspan="10">
+                            <i class="fa fa-inbox DefaultIcon"></i> Empty List
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+        </table>
+
+    </div>
+
+    <div class="pageRap" style="width:100%;text-align:center;margin:25px 0px 0px 0px;padding:0px;">
+            @Html.PagedListPager(Model, page => Url.Action("ExpCardUserList", new { page, useType = ViewBag.UseType, expAccountManagerCorporationID = ViewBag.ExpAccountManagerCorporationID, searchStr = ViewBag.SearchStr, sorting = ViewBag.Sorting }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "expCardUserListExpCardUserListView", LoadingElementId = "loading" }))
+        </div>
+
+</div>
+

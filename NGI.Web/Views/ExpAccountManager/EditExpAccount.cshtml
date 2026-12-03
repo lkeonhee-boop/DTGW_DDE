@@ -1,0 +1,170 @@
+﻿@model NGI.Core.Models.ExpAccount
+
+@{
+    Layout = null;
+
+    AjaxOptions ajaxEditExpAccountOpts = new AjaxOptions
+    {
+        UpdateTargetId = "expAccountManagerExpAccountListView",
+        Url = "/ExpAccountManager/EditExpAccount",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+@using (Ajax.BeginForm(ajaxEditExpAccountOpts))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.ID)
+    @Html.HiddenFor(m => m.ExpCompanyID)
+    @Html.HiddenFor(m => m.DataArea)
+    @Html.HiddenFor(m => m.Coa)
+    @Html.HiddenFor(m => m.MainAccountID)
+    @Html.HiddenFor(m => m.Name)
+    @Html.HiddenFor(m => m.NameEng)
+    @Html.HiddenFor(m => m.IsExpense)
+
+    <div class="EditExpAccountWrap">
+        <div class="CreateTop  clearfix">
+            <div class="CreateTitle ">
+                <span>@_Language.Get("수정")</span>
+            </div>
+            <div class="CreateCloseBtn ">
+                <button type="button" onclick="expAccountManagerPageWithCallExpAccountList()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="EditExpAccountArea">
+            <table class="DefaultTbl ">
+                <tbody>
+                    <tr class="MyScheduleTblTr">
+                        <th>
+                            <span class="fa fa-sort-numeric-asc"></span>@_Language.Get("계정코드")
+                            <span class="asterisk-danger">*</span>
+                        </th>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <td>
+                            <div class="clearfix">
+                                <div class="MyScheduleInputFull">
+                                    <input type="text" value="@Model.MainAccountID" disabled />
+                                </div>
+                            </div>
+                            <div class="MyScheduleInputErrText">
+                                @Html.ValidationMessageFor(model => model.MainAccountID, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <th>
+                            <span class="fa fa-id-card "></span>@_Language.Get("계정명")
+                            <span class="asterisk-danger">*</span>
+                        </th>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <td>
+                            <div class="clearfix">
+                                <div class="MyScheduleInputFull">
+                                    <input type="text" value="@Model.Name" disabled />
+                                </div>
+                            </div>
+                            <div class="MyScheduleInputErrText">
+                                @Html.ValidationMessageFor(model => model.Name, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <th>
+                            <span class="fa fa-globe"></span>@_Language.Get("계정명표시언어")
+                            <span class="asterisk-danger">*</span>
+                        </th>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <td>
+                            <div class="clearfix">
+                                <div class="MyScheduleInputFull">
+                                    <input type="text" value="@Model.NameEng" disabled />
+                                    @*@Html.EditorFor(model => model.NameEng, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "200" } })*@
+                                </div>
+                            </div>
+                            <div class="MyScheduleInputErrText">
+                                @Html.ValidationMessageFor(model => model.NameEng, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <th>
+                            <span class="glyphicon glyphicon-ok"></span>@_Language.Get("공제여부")
+                        </th>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <td>
+
+                            @{
+                                string chk1 = "";
+                                string chk2 = "checked";
+                                if (Model.TaxYn)
+                                {
+                                    chk1 = "checked";
+                                    chk2 = "";
+                                }
+
+                            }
+
+                            <div class="MyScheduleChk">
+                                <input type="radio" id="TaxYn1" name="TaxYn" value="true" @chk1>
+                                <label for="TaxYn1" class="NS MyScheduleChkLabel">
+                                    <span class=""><i class="glyphicon glyphicon-ok"></i>@_Language.Get("사용")</span>
+                                </label>
+                            </div>
+                            <div class="MyScheduleChk">
+                                <input type="radio" id="TaxYn2" name="TaxYn" value="false" @chk2>
+                                <label for="TaxYn2" class="NS MyScheduleChkLabel">
+                                    <span class=""><i class="glyphicon glyphicon-ban-circle"></i>@_Language.Get("미사용")</span>
+                                </label>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <th>
+                            <span class="glyphicon glyphicon-ok "></span>@_Language.Get("사용여부")
+                        </th>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <td>
+                            @{
+                                string chk3 = "";
+                                string chk4 = "checked";
+                                if (Model.UseYn)
+                                {
+                                    chk3 = "checked";
+                                    chk4 = "";
+                                }
+                            }
+
+                            <div class="MyScheduleChk">
+                                <input type="radio" id="UseYn1" name="UseYn" value="true" @chk3>
+                                <label for="UseYn1" class="NS MyScheduleChkLabel">
+                                    <span class=""><i class="glyphicon glyphicon-ok"></i>@_Language.Get("사용")</span>
+                                </label>
+                            </div>
+                            <div class="MyScheduleChk">
+                                <input type="radio" id="UseYn2" name="UseYn" value="false" @chk4>
+                                <label for="UseYn2" class="NS MyScheduleChkLabel">
+                                    <span class=""><i class="glyphicon glyphicon-ban-circle"></i>@_Language.Get("미사용")</span>
+                                </label>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="EditExpAccountBtnWrap">
+                <button class="IndexDefaultBtn" type="submit">@_Language.Get("수정")</button>
+                <button type="button" class="IndexDefaultBtn" onclick="expAccountManagerPageWithCallExpAccountList()">@_Language.Get("취소")</button>
+            </div>
+        </div>
+    </div>
+}
+
+

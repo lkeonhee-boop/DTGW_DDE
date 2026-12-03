@@ -1,0 +1,55 @@
+﻿@model IEnumerable<NGI.Core.Models.ResourceType>
+@{
+    Layout = null;
+    int i = 0;
+}
+
+<div class="ResourceListWrap">
+    @foreach (var item in Model)
+    {
+        //ResourceListMenuSelect
+        //glyphicon glyphicon-chevron-down ResourceListMenuIconArrowSelect
+        //glyphicon glyphicon-chevron-right ResourceListMenuIconArrow
+
+        string idKey = "resourceType_" + item.ID;
+
+        <div class="ResourceListMenu" id="TypeWrap_@idKey" name="resourceTypeListWrap" onclick="resourceTypeSelect('@item.ID','@idKey')">
+            <div class="ResourceListMenuText">
+                <i style="font-weight:normal;" class="fa @item.IconClass ResourceListMenuIcon"></i>@item.Name
+            </div>
+            <i class="glyphicon glyphicon-chevron-right ResourceListMenuIconArrow" name="resourceTypeIconWrap" id="icon_@idKey"></i>
+        </div>
+        <div id="typeChild_@idKey" name="resourceTypeChildView">
+            @if (i == 0)
+            {
+                @Html.Action("ResourceList", "Resource", new { resourceTypeID = item.ID })
+            }
+        </div>
+
+        i = i + 1;
+    }
+
+    @if (Model.Count() == 0)
+    {
+        <div class="EmptyListList">
+            <div class="EmptyListListIcon">
+            </div>
+            <div class="EmptyListListTitle">
+                Empty List
+            </div>
+        </div>
+
+    }
+
+
+</div>
+
+<script>
+    var resourceTypeID = $('#resourceResourceTypeID').val();
+    if (resourceTypeID != "0" && resourceTypeID != null && resourceTypeID != "") {
+        var viewIdentity = "resourceType_"+resourceTypeID;
+        $('#TypeWrap_' + viewIdentity).addClass("ResourceListMenuSelect");
+        $('#icon_' + viewIdentity).removeClass();
+        $('#icon_' + viewIdentity).addClass("glyphicon glyphicon-chevron-down ResourceListMenuIconArrowSelect");
+    }
+</script>

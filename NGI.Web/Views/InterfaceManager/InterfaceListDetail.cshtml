@@ -1,0 +1,96 @@
+﻿@model PagedList.IPagedList<NGI.Core.ViewModels.InterfaceListVM>
+@using PagedList.Mvc;
+@using NGI.Core.Models;
+
+@{
+    Layout = null;
+    int page1 = (int)ViewBag.page;
+}
+<div id="interfaceListViewID" style="width:100%;height:650px;background:#fff;">
+
+    <div style="width:100%;height:40px;border-bottom:1px solid #ccc; padding-top: 10px;">
+        <div style="float:left;margin-left:10px;padding-top:7px;font-weight:bold;">
+           @ViewBag.section 로그 상세보기
+        </div>
+        <div style="float:right;padding:0px 4px 0px 0px;">
+            <button type="button" class="btn btn-default" style="border:1px solid #ccc;" onclick="layerCloseMain()">
+                <span class="glyphicon glyphicon-remove"></span>
+            </button>
+        </div>
+    </div>
+    <div style="padding:5px;">
+        <div style="margin-bottom:5px;height:20px;margin-top:15px;">
+            <div style="float:left;">
+                <span>Total : <span>@ViewBag.totalCount</span> </span>
+                <span>
+                    [
+                    <span>@ViewBag.page</span>
+                    page /
+                    <span>@ViewBag.MaxPage</span>
+                    page ]
+                </span>
+            </div>
+        </div>
+
+        <table class="table table-bordered">
+            <colgroup>
+                <col width="10%" />
+                <col width="20%" />
+                <col width="14%" />
+                <col width="*" />
+            </colgroup>
+            <thead>
+                <tr class="auditTR" style="height:40px;">
+                    <th style="text-align:center;vertical-align:middle;">
+                        ID
+                    </th>
+                    <th style="text-align:center;">
+                        Section
+                    </th>
+                    <th style="text-align:center;">
+                        등록일시
+                    </th>
+                    <th style="text-align:center;">
+                        비고
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr style="height:30px;">
+                        <td style="text-align:center;">
+                            <span>@item.ID</span>
+                        </td>
+                        <td style="text-align:center;">
+                            <span>@item.Section</span>
+                        </td>
+                        <td style="text-align:left;">
+
+                            <span>@item.RegDt</span>
+
+                        </td>
+                        <td style="text-align:left;">
+                            <span>@item.Remark</span>
+                        </td>
+                    </tr>
+                }
+
+                <!--Empty List-->
+                @if (Model.Count() == 0)
+                {
+
+                    <tr style="text-align:center;">
+                        <td colspan="4" style="height:60px; vertical-align:middle;">
+                            <span class="AddressBookBodyTREmptyIcon">@_Language.Get("내역이 없습니다")</span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="pageRap" style="width:100%;text-align:center;margin:0px 0px 0px 0px;padding:0px;">
+            @Html.PagedListPager(Model, page => Url.Action("InterfaceListDetail", new { page, pageCount = ViewBag.PageCount, section = ViewBag.section }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "interfaceListViewID", LoadingElementId = "loading" }))
+        </div>
+    </div>
+</div>

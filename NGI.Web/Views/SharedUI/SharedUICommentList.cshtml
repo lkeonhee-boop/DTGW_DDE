@@ -1,0 +1,423 @@
+﻿@using NGI.Core.Models;
+
+@{
+    Layout = null;
+    int i = 1;
+    bool isApprovalEnd = (bool)ViewBag.IsApprovalEnd;
+}
+@switch ((string)ViewBag.Caller)
+{
+    case "Board":
+        List<BoardComment> comments = (List<BoardComment>)ViewBag.Comments;
+        i = 1;
+        foreach (var item in comments)
+        {
+            string className = "CommentListDiv";
+            if (comments.Count() == i)
+            {
+                className = "CommentListDivLast";
+            }
+
+            var account = item.Account;
+            string imgStr = "/Content/Images/Icon/profile.png";
+            if (account.AccountDetail.Count() > 0)
+            {
+                var accoutDetail = account.AccountDetail.FirstOrDefault();
+                if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                {
+                    imgStr = accoutDetail.ImagePath;
+                }
+            }
+
+            string comment = item.Comment.Replace("\r\n", "<br/>");
+            string encodeString = Html.Encode(item.Comment);
+
+            string idKey = "commentContent_" + ViewBag.Caller + "_" + item.ID;
+
+            bool isMine = false;
+            int accountID = (Int32)ViewBag.USERID;
+            if (item.AccountID == accountID)
+            {
+                isMine = true;
+            }
+
+            <div class="@className">
+                <table class="">
+                    <tr>
+                        <td rowspan="2" scope="col" width="42px" class="tLeft tTop">
+                            <div class="PostInfomationBodyImg" style="margin:0">
+                                <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                            </div>
+                        </td>
+                        <td colspan="2" scope="col" width="*" class="tLeft tMiddle CommentListInfo">
+                            <span>
+                                @account.Department.DepartmentName
+                            </span>
+                            <span class="CommentListPosition">
+                                [@account.Position.PositionName]
+                            </span>
+                            <span class="CommentListName">
+                                @account.AccountName
+                            </span>
+                            <span class="CommentListdate PostViewTextC">@item.RegDate</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tLeft tMiddle">
+                            <input type="hidden" id="@idKey" value="@item.Comment" />
+                            @Html.Raw(comment)
+                        </td>
+                        <td scope="col" width="30%" class="tBottom tRight">
+                            @if (isMine)
+                            {
+                                <div class="CommentListBtnWrap">
+                                    <button type="button" class="CommentListBtn" onclick="sharedEditComment('@ViewBag.Caller','@item.ID','@idKey')">
+                                        <i class="glyphicon glyphicon-pencil"></i>@_Language.Get("수정")
+                                    </button>
+                                    <span class="CommentListBtnBar"></span>
+                                    <button type="button" class="CommentListBtn" onclick="sharedDelteComment('@ViewBag.Caller','@item.ID')">
+                                        <i class="glyphicon glyphicon-trash"></i>@_Language.Get("삭제")
+                                    </button>
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            i = i + 1;
+        }
+
+        <script>
+            $('#sharedCommentCount_'+'@ViewBag.Caller').text(@comments.Count().ToString());
+        </script>
+
+        break;
+    case "Approval":
+        List<ApprovalComment> comments2 = (List<ApprovalComment>)ViewBag.Comments;
+
+        List<ApprovalParalleLine> appParalle2 = (List<ApprovalParalleLine>)ViewBag.AppParalle;
+
+        i = 1;
+        foreach (var item in comments2)
+        {
+            string className = "CommentListDiv";
+            if (comments2.Count() == i)
+            {
+                className = "CommentListDivLast";
+            }
+            if (appParalle2.Where(m => m.ID == item.ApprovalLineID).Count() > 0)
+            {
+                var appParalles = appParalle2.Where(m => m.ID == item.ApprovalLineID).FirstOrDefault();
+
+                var account = appParalles.Account;
+                string imgStr = "/Content/Images/Icon/profile.png";
+                if (account.AccountDetail.Count() > 0)
+                {
+                    var accoutDetail = account.AccountDetail.FirstOrDefault();
+                    if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                    {
+                        imgStr = accoutDetail.ImagePath;
+                    }
+                }
+
+                string comment = item.Comment.Replace("\r\n", "<br/>");
+                string encodeString = Html.Encode(item.Comment);
+
+                string idKey = "commentContent_" + ViewBag.Caller + "_" + item.ID;
+
+                bool isMine = false;
+                int accountID = (Int32)ViewBag.USERID;
+                if (appParalles.AccountID == accountID)
+                {
+                    isMine = true;
+                }
+
+                <div class="@className">
+                    <table class="">
+                        <tr>
+                            <td rowspan="2" scope="col" width="42px" class="tLeft tTop">
+                                <div class="PostInfomationBodyImg" style="margin:0">
+                                    <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                </div>
+                            </td>
+                            <td colspan="2" scope="col" width="*" class="tLeft tMiddle CommentListInfo">
+                                <span>
+                                    @account.Department.DepartmentName
+                                </span>
+                                <span class="CommentListPosition">
+                                    [@account.Position.PositionName]
+                                </span>
+                                <span class="CommentListName">
+                                    @account.AccountName
+                                </span>
+                                <span class="CommentListdate PostViewTextC">@item.RegDate</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tLeft tMiddle">
+                                <input type="hidden" id="@idKey" value="@item.Comment" />
+                                @Html.Raw(comment)
+                            </td>
+                            <td scope="col" width="30%" class="tBottom tRight">
+                                @if (isMine && !isApprovalEnd)
+                                {
+                                    <div class="CommentListBtnWrap">
+                                        <button type="button" class="CommentListBtn" onclick="sharedEditComment('@ViewBag.Caller','@item.ID','@idKey')">
+                                            <i class="glyphicon glyphicon-pencil"></i>@_Language.Get("수정")
+                                        </button>
+                                        <span class="CommentListBtnBar"></span>
+                                        <button type="button" class="CommentListBtn" onclick="sharedDelteComment('@ViewBag.Caller','@item.ID')">
+                                            <i class="glyphicon glyphicon-trash"></i>@_Language.Get("삭제")
+                                        </button>
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            }
+            else
+            {
+                var account = item.ApprovalLine.Account;
+                string imgStr = "/Content/Images/Icon/profile.png";
+                if (account.AccountDetail.Count() > 0)
+                {
+                    var accoutDetail = account.AccountDetail.FirstOrDefault();
+                    if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                    {
+                        imgStr = accoutDetail.ImagePath;
+                    }
+                }
+
+                string comment = item.Comment.Replace("\r\n", "<br/>");
+                string encodeString = Html.Encode(item.Comment);
+
+                string idKey = "commentContent_" + ViewBag.Caller + "_" + item.ID;
+
+                bool isMine = false;
+                int accountID = (Int32)ViewBag.USERID;
+                if (item.ApprovalLine.AccountID == accountID)
+                {
+                    isMine = true;
+                }
+
+                <div class="@className">
+                    <table class="">
+                        <tr>
+                            <td rowspan="2" scope="col" width="42px" class="tLeft tTop">
+                                <div class="PostInfomationBodyImg" style="margin:0">
+                                    <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                </div>
+                            </td>
+                            <td colspan="2" scope="col" width="*" class="tLeft tMiddle CommentListInfo">
+                                <span>
+                                    @account.Department.DepartmentName
+                                </span>
+                                <span class="CommentListPosition">
+                                    [@account.Position.PositionName]
+                                </span>
+                                <span class="CommentListName">
+                                    @account.AccountName
+                                </span>
+                                <span class="CommentListdate PostViewTextC">@item.RegDate</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tLeft tMiddle">
+                                <input type="hidden" id="@idKey" value="@item.Comment" />
+                                @Html.Raw(comment)
+                            </td>
+                            <td scope="col" width="30%" class="tBottom tRight">
+                                @if (isMine && !isApprovalEnd)
+                                {
+                                    <div class="CommentListBtnWrap">
+                                        <button type="button" class="CommentListBtn" onclick="sharedEditComment('@ViewBag.Caller','@item.ID','@idKey')">
+                                            <i class="glyphicon glyphicon-pencil"></i>@_Language.Get("수정")
+                                        </button>
+                                        <span class="CommentListBtnBar"></span>
+                                        <button type="button" class="CommentListBtn" onclick="sharedDelteComment('@ViewBag.Caller','@item.ID')">
+                                            <i class="glyphicon glyphicon-trash"></i>@_Language.Get("삭제")
+                                        </button>
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            }
+            i = i + 1;
+        }
+
+            <script>
+            $('#sharedCommentCount_'+'@ViewBag.Caller').text(@comments2.Count().ToString());
+            </script>
+
+            break;
+case "ApprovalParalle":
+        List<ApprovalComment> comments3 = (List<ApprovalComment>)ViewBag.Comments;
+
+        List<ApprovalParalleLine> appParalle = (List<ApprovalParalleLine>)ViewBag.AppParalle;
+
+        i = 1;
+        foreach (var item in comments3)
+        {
+            string className = "CommentListDiv";
+            if (comments3.Count() == i)
+            {
+                className = "CommentListDivLast";
+            }
+
+
+            if (appParalle.Where(m => m.ID == item.ApprovalLineID).Count() > 0)
+            {
+                var appParalles = appParalle.Where(m => m.ID == item.ApprovalLineID).FirstOrDefault();
+
+                var account = appParalles.Account;
+                string imgStr = "/Content/Images/Icon/profile.png";
+                if (account.AccountDetail.Count() > 0)
+                {
+                    var accoutDetail = account.AccountDetail.FirstOrDefault();
+                    if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                    {
+                        imgStr = accoutDetail.ImagePath;
+                    }
+                }
+
+                string comment = item.Comment.Replace("\r\n", "<br/>");
+                string encodeString = Html.Encode(item.Comment);
+
+                string idKey = "commentContent_" + ViewBag.Caller + "_" + item.ID;
+
+                bool isMine = false;
+                int accountID = (Int32)ViewBag.USERID;
+                if (appParalles.AccountID == accountID)
+                {
+                    isMine = true;
+                }
+
+                <div class="@className">
+                    <table class="">
+                        <tr>
+                            <td rowspan="2" scope="col" width="42px" class="tLeft tTop">
+                                <div class="PostInfomationBodyImg" style="margin:0">
+                                    <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                </div>
+                            </td>
+                            <td colspan="2" scope="col" width="*" class="tLeft tMiddle CommentListInfo">
+                                <span>
+                                    @account.Department.DepartmentName
+                                </span>
+                                <span class="CommentListPosition">
+                                    [@account.Position.PositionName]
+                                </span>
+                                <span class="CommentListName">
+                                    @account.AccountName
+                                </span>
+                                <span class="CommentListdate PostViewTextC">@item.RegDate</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tLeft tMiddle">
+                                <input type="hidden" id="@idKey" value="@item.Comment" />
+                                @Html.Raw(comment)
+                            </td>
+                            <td scope="col" width="30%" class="tBottom tRight">
+                                @if (isMine && !isApprovalEnd)
+                                {
+                                    <div class="CommentListBtnWrap">
+                                        <button type="button" class="CommentListBtn" onclick="sharedEditComment('@ViewBag.Caller','@item.ID','@idKey')">
+                                            <i class="glyphicon glyphicon-pencil"></i>@_Language.Get("수정")
+                                        </button>
+                                        <span class="CommentListBtnBar"></span>
+                                        <button type="button" class="CommentListBtn" onclick="sharedDelteComment('@ViewBag.Caller','@item.ID')">
+                                            <i class="glyphicon glyphicon-trash"></i>@_Language.Get("삭제")
+                                        </button>
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            }
+            else
+            {
+                var account = item.ApprovalLine.Account;
+
+                string imgStr = "/Content/Images/Icon/profile.png";
+                if (account.AccountDetail.Count() > 0)
+                {
+                    var accoutDetail = account.AccountDetail.FirstOrDefault();
+                    if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                    {
+                        imgStr = accoutDetail.ImagePath;
+                    }
+                }
+
+                string comment = item.Comment.Replace("\r\n", "<br/>");
+                string encodeString = Html.Encode(item.Comment);
+
+                string idKey = "commentContent_" + ViewBag.Caller + "_" + item.ID;
+
+                bool isMine = false;
+                int accountID = (Int32)ViewBag.USERID;
+                if (item.ApprovalLine.AccountID == accountID)
+                {
+                    isMine = true;
+                }
+
+                <div class="@className">
+                    <table class="">
+                        <tr>
+                            <td rowspan="2" scope="col" width="42px" class="tLeft tTop">
+                                <div class="PostInfomationBodyImg" style="margin:0">
+                                    <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                </div>
+                            </td>
+                            <td colspan="2" scope="col" width="*" class="tLeft tMiddle CommentListInfo">
+                                <span>
+                                    @account.Department.DepartmentName
+                                </span>
+                                <span class="CommentListPosition">
+                                    [@account.Position.PositionName]
+                                </span>
+                                <span class="CommentListName">
+                                    @account.AccountName
+                                </span>
+                                <span class="CommentListdate PostViewTextC">@item.RegDate</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tLeft tMiddle">
+                                <input type="hidden" id="@idKey" value="@item.Comment" />
+                                @Html.Raw(comment)
+                            </td>
+                            <td scope="col" width="30%" class="tBottom tRight">
+                                @if (isMine && !isApprovalEnd)
+                                {
+                                    <div class="CommentListBtnWrap">
+                                        <button type="button" class="CommentListBtn" onclick="sharedEditComment('@ViewBag.Caller','@item.ID','@idKey')">
+                                            <i class="glyphicon glyphicon-pencil"></i>@_Language.Get("수정")
+                                        </button>
+                                        <span class="CommentListBtnBar"></span>
+                                        <button type="button" class="CommentListBtn" onclick="sharedDelteComment('@ViewBag.Caller','@item.ID')">
+                                            <i class="glyphicon glyphicon-trash"></i>@_Language.Get("삭제")
+                                        </button>
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            }
+
+
+            i = i + 1;
+        }
+
+        <script>
+            $('#sharedCommentCount_'+'@ViewBag.Caller').text(@comments3.Count().ToString());
+        </script>
+
+        break;
+}

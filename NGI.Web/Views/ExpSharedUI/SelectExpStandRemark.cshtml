@@ -1,0 +1,212 @@
+﻿@using NGI.Core.Models;
+@{
+    Layout = null;
+    AjaxOptions expSharedUIStandRemarkListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "ExpStandRemarkListView",
+        Url = "/ExpSharedUI/ExpStandRemarkList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+    List<ApprovalCorporation> cors = (List<ApprovalCorporation>)ViewBag.CorLists;
+    List<ExpStandRemarkCategory> standCategories = (List<ExpStandRemarkCategory>)ViewBag.StandCategoryList;
+    string myCostCenter = (string)ViewBag.MyCostCenter;
+
+    int firstID = 0;
+    if (cors.Count() > 0) {
+        myCostCenter = myCostCenter.ToLower();
+        var cor = cors.Where(m => m.Name.ToLower() == myCostCenter).FirstOrDefault();
+        if (cor != null)
+        {
+            firstID = cor.ID;
+        }
+        else {
+            firstID = cors.Select(m => m.ID).FirstOrDefault();
+        }
+    }
+
+}
+<div class="SharedUIWindowWrap">
+    <div class="SharedUIWindowTop">
+        <div class="SharedUIWindowTitleWrap">
+            <div class="SharedUIWindowTitle">
+                <i class="glyphicon glyphicon-ok SharedUIWindowTitleIcon"></i>
+                <span class="SharedUIWindowTitleText">@_Language.Get("적요 선택")</span>
+            </div>
+        </div>
+        <div class="SharedUIWindowBtnWrap">
+            <button type="button" class="SharedUIWindowCloseBtn" onclick="layerCloseMain()">
+                <span class="glyphicon glyphicon-remove"></span>
+            </button>
+        </div>
+    </div>
+    <div class="SharedUIWindowContentWrap clearfix">
+        @using (Ajax.BeginForm(null, null, expSharedUIStandRemarkListOpts, new { id = "expSharedUIStandRemarkListFrm" }))
+        {
+
+            <input type="hidden" name="tempType" value="@ViewBag.TempType" />
+            <input type="hidden" name="caller" value="@ViewBag.Caller" />
+
+            <div class="clearfix ExpSharedUiListTop">
+                <div class="fLeft">
+                    @*<input type="hidden" name="corID" value=""/>*@
+                    <select class="LineSelect" name="corID" onchange="expCallExpStandRemarkList()">
+                        @foreach (var item in cors)
+                        {
+                            string selectStr = "";
+                            if (firstID == item.ID)
+                            {
+                                selectStr = "selected";
+                            }
+
+                            <option value="@item.ID" @selectStr>@item.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="fLeft mLeft10">
+                    <select class="LineSelect" name="standCategoryID" onchange="expCallExpStandRemarkList()">
+                        <option value="0" selected>All</option>
+                        @foreach (var item in standCategories)
+                        {
+                            <option value="@item.ID">@item.Name_Eng</option>
+                        }
+                    </select>
+                </div>
+                <div class="fRight">
+                    <div class="indexSearchBoxWrap">
+                        <input class="form-control" placeholder="@_Language.Get("표준적요명")" name="searchStr" type="text">
+                    </div>
+                    <div class="indexSearchIconWrap">
+                        <button class="btn btn-default" type="submit" id="expStandRemarkListSubmitBtn">
+                            <span class="glyphicon glyphicon-search"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+        <div class="ExpSharedUiListWrap" id="ExpStandRemarkListView">
+            @Html.Action("ExpStandRemarkList", "ExpSharedUI", new { caller = ViewBag.Caller, corID = firstID, standCategoryID = 0, tempType = ViewBag.TempType })
+        </div>
+
+        <div class="ExpSharedUiBtn">
+            <button type="button" class="IndexDefaultBtn" onclick="layerCloseMain()">@_Language.Get("닫기")</button>
+        </div>
+    </div>
+</div>
+<script>
+    function expCallExpStandRemarkList() {
+        $('#expStandRemarkListSubmitBtn').click();
+    }
+
+    function expSharedUISelectStandRemarkCallBackFunction(id, name) {
+        var chk = "@ViewBag.Caller";
+        //temp에 직접저장해야 하므로 분기처리 해야함
+        var callerName1 = "custom1DocStandRemark_" + "@ViewBag.TempType" + "_" + "@ViewBag.ID";
+        var callerName2 = "custom2DocStandRemark_" + "@ViewBag.TempType" + "_" + "@ViewBag.ID";
+        var callerName5 = "custom5DocStandRemark_" + "@ViewBag.TempType" + "_" + "@ViewBag.ID";
+        var callerName6 = "custom6DocStandRemark_" + "@ViewBag.ID";
+        var callerName7 = "custom7DocStandRemark_" + "@ViewBag.ID";
+        var callerName10 = "custom10DocStandRemark_" + "@ViewBag.ID";
+        switch (chk) {
+            case callerName1:
+            case callerName2:
+                $('#loading').show();
+                $.ajax({
+                    type: "POST",
+                    cache: false,
+                    data: {caller: "@ViewBag.Caller", id : "@ViewBag.ID", tempType: "@ViewBag.TempType", standID: id},
+                    url: "/ExpSharedUI/CustomDocSaveStandRemark",
+                    success: function (str) {
+                        $('#loading').hide();
+                        if (chk == callerName1) {
+                            approvalCustomCallCustom1ListWithCustom1SubList();
+                        } else {
+                            approvalCustomCallCustom2ListWithCustom2SubList();
+                        }
+                        layerCloseMain();
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        $('#loading').hide();
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                });
+                break;
+            case callerName5:
+                $('#loading').show();
+                $.ajax({
+                    type: "POST",
+                    cache: false,
+                    data: {caller: "@ViewBag.Caller", id : "@ViewBag.ID", tempType: "@ViewBag.TempType", standID: id},
+                    url: "/ExpSharedUI/CustomDocSaveStandRemark",
+                    success: function (str) {
+                        $('#loading').hide();
+                        approvalCustomCallCustom5ListWithCustom5SubList();
+                        layerCloseMain();
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        $('#loading').hide();
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                });
+                break;
+            case callerName6:
+                $('#loading').show();
+                $.ajax({
+                    type: "POST",
+                    cache: false,
+                    data: {caller: "@ViewBag.Caller", id : "@ViewBag.ID", tempType: "@ViewBag.TempType", standID: id},
+                    url: "/ExpSharedUI/CustomDocSaveStandRemark",
+                    success: function (str) {
+                        $('#loading').hide();
+                        custom6DocCallCustom6List();
+                        layerCloseMain();
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        $('#loading').hide();
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                });
+                break;
+            case callerName7:
+                $('#loading').show();
+                $.ajax({
+                    type: "POST",
+                    cache: false,
+                    data: {caller: "@ViewBag.Caller", id : "@ViewBag.ID", tempType: "@ViewBag.TempType", standID: id},
+                    url: "/ExpSharedUI/CustomDocSaveStandRemark",
+                    success: function (str) {
+                        $('#loading').hide();
+                        custom7DocCallCustom7List();
+                        layerCloseMain();
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        $('#loading').hide();
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                });
+                break;
+            case callerName10:
+                $('#loading').show();
+                $.ajax({
+                    type: "POST",
+                    cache: false,
+                    data: {caller: "@ViewBag.Caller", id : "@ViewBag.ID", tempType: "@ViewBag.TempType", standID: id},
+                    url: "/ExpSharedUI/CustomDocSaveStandRemark",
+                    success: function (str) {
+                        $('#loading').hide();
+                        approvalCustom10CallCustom10SubList();
+                        layerCloseMain();
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        $('#loading').hide();
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                });
+                break;
+            default:
+                @*var functionName = "@ViewBag.Caller"+"_receiveWindow";
+                window[functionName](id,name);*@
+                break;
+        }
+    }
+</script>

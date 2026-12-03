@@ -1,0 +1,251 @@
+﻿@model IEnumerable<NGI.Core.Models.ApprovalAttachment>
+@{
+    Layout = null;
+    string callType = (string)ViewBag.CallType;
+    bool meChk = (bool)ViewBag.MeChk;
+    int currAccountID = (int)ViewBag.currAccountID;
+    uint capacityLimit = (UInt32)ViewBag.CapacityLimit;
+}
+
+<script src="~/Scripts/filedrop.js"></script>
+@if (callType == "approval")
+{
+    <div class="EventViewAttachDrop" id="approvalDropSection">
+        <span class="fa fa-upload EventViewAttachDropIcon"></span><br />
+        <span class="EventViewAttachDropText">Drag &amp; Drop Files</span><br />
+        <span class="EventViewAttachDropText2">(Max @capacityLimit MB)</span>
+    </div>
+}
+
+<script>
+    $(function () {
+        var docID = $('#approvalSelectDocumentID').val();
+
+        $("#approvalDropSection").filedrop({
+            fallback_id: 'approvalBtnUpload',
+            fallback_dropzoneClick: true,
+            url: '/Approval/FileUploader?docID=' + docID,
+            //allowedfiletypes: ['image/jpeg', 'image/png', 'image/gif', 'application/pdf', 'application/doc'],
+            allowedfileextensions: ['.doc', '.docx', '.pdf', '.jpg', '.jpeg', '.png', '.gif', '.xls', '.xlsx', '.ppt', '.pptx', '.hwp', '.bmp', '.zip', '.mp4', '.txt', '.msg'],
+            paramname: 'fileData',
+            maxfiles: 10, //Maximum Number of Files allowed at a time.
+            maxfilesize: @capacityLimit, //Maximum File Size in MB.
+            dragOver: function () {
+            },
+            dragLeave: function () {
+            },
+            drop: function () {
+            },
+            uploadStarted: function (e) {
+            },
+            uploadFinished: function (i, file, response, time) {
+                //$('#uploadedFiles').append(file.name + '<br />')
+            },
+            afterAll: function (e) {
+                approvalCallApprovedDocumentAttachmentFiles();
+                //To do some task after all uploads done.
+            }
+        });
+
+
+    });
+</script>
+
+
+
+@if (Model.Count() > 0)
+{
+    foreach (var file in Model)
+    {
+        string fileName = file.FileName;
+        string[] chk = fileName.Split('.');
+        string iconImgStr = "txt2.png";
+        var account = file.ApprovalLine.Account;
+        string uploadName = account.AccountName + " " + account.Position.PositionName;
+        string imgStr = "/Content/Images/Icon/profile2.png";
+        
+        if (account.AccountDetail.Count() > 0)
+        {
+            var accoutDetail = account.AccountDetail.FirstOrDefault();
+            if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+            {
+                imgStr = accoutDetail.ImagePath;
+            }
+        }
+
+        bool chkImage = false;
+        bool isMp4 = false;
+        switch (chk[1].ToLower())
+        {
+            case "csv":
+                iconImgStr = "csv2.png";
+                break;
+            case "pdf":
+                iconImgStr = "pdf2.png";
+                break;
+            case "xls":
+            case "xlsx":
+                iconImgStr = "xls2.png";
+                break;
+            case "doc":
+            case "docx":
+                iconImgStr = "word2.png";
+                break;
+            case "ppt":
+            case "pptx":
+                iconImgStr = "ppt2.png";
+                break;
+            case "hwp":
+                iconImgStr = "hwp2.png";
+                break;
+            case "mp3":
+                iconImgStr = "mp32.png";
+                break;
+            case "txt":
+                iconImgStr = "txt2.png";
+                break;
+            case "mp4":
+                iconImgStr = fileName;
+                chkImage = true;
+                isMp4 = true;
+                break;
+            case "zip":
+                iconImgStr = "zip2.png";
+                break;
+            case "jpg":
+            case "jpeg":
+            case "gif":
+            case "png":
+            case "bmp":
+                iconImgStr = fileName;
+                chkImage = true;
+                break;
+        }
+
+        //이미지-동영상 EventViewAttachImgFileName
+
+        string imagClassName = "EventViewAttachFileName";
+        if (chkImage)
+        {
+            imagClassName = "EventViewAttachImgFileName";
+        }
+
+        int counter = 0;
+        decimal number = (decimal)file.FileSize;
+        while (Math.Round(number / 1024) >= 1)
+        {
+            number = number / 1024;
+            counter++;
+        }
+
+        string[] suffixes = { "Bytes", "KB", "MB", "GB", "TB", "PB" };
+        string fileSize = string.Format("{0:n1} {1}", number, suffixes[counter]);
+
+        <div class="EventViewAttachBox">
+            <table class="DefaultTbl TblFixed">
+                <tbody>
+                    <tr>
+                        <td class="EventViewTblSection1">
+                            <div class="clearfix EventViewAttachTitle">
+                                <div class="EventViewProfile EventViewAttachProfile" title="@uploadName">
+                                    <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile2.png';" />
+                                </div>
+                                @if (!chkImage)
+                                {
+                                    <div class="EventViewAttachFileImg">
+                                        <img src="~/Content/Images/board/@iconImgStr" />
+                                    </div>
+                                }
+
+                                <div class="DivEllipsis @imagClassName" title="@fileName">
+                                    @file.FileName
+                                </div>
+                                <div class="EventViewInfoBtn EventViewAttachFileBtn">
+                                    <button type="button" class="glyphicon glyphicon-download-alt" title="@fileSize" onclick="approvalDownloadAttachment('@file.ID')"></button>
+                                </div>
+                            </div>
+                            @if (chkImage)
+                            {
+                                if (isMp4)
+                                {
+                                    <div class="EventViewAttachImgView">
+                                        <div id="playerApprovalAttachmentView_@file.ID" style="clear:both;margin:20px auto;text-align:center;"></div>
+                                    </div>
+                                    <script>
+                                    $(function () {
+                                        jwplayer('playerApprovalAttachmentView_@file.ID').setup({
+                                            file: '@file.FilePath',
+                                            title: '@fileName',
+                                            width: '100%',
+                                            height: '',
+                                            autostart: false,
+                                            logo: {
+                                                file: '/Content/Images/logo.png'
+                                            },
+                                            mute: false,
+                                            repeat: false,
+                                            skin: {
+                                                name: "six"
+                                            },
+                                            aspectratio: '4:3'
+
+                                        });
+                                    });
+                                    </script>
+                                }
+                                else
+                                {
+                                    <div class="EventViewAttachImgView">
+                                        <img src="@file.FilePath" onerror="this.onerror=null;this.src='/Content/Images/Icon/image_attach.png';" />
+                                    </div>
+                                }
+                            }
+
+                            <div class="DefaultTbl EventViewAttachInfoWrap">
+                                <table class="DefaultTbl">
+                                    <tr>
+                                        <td class="EventViewInfo">
+                                            <div class="EventViewInfoDate">
+                                                <i class="fa fa-calendar"></i>@file.RegDate.ToString("yyyy-MM-dd")
+                                            </div>
+                                            <div class="EventViewInfoBtn">
+                                                @if (chkImage)
+                                                {
+                                                    <button type="button" onclick="CallSharedUIViewer('approvalAttachment',0,'@file.ID')" class="EventViewInfoBtnWindow"></button>
+                                                }
+
+                                                @if (account.ID == currAccountID && callType == "approval")
+                                                {
+                                                    <button type="button" onclick="approvalDeleteAttachmentFile(@file.ID)"><i class="glyphicon glyphicon-trash"></i></button>
+                                                }
+
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    }
+    <script>
+        $('#approvalDownloadZipWrap').css('display', 'block');
+    </script>
+}
+else
+{
+    <div class="EmptyListList">
+        <div class="EmptyListListIcon">
+        </div>
+        <div class="EmptyListListTitle">
+            <span>@_Language.Get("첨부된 파일이 없습니다")</span>
+        </div>
+    </div>
+
+    <script>
+        $('#approvalDownloadZipWrap').css('display', 'none');
+    </script>
+
+}

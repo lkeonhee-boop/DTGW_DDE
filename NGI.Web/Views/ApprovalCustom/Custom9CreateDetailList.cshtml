@@ -1,0 +1,119 @@
+﻿@model IEnumerable<NGI.Core.Models.ExpPaymentDetail>
+    @{
+        Layout = null;
+        string comName = "";
+        if (Model.Count() > 0)
+        {
+            var fist = Model.FirstOrDefault();
+            comName = fist.Vendorname;
+        }
+        int i = 1;
+        long parentID = Model.FirstOrDefault().DetailID;
+        string idKey = "custom9Doc_" + parentID;
+    }
+
+    <div class="DocListDetailWrap">
+        <div class="DocListDetailTop clearfix">
+            <div class="DocListDetailTitle">
+                <i class="glyphicon glyphicon-search "></i>
+                <span>@_Language.Get("세부 내역")</span>
+            </div>
+            <div class="DocListDetailClose">
+                <button type="button" onclick="custom9DocCallDetailView('@parentID','@idKey')">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+
+        <div class="DocListDetailContent" id="">
+
+            <div class="TbListInfoTitle">
+                <i class="fa fa-list DefaultIcon"></i> [@comName] @_Language.Get("미지급금 내역")
+            </div>
+            <div class="DocListDetailListWrap">
+                <table class="TblDefault">
+                    <colgroup>
+                        <col width="6%" />
+                        <col width="12%" />
+                        <col width="*" />
+                        <col width="12%" />
+                        <col width="12%" />
+                        <col width="6%" />
+                        <col width="12%" />
+                        <col width="12%" />
+                        <col width="12%" />
+                    </colgroup>
+                    <tr class="TbListBoxTHeadTR">
+                        <th>
+                            #
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("매입일자")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("지급처")
+                        </th>
+                        <th class="bLeftC">
+                            Description
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("금액")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("통화")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("환율")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("원화금액")
+                        </th>
+                        <th class="bLeftC">
+                            Invoice
+                        </th>
+                    </tr>
+                    @foreach (var item in Model)
+                    {
+
+                        <tr class="TbListBoxTBodyTRNoLine tHover bBottomC">
+                            <td>
+                                @i.ToString()
+                            </td>
+                            <td class="bLeftC">
+                                @item.InDate.ToString("yyyy-MM-dd")
+                            </td>
+                            <td class="bLeftC">
+                                @item.Vendorname
+                            </td>
+                            <td class="tLeft bLeftC">
+                                @item.Description
+                            </td>
+                            <td class="tRight bLeftC">
+                                @item.Amountcur.ToString("#,##0.00")
+                            </td>
+                            <td class="bLeftC">
+                                @item.Currencycode
+                            </td>
+                            <td class="tRight bLeftC">
+                                @item.Exchrate.ToString("#,##0.00000")
+                            </td>
+                            <td class="tRight bLeftC">
+                                @item.Amountmst.ToString("#,##0.00")
+                            </td>
+                            <td class="tLeft bLeftC">
+                                @item.Invoice
+                            </td>
+                        </tr>
+
+                        i = i + 1;
+                    }
+
+                </table>
+            </div>
+
+        </div>
+
+        <div class="tRight pRight10 mTop10">
+            <button type="button" class="IndexDefaultBtn" onclick="custom9DocCallDetailView('@parentID','@idKey')">@_Language.Get("닫기")</button>
+        </div>
+    </div>

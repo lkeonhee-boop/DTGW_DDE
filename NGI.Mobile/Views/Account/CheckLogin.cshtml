@@ -1,0 +1,136 @@
+﻿@model NGI.Core.ViewModels.LoginVM
+
+@{
+    Layout = null;
+    AjaxOptions ajaxLogIn = new AjaxOptions
+    {
+        Url = "/Account/CheckLogin",
+        LoadingElementId = "loading",
+        UpdateTargetId = "loginView",
+        HttpMethod = "POST"
+    };
+
+    string language = (string)ViewBag.LCookie;
+
+    string koChecked = "selected";
+    string enChecked = "";
+    string china1Checked = "";
+    //string china2Checked = "";
+    string jpChecked = "";
+
+    switch (language)
+    {
+        case "ko-KR":
+            koChecked = "selected";
+            break;
+        case "en-US":
+            enChecked = "selected";
+            break;
+        case "ja-JP":
+            jpChecked = "selected";
+            break;
+        case "zh-CN":
+            china1Checked = "selected";
+            break;
+        default:
+            enChecked = "selected";
+            break;
+    }
+
+}
+
+@if (ViewBag.callJavascript != null)
+{
+    <script type="text/javascript">
+        function MoveUrl(url) {
+            console.log(url);
+            window.location = url;
+        }
+
+        @Html.Raw(ViewBag.callJavascript)
+
+    </script>
+}
+
+<div class="SignBox">
+    <div class="SignPanel">
+        <div class="SignTop">
+            <span>LOGIN</span>
+        </div>
+        @using (Ajax.BeginForm(ajaxLogIn))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.ReturnURL)
+            <div class="SignAreaWrap">
+
+                <div class="SignArea">
+                    <div class="SignInput">
+                        <span class="signicon1"></span>
+                        @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @style = "ime-mode:inactive;", @onkeypress = "if(event.keyCode==13){return false;}" } })
+                    </div>
+                    <div class="SignErr">
+                        @Html.ValidationMessageFor(model => model.Email, "")
+                    </div>
+                </div>
+                <div class="SignArea">
+                    <div class="SignInput">
+                        <span class="signicon2"></span>
+                        @Html.EditorFor(model => model.Password, new { htmlAttributes = new { @style = "ime-mode:inactive;" } })
+                    </div>
+                    <div class="SignErr">
+                        @Html.ValidationMessageFor(model => model.Password, "")
+                    </div>
+                </div>
+
+                @if (ViewBag.ReturnValue != null)
+                {
+                    if ((bool)ViewBag.ReturnValue)
+                    {
+                        <div class="SignArea">
+                            <div class="SignInput">
+                                <span class="signicon3"></span>
+                                @Html.EditorFor(model => model.SecurityKey, new { htmlAttributes = new { @style = "ime-mode:inactive;" } })
+                            </div>
+                            <div class="SignErr">
+                                @Html.ValidationMessageFor(model => model.SecurityKey, "")
+                            </div>
+                        </div>
+
+                    }
+                }
+
+                <div class="clearfix">
+                    @{
+                        string chk = "";
+                        if (Model.RememberMe)
+                        {
+                            chk = "checked";
+                        }
+                    }
+                    <div class="SignChkbox">
+                        <input type="checkbox" value="true" name="RememberMe" id="RememberMe" @chk />
+                        <label for="RememberMe"> @_Language.Get("이메일 저장")</label>
+                    </div>
+                    <div class="SignSelect">
+                        <select id="loginLanguageSet" onchange="setLoginLanguage()">
+                            <option value="ko-KR" @koChecked>KO</option>
+                            <option value="en-US" @enChecked>EN</option>
+                            @*<option value="zh-CN" @china1Checked>CH</option>
+                            <option value="ja-JP" @jpChecked>JP</option>*@
+                        </select>
+                    </div>
+                    @*<div class="Sign"></div>*@
+                </div>
+            </div>
+
+            <div class="SignBtn">
+                <button type="submit">Sign In</button>
+            </div>
+        }
+
+        <div class="SignLine">
+            <span>NGIGroupware</span>
+        </div>
+
+    </div>
+</div>

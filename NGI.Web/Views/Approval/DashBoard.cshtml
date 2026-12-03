@@ -1,0 +1,72 @@
+﻿
+@{
+    Layout = null;
+    HttpCookie mdioptionCookie = System.Web.HttpContext.Current.Request.Cookies["_mdioption"];
+    var mdioption = "0";
+    if (mdioptionCookie != null)
+    {
+        mdioption = mdioptionCookie.Value;
+    }
+    string menuLink = "/Approval/Index";
+}
+<div class="clearfix DashBoardContentTop">
+    <div class="DefaultTabTitle">
+        @_Language.Get("전자결재")
+    </div>
+    <div class="DefaultTab DivisionLine">
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active show" style="cursor:pointer;" data-toggle="tab" onclick="dashBoardApprovalTab('myBox','0')">@_Language.Get("승인/반려하기")</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" style="cursor:pointer;" data-toggle="tab" onclick="dashBoardApprovalTab('return','0')">@_Language.Get("반려문서")</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" style="cursor:pointer;" data-toggle="tab" onclick="dashBoardApprovalTab('ing','0')">@_Language.Get("진행중인문서")</a>
+            </li>
+        </ul>
+    </div>
+
+    @if (mdioption == "1")
+    {
+        <div class="DefaultTabMore" onclick="createWindow('7','@menuLink', '@_Language.Get("전자결재")')">
+            Move<i class="fa fa-angle-right"></i>
+        </div>
+    }
+    else
+    {
+        <div class="DefaultTabMore" onclick="window.location='@menuLink'">
+            Move<i class="fa fa-angle-right"></i>
+        </div>
+    }
+
+</div>
+<div class="" id="DashBoardApprovalDocListView">
+    @Html.Action("DashBoardApprovalDocList", "Approval", new { boxType = "myBox", boxID = 0 })
+</div>
+
+<script>
+    function dashBoardApprovalTab(boxType, boxID) {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { boxType: boxType, boxID: boxID},
+            url: "/Approval/DashBoardApprovalDocList",
+            success: function (str) {
+                $('#loading').hide();
+                $('#DashBoardApprovalDocListView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function dashboardMoveApproval(docID) {
+        //2020-05-22 : 대쉬보드에서 문서결재 가능토록 변경
+        window.location.href = "/ApprovalLink/Index?refno=" + docID;
+      //  window.open("/ApprovalLink/Index?refno=" + docID);
+    }
+</script>

@@ -1,0 +1,95 @@
+﻿@model NGI.Core.Models.ShareFolder
+@{
+    Layout = null;
+    AjaxOptions ajaxCreateShareFolderOpts = new AjaxOptions
+    {
+        UpdateTargetId = "FileList",
+        Url = "/ReferenceRoom/CreateFolder",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+<div class="CreateFolderWrap">
+    @using (Ajax.BeginForm(ajaxCreateShareFolderOpts))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.ParentID)
+        @Html.HiddenFor(m => m.DirectLine)
+        @Html.HiddenFor(m => m.FolderPath)
+
+        <div class="CreateFolderTop">
+            <div class="CreateTitle CreateFolderTitle">
+                <span>@_Language.Get("폴더 생성")</span>
+            </div>
+            <div class="CreateCloseBtn CreateFolderClose">
+                <button type="button" onclick="callFileList()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="CreateFolderArea">
+            <div class="CreateFolderAlert">
+                <table class="">
+                    <tr>
+                        <td>
+                            <div class="CreateFolderAlertIcon">
+                                <span class="fa fa-exclamation-triangle"></span>
+                            </div>
+                            <div class="CreateFolderAlertText">
+                                - @_Language.Get("폴더명에는 다음 특수 문자를 사용할 수 없습니다")<br />
+                                - \ / : * ? " < > |
+                            </div>
+
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="CreateFolderAreaDiv">
+                <table class="DeleteAddressGroupTb">
+                    <tbody>
+                        <tr>
+                            <th>@_Language.Get("부모폴더")</th>
+                        </tr>
+                        <tr>
+                            <td class="">
+                                <div class="CreateFolderAreaText">
+                                    @if (Model.ParentID == 0)
+                                    {
+                                        <span class="glyphicon glyphicon-home" style="color:#808080;"></span><span style="margin-left:10px;">@ViewBag.ParentName</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="glyphicon glyphicon-folder-open" style="color:#fbbb2f;"></span><span style="margin-left:10px;margin-top:0px;">@ViewBag.ParentName</span>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th><span class="asterisk-danger">*</span>@Html.DisplayNameFor(model => model.Name)</th>
+                        </tr>
+                        <tr>
+                            <td class="">
+                                <div class="CreateFolderAreaInput">
+                                    @Html.EditorFor(model => model.Name, new { htmlAttributes = new { @maxlength = "50" } })
+                                </div>
+                                <div class="CreateFolderAreaErrText">
+                                    @Html.ValidationMessageFor(model => model.Name, "", new { @class = "text-danger" })
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+
+        </div>
+        <div class="CreateFolderAreaBtnWrap">
+            <button class="IndexDefaultBtnC" type="submit">
+                @_Language.Get("등록")
+            </button>
+            <button class="IndexDefaultBtn" type="button" onclick="callFileList()">
+                @_Language.Get("취소")
+            </button>
+        </div>
+    }
+</div>

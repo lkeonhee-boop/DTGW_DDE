@@ -1,0 +1,93 @@
+﻿
+@{
+    ViewBag.Title = _Language.Get("권한관리");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+}
+
+
+<script>
+    var head = $('head').html();
+    $('head').append("<link href='/Content/AuthManager/CreateAccountGroup.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/AuthManager/EditAccountGroup.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/AuthManager/Index.css' rel='stylesheet' />");
+</script>
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">
+        <div class="indexWrapSection1 clearfix">
+            <div class="" style="margin-top:19px; float:left; margin-right:10px;">
+                <ul class="nav nav-tabs" role="tablist" style="border-bottom:0px;">
+                    <li class="nav-item">
+                        <a onclick="authManageTab(0)" class="nav-link active show" style="cursor:pointer;" data-toggle="tab">@_Language.Get("그룹 및 그룹 권한관리")</a>
+                    </li>
+                    <li class="nav-item">
+                        <a onclick="authManageTab(1)" class="nav-link" style="cursor:pointer;" data-toggle="tab">@_Language.Get("메뉴 권한")</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="indexLeftAuthWrap" style="display:none;">
+                @if (menuAuth[0])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>write</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>write</button>
+                }
+
+                @if (menuAuth[1])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>update</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>update</button>
+                }
+            </div>
+                @if (UIWidth == "1400px")
+                {
+                    //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+                    <div class="windowTitleRight">
+                        @_Language.Get("그룹 및 권한 관리")
+                    </div>
+                }
+        </div>
+        <div class="indexWrapSection2" id="AuthManagerView">
+            @Html.Action("AuthGroup", "AuthManager")
+        </div>
+    </div>
+</div>
+
+<script>
+
+    function authManageTab(flag) {
+        //flag : 0 그룹권한, 1 메뉴권한
+        var url = "/AuthManager/AuthGroup";
+        switch (flag) {
+            case 0:
+                url = "/AuthManager/AuthGroup";
+                break;
+            case 1:
+                url = "/AuthManager/AuthMenu";
+                break;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: url,
+            success: function (str) {
+                $('#AuthManagerView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+</script>

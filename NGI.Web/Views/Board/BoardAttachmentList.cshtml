@@ -1,0 +1,86 @@
+﻿@model IEnumerable<NGI.Core.Models.BoardAttachment>
+@{
+    Layout = null;
+}
+@foreach (var file in Model)
+{
+    string firstImg = "";
+    string fileName = file.FileName;
+    string[] chk = fileName.Split('.');
+    bool isMp4 = false;
+    if (chk[1] != null)
+    {
+        if (chk[1].ToLower() == "mp4")
+        {
+            isMp4 = true;
+        }
+    }
+    if (file != null)
+    {
+        firstImg = file.FilePath;
+    }
+
+    int counter = 0;
+    decimal number = (decimal)file.FileSize;
+    while (Math.Round(number / 1024) >= 1)
+    {
+        number = number / 1024;
+        counter++;
+    }
+
+    string[] suffixes = { "Bytes", "KB", "MB", "GB", "TB", "PB" };
+    string fileSize = string.Format("{0:n1} {1}", number, suffixes[counter]);
+
+    <div class="GallaryViewContentDiv">
+        <div class="GallaryListContentImg">
+            @if (isMp4)
+            {
+                <div id="playerGallayEditFileView_@file.ID" style="clear:both;margin:20px auto;text-align:center;"></div>
+                <script>
+							$(function () {
+								jwplayer('playerGallayEditFileView_@file.ID').setup({
+									file: '@firstImg',
+									title: '@fileName',
+									width: '407px',
+									height: '305px',
+									autostart: false,
+									logo: {
+										file: '/Content/Images/logo.png'
+									},
+									mute: false,
+									repeat: false,
+									skin: {
+										name: "six"
+									},
+									aspectratio: '4:3'
+
+								});
+							});
+                </script>
+            }
+            else
+            {
+                <img src="@firstImg" onerror="this.onerror=null;this.src='/Content/Images/Icon/Board/board_noImage.png';" />
+            }
+        </div>
+        <div class="GallaryViewTItle">
+            <table class="GallaryViewTItleTb">
+                <tr>
+                    <td scope="col" width="70%" class="tdEllipsis">
+                        @file.FileName
+                    </td>
+                    <td class="tRight">
+                        <span class="PostViewTextC">
+                            @fileSize
+                        </span>
+                        @*일반게시판 첨부파일 수정 함수 재사용 활용 > 수정시 이곳도 수정해야함*@
+                        <button type="button" class="AttachBtn" onclick="sharedUIDeleteUploadFile('BoardGallary','0','@ViewBag.PostID','@file.ID')"><i class="glyphicon glyphicon-remove"></i></button>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+}
+<script>
+    $('#boardGallaryAttachmentCount').text("@Model.Count()");
+</script>

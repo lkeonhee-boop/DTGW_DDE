@@ -1,0 +1,493 @@
+﻿
+@{
+    ViewBag.Title = _Language.Get("자료실");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+
+    HttpCookie fileViewType = System.Web.HttpContext.Current.Request.Cookies["_fileViewType"];
+    string chk1 = "checked";
+    string chk2 = "";
+    if (fileViewType != null)
+    {
+        var fileViewOption = fileViewType.Value;
+        if (fileViewOption == "1")
+        {
+            chk1 = "";
+            chk2 = "checked";
+        }
+    }
+
+    AjaxOptions fileListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "FileList",
+        Url = "/ReferenceRoom/FileList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST",
+        OnComplete = "callMemoryGageChartView()"
+    };
+}
+<script>
+    var head = $('head').html();
+    $('head').append("<link href='/Content/ReferenceRoom/Index.css' rel='stylesheet' />");
+	$('head').append("<link href='/Content/ReferenceRoom/CreateFolder.css' rel='stylesheet' />");
+	$('head').append("<link href='/Content/SharedUI/SharedComponent.css' rel='stylesheet' />");
+</script>
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">
+        <div class="indexWrapSection1" style="height:90px;">
+            @if (UIWidth == "1400px")
+            {
+                //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+            <div class="windowTitle">
+                @_Language.Get("자료실")
+            </div>
+            }
+
+        <div class="indexLeftAuthWrap" style="display:none;">
+            @if (menuAuth[0])
+            {
+                <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>write</button>
+            }
+            else
+            {
+                <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>write</button>
+            }
+
+            @if (menuAuth[1])
+            {
+                <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>update</button>
+            }
+            else
+            {
+                <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>update</button>
+            }
+
+            @if (menuAuth[2])
+            {
+                <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>delete</button>
+            }
+            else
+            {
+                <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>delete</button>
+            }
+        </div>
+            <div class="indexLeftAuthWrap" id="memoryGageChartView">
+                @Html.Action("MemoryGageChartView", "ReferenceRoom", new { folderID = 0 })
+            </div>
+
+            <input type="hidden" id="folderParentCode" value="0" />
+            <input type="hidden" id="folderViewIdentity" value="" />
+
+            @using (Ajax.BeginForm(null, null, fileListOpts, new { id = "fileListFrm" }))
+            {
+                <input type="hidden" name="folderID" id="folderID" value="0" />
+                <input type="hidden" name="sort" id="folderFileSort" value="" />
+                <div class="ReferenceRoomIndexBtnWrap">
+                    <div class="ReferenceRoomIndexBtnDiv1">
+                        <div class="clearfix">
+                            <div class="indexSearchBoxWrap" style="width:309px">
+                                <input class="form-control" placeholder="@_Language.Get("폴더명"),@_Language.Get("파일명 ")- @_Language.Get("선택 폴더만 검색됨")" name="searchStr" type="text">
+                            </div>
+                            <div class="indexSearchIconWrap">
+                                <button class="btn btn-default" type="submit" id="fileSubmitBtn">
+                                    <span class="glyphicon glyphicon-search"></span>
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="ReferenceRoomIndexBtnDiv2 ReferenceRoomBtnDiv">
+                        <div class="clearfix">
+                            <div class="ReferenceRoomIndexBtn">
+                                @if (menuAuth[0])
+                                {
+                                    <button type="button" class="IndexDefaultBtn" onclick="createFolder()"><span class="ReferenceRoomIcon">@_Language.Get("폴더 생성")</span></button>
+                                }
+
+                                @if (menuAuth[2])
+                                {
+                            <button type="button" class="IndexDefaultBtn" onclick="deleteFolderFile()"><i class="glyphicon glyphicon-trash"></i>@_Language.Get("삭제")</button>
+                                }
+
+                                @if (menuAuth[0])
+                                {
+                            <button type="button" class="IndexDefaultBtn ReferenceRoomBtn" onclick="fileUpload()"><i class="fa fa-upload"></i>@_Language.Get("파일 첨부")</button>
+                                }
+                            </div>
+                            <div class="ReferenceRoomIndexFilteringDIV">
+                                <input type="radio" id="fileListViewTypeRadio1" name="fileListViewTypeRadioBtn" @chk1 onchange="fileListChangeViewType(0)" />
+                                <label for="fileListViewTypeRadio1" class="ReferenceRoomIndexFilteringFirst">
+                                    <span class="glyphicon glyphicon-th-list"></span>
+                                </label>
+                                <input type="radio" id="fileListViewTypeRadio2" name="fileListViewTypeRadioBtn" @chk2 onchange="fileListChangeViewType(1)">
+                                <label for="fileListViewTypeRadio2" class="ReferenceRoomIndexFilteringlast">
+                                    <span class="glyphicon glyphicon-th-large"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        <div style="height: Calc(100% - 90px);background:#fff;border:1px solid #ccc;">
+            <div class="indexWrapSection1" style="padding:10px 10px 0 10px">
+                <div style="height:100%;border-bottom:1px solid #ccc;">
+                    <div id="FolderPath">
+                        @Html.Action("FolderPath", "ReferenceRoom", new { folderID = 0 })
+                    </div>
+                </div>
+            </div>
+            <div class="indexWrapSection2" style="border:0px">
+                <div class="indexWrapSection2Menu">
+                    <div id="FolderTree" class="indexListWrapAutoSlider" style="width:300px;">
+                        @Html.Action("FolderTree", "ReferenceRoom", new { folderID = 0 })
+                    </div>
+                </div>
+                <div class="indexWrapSection2Contents">
+                    <div id="FileList" class="indexContentWrapFixed">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form action="/ReferenceRoom/DownloadZipFiles" method="POST">
+    <input type="hidden" name="attachIDs" id="attachFileIDs" value="" />
+    <input type="submit" id="downLoadFileZipSubmitBtn" style="display:none;" />
+</form>
+
+<form id="downLoadFile" action="/ReferenceRoom/Download" method="POST">
+    <input type="hidden" name="fileID" id="downLoadFileID" value="" />
+    <input type="submit" id="downLoadFileSubmitBtn" style="display:none;" />
+</form>
+
+<script>
+    var folderID = $('#folderID').val();
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { folderID: folderID },
+            url: "/ReferenceRoom/FileList",
+            success: function (str) {
+                $('#FileList').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+               alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+
+
+    function callFileList() {
+        $('#fileSubmitBtn').click();
+    }
+
+    function getFolderPathContentView() {
+        var folderID = $('#folderID').val();
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { folderID: folderID },
+            url: "/ReferenceRoom/FolderPath",
+            success: function (str) {
+                $('#FolderPath').html(str);
+                $('#loading').hide();
+                callFileList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function afterCreateEditFolder(folderID, parentID) {
+        var chkStr = "shareFolder_" + folderID;
+        setFolderStateValue(folderID, parentID, chkStr);
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { folderID: 0 },
+            url: "/ReferenceRoom/FolderTree",
+            success: function (str) {
+                $('#FolderTree').html(str);
+                $('#loading').hide();
+                getFolderPathContentView();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function fileUpload() {
+        var folderID = $('#folderID').val();
+        if (folderID == "0" || folderID == "" || folderID == null) {
+            alert("@_Language.Get("최상위에는 파일을 업로드 할 수 없습니다")");
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { folderID: folderID },
+            url: "/ReferenceRoom/FileUpload",
+            success: function (str) {
+                $('#FileList').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function shareFileSelectWindow() {
+        var selectWindow = $('#shareFileSelectWindow').val();
+        var idKey = [];
+        $('input[name="folderFileCheck"]:checked').each(function () {
+            var chk = $(this).attr('id');
+            var arr = chk.split("_");
+            if (arr[2] != "0") {
+                idKey.push($(this).attr("value"));
+            }
+        });
+
+        if (idKey.length == 0) {
+            alert("@_Language.Get("선택된 파일이 존재하지 않습니다")");
+            return false;
+        }
+
+        //일반게시글 작성/수정 창이 열려있는지 확인
+
+        if($('#referFileIDs_'+selectWindow).length > 0) {
+            //체크된 파일을 재사용UI에 인젝션하고, 함수 콜
+            $('#referAddFileIDs_' + selectWindow).val(idKey);
+            callSharedUIReferenceRoomFileList(selectWindow);
+            $('input[name="folderFileCheck"]').prop('checked', false);
+            $('#FileListAllchkbox').prop('checked', false);
+        } else {
+            var messageStr = "";
+            switch (selectWindow) {
+                 case "Board":
+                    messageStr = "@_Language.Get("일반게시글 작성 또는 수정창이 열려 있지 않습니다")";
+                    break;
+                case "BoardGallary":
+                    messageStr = "@_Language.Get("갤러리게시글 작성 또는 수정창이 열려 있지 않습니다")";
+                    break;
+                case "Message":
+                    messageStr = "@_Language.Get("쪽지 작성창이 열려 있지 않습니다")";
+                    break;
+                case "WebMail":
+                    messageStr = "@_Language.Get("웹메일 작성창이 열려 있지 않습니다")";
+                    break;
+                case "Approval":
+                    messageStr = "@_Language.Get("전자결재 작성창이 열려 있지 않습니다")";
+                    break;
+            }
+            alert(messageStr);
+        }
+        //alert(selectWindow);
+    }
+
+    function changeSortFolderFile() {
+        var sort = $('#folderFileSelectSort').val();
+        $('#folderFileSort').val(sort);
+        callFileList();
+    }
+
+    function callMemoryGageChartView() {
+        var folderID = $('#folderID').val();
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { folderID: folderID },
+            url: "/ReferenceRoom/MemoryGageChartView",
+            success: function (str) {
+                $('#memoryGageChartView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function downloadFile(fileID) {
+        $('#downLoadFileID').val(fileID);
+        $('#downLoadFileSubmitBtn').click();
+        $('#downLoadFileID').val("");
+    }
+
+    function downloadZipFile() {
+        var idKey = [];
+        $('input[name="folderFileCheck"]:checked').each(function () {
+            var chk = $(this).attr('id');
+            var arr = chk.split("_");
+            if (arr[2] != "0") {
+                idKey.push($(this).attr("value"));
+            }
+        });
+
+        if (idKey.length == 0) {
+             alert("@_Language.Get("선택된 파일이 존재하지 않습니다")");
+            return false;
+        }
+
+        $('#attachFileIDs').val(idKey);
+        $('#downLoadFileZipSubmitBtn').click();
+        $('#attachFileIDs').val("");
+        $('input[name="folderFileCheck"]').prop('checked', false);
+    }
+
+    function checkAllFile() {
+        if ($('#FileListAllchkbox').prop('checked')) {
+            $('input[name="folderFileCheck"]').prop('checked', true);
+        } else {
+            $('input[name="folderFileCheck"]').prop('checked', false);
+        }
+    }
+
+    function checkFileAllOrNot() {
+        var allCount = $('input[name="folderFileCheck"]').length;
+        var checkCount = $('input[name="folderFileCheck"]:checked').length;
+        if (allCount == checkCount) {
+            $('#FileListAllchkbox').prop('checked', true);
+        } else {
+            $('#FileListAllchkbox').prop('checked', false);
+        }
+    }
+
+    function createFolder() {
+        var folderID = $('#folderID').val();
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { parentID: folderID },
+            url: "/ReferenceRoom/CreateFolder",
+            success: function (str) {
+                $('#FileList').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function getFolderPathView(folderID, parentCode, viewIdentity) {
+        //alert(folderID + "//" + parentCode + "//" + directLine + "//" + viewIdentity);
+        setFolderStateValue(folderID, parentCode, viewIdentity);
+        changeSelectedFolderList(viewIdentity);
+        getFolderPathContentView();
+    }
+
+    function setFolderStateValue(folderID, parentCode, viewIdentity) {
+        $('#folderID').val(folderID);
+        $('#folderParentCode').val(parentCode);
+        $('#folderViewIdentity').val(viewIdentity);
+    }
+
+    function deleteFolderFile() {
+        var idKey1 = [];
+        var idKey2 = [];
+        $('input[name="folderFileCheck"]:checked').each(function () {
+            var chk = $(this).attr('id');
+            var arr = chk.split("_");
+            if (arr[2] == "0") {
+                idKey1.push($(this).attr("value"));
+            } else {
+                idKey2.push($(this).attr("value"));
+            }
+        });
+
+        if (idKey1.length == 0 && idKey2.length == 0) {
+             alert("@_Language.Get("선택된 폴더/파일이 존재하지 않습니다")");
+            return false;
+        }
+
+        if (confirm("@_Language.Get("선택한 폴더/파일을 삭제하시겠습니까?") \n @_Language.Get("폴더인 경우 하위폴더까지 모두 삭제됩니다")")) {
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { folderIDs : idKey1, fileIDs : idKey2 },
+                url: "/ReferenceRoom/DeleteFolderFile",
+                success: function (str) {
+                    $('#loading').hide();
+                    if (str == "success") {
+                        alert("@_Language.Get("폴더/파일이 삭제되었습니다")");
+
+                        var folderID = $('#folderID').val();
+                        var parentID = $('#folderParentCode').val();
+                        afterCreateEditFolder(folderID, parentID);
+                    } else {
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+
+        }
+
+    }
+
+    function changeSelectedFolderList(viewIdentity) {
+        $("[name=folderTreeSelect]").removeClass();
+        $("[name=folderTreeSelect]").addClass("OrganizationTreeFolder OrganizationTreeFolder1");
+        $("#subClassWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+    }
+
+    function changefolderTreeAllow(viewIdentity, flag) {
+        switch (parseInt(flag)) {
+            case 0:
+                $("#imgOpen_" + viewIdentity).css("display", "none");
+                $("#imgClose_" + viewIdentity).css("display", "block");
+                break;
+            case 1:
+                $("#imgOpen_" + viewIdentity).css("display", "block");
+                $("#imgClose_" + viewIdentity).css("display", "none");
+                break;
+        }
+    }
+
+    function fileListChangeViewType(flag) {
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { listView: flag },
+            url: "/ReferenceRoom/FileChangeViewType",
+            success: function (str) {
+                if (str = "success") {
+                    callFileList();
+                }
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+</script>

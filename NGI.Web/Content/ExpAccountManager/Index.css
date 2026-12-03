@@ -1,0 +1,29 @@
+﻿.ExpAccountListWrap {
+	padding:0 10px;
+}
+.ExpAccountListTRSelect {
+	background: #e4ebf2;
+}
+.EditExpAccountWrap {
+	padding:4px 10px 10px 10px;
+}
+.EditExpAccountWrap {
+	max-width: 720px;
+	margin: 12px auto 0 auto;
+}
+	.EditExpAccountWrap .CreateTitle {
+		line-height: 38px;
+	}
+	.EditExpAccountWrap .CreateCloseBtn {
+		padding-top:4px;
+	}
+.EditExpAccountArea {
+	padding: 56px 0 0 0;
+	width: 500px;
+	margin: 0 auto;
+}
+
+.EditExpAccountBtnWrap {
+	text-align: right;
+	padding: 68px 0px 15px 0px
+}

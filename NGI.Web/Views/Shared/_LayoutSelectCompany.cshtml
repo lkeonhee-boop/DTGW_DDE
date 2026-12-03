@@ -1,0 +1,78 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - NGIGroupWare</title>
+    <link href="~/Content/font-awesome/css/font-awesome.min.css" rel="stylesheet" />
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/Content/PagedList.css" rel="stylesheet" />
+    <link href="~/Content/Shared/_LayoutSelectCompany.css" rel="stylesheet" />
+    <link href="~/Content/Shared/Glypicon.css" rel="stylesheet" />
+
+    <script src="~/Scripts/jquery-3.4.1.min.js"></script>
+
+    @RenderSection("Header", required: false)
+</head>
+<body>
+
+    <div id="loading" class="load">
+        <div style="margin:0 auto;">
+            <img src="~/Content/Images/loader.gif" />
+        </div>
+    </div>
+    <table class="bodyTbl">
+        <tr>
+            <td class="bodyTblTD">
+                <table class="MainBodyWrap">
+                    <tr>
+                        <td class="MainContentsWrap">
+                            @RenderBody()
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    <div id="all_body" style="display:none;" onclick="layerCloseMain()"></div>
+
+
+    <script src="~/Scripts/bootstrap.min.js"></script>
+    <script src="~/Scripts/jquery.unobtrusive-ajax.min.js"></script>
+    <script src="~/Scripts/jquery.validate.min.js"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+
+    @RenderSection("Script", required: false)
+
+    <script src="/Scripts/jquery.signalR-2.4.1.js"></script>
+    <script src="/signalr/hubs"></script>
+
+
+    <script>
+
+        $(function () {
+
+        var login = $.connection.loginHub;
+
+        login.client.forcedLogout = function () {
+            //alert("@_Language.Get("강제 로그아웃됩니다")");
+            window.location.href = "/Account/LogOff";
+        };
+
+
+
+        $.connection.hub.start().done(function () {
+            login.server.connectUser('@ViewBag.USERID');
+        });
+
+
+        });
+
+
+    </script>
+
+
+</body>
+</html>

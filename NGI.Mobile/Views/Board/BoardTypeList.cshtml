@@ -1,0 +1,18 @@
+﻿
+@{
+    Layout = null;
+    bool boradType = (bool)ViewBag.BoardType;
+    //자식뷰에서 리디렉션 처리할 수 없어서 분기뷰를 생성
+
+    //게시판이 없는 경우 체크
+    int boardID = (int)ViewBag.BoardID;
+}
+
+@if (boradType)
+{
+    @Html.Action("PostList", "Board", new { page = ViewBag.page, pageCount = ViewBag.PageCount, boardID = ViewBag.BoardID, boardCategoryID = ViewBag.BoardCategoryID, boardWaitingPost = ViewBag.BoardWaitingPost, startDateStr = ViewBag.StartDateStr, endDateStr = ViewBag.EndDateStr, searchStr = ViewBag.SearchStr, sorting = ViewBag.Sorting })
+}
+else
+{
+    @Html.Action("GallaryList", "Board", new { page = ViewBag.page, pageCount = ViewBag.PageCount, boardID = ViewBag.BoardID, boardCategoryID = ViewBag.BoardCategoryID, boardWaitingPost = ViewBag.BoardWaitingPost, startDateStr = ViewBag.StartDateStr, endDateStr = ViewBag.EndDateStr, searchStr = ViewBag.SearchStr, sorting = ViewBag.Sorting })
+}

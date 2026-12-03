@@ -1,0 +1,403 @@
+﻿@model NGI.Core.Models.WebMail
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    List<WebMailTag> tags = (List<WebMailTag>)ViewBag.Tags;
+    List<WebMailBox> moveBoxes = (List<WebMailBox>)ViewBag.MailBoxes;
+}
+
+<div class="ReadMailWrap">
+    @if (Model != null)
+    {
+
+        <form id="sharedUIConvertorPDFWebMail" action="/SharedUI/ConvertorPDF" method="POST">
+            <input type="hidden" name="pdfContent" value="@Model.Content" />
+            <input type="hidden" id="webMailcheckPage" name="checkPage" value="Landscape" />
+            <input type="hidden" name="pdfType" value="webMail" />
+            <input type="hidden" name="title" value="@Model.Title" />
+            <input type="hidden" name="sendName" value="@Model.SendName @Model.Sends" />
+            <input type="hidden" name="sendDate" value="@Model.SendDate.ToString("yyyy-MM-dd HH:mm")" />
+            <input type="hidden" name="receiveDate" value="@Model.ReceiveDate.ToString("yyyy-MM-dd HH:mm")" />
+
+            <input type="submit" style="display:none;" id="webMailDownloadPDFBtn" />
+        </form>
+        <script>
+            function webMailDownloadPDF(flag) {
+                $('#webMailcheckPage').val(flag);
+                $('#webMailDownloadPDFBtn').click();
+            }
+        </script>
+
+        HttpCookie mailViewCookie = System.Web.HttpContext.Current.Request.Cookies["_mailViewState"];
+        var mailView = mailViewCookie.Value;
+        var boxName = Model.WebMailBox.Name;
+
+        <div class="ReadMailTop">
+            <div class="indexLeftBtnWrap">
+                @if (Model.IsReceive)
+                {
+                <button type="button" class="IndexDefaultBtn" style="margin:0;" onclick="webMailResendWebMail('@Model.ID','re')"><i class="fa fa-mail-reply"></i>@_Language.Get("답장")</button>
+                }
+                @*<button type="button" class="IndexDefaultBtn"><i class="fa fa-mail-reply-all"></i>전체답장</button>*@
+
+                @if (boxName != "임시보관함")
+                {
+            <button type="button" class="IndexDefaultBtn" onclick="webMailResendWebMail('@Model.ID','fw')"><i class="glyphicon glyphicon-share"></i>@_Language.Get("전달")</button>
+                }
+            <button type="button" class="IndexDefaultBtn" onclick="webMailDeleteWebMail('@boxName','@Model.ID')"><i class="glyphicon glyphicon-trash"></i>@_Language.Get("삭제")</button>
+                @if (boxName != "스팸메일함" && boxName != "임시보관함" && boxName != "보낸메일함")
+                {
+            <button type="button" class="IndexDefaultBtn" onclick="webMailSpamMail(@Model.ID)"><i class="glyphicon glyphicon-ban-circle"></i>@_Language.Get("스팸처리")</button>
+                }
+
+                @if (Model.IsReceive || (!Model.IsReceive && boxName == "휴지통"))
+                {
+                    //받은메일함 : 자신의 함 제외, 받은메일함/사용자메일함
+                    //임시보관함/보낸메일 : 표시안함
+                    if (!Model.IsReceive && boxName == "휴지통")
+                    {
+                        moveBoxes = moveBoxes.Where(m => m.MailBoxTypeID == 3).ToList();
+                    }
+                    else
+                    {
+                        moveBoxes = moveBoxes.Where(m => m.MailBoxTypeID == 1 && m.Name != boxName).ToList();
+                    }
+
+                    <div class="MailListSelectWrap">
+                        <select class="MailListSelect" id="webMailViewMoveBox">
+                            <option value="0">@_Language.Get("메일 이동")</option>
+                            @foreach (var item in moveBoxes)
+                            {
+                                <option value="@item.ID">@item.Name</option>
+                            }
+                        </select>
+                        <button type="button" class="IndexDefaultBtn" onclick="webMailMoveViewMail(@Model.ID)"><i class="glyphicon glyphicon-move"></i>@_Language.Get("이동")</button>
+                    </div>
+                }
+            </div>
+            @if (Model.IsReceive)
+            {
+                <div class="ReadMailHeadChk indexLeftBtnWrap">
+                    <input type="checkbox" id="ReadMailcheckbox_@Model.ID" checked onchange="webMailChageWebMailReadOrNot('@Model.ID','ReadMailcheckbox_@Model.ID')" />
+                    <label for="ReadMailcheckbox_@Model.ID" class="NS"></label>
+                </div>
+            }
+            <div class="indexLeftBtnWrap">
+                <button type="button" class="IndexDefaultBtn" onclick="webMailDownloadPDF('Landscape')">PDF[@_Language.Get("가로")]<i class="glyphicon glyphicon-download-alt" style="margin:0 0 0 6px"></i></button>
+                <button type="button" class="IndexDefaultBtn" onclick="webMailDownloadPDF('Portrait')">PDF[@_Language.Get("세로")]<i class="glyphicon glyphicon-download-alt" style="margin:0 0 0 6px"></i></button>
+            </div>
+            @if (boxName == "임시보관함")
+            {
+                <div class="indexLeftBtnWrap">
+                    <button type="button" class="IndexDefaultBtn" onclick="webMailResendWebMail('@Model.ID','temp')" @*onclick="webMailSendTempMail(@Model.ID)"*@><i class="fa fa-envelope"></i>@_Language.Get("메일 작성")</button>
+                </div>
+            }
+
+            @if (mailView == "0")
+            {
+                <div class="indexRightBtnWrap">
+                    <button type="button" class="IndexDefaultBtn" style="margin:0;" onclick="webMailNotSplitCallWebMailList()"><i class="fa fa-list-ul"></i>@_Language.Get("목록")</button>
+                </div>
+            }
+        </div>
+        <div class="ReadMailContents">
+            <div class="PostViewTitle">
+                <table class="DefaultTbl">
+                    <tr>
+                        <td scope="col" width="26px" class="tTop tLeft" style="padding-top:7px;">
+                            <div class="MailListChk">
+                                @{
+                                    string importanceChk = "";
+                                    if (Model.MailPriority == 2)
+                                    {
+                                        importanceChk = "checked";
+                                    }
+                                }
+                                <input type="checkbox" id="ReadMailImportance_@Model.ID" @importanceChk onchange="webMailChageWebMailImportanceOrNot('@Model.ID','ReadMailImportance_@Model.ID')">
+                                <label for="ReadMailImportance_@Model.ID" class="MailListChkStar"></label>
+                            </div>
+                        </td>
+                        <td scope="col" width="*" class="tTop tLeft" style="padding-top:6px;">
+                            <span class="PostViewTitleText">
+                                [@boxName]
+                                @foreach (var tag in Model.WebMailTagMark)
+                                {<i class="fa fa-bookmark MailListTagIcon MailBoxTagIconColor" style="color:@tag.WebMailTag.TagColor;"></i>}
+                                @Model.Title
+                            </span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="ReadMailInfo">
+                <div class="ReadMailInfoTag">
+                    <div class="ReadMailInfoTagTitle">
+                        <span>
+                            @_Language.Get("태그설정")
+                            <i class="fa fa-plus-square" id="webMailTagViewBtn" onclick="webMailTagListView()"></i>
+                        </span>
+                    </div>
+                    <div class="CreatePostCategoryGrid clearfix" id="webMailTagView" style="display:none;">
+                        @foreach (var item in tags)
+                        {
+                            string idKey = "webMailTag_" + item.ID;
+                            bool selectChk = Model.WebMailTagMark.Where(m => m.TagID == item.ID).Any();
+                            string tagCheckStr = "";
+                            if (selectChk)
+                            {
+                                tagCheckStr = "checked";
+                            }
+                            <div class="CreatePostCategoryDiv CreatePostchkDiv">
+                                <input type="checkbox" value="@item.ID" @tagCheckStr name="viewMailSelectTag" id="viewMail_@idKey" onchange="webMailChangeTagMail('@Model.ID','@item.ID','viewMail_@idKey')">
+                                <label for="viewMail_@idKey" class="NS">
+                                    <span class=""><i class="fa fa-bookmark ReadMailTagIcon" style="color:@item.TagColor;"></i>@item.Name</span>
+                                </label>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <table class="DefaultTbl">
+                    <tr>
+                        <th scope="col" width="80px" class="tTop">@_Language.Get("보낸사람")</th>
+                        <td class="tTop">
+                            <span>@Model.SendName &lt;@Model.Sends&gt;</span>
+                            <div class="ReadMailInfoBtnWrap">
+                                <span class="">
+                                    @*<button type="button" class="ReadMailInfoBtn1">주소추가</button>*@
+                                </span>
+                                @*<span class="ReadMailBarIcon">
+                                        <button type="button" class="ReadMailInfoBtn2">수신차단</button>
+                                    </span>*@
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th class="tTop">@_Language.Get("받는사람")</th>
+                        <td class="tTop">
+
+                            @if (boxName != "임시보관함")
+                            {
+                                var receiveMails = Model.Receives.Split(',');
+                                for (int i = 0; i < receiveMails.Length; i++)
+                                {
+                                    if (!string.IsNullOrEmpty(receiveMails[i]))
+                                    {
+                                        <span>@receiveMails[i]</span>
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                string receives = "";
+                                if (!string.IsNullOrEmpty(Model.Receives))
+                                {
+                                    var receiveAllArrs = Model.Receives.Split('/');
+                                    string[] reRecieves = new string[receiveAllArrs.Length];
+                                    int i = 0;
+                                    foreach (var receiveAllArr in receiveAllArrs)
+                                    {
+                                        var reArr = receiveAllArr.Split(',');
+                                        if (reArr[0] == "0")
+                                        {
+                                            reRecieves[i] = reArr[3] + "<" + reArr[4] + ">";
+                                        }
+                                        else
+                                        {
+                                            reRecieves[i] = "<" + reArr[1] + ">";
+                                        }
+                                        i = i + 1;
+                                    }
+
+                                    receives = string.Join(",", reRecieves);
+                                }
+
+                                <span>@receives</span>
+                            }
+                            <div class="ReadMailInfoBtnWrap">
+                                <span class="">
+                                    @*<button type="button" class="ReadMailInfoBtn1">주소추가</button>*@
+                                </span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th class="tTop">@_Language.Get("참조")</th>
+                        <td class="tTop">
+                            @if (!string.IsNullOrEmpty(Model.CCs))
+                            {
+                                if (boxName != "임시보관함")
+                                {
+                                    var ccMails = Model.CCs.Split(',');
+                                    for (int i = 0; i < ccMails.Length; i++)
+                                    {
+                                        if (!string.IsNullOrEmpty(ccMails[i]))
+                                        {
+                                            <span>@ccMails[i]</span>
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    var receiveAllArrs = Model.CCs.Split('/');
+                                    string[] reRecieves = new string[receiveAllArrs.Length];
+                                    int i = 0;
+                                    foreach (var receiveAllArr in receiveAllArrs)
+                                    {
+                                        var reArr = receiveAllArr.Split(',');
+                                        if (reArr[0] == "0")
+                                        {
+                                            reRecieves[i] = reArr[3] + "<" + reArr[4] + ">";
+                                        }
+                                        else
+                                        {
+                                            reRecieves[i] = "<" + reArr[1] + ">";
+                                        }
+                                        i = i + 1;
+                                    }
+
+                                    string receives = string.Join(",", reRecieves);
+                                    <span>@receives</span>
+                                }
+                            }
+
+
+                            @if (!string.IsNullOrEmpty(Model.CCs))
+                            {
+                                <div class="ReadMailInfoBtnWrap">
+                                    <span class="">
+                                        @*<button type="button" class="ReadMailInfoBtn1">주소추가</button>*@
+                                    </span>
+                                </div>
+                            }
+
+                        </td>
+                    </tr>
+                    <tr>
+                        <th class="tTop">@_Language.Get("숨은 참조")</th>
+                        <td class="tTop">
+                            @if (!string.IsNullOrEmpty(Model.Bccs))
+                            {
+                                if (boxName != "임시보관함")
+                                {
+                                    var bccMails = Model.Bccs.Split(',');
+                                    for (int i = 0; i < bccMails.Length; i++)
+                                    {
+                                        if (!string.IsNullOrEmpty(bccMails[i]))
+                                        {
+                                            <span>@bccMails[i]</span>
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    var receiveAllArrs = Model.Bccs.Split('/');
+                                    string[] reRecieves = new string[receiveAllArrs.Length];
+                                    int i = 0;
+                                    foreach (var receiveAllArr in receiveAllArrs)
+                                    {
+                                        var reArr = receiveAllArr.Split(',');
+                                        if (reArr[0] == "0")
+                                        {
+                                            reRecieves[i] = reArr[3] + "<" + reArr[4] + ">";
+                                        }
+                                        else
+                                        {
+                                            reRecieves[i] = "<" + reArr[1] + ">";
+                                        }
+                                        i = i + 1;
+                                    }
+
+                                    string receives = string.Join(",", reRecieves);
+                                    <span>@receives</span>
+                                }
+                            }
+
+                            @if (!string.IsNullOrEmpty(Model.Bccs))
+                            {
+                                <div class="ReadMailInfoBtnWrap">
+                                    <span class="">
+                                        @*<button type="button" class="ReadMailInfoBtn1">주소추가</button>*@
+                                    </span>
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" class="ReadMailInfoDate">
+                            <span class="PostViewTextC">@_Language.Get("보낸일시") : @Model.SendDate.ToString("yyyy-MM-dd HH:mm")</span>
+                            <span class="PostViewTextC ReadMailBarIcon">@_Language.Get("받은일시") : @Model.ReceiveDate.ToString("yyyy-MM-dd HH:mm")</span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="PostViewContent">
+
+                @*첨부파일 재사용*@
+                @Html.Action("SharedUIAttachment", "SharedUI", new { caller = "WebMail", id = 0, longID = Model.ID })
+                @*caller : 호출한곳 Board  , id = int 타입의 ID, longID = long 타입의 ID*@
+
+                <div class="WebMailViewContent">
+
+                    @if (Model.IsBodyHtml)
+                    {
+                        @Html.Raw(Model.Content)
+                    }
+                    else
+                    {
+                        @Model.Content
+                    }
+                </div>
+            </div>
+        </div>
+
+        if (mailView == "0")
+        {
+            <div class="ReadMailNextMailList" id="ReadWebMailPreviousNextView">
+            </div>
+
+            <script>
+                    var boxID = $('#webMailBoxID').val();
+                    var boxType = $('#webMailBoxType').val();
+                    $.ajax({
+                        type: "GET",
+                        cache: false,
+                        data: {mailID : '@Model.ID',boxID: boxID, boxType: boxType },
+                        url: "/WebMail/ReadWebMailPreviousNext",
+                        success: function (str) {
+                            $('#ReadWebMailPreviousNextView').html(str);
+                        },
+                        error: function (jqXHR, textStatus, errorThrown) {
+                             alert("@_Language.Get("에러가 발생하였습니다")");
+                            $('#loading').hide();
+                        }
+                    });
+            </script>
+        }
+
+    }
+    else
+    {
+        <div class="EmptyListMail">
+            <div class="EmptyListMailIcon"></div>
+            <div class="EmptyListPageTitle">
+                @_Language.Get("선택된 메일이 없습니다 메일을 선택해주세요")
+            </div>
+        </div>
+    }
+
+</div>
+@if (Model != null)
+{
+    <script>
+
+    var isReadChk = false;
+    @if (Model.IsOpen) {
+    <text>isReadChk = true;</text>
+    }
+
+    if ($('#readMail_webMail_' + '@Model.ID').length > 0) {
+        $('#readMail_webMail_' + '@Model.ID').prop('checked', isReadChk);
+    }
+
+    </script>
+}

@@ -1,0 +1,56 @@
+﻿
+@{
+    Layout = null;
+}
+
+<div class="ChatLoginAccountsViewWrap ">
+    <div class="ChatLoginAccountsViewTop clearfix">
+        <div class="ChatLoginAccountsViewTitle"><span>Messenger</span></div>
+        <div class="ChatLoginAccountsViewClose ">
+            <button type="button" onclick="openEntView()"><i class="glyphicon glyphicon-remove"></i></button>
+        </div>
+    </div>
+
+    <div class="ChatTab">
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item">
+                <a onclick="messengerCallLoginAccountsView('0')" class="nav-link active show" style="cursor:pointer;" data-toggle="tab">
+                    @_Language.Get("접속자")
+                    <span class="ChatTabLoginCount" id="loginAccountCounter">00</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a onclick="messengerCallLoginAccountsView('1')" class="nav-link" style="cursor:pointer;" data-toggle="tab">@_Language.Get("조직도")</a>
+            </li>
+
+        </ul>
+    </div>
+
+    <div id="messengerAccountsView">
+        @Html.Action("LoginAccounts", "Main")
+    </div>
+</div>
+
+<script>
+    function messengerCallLoginAccountsView(flag) {
+        var url = "/Main/LoginAccounts";
+        if (flag == "1") {
+            url = "/Main/LoginAccountsOrganization";
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: url,
+            success: function (str) {
+                $('#messengerAccountsView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+				alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+</script>

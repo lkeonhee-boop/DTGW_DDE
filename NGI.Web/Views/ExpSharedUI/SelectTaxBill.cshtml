@@ -1,0 +1,204 @@
+﻿
+@{
+    Layout = null;
+    var toDay = DateTime.Now;
+    string startDayStr = toDay.AddMonths(-1).ToString("yyyy-MM-dd");
+    string endDayStr = toDay.ToString("yyyy-MM-dd");
+
+    AjaxOptions expSharedUITaxBillListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "TaxBillListView",
+        Url = "/ExpSharedUI/TaxBillList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+}
+<link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+
+<div class="SharedUIWindowWrap">
+    <div class="SharedUIWindowTop">
+        <div class="SharedUIWindowTitleWrap">
+            <div class="SharedUIWindowTitle">
+                <i class="glyphicon glyphicon-search SharedUIWindowTitleIcon"></i>
+                <span class="SharedUIWindowTitleText">@_Language.Get("세금계산서 발행 내역 조회") : @ViewBag.CorpName</span>
+            </div>
+        </div>
+        <div class="SharedUIWindowBtnWrap">
+            <button type="button" class="SharedUIWindowCloseBtn" onclick="layerCloseMain()">
+                <span class="glyphicon glyphicon-remove"></span>
+            </button>
+        </div>
+    </div>
+    <div class="SharedUIWindowContentWrap clearfix">
+        @using (Ajax.BeginForm(null, null, expSharedUITaxBillListOpts, new { id = "expSharedUITaxBillListFrm" }))
+        {
+            <input type="hidden" name="caller" value="@ViewBag.Caller" />
+            <input type="hidden" name="corpID" value="@ViewBag.CorpID" />
+            <input type="hidden" id="expSharedUITaxBillPage" name="page" value="" />
+
+            <div class="clearfix ExpSharedUiListTop">
+                <div class="fRight">
+                    <div class="fLeft">
+                        <div class="IndexControllCalendar" style="position: relative;">
+                            <input id="expSharedUITaxBillStartDate" name="startDateStr" value="" type="text" class="date-picker tCenter" onkeypress="if(event.keyCode==13){return false;}" autocomplete="off">
+                            <label for="expSharedUITaxBillStartDate">
+                                <span class="glyphicon glyphicon-calendar"></span>
+                            </label>
+                        </div>
+                        <div class="IndexControllCalendarText">
+                            ~
+                        </div>
+                        <div class="IndexControllCalendar" style="position: relative;">
+                            <input id="expSharedUITaxBillEndDate" name="endDateStr" value="" type="text" class="date-picker tCenter" onkeypress="if(event.keyCode==13){return false;}" autocomplete="off">
+                            <label for="expSharedUITaxBillEndDate">
+                                <span class="glyphicon glyphicon-calendar"></span>
+                            </label>
+                        </div>
+                        <div class="IndexControllCalendarBtn">
+                            <button type="button" class="IndexDefaultBtn" onclick="expSharedUICallSelectTaxBillListView()">
+                                <i class="glyphicon glyphicon-refresh"></i>@_Language.Get("조회")
+                            </button>
+                        </div>
+                    </div>
+                    <div class="fLeft">
+                        <div class="indexSearchBoxWrap">
+                            <input class="form-control" placeholder="@_Language.Get("사업자등록번호")" name="searchStr" type="text">
+                        </div>
+                        <div class="indexSearchIconWrap">
+                            <button class="btn btn-default" type="submit" id="expSharedUITaxBillListSubmitBtn">
+                                <span class="glyphicon glyphicon-search"></span>
+                            </button>
+                        </div>
+                        <div class="fLeft mLeft4">
+                            <button type="button" class="IndexDefaultBtn" onclick="sharedUISelectTaxBill()"><i class="glyphicon glyphicon-edit"></i>@_Language.Get("선택 내역 입력")</button>
+                            <button type="button" class="IndexDefaultBtn" onclick="layerCloseMain()">@_Language.Get("닫기")</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <input type="hidden" id="expSharedUITaxBillTempPage" value="" />
+        <div class="ExpSharedUiListWrap" id="TaxBillListView">
+            @Html.Action("TaxBillList", "ExpSharedUI", new { caller = ViewBag.Caller, corpID = ViewBag.CorpID })
+        </div>
+
+        <div class="ExpSharedUiBtn">
+            <button type="button" class="IndexDefaultBtn" onclick="sharedUISelectTaxBill()"><i class="glyphicon glyphicon-edit"></i>@_Language.Get("선택 내역 입력")</button>
+            <button type="button" class="IndexDefaultBtn" onclick="layerCloseMain()">@_Language.Get("닫기")</button>
+        </div>
+    </div>
+</div>
+
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+<script>
+    function expSharedUICallSelectTaxBillListView() {
+        $('#expSharedUITaxBillPage').val("");
+        $('#expSharedUITaxBillListSubmitBtn').click();
+    }
+
+    function expSharedUIPageWithCallSelectTaxBillList() {
+        var page = $('#expSharedUITaxBillTempPage').val();
+        $('#expSharedUITaxBillPage').val(page);
+        $('#expSharedUITaxBillListSubmitBtn').click();
+    }
+
+    function sharedUISelectTaxBill() {
+        var totalCheckboxes = $('input[name="ExpSharedUIExpTaxBillListSelect"]:checked').length;
+        if (totalCheckboxes == 0 || totalCheckboxes == "") {
+            alert("@_Language.Get("선택된 항목이 존재하지 않습니다")");
+            return false;
+        }
+
+        var idKey = [];
+        $('input[name="ExpSharedUIExpTaxBillListSelect"]:checked').each(function () {
+            idKey.push($(this).attr("value"));
+        });
+
+        //선택항목을 콜러(customDoc1)를 이용해서 Temp DB에 저장하고
+        //본 리스트를 다시 불러서(page 유지) 선택된 항목 disabled,
+        //또다른 페이지를 선택할 수 있다(자동 클로징 안됨)
+        var caller = "@ViewBag.Caller";
+        var corpID = "@ViewBag.CorpID";
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { caller: caller, corpID: corpID , idKey: idKey},
+            url: "/ExpSharedUI/SelectSelectTaxBill",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    alert("@_Language.Get("선택항목이 저장되었습니다")");
+                }
+                switch (caller) {
+                    case "customDoc5":
+                        approvalCustomCallCustom5ListWithCustom5SubList();
+                        break;
+                    case "customDoc6":
+                        approvalCustomCallCustom6ListWithCustom6SubList();
+                        break;
+                }
+
+                expSharedUIPageWithCallSelectTaxBillList();
+                
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+
+    function checkSelectedExpTaxBillAll() {
+        if ($('#selectExpTaxBillListAll').prop('checked')) {
+            $('input[name="ExpSharedUIExpTaxBillListSelect"]').prop('checked', true);
+        } else {
+            $('input[name="ExpSharedUIExpTaxBillListSelect"]').prop('checked', false);
+        }
+    }
+
+    function checkSelectedExpTaxBillListAllOrNot() {
+        var allCount = $('input[name="ExpSharedUIExpTaxBillListSelect"]').length;
+        var checkCount = $('input[name="ExpSharedUIExpTaxBillListSelect"]:checked').length;
+        if (allCount == checkCount) {
+            $('#selectExpTaxBillListAll').prop('checked', true);
+        } else {
+            $('#selectExpTaxBillListAll').prop('checked', false);
+        }
+    }
+
+    $(function () {
+        $("#expSharedUITaxBillStartDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            maxDate: '@endDayStr',
+            date: '@startDayStr'
+        });
+
+        $("#expSharedUITaxBillEndDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            minDate: '@startDayStr',
+            date: '@endDayStr'
+        });
+
+        $("#expSharedUITaxBillStartDate").on("dp.change", function (e) {
+            $('#expSharedUITaxBillEndDate').data("DateTimePicker").minDate(e.date);
+            expSharedUICallSelectTaxBillListView();
+        });
+        $("#expSharedUITaxBillEndDate").on("dp.change", function (e) {
+            $('#expSharedUITaxBillStartDate').data("DateTimePicker").maxDate(e.date);
+            expSharedUICallSelectTaxBillListView();
+        });
+    });
+</script>

@@ -1,0 +1,421 @@
+﻿@model NGI.Core.Models.RoomService
+@{
+    ViewBag.Title = "ChatRoom";
+    Layout = "~/Views/Shared/_LayoutChatRoom.cshtml";
+
+    int accountID = (Int32)ViewBag.USERID;
+
+    int denyChk = 0;
+    if (ViewBag.AccountID != null)
+    {
+        denyChk = (Int32)ViewBag.AccountID;
+    }
+
+    var toDay = DateTime.Now;
+    string chkImg = "?m=" + toDay.ToString("yyyyMMddHHmmss");
+}
+
+@if (denyChk != 0 || Model == null)
+{
+    @section Script{
+        <script src="/Scripts/jquery.signalR-2.4.1.js"></script>
+        <script src="/signalr/hubs"></script>
+        <script>
+            $(function () {
+                @if (Model == null) {
+                    <text>
+                        alert("@ViewBag.Message");
+                        self.opener = self;
+                        window.close();
+                    </text>
+                }
+                else {
+                    <text>
+                    var chat = $.connection.chatHub;
+
+                    $.connection.hub.start().done(function () {
+                        chat.server.denyInvited('@accountID', '@Model.ID');
+
+                        self.opener = self;
+                        window.close();
+                    });
+                    </text>
+                }
+            });
+        </script>
+    }
+}
+else
+{
+    <div class="ChatRoomWrap">
+        <div class="ChatLoginAccountsViewTop clearfix">
+            <div class="ChatLoginAccountsViewTitle"><span>Messenger</span></div>
+            <div class="ChatLoginAccountsViewClose ">
+                <button type="button" onclick="closeChatRoom()"><i class="glyphicon glyphicon-remove"></i></button>
+            </div>
+        </div>
+        <div class="ChatRoomContent">
+            <table class="ChatRoomContentTbl">
+                <tr>
+                    <td class="ChatRoomContentSection1">
+                        <div class="ChatTab">
+                            <ul class="nav nav-tabs" role="tablist">
+                                <li class="nav-item">
+                                    <a onclick="messangerChangeTab(0)" class="nav-link active show" style="cursor:pointer;" data-toggle="tab">
+                                        @_Language.Get("참여자")
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a onclick="messangerChangeTab(1)" class="nav-link" style="cursor:pointer;" data-toggle="tab">@_Language.Get("전체직원")</a>
+</li>
+                            </ul>
+                        </div>
+                        <div id="roomInfoView" class="ChatRoomUserList">
+                            @Html.Action("RoomInfoView", "Main", new { roomID = Model.ID })
+                        </div>
+                        <div id="addInviteChatRoomWrap" class="LoginAccountsBtn " style="display:none;height:30px;padding:0px 10px;">
+                            <button type="button" id="inviteUsersChatRoomBtn" class="IndexDefaultBtn">
+                                <span>@_Language.Get("초대하기")</span>
+                            </button>
+                        </div>
+                    </td>
+                    <td class="ChatRoomContentSection2">
+                        <div class="ChatRoomMessage">
+                            <div class="ChatRoomMessageTopWrap">
+                                <div class="ChatRoomMessageTop clearfix">
+                                    <div class="ChatRoomMessageTopLeft">
+                                        <button class="ChatRoomMessageBtn" onclick="downLoadZip1(@Model.ID)">
+                                            <i class="fa fa-file-archive-o ChatRoomIcon"></i>@_Language.Get("전체 파일 다운로드")
+                                        </button>
+                                    </div>
+                                    <div class="ChatRoomMessageTopLeft">
+                                        <button class="ChatRoomMessageBtn" onclick="downLoadZip2(@Model.ID)">
+                                            <i class="glyphicon glyphicon-check ChatRoomIcon"></i>@_Language.Get("선택 파일 다운로드")
+                                        </button>
+                                    </div>
+                                    <div class="ChatRoomMessageTopRight">
+                                        <button class="ChatRoomMessageBtn" id="ExitRoomBtn">
+                                            <i class="fa fa-sign-out ChatRoomIcon2"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="ChatRoomMessageView">
+                                <div id="massageView" class="ChatRoomMessageViewList">
+
+                                </div>
+                                <div class="ChatRoomMessageViewForm">
+                                    <div class="ChatRoomMessageViewFormDiv clearfix">
+                                        <div class="ChatRoomMessageViewFormAttach">
+                                            <button class="" type="button" onclick="openUpload('@Model.ID','@accountID')">
+                                                <i class="glyphicon glyphicon-paperclip ChatRoomIcon2"></i>
+                                            </button>
+
+                                            <input type="hidden" value="" id="attachID" />
+                                            <input type="button" id="viewFileUpload" style="display:none;" />
+                                        </div>
+                                        <div class="ChatRoomMessageViewFormText" style="">
+                                            <textarea id="message" style="IME-MODE:active;" placeholder="@_Language.Get("내용을 입력해주세요")"></textarea>
+                                        </div>
+                                        <div class="ChatRoomMessageViewFormSend">
+                                            <button id="sendmessage">
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+
+    <form action="/Main/DownloadZipFile" method="POST">
+        <input type="hidden" name="roomID" id="roomID1" value="" />
+        <input type="submit" id="downloadZipBtn1" style="display:none;" />
+    </form>
+
+    <form action="/Main/DownloadZipFiles" method="POST">
+        <input type="hidden" name="roomID" id="roomID2" value="" />
+        <input type="hidden" name="attachIDs" id="attachIDs" value="" />
+        <input type="submit" id="downloadZipBtn2" style="display:none;" />
+    </form>
+
+    <form action="/Main/Download" method="POST">
+        <input type="hidden" name="id" id="fileID" value="" />
+        <input type="submit" id="downloadBtn" style="display:none;" />
+    </form>
+
+
+    @section Script{
+
+
+        <script src="/Scripts/jquery.signalR-2.4.1.js"></script>
+        <script src="/signalr/hubs"></script>
+
+        <script>
+
+    $(function () {
+        @if (Model == null) {
+            <text>
+                alert("@ViewBag.Message");
+                self.opener = self;
+                window.close();
+            </text>
+        }
+
+        var chat = $.connection.chatHub;
+        chat.client.receiveMessage = function (customerID, sendName, senderImg, sendDepartment, message, time) {
+            message = message.replace(/\n/gi,'<br/>');
+
+            if (customerID == Number(@accountID)) {
+                var conv1 = '<div class="ChatRoomMessageViewDiv d-flex justify-content-end"><div class="ChatRoomMessageViewCotainerSend ChatRoomMessageViewCotainerSendBubble"><div class="ChatRoomMessageViewCotainerText">'+message+'</div><div class="ChatRoomMessageViewDateSend"><span>'+time+'</span></div></div></div>';
+                $('#massageView').append(conv1);
+            } else {
+                var conv2 = '<div class="ChatRoomMessageViewDiv d-flex"><div class="ChatRoomMessageViewProfile"><div class="ChatRoomMessageViewProfileImg"><img src="'+senderImg+'@chkImg"/></div><div class="ChatRoomMessageViewProfileText1 DivEllipsis">'+sendName+'</div><div class="ChatRoomMessageViewProfileText2 DivEllipsis">'+sendDepartment+'</div></div><div class="ChatRoomMessageViewCotainer ChatRoomMessageViewCotainerBubble"><div class="ChatRoomMessageViewCotainerText">'+message+'</div><div class="ChatRoomMessageViewDate">'+time+'</div></div></div>';
+                $('#massageView').append(conv2);
+            }
+
+            var objDiv = $("#massageView");
+            var h = objDiv.get(0).scrollHeight;
+            objDiv.animate({ scrollTop: h });
+        };
+        $('#message').focus();
+
+
+
+        chat.client.refreshRoomInfo = function (roomID) {
+            $.ajax({
+                type: "GET",
+                cache: false,
+                data: {roomID : '@Model.ID'},
+                url: "/Main/RoomInfoView",
+                success: function (str) {
+                    $('#roomInfoView').html(str);
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+
+
+
+        $.connection.hub.start().done(function () {
+            chat.server.connectUser('@Model.ID','@accountID');
+        });
+
+        $('#sendmessage').click(function () {
+            var chkVal = $('#message').val();
+            if (chkVal != "") {
+                chat.server.sendMessage('@Model.ID', '@accountID', chkVal);
+            }
+
+            $('#message').val('').focus();
+        });
+
+
+        $('#message').keyup(function (e) {
+            if (event.keyCode == 13) {
+                var content = this.value;
+                var caret = getCaret(this);
+                if (event.shiftKey) {
+                    this.value = content.substring(0, caret - 1) + "\n" + content.substring(caret, content.length);
+                    event.stopPropagation();
+                } else {
+                    var chk = $('#message').val();
+                    if (chk != "\n" && chk != "" && chk != " ") {
+                        chat.server.sendMessage('@Model.ID','@accountID', $('#message').val());
+                    }
+                    $('#message').val('').focus();
+                }
+            }
+        });
+
+
+        $('#ExitRoomBtn').click(function () {
+            chat.server.exitRoom('@Model.ID', '@accountID');
+            self.opener = self;
+            window.close();
+        });
+
+
+
+        $('#viewFileUpload').click(function () {
+            var firstAttachID = $('#attachID').val();
+            chat.server.viewAttachFile('@Model.ID', '@accountID', firstAttachID);
+
+            $('#attachID').val('');
+        });
+
+        $('#inviteUsersChatRoomBtn').click(function () {
+            var totalCheckboxes = $('input[name="loginUserChatRoom"]:checked').length;
+            if (totalCheckboxes == 0) {
+                alert("@_Language.Get("초대할 사람을 선택하세요")");
+                return false;
+            }
+
+            var idKey = [];
+            $('input[name="loginUserChatRoom"]:checked').each(function () {
+                idKey.push($(this).attr("value"));
+            });
+
+            //alert(idKey);
+            window.opener.addInviteAccount('@Model.ID',idKey,'@accountID');
+            $('input[name="loginUserChatRoom"]').prop('checked', false);
+
+        });
+
+});
+
+            function errorImage(object) {
+                object.src = "/UploadResource/MemberImages/utizen_nonephoto.png";
+            }
+
+        function getCaret(el) {
+            if (el.selectionStart) {
+                return el.selectionStart;
+            } else if (document.selection) {
+                el.focus();
+                var r = document.selection.createRange();
+                if (r == null) {
+                    return 0;
+                }
+                var re = el.createTextRange(), rc = re.duplicate();
+                re.moveToBookmark(r.getBookmark());
+                rc.setEndPoint('EndToStart', re);
+                return rc.text.length;
+            }
+            return 0;
+        }
+
+
+
+        function disableF5(e) { if ((e.which || e.keyCode) == 116) e.preventDefault(); };
+
+        $(document).ready(function () {
+            $(document).on("keydown", disableF5);
+        });
+
+
+
+
+            function openUpload(roomID,accountID) {
+                layOutView();
+                $.ajax({
+                    type: "GET",
+                    cache: false,
+                    data: { roomID: roomID, accountID: accountID },
+                    url: "/Main/FileUpload",
+                    success: function (str) {
+                        $('#popUpLayer1').html(str);
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                        $('#loading').hide();
+                    }
+                });
+            }
+
+            function downLoadFile(id) {
+
+                $('#fileID').val(id);
+                $('#downloadBtn').click();
+                $('#fileID').val("");
+            }
+
+            function downLoadZip1(roomID) {
+                $('#roomID1').val(roomID);
+                $('#downloadZipBtn1').click();
+                $('#roomID1').val("");
+            }
+
+            function downLoadZip2(roomID) {
+
+                $('#roomID2').val(roomID);
+
+                var totalCheckboxes = $('input[name="chatAttachFile"]:checked').length;
+                if (totalCheckboxes == 0) {
+                    alert("@_Language.Get("zip파일에 담을 파일을 1개 이상 선택하세요")");
+                    return false;
+                }
+
+                var idKey = [];
+                $('input[name="chatAttachFile"]:checked').each(function () {
+                    idKey.push($(this).attr("value"));
+                });
+
+                $('#attachIDs').val(idKey);
+                $('#downloadZipBtn2').click();
+
+                $('#roomID2').val("");
+                $('#attachIDs').val("");
+                $('input[name="chatAttachFile"]').prop('checked', false);
+            }
+
+            function closeChatRoom() {
+                $('#ExitRoomBtn').click();
+            }
+
+            function closeUpload(roomAttachmentId) {
+                if (parseInt(roomAttachmentId) != 0) {
+                    $('#attachID').val(roomAttachmentId);
+                    $('#viewFileUpload').click();
+                }
+
+                layerCloseMain();
+            }
+
+            function messangerChangeTab(flag) {
+                if (flag == 0) {
+                    $('#addInviteChatRoomWrap').css('display','none');
+
+                    $.ajax({
+                        type: "GET",
+                        cache: false,
+                        data: {roomID : '@Model.ID'},
+                        url: "/Main/RoomInfoView",
+                        success: function (str) {
+                            $('#roomInfoView').html(str);
+                        },
+                        error: function (jqXHR, textStatus, errorThrown) {
+                            alert("@_Language.Get("에러가 발생하였습니다")");
+                            $('#loading').hide();
+                        }
+                    });
+                } else {
+                    $('#addInviteChatRoomWrap').css('display','block');
+                    $.ajax({
+                        type: "GET",
+                        cache: false,
+                        data: {roomID : '@Model.ID'},
+                        url: "/Main/MessangerLoginAccount",
+                        success: function (str) {
+                            $('#roomInfoView').html(str);
+                        },
+                        error: function (jqXHR, textStatus, errorThrown) {
+                            alert("@_Language.Get("에러가 발생하였습니다")");
+                            $('#loading').hide();
+                        }
+                    });
+                }
+            }
+
+            function inviteUserChatRoom(accountID) {
+                $('input[name="loginUserChatRoom"]').prop('checked', false);
+                $('#loginUserChatRoom_' + accountID).prop('checked', true);
+                $('#inviteUsersChatRoomBtn').click();
+            }
+
+        </script>
+
+    }
+
+}
+
+

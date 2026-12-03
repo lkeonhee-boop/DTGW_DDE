@@ -1,0 +1,225 @@
+﻿@model IEnumerable<NGI.Core.Models.ExpTrafficAmtTemp>
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    //직원별, 화폐별 ,지급방법별 집계
+
+
+}
+
+<div class="TbListInfoTitle">
+    <i class="fa fa-info-circle DefaultIcon"></i> @_Language.Get("출장/교육 예산")
+</div>
+<div class="CustomDocTbListBox">
+	<table class="TblDefault">
+		<tr class="bBottomC CustomTbBg">
+			<th>
+                <table class="TblDefault">
+                    <colgroup>
+                        <col width="5%" />
+                        <col width="7%" />
+                        <col width="7%" />
+                        <col width="7%" />
+                        <col width="7%" />
+                        <col width="7%" />
+                        <col width="7%" />
+                        <col width="8%" />
+                        <col width="8%" />
+                        <col width="8%" />
+                        <col width="10%" />
+                        <col width="*" />
+                    </colgroup>
+                    <tr class="CustomTHeadTR">
+                        <th rowspan="2">
+                            No
+                        </th>
+                        <th class="bLeftC" colspan="7">
+                            @_Language.Get("예상비용")
+                        </th>
+
+                        <th class="bLeftC" rowspan="2">
+                            @_Language.Get("법인카드 사용여부")
+                        </th>
+                        <th class="bLeftC" colspan="2">
+                            @_Language.Get("선급금 신청")
+                        </th>
+                        <th class="bLeftC" rowspan="2">
+                            @_Language.Get("적요(산출기준 등)")
+                        </th>
+                    </tr>
+                    <tr class="CustomTHeadTR">
+                        <th class="bLeftC">
+                            @_Language.Get("교통비")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("일비")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("숙박비")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("공공요금")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("기타경비")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("합계")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("사용통화")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("신청여부")
+                        </th>
+                        <th class="bLeftC">
+                            @_Language.Get("필요금액")
+                        </th>
+                    </tr>
+                </table>
+			</th>
+		</tr>		
+		@foreach (var id in Model)
+        {  
+
+				<tr class="bBottomA tHover">
+					<td>
+						<table class="TblDefault">
+                            <colgroup>
+                                <col width="5%" />
+                                <col width="7%" />
+                                <col width="7%" />
+                                <col width="7%" />
+                                <col width="7%" />
+                                <col width="7%" />
+                                <col width="7%" />
+                                <col width="8%" />
+                                <col width="8%" />
+                                <col width="8%" />
+                                <col width="10%" />
+                                <col width="*" />
+                            </colgroup>
+                            <tr class="CustomTBodyTRNoLine tHover">
+                                <td>
+                                    1
+                                </td>
+                                <td class="bLeftC">
+                                    <input type="text" class="CustomListTdInput tRight" id="custom20DocTrafficAmt_@id.ID" onfocus="this.select();" placeholder="@_Language.Get("교통비")" value="@id.ExpTraffic.ToString("#,##0.00")" onchange="custom20DocChangeAmount('custom20DocTrafficAmt_@id.ID', '@id.ID','1')" onkeypress="if(event.keyCode==13){return false;}" maxlength="15" />
+                                </td>
+                                <td class="bLeftC">
+                                    <input type="text" class="CustomListTdInput tRight" id="custom20DocMeatAmt_@id.ID" onfocus="this.select();" placeholder="@_Language.Get("일비")" value="@id.ExpMeat.ToString("#,##0.00")" onchange="custom20DocChangeAmount('custom20DocMeatAmt_@id.ID', '@id.ID','3')" onkeypress="if(event.keyCode==13){return false;}" maxlength="15" />
+                                </td>
+                                <td class="bLeftC">
+                                    <input type="text" class="CustomListTdInput tRight" id="custom20DocHotelAmt_@id.ID" onfocus="this.select();" placeholder="@_Language.Get("숙박비")" value="@id.ExpHotel.ToString("#,##0.00")" onchange="custom20DocChangeAmount('custom20DocHotelAmt_@id.ID', '@id.ID','2')" onkeypress="if(event.keyCode==13){return false;}" maxlength="15" />
+                                </td>
+                                <td rowspan="2" class="bLeftC">
+                                    <input type="text" class="CustomListTdInput tRight" id="custom20DocPublicAmt_@id.ID" onfocus="this.select();" placeholder="@_Language.Get("공공요금")" value="@id.ExpPublic.ToString("#,##0.00")" onchange="custom20DocChangeAmount('custom20DocPublicAmt_@id.ID', '@id.ID','5')" onkeypress="if(event.keyCode==13){return false;}" maxlength="15" />
+                                </td>
+                                <td class="bLeftC bBottomC">
+                                    <input type="text" class="CustomListTdInput tRight" id="custom20DocEtcAmt_@id.ID" onfocus="this.select();" placeholder="@_Language.Get("기타경비")" value="@id.ExpEtc.ToString("#,##0.00")" onchange="custom20DocChangeAmount('custom20DocEtcAmt_@id.ID', '@id.ID','4')" onkeypress="if(event.keyCode==13){return false;}" maxlength="15" />
+                                </td>
+                                <td class="tRight bLeftC bBottomC">
+                                    <input type="text" class="CustomListTdInput tRight" id="custom20DocTotAmt_@id.ID" onfocus="this.select();" placeholder="@_Language.Get("합계")" value="@id.ExpTot.ToString("#,##0.00")" readonly="readonly" maxlength="15" />
+                                </td>
+                                <td class="tRight bLeftC bBottomC">
+                                    @{
+                                        string Currency1 = "selected";
+                                        string Currency2 = "";
+                                        string Currency3 = "";
+                                        string Currency4 = "";
+                                        string Currency5 = "";
+                                        if (id.ExpCurrency == "USD")
+                                        {
+                                            Currency1 = "";
+                                            Currency2 = "selected";
+                                            Currency3 = "";
+                                            Currency4 = "";
+                                            Currency5 = "";
+                                        }
+                                        if (id.ExpCurrency == "EUR")
+                                        {
+                                            Currency1 = "";
+                                            Currency2 = "";
+                                            Currency3 = "selected";
+                                            Currency4 = "";
+                                            Currency5 = "";
+                                        }
+                                        if (id.ExpCurrency == "CNY")
+                                        {
+                                            Currency1 = "";
+                                            Currency2 = "";
+                                            Currency3 = "";
+                                            Currency4 = "selected";
+                                            Currency5 = "";
+                                        }
+                                        if (id.ExpCurrency == "JPY")
+                                        {
+                                            Currency1 = "";
+                                            Currency2 = "";
+                                            Currency3 = "";
+                                            Currency4 = "";
+                                            Currency5 = "selected";
+                                        }
+
+                                    }
+                                    <select class="CustomListTdInput SelectCenter" id="custom20DocCurrency_@id.ID" onchange="custom20DocChangeCurrency('custom20DocCurrency_@id.ID', '@id.ID')">
+
+                                        <option value="@_Language.Get("KRW")" @Currency1>@_Language.Get("KRW")</option>
+                                        <option value="@_Language.Get("USD")" @Currency2>@_Language.Get("USD")</option>
+                                        <option value="@_Language.Get("EUR")" @Currency3>@_Language.Get("EUR")</option>
+                                        <option value="@_Language.Get("CNY")" @Currency4>@_Language.Get("CNY")</option>
+                                        <option value="@_Language.Get("JPY")" @Currency5>@_Language.Get("JPY")</option>
+                                    </select>
+                                </td>
+                                <td class="tRight bLeftC bBottomC">
+                                    @{
+                                        string CardYn1 = "selected";
+                                        string CardYn2 = "";
+                                        if (id.CardYn == "아니요")
+                                        {
+                                            CardYn1 = "";
+                                            CardYn2 = "selected";
+                                        }
+
+                                    }
+                                    <select class="CustomListTdInput SelectCenter" id="custom20DocCardYn_@id.ID" onchange="custom20DocChangeCardYn('custom20DocCardYn_@id.ID', '@id.ID')">
+
+                                        <option value="예" @CardYn1>@_Language.Get("예")</option>
+                                        <option value="아니요" @CardYn2>@_Language.Get("아니요")</option>
+                                    </select>
+                                </td>
+                                <td class="tRight bLeftC bBottomC">
+                                    @{
+                                        string payType1 = "selected";
+                                        string payType2 = "";
+                                        if (id.PreAmtYn == "아니요")
+                                        {
+                                            payType1 = "";
+                                            payType2 = "selected";
+                                        }
+
+                                    }
+                                    <select class="CustomListTdInput SelectCenter" id="custom20DocPreAmtYn_@id.ID" onchange="custom20DocChangePreAmtYn('custom20DocPreAmtYn_@id.ID', '@id.ID')">
+
+                                        <option value="예" @payType1>@_Language.Get("예")</option>
+                                        <option value="아니요" @payType2>@_Language.Get("아니요")</option>
+                                    </select>
+                                </td>
+                                <td class="tRight bLeftC bBottomC">
+                                    <input type="text" class="CustomListTdInput tRight" id="custom20DocPreAmt_@id.ID" onfocus="this.select();" placeholder="@_Language.Get("필요금액")" value="@id.PreAmt.ToString("#,##0.00")" onchange="custom20DocChangePreAmt('custom20DocPreAmt_@id.ID', '@id.ID')" onkeypress="if(event.keyCode==13){return false;}" maxlength="15" />
+                                </td>
+                                <td class="tRight bLeftC bBottomC">
+                                    <input type="text" class="CustomListTdInput" id="custom20DocRemark_@id.ID" placeholder="@_Language.Get("적요")" onfocus="this.select();" value="@id.Remark" onchange="custom20DocChangeRemark('custom20DocRemark_@id.ID','@id.ID')" onkeypress="if(event.keyCode==13){return false;}" maxlength="100" />
+
+                                </td>
+                            </tr>							
+						</table>
+					</td>
+				</tr>
+				
+		}
+
+		
+
+	</table>
+</div>

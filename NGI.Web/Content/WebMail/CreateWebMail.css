@@ -1,0 +1,291 @@
+﻿.CreateWebMailWrap .IndexFilteringDIV i {
+	margin-right: 6px;
+	color: #b5b7c3;
+}
+
+.CreateMessageBtnIcon {
+	display: inline-block;
+	padding-left: 22px;
+	background: url(../Images/Icon/icon_message.png) -4px 7px no-repeat;
+	background-size: 24px;
+}
+
+.CreateWebMailWrite {
+	width: 100%;
+	position: relative;
+	padding: 0 5px;
+}
+
+.CreateWebMailWriteSubject {
+	margin-bottom: 20px;
+}
+
+.CreateWebMailWriteTitle {
+	position: absolute;
+	width: 110px;
+	height: 42px;
+	line-height: 42px;
+}
+
+.CreateWebMailWriteInfo {
+	position: relative;
+	padding-left: 110px;
+}
+
+.CreateWebMailWriteInputWrap {
+	height: 42px;
+}
+
+.CreateWebMailWriteSelect {
+	height: 100%;
+	width: 100%;
+	border-bottom:1px solid #dadada;
+}
+
+	.CreateWebMailWriteSelect select {
+		width: 100%;
+		height: 100%;
+		outline: none;
+		border: none;
+		padding-left: 8px;
+		color: #000;
+		background-position-x: 99%
+	}
+
+.CreateWebMailWriteInput {
+	height: 100%;
+	width: 100%;
+	padding-right: 100px;
+	position: relative;
+	top: 0;
+	left: 0;
+}
+
+	.CreateWebMailWriteInput input, .CreateWebMailWriteInputSubject input, .CreateWebMailWriteInput .easy-autocomplete input, .CreateWebMailWriteInputSubject .easy-autocomplete input {
+		width: 100%;
+		height: 100%;
+		border: none;
+		outline: none;
+		background: none;
+		padding-left: 8px;
+		box-shadow: none;
+	}
+
+	.CreateWebMailWriteInput .easy-autocomplete input, .CreateWebMailWriteInputSubject .easy-autocomplete input {
+		height: 100%;
+	}
+
+
+.CreateWebMailWriteBtn {
+	position: absolute;
+	top: 8px;
+	right: 0px;
+}
+
+.CreateWebMailAdress {
+	min-height: 26px;
+	max-height: 107px;
+	padding: 0px 1px 4px 1px;
+	border-bottom:1px solid #dadada;
+	overflow-y: auto;
+	overflow-x: hidden;
+}
+
+.CreateWebMailAdressDiv {
+	float: left;
+	height: 26px;
+	margin: 4px;
+	border: 1px solid #5bc3b9;
+	border-radius: 3px;
+}
+
+	.CreateWebMailAdressDiv span {
+		color: #09a999;
+		padding: 0 6px 0 6px;
+	}
+
+	.CreateWebMailAdressDiv button {
+		color: #5bc3b9;
+		border: none;
+		background: none;
+		width: 26px;
+		height: 100%;
+		padding-bottom: 3px;
+		outline: none;
+	}
+
+		.CreateWebMailAdressDiv button i {
+			font-size: 14px;
+		}
+
+		.CreateWebMailAdressDiv button:hover {
+			color: #09a999;
+		}
+
+.CreateWebMailAdressDivInvaild {
+	float: left;
+	height: 26px;
+	margin: 4px;
+	border: 1px solid #e87c87;
+	border-radius: 3px;
+}
+
+	.CreateWebMailAdressDivInvaild span {
+		color: #e87c87;
+		padding: 0 6px 0 6px;
+	}
+
+	.CreateWebMailAdressDivInvaild button {
+		color: #e87c87;
+		border: none;
+		background: none;
+		width: 26px;
+		height: 100%;
+		padding-bottom: 3px;
+		outline: none;
+	}
+
+		.CreateWebMailAdressDivInvaild button i {
+			font-size: 14px;
+		}
+
+		.CreateWebMailAdressDivInvaild button:hover {
+			color: #dc3545;
+		}
+
+
+/*주소 제목*/
+.CreateWebMailWriteSubject {
+	width: 100%;
+	position: relative;
+	padding: 0 5px;
+	margin-bottom: 20px;
+}
+
+.CreateWebMailWriteTitleSubject {
+	position: absolute;
+	width: 110px;
+	height: 50px;
+	line-height: 50px;
+}
+
+.CreateWebMailWriteInfo {
+	position: relative;
+	padding-left: 110px;
+}
+
+.CreateWebMailWriteInputSubjectWrap {
+	border-bottom:1px solid #dadada;
+	height: 50px;
+}
+
+.CreateWebMailWriteInputSubject {
+	height: 100%;
+	width: 100%;
+	padding-right: 230px;
+	position: relative;
+	top: 0;
+	left: 0;
+}
+
+
+.CreateWebMailWriteBtnSubject {
+	position: absolute;
+	top: 12px;
+	right: 0px;
+}
+
+
+
+
+.CreateWebMailWriteBtn input {
+	display: none;
+}
+
+.CreateWebMailWriteChk {
+	display: inline-block;
+}
+
+	.CreateWebMailWriteChk input {
+		display: none;
+	}
+
+		.CreateWebMailWriteChk input + label {
+			display: inline-block;
+			font: normal normal normal 14px/1 FontAwesome;
+			text-rendering: auto;
+			-webkit-font-smoothing: antialiased;
+			-moz-osx-font-smoothing: grayscale;
+			cursor: pointer;
+			margin-bottom: 0;
+			height: 26px;
+			border:1px solid #dadada;
+			padding: 0 10px;
+			border-radius: 3px;
+			line-height: 23px;
+			margin-right: 6px;
+		}
+
+
+			.CreateWebMailWriteChk input + label.MailListChkStar:before {
+				content: "\f006";
+				color: #b5b7c3;
+				font-size: 16px;
+				position: relative;
+				top: 1px;
+			}
+
+		.CreateWebMailWriteChk input:checked + label.MailListChkStar:before {
+			content: "\f005";
+			color: #ffb400;
+			font-size: 16px;
+			position: relative;
+			top: 1px;
+		}
+
+	.CreateWebMailWriteChk span {
+		font-size: 12px;
+		padding-left: 6px;
+	}
+
+	.CreateWebMailWriteChk input:checked + label {
+		color: #ffb400;
+		border: 1px solid #ffb400;
+		font-weight: bold;
+	}
+
+.CreateWebMailWriteInfo button {
+	padding: 0 10px;
+}
+
+.CreateWebMailWriteChk input + label i {
+	color: #b5b7c3;
+}
+
+.CreateWebMailWriteChk input:checked + label i {
+	color: #5bc3b9;
+}
+
+.CreateWebMailWriteChk input:checked + label.MailListChkUser {
+	color: #09a999;
+	border: 1px solid #5bc3b9;
+	font-weight: bold;
+}
+
+
+/*CreateMailBox*/
+
+.CreateMailBoxTagIcon i {
+	font-size: 20px;
+	margin: 5px 6px 0 8px;
+}
+
+/*자동완성*/
+.ui-menu-item {
+	height: 30px;
+}
+
+	.ui-menu-item .ui-menu-item-wrapper.ui-state-active {
+		background: #d1d1d1 !important;
+		font-weight: bold !important;
+	}

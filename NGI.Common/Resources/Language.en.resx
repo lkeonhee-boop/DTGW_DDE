@@ -1,0 +1,4690 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="-아래-" xml:space="preserve">
+    <value>제거 : 표시하지 않음</value>
+  </data>
+  <data name="E-Accounting Header정보가 존재하지 않습니다." xml:space="preserve">
+    <value>E-Accounting Header information does not exist.</value>
+  </data>
+  <data name="E-Accounting 에서 넘어온 데이터 삭제시 Exception 에러 발생" xml:space="preserve">
+    <value>Exception error occurs when deleting data from E-Accounting</value>
+  </data>
+  <data name="e-Accounting 이동" xml:space="preserve">
+    <value>E-Accounting Home</value>
+  </data>
+  <data name="EADoc NO 오류" xml:space="preserve">
+    <value>Error EADoc no.</value>
+  </data>
+  <data name="Header의 총 라인 수와,  Line의 총 데이터 수가 불일치" xml:space="preserve">
+    <value>The total number of lines in the header and the total number of data in the line do not match</value>
+  </data>
+  <data name="IBAN 형식을 확인해주세요" xml:space="preserve">
+    <value>Please check IBAN format.</value>
+  </data>
+  <data name="IP 보안 시 필요" xml:space="preserve">
+    <value>Needed for ip security</value>
+  </data>
+  <data name="IP주소" xml:space="preserve">
+    <value>Ip Address</value>
+  </data>
+  <data name="ledgerJournalTable 생성시 오류 발생" xml:space="preserve">
+    <value>Error when creating ledgerJournalTable.</value>
+  </data>
+  <data name="VOC관리자설정" xml:space="preserve">
+    <value>VOC Manager</value>
+  </data>
+  <data name="zip파일에 담을 파일을 1개 이상 선택하세요" xml:space="preserve">
+    <value>Select at least one file to save into the zip file</value>
+  </data>
+  <data name="{0}이(가) 필요합니다" xml:space="preserve">
+    <value>{0} must be required</value>
+  </data>
+  <data name="가 포함되어야 합니다" xml:space="preserve">
+    <value>must be included in the approval line</value>
+  </data>
+  <data name="가로" xml:space="preserve">
+    <value>Landscape</value>
+  </data>
+  <data name="가맹점" xml:space="preserve">
+    <value>Affiliate Name</value>
+  </data>
+  <data name="감사로그" xml:space="preserve">
+    <value>Log</value>
+  </data>
+  <data name="감사로그 상세보기" xml:space="preserve">
+    <value>Log detail</value>
+  </data>
+  <data name="강제 로그아웃됩니다" xml:space="preserve">
+    <value>You are forcibly logged out</value>
+  </data>
+  <data name="개별 입력" xml:space="preserve">
+    <value>Individual Input</value>
+  </data>
+  <data name="개인" xml:space="preserve">
+    <value>Personal</value>
+  </data>
+  <data name="개인 문서함" xml:space="preserve">
+    <value>My Document Box</value>
+  </data>
+  <data name="개인 주소록" xml:space="preserve">
+    <value>Personal contact</value>
+  </data>
+  <data name="개인 주소록 그룹 등록" xml:space="preserve">
+    <value>Personal document by group registration</value>
+  </data>
+  <data name="개인 주소록 그룹 삭제" xml:space="preserve">
+    <value>Personal document by group delete</value>
+  </data>
+  <data name="개인 주소록 그룹 수정" xml:space="preserve">
+    <value>Personal document by group modification</value>
+  </data>
+  <data name="개인 주소록 주소 등록" xml:space="preserve">
+    <value>Personal document by group registration</value>
+  </data>
+  <data name="개인 주소록 주소 수정" xml:space="preserve">
+    <value>Personal document by group modification</value>
+  </data>
+  <data name="개인 할당용량 값 또는 용량 초과시 알림 %값이 없습니다" xml:space="preserve">
+    <value>If personal allocation volume value or capacity is exceeded, There are no the notification % value</value>
+  </data>
+  <data name="개인1" xml:space="preserve">
+    <value>Personal</value>
+  </data>
+  <data name="개인납부" xml:space="preserve">
+    <value>PersnalPayment</value>
+  </data>
+  <data name="개인에게 할당되는 용량은 1GB ~ 100GB 사이값만 가능합니다" xml:space="preserve">
+    <value>The volume allocated to an individual can only be between 1 Gb and 100 GB</value>
+  </data>
+  <data name="개인정보 수정" xml:space="preserve">
+    <value>Personal information modification</value>
+  </data>
+  <data name="개인주소록 전체" xml:space="preserve">
+    <value>All personal contact</value>
+  </data>
+  <data name="개인형법인카드" xml:space="preserve">
+    <value>Corporate card - Personal</value>
+  </data>
+  <data name="객관식 문항 추가" xml:space="preserve">
+    <value>Multiple choice question addition</value>
+  </data>
+  <data name="객관식 문항을 추가하세요" xml:space="preserve">
+    <value>Add multiple choice question</value>
+  </data>
+  <data name="객관식 설문" xml:space="preserve">
+    <value>Multiple choice survey</value>
+  </data>
+  <data name="객관식 설문에 주관식 문항 추가" xml:space="preserve">
+    <value>Subjective question in multiple choice survey addition</value>
+  </data>
+  <data name="갤러리" xml:space="preserve">
+    <value>Gallery</value>
+  </data>
+  <data name="갤러리 게시글 작성/수정" xml:space="preserve">
+    <value>Gallery board posting or editing</value>
+  </data>
+  <data name="갤러리 게시판" xml:space="preserve">
+    <value>Gallery board</value>
+  </data>
+  <data name="갤러리 게시판에서는 이미지" xml:space="preserve">
+    <value>Image in gallery board</value>
+  </data>
+  <data name="갤러리게시글 작성 또는 수정창이 열려 있지 않습니다" xml:space="preserve">
+    <value>Gallery board posting or editing form is not open</value>
+  </data>
+  <data name="갤러리게시판은 답글 사용불가" xml:space="preserve">
+    <value>Unable to post comments on gallery board</value>
+  </data>
+  <data name="거래중지" xml:space="preserve">
+    <value>Transaction suspension</value>
+  </data>
+  <data name="거래처" xml:space="preserve">
+    <value>Vendor</value>
+  </data>
+  <data name="거래처그룹을 확인해주세요" xml:space="preserve">
+    <value>Invalid VendGroup</value>
+  </data>
+  <data name="거래처명" xml:space="preserve">
+    <value>Vender Name</value>
+  </data>
+  <data name="거래처명 중복입니다." xml:space="preserve">
+    <value>Duplicate Vendor Name.</value>
+  </data>
+  <data name="거래처코드" xml:space="preserve">
+    <value>Vendor number</value>
+  </data>
+  <data name="거래처코드를 확인해주세요" xml:space="preserve">
+    <value>invalid Vend account</value>
+  </data>
+  <data name="거래통화" xml:space="preserve">
+    <value>Currency</value>
+  </data>
+  <data name="거절" xml:space="preserve">
+    <value>Reject</value>
+  </data>
+  <data name="건" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="건 있습니다" xml:space="preserve">
+    <value>have an item</value>
+  </data>
+  <data name="검색결과" xml:space="preserve">
+    <value>Showing results for</value>
+  </data>
+  <data name="검색결과 닫기" xml:space="preserve">
+    <value>Close your search</value>
+  </data>
+  <data name="검색결과가 존재하지 않습니다" xml:space="preserve">
+    <value>No results matching your search were found</value>
+  </data>
+  <data name="검색기간" xml:space="preserve">
+    <value>Customised date range</value>
+  </data>
+  <data name="검색단어" xml:space="preserve">
+    <value>Search keyword</value>
+  </data>
+  <data name="검색된 메일이 없습니다" xml:space="preserve">
+    <value>your search did not match in box</value>
+  </data>
+  <data name="검색된 문서서식이 없습니다" xml:space="preserve">
+    <value>your search did not match any documents</value>
+  </data>
+  <data name="검색된 프로젝트가 없습니다" xml:space="preserve">
+    <value>No result for project</value>
+  </data>
+  <data name="검색창으로 찾으시는 도움말을 검색하시거나 좌측의 도움말을 클릭하세요" xml:space="preserve">
+    <value>You can search help what you find in search box or click help on the left</value>
+  </data>
+  <data name="검토" xml:space="preserve">
+    <value>Review</value>
+  </data>
+  <data name="검토1" xml:space="preserve">
+    <value>Review1</value>
+  </data>
+  <data name="검토2" xml:space="preserve">
+    <value>Review2</value>
+  </data>
+  <data name="검토그룹" xml:space="preserve">
+    <value>Review Group</value>
+  </data>
+  <data name="검토그룹 추가" xml:space="preserve">
+    <value>Add Review Group</value>
+  </data>
+  <data name="게시글 등록" xml:space="preserve">
+    <value>Post</value>
+  </data>
+  <data name="게시글 분류" xml:space="preserve">
+    <value>Board post section</value>
+  </data>
+  <data name="게시글 분류 사용" xml:space="preserve">
+    <value>Section using</value>
+  </data>
+  <data name="게시글 삭제" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="게시글 수정" xml:space="preserve">
+    <value>Modify</value>
+  </data>
+  <data name="게시글 승인" xml:space="preserve">
+    <value>Confirm</value>
+  </data>
+  <data name="게시글 양식선택" xml:space="preserve">
+    <value>Post type selection</value>
+  </data>
+  <data name="게시글 열람자" xml:space="preserve">
+    <value>Bulletin board reader</value>
+  </data>
+  <data name="게시글 열람자 리스트 표시여부" xml:space="preserve">
+    <value>Board post reader list display or not</value>
+  </data>
+  <data name="게시글삭제" xml:space="preserve">
+    <value>Board post delete</value>
+  </data>
+  <data name="게시글승인" xml:space="preserve">
+    <value>Board post approval</value>
+  </data>
+  <data name="게시글을 삭제하시겠습니까?" xml:space="preserve">
+    <value>Do you delete the board post?</value>
+  </data>
+  <data name="게시글을 열람한 직원리스트를 볼수 있는" xml:space="preserve">
+    <value>You can check the employee who read a board post</value>
+  </data>
+  <data name="게시글이 승인되었습니다" xml:space="preserve">
+    <value>Board post is approved</value>
+  </data>
+  <data name="게시글이 승인중 에러가 발생하였습니다" xml:space="preserve">
+    <value>An error is occurred while the board post was being approved </value>
+  </data>
+  <data name="게시판" xml:space="preserve">
+    <value>Board</value>
+  </data>
+  <data name="게시판 게시글 분류의 사용정보를 수정하시겠습니까?" xml:space="preserve">
+    <value>Do you want to modify the board post section?</value>
+  </data>
+  <data name="게시판 게시글분류 사용일때 분류를 수정할 수 있습니다" xml:space="preserve">
+    <value>You can modify section when you are using the board post section</value>
+  </data>
+  <data name="게시판 관리자 사용일때 관리자 권한을 체크할 수 있습니다" xml:space="preserve">
+    <value>When using the admin, you can check the admin permission</value>
+  </data>
+  <data name="게시판 관리자 사용일때 관리자를 추가할 수 있습니다" xml:space="preserve">
+    <value>When using the admin, you can add the admin</value>
+  </data>
+  <data name="게시판 관리자 선택 및 권한" xml:space="preserve">
+    <value>Board admin selection or permission</value>
+  </data>
+  <data name="게시판 관리자 정보를 수정하시겠습니까?" xml:space="preserve">
+    <value>Do you want to modify the board admin information?</value>
+  </data>
+  <data name="게시판 관리자선택" xml:space="preserve">
+    <value>Board admin selection or permission</value>
+  </data>
+  <data name="게시판 글분류명" xml:space="preserve">
+    <value>Board post section name</value>
+  </data>
+  <data name="게시판 댓글 정보가 갱신되었습니다" xml:space="preserve">
+    <value>The board comment information was updated</value>
+  </data>
+  <data name="게시판 등록" xml:space="preserve">
+    <value>Board registration</value>
+  </data>
+  <data name="게시판 및 권한" xml:space="preserve">
+    <value>Board permission</value>
+  </data>
+  <data name="게시판 분류글 사용안함" xml:space="preserve">
+    <value>Not to use the board section post</value>
+  </data>
+  <data name="게시판 사용자가 전체 직원인 경우에는 직원을 추가할 수 없습니다" xml:space="preserve">
+    <value>If the board user is an all employee, you can't add the employee</value>
+  </data>
+  <data name="게시판 사용자선택" xml:space="preserve">
+    <value>Board user selection</value>
+  </data>
+  <data name="게시판 수정" xml:space="preserve">
+    <value>Board modification</value>
+  </data>
+  <data name="게시판 열람리스트 표시여부 정보를 수정하시겠습니까?" xml:space="preserve">
+    <value>Do you want to modify the board read list display or not?</value>
+  </data>
+  <data name="게시판 열람리스트가 표시이고 선택직원만 열람일때" xml:space="preserve">
+    <value>When board read list is displayed and only selected employee read </value>
+  </data>
+  <data name="게시판 열람리스트가 표시일때 선택할 수 있습니다" xml:space="preserve">
+    <value>You can choose when board read list is displayed</value>
+  </data>
+  <data name="게시판 첨부파일 용량제한 정보가 갱신되었습니다" xml:space="preserve">
+    <value>Board attachment volume limit information was updated</value>
+  </data>
+  <data name="게시판 첨부파일 정보가 갱신되었습니다" xml:space="preserve">
+    <value>Board attachment information was updated</value>
+  </data>
+  <data name="게시판1" xml:space="preserve">
+    <value>Board</value>
+  </data>
+  <data name="게시판관리" xml:space="preserve">
+    <value>Board Mgt.</value>
+  </data>
+  <data name="게시판관리 수정권한이 없습니다" xml:space="preserve">
+    <value>No permission to modify the board management </value>
+  </data>
+  <data name="게시판명" xml:space="preserve">
+    <value>Board name</value>
+  </data>
+  <data name="게시판에 답글 정보를 수정하시겠습니까?" xml:space="preserve">
+    <value>Do you want to modify comment information in board?</value>
+  </data>
+  <data name="게시판에 댓글 정보를 수정하시겠습니까?" xml:space="preserve">
+    <value>Do you want to modify comment information in board?</value>
+  </data>
+  <data name="게시판에 첨부파일 정보를 수정하시겠습니까?" xml:space="preserve">
+    <value>Do you want to modify attachment information in Board?</value>
+  </data>
+  <data name="게시판을 이용하는 직원의 정보를 수정하시겠습니까?" xml:space="preserve">
+    <value>Do you want to modify information of employee using board?</value>
+  </data>
+  <data name="게시판타입" xml:space="preserve">
+    <value>Board type</value>
+  </data>
+  <data name="결의계산서" xml:space="preserve">
+    <value>Payment req.(Tax.)</value>
+  </data>
+  <data name="결의서계산서" xml:space="preserve">
+    <value>Payment req.(E-Tax)</value>
+  </data>
+  <data name="결의서일반" xml:space="preserve">
+    <value>Payment req.(Gen.)</value>
+  </data>
+  <data name="결의서출장" xml:space="preserve">
+    <value>Payment req.(Trv.)</value>
+  </data>
+  <data name="결의서카드" xml:space="preserve">
+    <value>Payment req.Card)</value>
+  </data>
+  <data name="결재" xml:space="preserve">
+    <value>Approval</value>
+  </data>
+  <data name="결재 시 전달사항이 있을 경우 내용을 입력해주세요" xml:space="preserve">
+    <value>Please leave a comment here if you have any information to be forwarded.</value>
+  </data>
+  <data name="결재 완료" xml:space="preserve">
+    <value>Approved</value>
+  </data>
+  <data name="결재 완료일" xml:space="preserve">
+    <value>Completed date</value>
+  </data>
+  <data name="결재 요청 진행 중 입니다" xml:space="preserve">
+    <value>In progress to request</value>
+  </data>
+  <data name="결재 요청일" xml:space="preserve">
+    <value>Request date</value>
+  </data>
+  <data name="결재 유형" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="결재 작성" xml:space="preserve">
+    <value>Write</value>
+  </data>
+  <data name="결재 진행 문서" xml:space="preserve">
+    <value>Approval In Progress Document</value>
+  </data>
+  <data name="결재 진행 문서함" xml:space="preserve">
+    <value>Approval In Progress Document</value>
+  </data>
+  <data name="결재 하시겠습니까?" xml:space="preserve">
+    <value>Would you like to approve?</value>
+  </data>
+  <data name="결재 현황" xml:space="preserve">
+    <value>Approval Status</value>
+  </data>
+  <data name="결재라인 선택" xml:space="preserve">
+    <value>Select Line</value>
+  </data>
+  <data name="결재라인 직원추가" xml:space="preserve">
+    <value>Add approver</value>
+  </data>
+  <data name="결재라인명" xml:space="preserve">
+    <value>Approval line name</value>
+  </data>
+  <data name="결재라인에 사용중지된 직원이 존재합니다. 문서를 반려 또는 결재선 수정하시기 바랍니다." xml:space="preserve">
+    <value>There is a suspended employee in the payment line. Please return the document or correct the approval line.</value>
+  </data>
+  <data name="결재라인에 사용중지된 직원이 존재합니다. 문서의 결재선을 수정하시기 바랍니다." xml:space="preserve">
+    <value>There is a suspended employee in the payment line. Please correct the approval line in the document.</value>
+  </data>
+  <data name="결재라인에 퇴직/휴직 등의 사유로 사용중지된 결재자/참조자가 있어 자동으로 제거 되었습니다" xml:space="preserve">
+    <value>There were approvers/referers who were suspended due to reasons such as retirement/leave of absence from the approval line and they were automatically removed</value>
+  </data>
+  <data name="결재문서 수정" xml:space="preserve">
+    <value>Modify Doc</value>
+  </data>
+  <data name="결재문서가 없습니다" xml:space="preserve">
+    <value>No document</value>
+  </data>
+  <data name="결재문서를 작성하려면 좌측의 문서서식을 선택하세요" xml:space="preserve">
+    <value>If you Create document, select the document format on the left</value>
+  </data>
+  <data name="결재문서를 회수하시겠습니까?" xml:space="preserve">
+    <value>Do you want to recall the document?</value>
+  </data>
+  <data name="결재문서회수" xml:space="preserve">
+    <value>Recall document</value>
+  </data>
+  <data name="결재부서" xml:space="preserve">
+    <value>Department</value>
+  </data>
+  <data name="결재상태" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="결재선" xml:space="preserve">
+    <value>Approval line</value>
+  </data>
+  <data name="결재선 관리" xml:space="preserve">
+    <value>Approval line management</value>
+  </data>
+  <data name="결재선 삭제" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="결재선 설정" xml:space="preserve">
+    <value>Approval line</value>
+  </data>
+  <data name="결재선 수정" xml:space="preserve">
+    <value>Modify Apr. Line</value>
+  </data>
+  <data name="결재선 재구성" xml:space="preserve">
+    <value>Re-create Approval line</value>
+  </data>
+  <data name="결재선 재구성 시 작성 중인 문서 내용은 사라집니다. 계속 진행 하시겠습니까? (임시저장 후에는 내용 유실 없이 결재선 변경 가능 합니다)" xml:space="preserve">
+    <value>If you [Re-create approval line] without saving as draft, the document will be gone. Do you want to proceed? (Please [Save as draft] and then you can change your approval line without losing the document)</value>
+  </data>
+  <data name="결재선 추가" xml:space="preserve">
+    <value>Add approval line </value>
+  </data>
+  <data name="결재선은 본인포함 최소 2인이상으로 구성되어야 합니다" xml:space="preserve">
+    <value>Approval line must consist of at least 2 people including yourself</value>
+  </data>
+  <data name="결재선을 저장하려면 결재선명이 필요합니다" xml:space="preserve">
+    <value>Please input the approval line name.</value>
+  </data>
+  <data name="결재선이 저장되었습니다" xml:space="preserve">
+    <value>Approval line was saved</value>
+  </data>
+  <data name="결재선추가" xml:space="preserve">
+    <value>Add Approver</value>
+    <comment>결재자 추가시</comment>
+  </data>
+  <data name="결재수신함" xml:space="preserve">
+    <value>Approval Received</value>
+  </data>
+  <data name="결재시 전달 사항" xml:space="preserve">
+    <value>Comments for Approval</value>
+  </data>
+  <data name="결재시 전달사항" xml:space="preserve">
+    <value>Comments for Approval</value>
+  </data>
+  <data name="결재완료" xml:space="preserve">
+    <value>Approve</value>
+  </data>
+  <data name="결재완료 문서" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="결재완료문서" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="결재완료일" xml:space="preserve">
+    <value>Approval completed date</value>
+  </data>
+  <data name="결재요청" xml:space="preserve">
+    <value>Approve</value>
+  </data>
+  <data name="결재요청문서" xml:space="preserve">
+    <value>Approval Request Document</value>
+  </data>
+  <data name="결재요청시" xml:space="preserve">
+    <value>When requesting payment of</value>
+  </data>
+  <data name="결재요청일" xml:space="preserve">
+    <value>Request date</value>
+  </data>
+  <data name="결재일" xml:space="preserve">
+    <value>PaymentDate</value>
+  </data>
+  <data name="결재자" xml:space="preserve">
+    <value>Approver</value>
+  </data>
+  <data name="결재자에서 모든직원을 제외하시겠습니까?" xml:space="preserve">
+    <value>Would you like to exclude all emplyees from the essential approver?</value>
+  </data>
+  <data name="결재중" xml:space="preserve">
+    <value>Pending Approval</value>
+  </data>
+  <data name="결재진행 문서" xml:space="preserve">
+    <value>Approval In Progress Document</value>
+  </data>
+  <data name="결재진행문서" xml:space="preserve">
+    <value>Approval In Progress Document</value>
+  </data>
+  <data name="결재처리 하시겠습니까?" xml:space="preserve">
+    <value>Would you like to approve?</value>
+  </data>
+  <data name="결재폼 형식" xml:space="preserve">
+    <value>Approval form</value>
+  </data>
+  <data name="결재현황" xml:space="preserve">
+    <value>Approval Status</value>
+  </data>
+  <data name="결제일시" xml:space="preserve">
+    <value>Expected Date</value>
+  </data>
+  <data name="결제일자" xml:space="preserve">
+    <value>PayDate</value>
+  </data>
+  <data name="결제현황" xml:space="preserve">
+    <value>Approval Status</value>
+  </data>
+  <data name="경비 기준정보관리" xml:space="preserve">
+    <value>Expense master setting</value>
+  </data>
+  <data name="경비기준정보관리" xml:space="preserve">
+    <value>e-Accounting management</value>
+  </data>
+  <data name="경비정산 현황" xml:space="preserve">
+    <value>Expense</value>
+  </data>
+  <data name="계정" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="계정 과목" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="계정 관리" xml:space="preserve">
+    <value>Acct. Mgt.</value>
+  </data>
+  <data name="계정과목" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="계정과목관리" xml:space="preserve">
+    <value>Acct. Mgt.</value>
+  </data>
+  <data name="계정과목명" xml:space="preserve">
+    <value>Account Name</value>
+  </data>
+  <data name="계정과목선택" xml:space="preserve">
+    <value>Select account</value>
+  </data>
+  <data name="계정명" xml:space="preserve">
+    <value>AccountName</value>
+  </data>
+  <data name="계정에 대한 설정값이 없습니다" xml:space="preserve">
+    <value>No value for the account</value>
+  </data>
+  <data name="계정코드" xml:space="preserve">
+    <value>AccountCode</value>
+  </data>
+  <data name="계좌번호" xml:space="preserve">
+    <value>Bank Account</value>
+  </data>
+  <data name="고정그룹" xml:space="preserve">
+    <value>Fixed group</value>
+  </data>
+  <data name="고정그룹 변경불가" xml:space="preserve">
+    <value>Fixed group uneditable</value>
+  </data>
+  <data name="고정그룹은 수정할 수 없습니다" xml:space="preserve">
+    <value>Fixed group can't modify</value>
+  </data>
+  <data name="고정부서" xml:space="preserve">
+    <value>Fixed department</value>
+  </data>
+  <data name="고정부서 변경불가" xml:space="preserve">
+    <value>Fixed department immutable</value>
+  </data>
+  <data name="고정부서는 수정불가 합니다" xml:space="preserve">
+    <value>Fixed department can't modify</value>
+  </data>
+  <data name="고정부서에는 직원을 추가할 수 없습니다" xml:space="preserve">
+    <value>You can't add an employee in fixed department</value>
+  </data>
+  <data name="고정직급 변경불가" xml:space="preserve">
+    <value>Fixed position uneditable</value>
+  </data>
+  <data name="공공요금" xml:space="preserve">
+    <value>Official Fees</value>
+  </data>
+  <data name="공급가" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="공급가액" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="공급받는자" xml:space="preserve">
+    <value>Company receiving supply</value>
+  </data>
+  <data name="공급받는자 사업자번호" xml:space="preserve">
+    <value>Company business number to be supplied</value>
+  </data>
+  <data name="공급업체" xml:space="preserve">
+    <value>Vendor</value>
+  </data>
+  <data name="공급자 주소" xml:space="preserve">
+    <value>Supplier address</value>
+  </data>
+  <data name="공유" xml:space="preserve">
+    <value>Share</value>
+  </data>
+  <data name="공유 주소록" xml:space="preserve">
+    <value>Shared contacts group</value>
+  </data>
+  <data name="공유 주소록 그룹 등록" xml:space="preserve">
+    <value>Shared contacts group registration</value>
+  </data>
+  <data name="공유 주소록 그룹 삭제" xml:space="preserve">
+    <value>Shared contacts group delete</value>
+  </data>
+  <data name="공유 주소록 그룹 수정" xml:space="preserve">
+    <value>Shared contacts group modification</value>
+  </data>
+  <data name="공유 주소록 주소 등록" xml:space="preserve">
+    <value>Shared contacts group registration</value>
+  </data>
+  <data name="공유 주소록 주소 수정" xml:space="preserve">
+    <value>Shared contacts group modification</value>
+  </data>
+  <data name="공유주소록 전체" xml:space="preserve">
+    <value>All shared contacts group</value>
+  </data>
+  <data name="공제여부" xml:space="preserve">
+    <value>NonTax</value>
+  </data>
+  <data name="공지" xml:space="preserve">
+    <value>Notice</value>
+  </data>
+  <data name="공휴일" xml:space="preserve">
+    <value>Public Holiday</value>
+  </data>
+  <data name="관련문서" xml:space="preserve">
+    <value>Document</value>
+  </data>
+  <data name="관리" xml:space="preserve">
+    <value>Management</value>
+  </data>
+  <data name="관리자" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="관리자 문서" xml:space="preserve">
+    <value>Manager Doc.</value>
+  </data>
+  <data name="관리자 추가" xml:space="preserve">
+    <value>Admin addition</value>
+  </data>
+  <data name="관리자문서" xml:space="preserve">
+    <value>Admin Doc.</value>
+  </data>
+  <data name="관리자에게 문의 바랍니다" xml:space="preserve">
+    <value>Please, contact your admin</value>
+  </data>
+  <data name="관리자에게 문의바랍니다" xml:space="preserve">
+    <value>Please, contact your admin</value>
+  </data>
+  <data name="교육" xml:space="preserve">
+    <value>Training</value>
+  </data>
+  <data name="교통비" xml:space="preserve">
+    <value>Transportation</value>
+  </data>
+  <data name="구매일" xml:space="preserve">
+    <value>Purchase date</value>
+  </data>
+  <data name="구매처" xml:space="preserve">
+    <value>Vendor</value>
+  </data>
+  <data name="구매처/가맹점" xml:space="preserve">
+    <value>Affiliate</value>
+  </data>
+  <data name="구매처그룹" xml:space="preserve">
+    <value>Vendor Group</value>
+  </data>
+  <data name="구매처그룹1" xml:space="preserve">
+    <value>Vendor Group</value>
+  </data>
+  <data name="구매처명" xml:space="preserve">
+    <value>Vendor Name</value>
+  </data>
+  <data name="구매처명1" xml:space="preserve">
+    <value>Vendor Name</value>
+  </data>
+  <data name="구매처코드" xml:space="preserve">
+    <value>Vendor Code</value>
+  </data>
+  <data name="구분" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="구분1" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="구분자" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="구정 설날" xml:space="preserve">
+    <value>New year</value>
+  </data>
+  <data name="국내" xml:space="preserve">
+    <value>Domestic</value>
+  </data>
+  <data name="국내/국외" xml:space="preserve">
+    <value>Domestic/Overseas</value>
+  </data>
+  <data name="국내/해외" xml:space="preserve">
+    <value>Local/Overseas</value>
+  </data>
+  <data name="국외" xml:space="preserve">
+    <value>Overseas</value>
+  </data>
+  <data name="권한" xml:space="preserve">
+    <value>Permission</value>
+  </data>
+  <data name="권한관리" xml:space="preserve">
+    <value>Authority Mgt.</value>
+  </data>
+  <data name="권한그룹" xml:space="preserve">
+    <value>Permission group</value>
+  </data>
+  <data name="권한없음" xml:space="preserve">
+    <value>No permission</value>
+  </data>
+  <data name="권한을 변경 하시겠습니까?" xml:space="preserve">
+    <value>Would you like to change the authority?</value>
+  </data>
+  <data name="권한이 변경되었습니다" xml:space="preserve">
+    <value>Authority has been changed</value>
+  </data>
+  <data name="권한이 없습니다" xml:space="preserve">
+    <value>You don’t have permission</value>
+  </data>
+  <data name="권한있음" xml:space="preserve">
+    <value>Permission</value>
+  </data>
+  <data name="그래도 삭제하시겠습니까?" xml:space="preserve">
+    <value>Are you sure you want to delete?</value>
+  </data>
+  <data name="그룹 등록" xml:space="preserve">
+    <value>Create group</value>
+  </data>
+  <data name="그룹 및 권한 관리" xml:space="preserve">
+    <value>Authority Management</value>
+  </data>
+  <data name="그룹 및 권한관리" xml:space="preserve">
+    <value>Authority Management</value>
+  </data>
+  <data name="그룹 및 그룹 권한관리" xml:space="preserve">
+    <value>Manage group and group permission</value>
+  </data>
+  <data name="그룹 삭제" xml:space="preserve">
+    <value>Group delete</value>
+  </data>
+  <data name="그룹 수정" xml:space="preserve">
+    <value>Group modification</value>
+  </data>
+  <data name="그룹 추가" xml:space="preserve">
+    <value>Group addition</value>
+  </data>
+  <data name="그룹명" xml:space="preserve">
+    <value>Group name</value>
+  </data>
+  <data name="그룹에 등록된 주소가" xml:space="preserve">
+    <value>Contacts registered in the group</value>
+  </data>
+  <data name="그룹에 부여된 메뉴" xml:space="preserve">
+    <value>Menu in group</value>
+  </data>
+  <data name="그룹에 속한 직원" xml:space="preserve">
+    <value>Employee in group</value>
+  </data>
+  <data name="그룹웨어" xml:space="preserve">
+    <value>Groupware</value>
+  </data>
+  <data name="그룹웨어 정보관리" xml:space="preserve">
+    <value>Groupware management</value>
+  </data>
+  <data name="그룹웨어로 이동" xml:space="preserve">
+    <value>Move e-Accounting</value>
+  </data>
+  <data name="그룹의 권한이 변경되어 기존 시작페이지로 갈수 없는 경우, 메인페이지가 시작페이지로 설정됩니다" xml:space="preserve">
+    <value>If you can't go main start page because of changing the group permission, The main page is set to start page</value>
+  </data>
+  <data name="글을 등록할 프로젝트를 선택하세요" xml:space="preserve">
+    <value>Select the project to post</value>
+  </data>
+  <data name="금액" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="기간" xml:space="preserve">
+    <value>Period</value>
+  </data>
+  <data name="기결재 문서" xml:space="preserve">
+    <value>Completed approval</value>
+  </data>
+  <data name="기결재문서 선택" xml:space="preserve">
+    <value>Select approved documents</value>
+  </data>
+  <data name="기결재문서 첨부" xml:space="preserve">
+    <value>Add to link approved documents</value>
+  </data>
+  <data name="기본 메일함" xml:space="preserve">
+    <value>Mailbox</value>
+  </data>
+  <data name="기본설정" xml:space="preserve">
+    <value>Default setting</value>
+  </data>
+  <data name="기본정보관리" xml:space="preserve">
+    <value>Basic information management</value>
+  </data>
+  <data name="기업형법인카드" xml:space="preserve">
+    <value>Corporate card - Company</value>
+  </data>
+  <data name="기타" xml:space="preserve">
+    <value>Others</value>
+  </data>
+  <data name="긴급연락처" xml:space="preserve">
+    <value>Emergency contact</value>
+  </data>
+  <data name="나의 결재선 선택" xml:space="preserve">
+    <value>My Apprv. Line</value>
+  </data>
+  <data name="날짜" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="날짜값을 체크하세요" xml:space="preserve">
+    <value>Check date</value>
+  </data>
+  <data name="날짜검색사용" xml:space="preserve">
+    <value>Search Date</value>
+  </data>
+  <data name="날짜선택" xml:space="preserve">
+    <value>Select date</value>
+  </data>
+  <data name="날짜와 명칭이 같은날은 복사되지 않습니다" xml:space="preserve">
+    <value>Days with the same date and name are not copied</value>
+  </data>
+  <data name="남" xml:space="preserve">
+    <value>Male</value>
+  </data>
+  <data name="내 결재진행 문서" xml:space="preserve">
+    <value>My approval progress document</value>
+  </data>
+  <data name="내 결재함" xml:space="preserve">
+    <value>Approval Request Document</value>
+  </data>
+  <data name="내 결제함" xml:space="preserve">
+    <value>Approval Request Document</value>
+  </data>
+  <data name="내 메일함" xml:space="preserve">
+    <value>My inbox</value>
+  </data>
+  <data name="내 메일함 추가" xml:space="preserve">
+    <value>My inbox addition</value>
+  </data>
+  <data name="내 서명" xml:space="preserve">
+    <value>My signature</value>
+  </data>
+  <data name="내 서명 등록" xml:space="preserve">
+    <value>My signature registration</value>
+  </data>
+  <data name="내결재진행문서" xml:space="preserve">
+    <value>In Progress Document</value>
+  </data>
+  <data name="내림차순" xml:space="preserve">
+    <value>Desc</value>
+  </data>
+  <data name="내선번호" xml:space="preserve">
+    <value>Internal number</value>
+  </data>
+  <data name="내역전달" xml:space="preserve">
+    <value>Forwarding</value>
+  </data>
+  <data name="내용" xml:space="preserve">
+    <value>Content</value>
+  </data>
+  <data name="내용 작성" xml:space="preserve">
+    <value>Write</value>
+  </data>
+  <data name="내용을 입력해 주세요" xml:space="preserve">
+    <value>Please input here</value>
+  </data>
+  <data name="년" xml:space="preserve">
+    <value>Year</value>
+  </data>
+  <data name="년1" xml:space="preserve">
+    <value>Year</value>
+  </data>
+  <data name="년도" xml:space="preserve">
+    <value>Year</value>
+  </data>
+  <data name="년도1" xml:space="preserve">
+    <value>Year</value>
+  </data>
+  <data name="년도로 복사하시겠습니까?" xml:space="preserve">
+    <value>Do you want to duplicate year?</value>
+  </data>
+  <data name="님에게 할당된 웹메일 전체 용량" xml:space="preserve">
+    <value>Webmail all volume to you</value>
+  </data>
+  <data name="님이 신규글을 작성하였습니다" xml:space="preserve">
+    <value>wrote new post</value>
+  </data>
+  <data name="님이 쪽지를 보내셨습니다" xml:space="preserve">
+    <value>sent the message</value>
+  </data>
+  <data name="님이 초대하였습니다" xml:space="preserve">
+    <value>invited you</value>
+  </data>
+  <data name="다시 보내기" xml:space="preserve">
+    <value>Resend</value>
+  </data>
+  <data name="다운로드" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="다운로드할 파일이 존재하지 않습니다" xml:space="preserve">
+    <value>Download file does not exist</value>
+  </data>
+  <data name="다운로드할 항목을 한개이상 선택하세요" xml:space="preserve">
+    <value>Select one or more line to download</value>
+  </data>
+  <data name="다음 게시글" xml:space="preserve">
+    <value>Next board post</value>
+  </data>
+  <data name="다음 게시글이 존재하지 않습니다" xml:space="preserve">
+    <value>The next board post does not exist</value>
+  </data>
+  <data name="다음 메일" xml:space="preserve">
+    <value>Next mail</value>
+  </data>
+  <data name="다음글" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="닫기" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="닫기1" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="담당자" xml:space="preserve">
+    <value>Manager</value>
+  </data>
+  <data name="답글" xml:space="preserve">
+    <value>Reply</value>
+  </data>
+  <data name="답글 사용" xml:space="preserve">
+    <value>Use reply</value>
+  </data>
+  <data name="답글 사용안함인 경우 기존 게시글의 답글들이 보이지 않습니다" xml:space="preserve">
+    <value>If you check not to use comment, you cannot see comments from existing posts.</value>
+  </data>
+  <data name="답글1" xml:space="preserve">
+    <value>Reply</value>
+  </data>
+  <data name="답장" xml:space="preserve">
+    <value>Reply</value>
+  </data>
+  <data name="대리결자재로 등록할 수 없습니다" xml:space="preserve">
+    <value>You can't register as a proxy approver</value>
+  </data>
+  <data name="대리결재 기간" xml:space="preserve">
+    <value>proxy approval period</value>
+  </data>
+  <data name="대리결재 기일에 날짜값을 입력하세요" xml:space="preserve">
+    <value>Enter the date value on proxy approval period</value>
+  </data>
+  <data name="대리결재 설정" xml:space="preserve">
+    <value>proxy approval setting</value>
+  </data>
+  <data name="대리결재 중지" xml:space="preserve">
+    <value>proxy approval stop</value>
+  </data>
+  <data name="대리결재를 등록하시겠습니까?" xml:space="preserve">
+    <value>Would you like to register the proxy approval?</value>
+  </data>
+  <data name="대리결재를 중지하시겠습니까?" xml:space="preserve">
+    <value>Would you like to stop the proxy approval?</value>
+  </data>
+  <data name="대리결재자" xml:space="preserve">
+    <value>proxy approver</value>
+  </data>
+  <data name="대리결재자 등록에 실패하였습니다" xml:space="preserve">
+    <value>failed to register the proxy approval</value>
+  </data>
+  <data name="대리결재자 선택" xml:space="preserve">
+    <value>proxy approver selection</value>
+  </data>
+  <data name="대리결재자는 1명만 선택됩니다" xml:space="preserve">
+    <value>proxy approver will be selected only one person</value>
+  </data>
+  <data name="대리결재자를 선택하세요" xml:space="preserve">
+    <value>Select a proxy approver</value>
+  </data>
+  <data name="대변" xml:space="preserve">
+    <value>Credit</value>
+  </data>
+  <data name="대변계정과목" xml:space="preserve">
+    <value>Credit Account</value>
+  </data>
+  <data name="대변계정과목1" xml:space="preserve">
+    <value>Credit Account</value>
+  </data>
+  <data name="대상" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="대상연도" xml:space="preserve">
+    <value>Year</value>
+  </data>
+  <data name="대상연월" xml:space="preserve">
+    <value>Month</value>
+  </data>
+  <data name="대선" xml:space="preserve">
+    <value>Presidential election</value>
+  </data>
+  <data name="대중교통" xml:space="preserve">
+    <value>Public Transport</value>
+  </data>
+  <data name="대표 법인으로 설정" xml:space="preserve">
+    <value>Setting as coporation representative</value>
+  </data>
+  <data name="대표법인" xml:space="preserve">
+    <value>Corporation representative</value>
+  </data>
+  <data name="대표자" xml:space="preserve">
+    <value>Representative</value>
+  </data>
+  <data name="대표자명" xml:space="preserve">
+    <value>Representative</value>
+  </data>
+  <data name="댓글" xml:space="preserve">
+    <value>Reply</value>
+  </data>
+  <data name="댓글 사용" xml:space="preserve">
+    <value>Use reply</value>
+  </data>
+  <data name="댓글 사용안함인 경우 기존 게시글의 댓글들이 보이지 않습니다" xml:space="preserve">
+    <value>If you check not to use comment, you cannot see comments from existing posts</value>
+  </data>
+  <data name="댓글을 입력해주세요" xml:space="preserve">
+    <value>Input comment</value>
+  </data>
+  <data name="댓글의 입력값이 없습니다" xml:space="preserve">
+    <value>No input value in the comment</value>
+  </data>
+  <data name="데이터 검증 오류 발생" xml:space="preserve">
+    <value>Data verification error occurred.</value>
+  </data>
+  <data name="데이터가 없습니다." xml:space="preserve">
+    <value>There are no Data.</value>
+  </data>
+  <data name="도움말" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="도움말 내용" xml:space="preserve">
+    <value>Help content</value>
+  </data>
+  <data name="도움말 제목" xml:space="preserve">
+    <value>Help title</value>
+  </data>
+  <data name="도착지" xml:space="preserve">
+    <value>Destination</value>
+  </data>
+  <data name="등록" xml:space="preserve">
+    <value>Registration</value>
+  </data>
+  <data name="등록된 게시판이 없습니다" xml:space="preserve">
+    <value>No registered board</value>
+  </data>
+  <data name="등록된 결재선이 없습니다" xml:space="preserve">
+    <value>No registered approval line</value>
+  </data>
+  <data name="등록된 관리자가 없습니다" xml:space="preserve">
+    <value>No VOC managers</value>
+  </data>
+  <data name="등록된 그룹이 없습니다" xml:space="preserve">
+    <value>No registered group does not exist</value>
+  </data>
+  <data name="등록된 기일동안에는 대리결재가 이루어질 수 있습니다" xml:space="preserve">
+    <value>The proxy approval may be during the registered date</value>
+  </data>
+  <data name="등록된 메일 주소가 없습니다" xml:space="preserve">
+    <value />
+  </data>
+  <data name="등록된 문서 서식이 없습니다" xml:space="preserve">
+    <value>No registered document format</value>
+  </data>
+  <data name="등록된 문서서식이 없습니다" xml:space="preserve">
+    <value>No registered document format</value>
+  </data>
+  <data name="등록된 문서서식이 없습니다1" xml:space="preserve">
+    <value>No registered coporation </value>
+  </data>
+  <data name="등록된 서명이 없습니다" xml:space="preserve">
+    <value>No registered signature</value>
+  </data>
+  <data name="등록된 자신만의 결재라인이 없습니다" xml:space="preserve">
+    <value>No registered your approval line</value>
+  </data>
+  <data name="등록된 프로젝트가 없습니다" xml:space="preserve">
+    <value>No registered project</value>
+  </data>
+  <data name="등록순" xml:space="preserve">
+    <value>In order of registration</value>
+  </data>
+  <data name="등록일자" xml:space="preserve">
+    <value>Registration date</value>
+  </data>
+  <data name="등록직원" xml:space="preserve">
+    <value>Registration employee</value>
+  </data>
+  <data name="라디오 버튼을 체크 한후 등록 버튼을 클릭하세요" xml:space="preserve">
+    <value>Click the registration button after checking the radio button</value>
+  </data>
+  <data name="라이선스 사용유저를 추가해야 합니다" xml:space="preserve">
+    <value>You have to add the license user</value>
+  </data>
+  <data name="라이선스 수" xml:space="preserve">
+    <value>Number of license</value>
+  </data>
+  <data name="레벨" xml:space="preserve">
+    <value>Level</value>
+  </data>
+  <data name="렌트카" xml:space="preserve">
+    <value>Rental Car</value>
+  </data>
+  <data name="를 입력해주세요" xml:space="preserve">
+    <value>Must be entered.</value>
+  </data>
+  <data name="마감일자" xml:space="preserve">
+    <value>Closing date</value>
+  </data>
+  <data name="매년 반복" xml:space="preserve">
+    <value>Repeat yearly</value>
+  </data>
+  <data name="매월 반복" xml:space="preserve">
+    <value>Repeat monthly</value>
+  </data>
+  <data name="매입일자" xml:space="preserve">
+    <value>Purchase Date</value>
+  </data>
+  <data name="메뉴 권한" xml:space="preserve">
+    <value>Menu permission</value>
+  </data>
+  <data name="메뉴 사용가능한 그룹" xml:space="preserve">
+    <value>Group to be able to use </value>
+  </data>
+  <data name="메뉴별 감사로그" xml:space="preserve">
+    <value>Log(Menu)</value>
+  </data>
+  <data name="메모" xml:space="preserve">
+    <value>Memo</value>
+  </data>
+  <data name="메일" xml:space="preserve">
+    <value>Mail</value>
+  </data>
+  <data name="메일 용량 관리" xml:space="preserve">
+    <value>Mail volume management</value>
+  </data>
+  <data name="메일 용량이 초과됩니다" xml:space="preserve">
+    <value>Email exceeded volume limit</value>
+  </data>
+  <data name="메일 이동" xml:space="preserve">
+    <value>Mail move</value>
+  </data>
+  <data name="메일 작성" xml:space="preserve">
+    <value>Mail write</value>
+  </data>
+  <data name="메일 전송이 실패했습니다 메일은 임시보관함으로 이동합니다" xml:space="preserve">
+    <value>Failed to send the mail. It is moved to drafts</value>
+  </data>
+  <data name="메일계정 정보 또는 암호를 확인하세요" xml:space="preserve">
+    <value>Check a mail account information or password</value>
+  </data>
+  <data name="메일계정 정보가 등록되지 않았습니다" xml:space="preserve">
+    <value>Mail account information is not registered</value>
+  </data>
+  <data name="메일계정값이 존재하지 않습니다" xml:space="preserve">
+    <value>Mail account value does not exist</value>
+  </data>
+  <data name="메일받기" xml:space="preserve">
+    <value>Mail receiving</value>
+  </data>
+  <data name="메일받기를 취소합니다" xml:space="preserve">
+    <value>Cancel the mail receiving</value>
+  </data>
+  <data name="메일서버 오류리턴" xml:space="preserve">
+    <value>Mail server error return</value>
+  </data>
+  <data name="메일서버에서 메일 받기" xml:space="preserve">
+    <value>Mail receiving in mail server</value>
+  </data>
+  <data name="메일서버에서 받을 메일" xml:space="preserve">
+    <value>Mail to receive in mail server</value>
+  </data>
+  <data name="메일용량을 정리하세요" xml:space="preserve">
+    <value>Clear your mail volume</value>
+  </data>
+  <data name="메일은 완전히 삭제되어 복구되지 않습니다" xml:space="preserve">
+    <value>Mail is deleted forever and it can't be restored</value>
+  </data>
+  <data name="메일은 완전히 삭제되어 복구되지 않습니다1" xml:space="preserve">
+    <value>Mail is deleted forever and it can't be restored</value>
+  </data>
+  <data name="메일은 완전히 삭제되어 복구되지 않습니다2" xml:space="preserve">
+    <value>Mail is deleted forever and it can't be restored</value>
+  </data>
+  <data name="메일을 삭제하시겠습니까?" xml:space="preserve">
+    <value>Do you want to delete Mail?</value>
+  </data>
+  <data name="메일이 정상적으로 전송되었습니다" xml:space="preserve">
+    <value>The mail was sent normally</value>
+  </data>
+  <data name="메일주소" xml:space="preserve">
+    <value>Mail account</value>
+  </data>
+  <data name="메일주소가 없는 주소록은 선택할 수 없습니다" xml:space="preserve">
+    <value>You can't select account book without mail account</value>
+  </data>
+  <data name="메일주소가 자동으로 스팸주소록에서 삭제됩니다" xml:space="preserve">
+    <value>Mail account is automatically deleted from spam account book</value>
+  </data>
+  <data name="메일주소를 삭제하시겠습니까?" xml:space="preserve">
+    <value>Do you want to delete Email account?</value>
+  </data>
+  <data name="메일태그명" xml:space="preserve">
+    <value>Mail tag name</value>
+  </data>
+  <data name="메일함" xml:space="preserve">
+    <value>Mailbox</value>
+  </data>
+  <data name="메일함 관리" xml:space="preserve">
+    <value>Manage mailbox</value>
+  </data>
+  <data name="메일함1" xml:space="preserve">
+    <value>Mailbox</value>
+  </data>
+  <data name="메일함명" xml:space="preserve">
+    <value>Mailbox name</value>
+  </data>
+  <data name="메일함을 비우시겠습니까?" xml:space="preserve">
+    <value>Do you want clear the mailbox?</value>
+  </data>
+  <data name="메일함의 메일은 휴지통으로 이동됩니다" xml:space="preserve">
+    <value>The Mail in mailbox is moved to trash</value>
+  </data>
+  <data name="메일함추가" xml:space="preserve">
+    <value>Mailbox addition</value>
+  </data>
+  <data name="멤버 삭제" xml:space="preserve">
+    <value>Member delete</value>
+  </data>
+  <data name="멤버 추가" xml:space="preserve">
+    <value>Member addition</value>
+  </data>
+  <data name="멤버에서 제외할 직원이 선택되지 않았습니다" xml:space="preserve">
+    <value>The employee to be excluded from member is not selected</value>
+  </data>
+  <data name="면세 적요입니다. 부가세를 확인해주세요" xml:space="preserve">
+    <value>Non taxable category. check VAT amount.</value>
+  </data>
+  <data name="명" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="명칭" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="모델" xml:space="preserve">
+    <value>Model</value>
+  </data>
+  <data name="모델No" xml:space="preserve">
+    <value>Model no</value>
+  </data>
+  <data name="목록" xml:space="preserve">
+    <value>List</value>
+  </data>
+  <data name="목적" xml:space="preserve">
+    <value>Purpose</value>
+  </data>
+  <data name="문서" xml:space="preserve">
+    <value>Document</value>
+  </data>
+  <data name="문서 미리보기" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="문서 바로보기" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="문서 번호" xml:space="preserve">
+    <value>Doc. Number</value>
+  </data>
+  <data name="문서 번호 설정값이 길어지는 경우 문서 번호에 모두 표시되지 않을 수 있습니다" xml:space="preserve">
+    <value>If document number setting is too long,
+It can't to be displayed all.</value>
+  </data>
+  <data name="문서 번호 설정이 변경되면 변경 이후 작성되는 문서 또는 문서서식부터 적용됩니다" xml:space="preserve">
+    <value>When the document number setting is changed, the document or document format created after the change is applied.</value>
+  </data>
+  <data name="문서 복사" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="문서 서식명" xml:space="preserve">
+    <value>Document Type</value>
+  </data>
+  <data name="문서 작성" xml:space="preserve">
+    <value>Create Document</value>
+  </data>
+  <data name="문서 제목" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="문서1" xml:space="preserve">
+    <value>Document</value>
+  </data>
+  <data name="문서가 첨부되었습니다" xml:space="preserve">
+    <value>Documents are attached</value>
+  </data>
+  <data name="문서내용" xml:space="preserve">
+    <value>Content</value>
+  </data>
+  <data name="문서번호" xml:space="preserve">
+    <value>Doc. Number</value>
+  </data>
+  <data name="문서번호 최대값은 10 입니다" xml:space="preserve">
+    <value>The maximum number is 10 digit</value>
+  </data>
+  <data name="문서번호 최대값은 10 입니다1" xml:space="preserve">
+    <value>The maximum number is 10 digit</value>
+  </data>
+  <data name="문서번호 최소값은 3 입니다" xml:space="preserve">
+    <value>The minimum document number is 3 digit</value>
+  </data>
+  <data name="문서번호 최소값은 3입니다" xml:space="preserve">
+    <value>The minimum document number is 3 digit</value>
+  </data>
+  <data name="문서보관함 현황" xml:space="preserve">
+    <value>Document box status</value>
+  </data>
+  <data name="문서복사" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="문서상세" xml:space="preserve">
+    <value>Docu. Detail</value>
+  </data>
+  <data name="문서상태" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="문서서식" xml:space="preserve">
+    <value>Doc. Format</value>
+  </data>
+  <data name="문서서식 선택" xml:space="preserve">
+    <value>Document Type  selection</value>
+  </data>
+  <data name="문서서식명" xml:space="preserve">
+    <value>Document Type</value>
+  </data>
+  <data name="문서서식을 먼저 선택하세요" xml:space="preserve">
+    <value>Select the document format first</value>
+  </data>
+  <data name="문서수" xml:space="preserve">
+    <value>Number of document</value>
+  </data>
+  <data name="문서수정" xml:space="preserve">
+    <value>Modify document</value>
+  </data>
+  <data name="문서유효성 체크" xml:space="preserve">
+    <value>Check document validation</value>
+  </data>
+  <data name="문서작성" xml:space="preserve">
+    <value>Create Document</value>
+  </data>
+  <data name="문서작성일" xml:space="preserve">
+    <value>Create date</value>
+  </data>
+  <data name="문서저장" xml:space="preserve">
+    <value>Save document</value>
+  </data>
+  <data name="문서저장일" xml:space="preserve">
+    <value>Saved date</value>
+  </data>
+  <data name="문서제목" xml:space="preserve">
+    <value>Document title</value>
+  </data>
+  <data name="문서종류명" xml:space="preserve">
+    <value>Document Type</value>
+  </data>
+  <data name="문서채번 설정" xml:space="preserve">
+    <value>Document numbering setting</value>
+  </data>
+  <data name="문서채번시 사용" xml:space="preserve">
+    <value>Use for document numbering</value>
+  </data>
+  <data name="문서타입" xml:space="preserve">
+    <value>Document type</value>
+  </data>
+  <data name="문서함" xml:space="preserve">
+    <value>Document box</value>
+  </data>
+  <data name="미등록" xml:space="preserve">
+    <value>Non-registration</value>
+  </data>
+  <data name="미리보기" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="미리보기 닫기" xml:space="preserve">
+    <value>Preview close</value>
+  </data>
+  <data name="미리보기1" xml:space="preserve">
+    <value>Preiview</value>
+  </data>
+  <data name="미사용" xml:space="preserve">
+    <value>Not used</value>
+  </data>
+  <data name="미설정" xml:space="preserve">
+    <value>not input</value>
+  </data>
+  <data name="미작성" xml:space="preserve">
+    <value>notWritten</value>
+  </data>
+  <data name="미정산" xml:space="preserve">
+    <value>notWritten</value>
+  </data>
+  <data name="미지급" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="미지급금 내역" xml:space="preserve">
+    <value>Detail List</value>
+  </data>
+  <data name="미참여" xml:space="preserve">
+    <value>Not participation</value>
+  </data>
+  <data name="반납" xml:space="preserve">
+    <value>Return</value>
+  </data>
+  <data name="반려" xml:space="preserve">
+    <value>Reject</value>
+  </data>
+  <data name="반려 문서함" xml:space="preserve">
+    <value>Reject Document</value>
+  </data>
+  <data name="반려1" xml:space="preserve">
+    <value>Reject</value>
+  </data>
+  <data name="반려문서" xml:space="preserve">
+    <value>Rejected</value>
+  </data>
+  <data name="반려처리 하시겠습니까?" xml:space="preserve">
+    <value>Would you like to reject it?</value>
+  </data>
+  <data name="반복" xml:space="preserve">
+    <value>Repeat</value>
+  </data>
+  <data name="반복 없음" xml:space="preserve">
+    <value>Non-repeat</value>
+  </data>
+  <data name="받는 사람" xml:space="preserve">
+    <value>Recipient</value>
+  </data>
+  <data name="받는 사람1" xml:space="preserve">
+    <value>Recipient</value>
+  </data>
+  <data name="받는메일/스팸메일 자동분류" xml:space="preserve">
+    <value>Automatically separate between inbox and spam</value>
+  </data>
+  <data name="받는사람 메일주소를 입력해 주세요" xml:space="preserve">
+    <value>Enter the email address of recipient </value>
+  </data>
+  <data name="받는사람 주소" xml:space="preserve">
+    <value>Recipient contact</value>
+  </data>
+  <data name="받는사람 주소가 없습니다" xml:space="preserve">
+    <value>therer is no recipient contact</value>
+  </data>
+  <data name="받은 메일함 수정" xml:space="preserve">
+    <value>Inbox modification</value>
+  </data>
+  <data name="받은 사람" xml:space="preserve">
+    <value>Recipient</value>
+  </data>
+  <data name="받은 일시" xml:space="preserve">
+    <value>Received date</value>
+  </data>
+  <data name="받은 쪽지" xml:space="preserve">
+    <value>Received message</value>
+  </data>
+  <data name="받은 쪽지함" xml:space="preserve">
+    <value>Received message box</value>
+  </data>
+  <data name="받은메일은 받은메일함 또는 사용자 메일함에만 이동됩니다" xml:space="preserve">
+    <value>Received mail is only moved to inbox or user mail box</value>
+  </data>
+  <data name="받은메일함" xml:space="preserve">
+    <value>Received mail box</value>
+  </data>
+  <data name="받은일시" xml:space="preserve">
+    <value>Received date</value>
+  </data>
+  <data name="받을 메일이" xml:space="preserve">
+    <value>Mail to be receiving</value>
+  </data>
+  <data name="받을 메일이 존재하지 않습니다" xml:space="preserve">
+    <value>Mail to be receiving does not exist</value>
+  </data>
+  <data name="발급일자" xml:space="preserve">
+    <value>IssueDate</value>
+  </data>
+  <data name="발행번호" xml:space="preserve">
+    <value>Issue Numner</value>
+  </data>
+  <data name="발행일" xml:space="preserve">
+    <value>Issue Date</value>
+  </data>
+  <data name="발행일자" xml:space="preserve">
+    <value>Issue Date</value>
+  </data>
+  <data name="법인" xml:space="preserve">
+    <value>Corporate</value>
+  </data>
+  <data name="법인 등록" xml:space="preserve">
+    <value>Corporation registration</value>
+  </data>
+  <data name="법인 및 소속 직원 관리" xml:space="preserve">
+    <value>Coporation and affiliate employee management</value>
+  </data>
+  <data name="법인 수정" xml:space="preserve">
+    <value>Coporation modification</value>
+  </data>
+  <data name="법인 직원선택" xml:space="preserve">
+    <value>Coporation employee selection</value>
+  </data>
+  <data name="법인등록번호" xml:space="preserve">
+    <value>Coporation registration number</value>
+  </data>
+  <data name="법인명" xml:space="preserve">
+    <value>Coporation name</value>
+  </data>
+  <data name="법인명1" xml:space="preserve">
+    <value>Coporation name</value>
+  </data>
+  <data name="법인선택" xml:space="preserve">
+    <value>Coporation selection</value>
+  </data>
+  <data name="법인에 소속되는 직원은 중복 소속이 가능합니다" xml:space="preserve">
+    <value>Employees affiliated the corporation can be affiliated overlapping</value>
+  </data>
+  <data name="법인카드" xml:space="preserve">
+    <value>Card-Corporate</value>
+  </data>
+  <data name="법인카드 발행 내역 조회" xml:space="preserve">
+    <value>Card Usage Details</value>
+  </data>
+  <data name="법인카드 사용" xml:space="preserve">
+    <value>Card Use</value>
+  </data>
+  <data name="법인카드 사용/승인 현황" xml:space="preserve">
+    <value>Card Use &amp; Approval List</value>
+  </data>
+  <data name="법인카드 사용여부" xml:space="preserve">
+    <value>Corporate Card Usage (Y/N)</value>
+  </data>
+  <data name="법인카드 승인 현황" xml:space="preserve">
+    <value>Card List</value>
+  </data>
+  <data name="법인코드 오류" xml:space="preserve">
+    <value>Error company code</value>
+  </data>
+  <data name="법인형 개인카드" xml:space="preserve">
+    <value>Card-Persner</value>
+  </data>
+  <data name="법인회사명" xml:space="preserve">
+    <value>Coporation company name</value>
+  </data>
+  <data name="변경" xml:space="preserve">
+    <value>Modify</value>
+  </data>
+  <data name="변경 전" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="변경 후" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="변경불가" xml:space="preserve">
+    <value>Uneditable</value>
+  </data>
+  <data name="변경처리 되었습니다" xml:space="preserve">
+    <value>Change confirmed</value>
+  </data>
+  <data name="보기" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="보낸 사람" xml:space="preserve">
+    <value>Sender</value>
+  </data>
+  <data name="보낸 일시" xml:space="preserve">
+    <value>Send date</value>
+  </data>
+  <data name="보낸 쪽지함" xml:space="preserve">
+    <value>Sent message box</value>
+  </data>
+  <data name="보낸 쪽지함1" xml:space="preserve">
+    <value>Sent message box</value>
+  </data>
+  <data name="보낸메일주소가 자동으로 스팸메일함에 등록됩니다" xml:space="preserve">
+    <value>Sent mail account will be automatically registered to spam mail box</value>
+  </data>
+  <data name="보낸사람" xml:space="preserve">
+    <value>Sender</value>
+  </data>
+  <data name="보낸일시" xml:space="preserve">
+    <value>Sent date</value>
+  </data>
+  <data name="보류중" xml:space="preserve">
+    <value>On hold</value>
+  </data>
+  <data name="보안" xml:space="preserve">
+    <value>Security</value>
+  </data>
+  <data name="보안IP" xml:space="preserve">
+    <value>Security ip</value>
+  </data>
+  <data name="보안등급" xml:space="preserve">
+    <value>Security rating</value>
+  </data>
+  <data name="보안등급이 이미 최상위 입니다" xml:space="preserve">
+    <value>Security rating is already highiest</value>
+  </data>
+  <data name="보안문서" xml:space="preserve">
+    <value>Secured</value>
+  </data>
+  <data name="보안문서 선택" xml:space="preserve">
+    <value>Security</value>
+  </data>
+  <data name="보안문서 여부" xml:space="preserve">
+    <value>Security</value>
+  </data>
+  <data name="보존년한" xml:space="preserve">
+    <value>Retension period</value>
+  </data>
+  <data name="보존년한1" xml:space="preserve">
+    <value>Retension period</value>
+  </data>
+  <data name="보험 정보" xml:space="preserve">
+    <value>Insurance information</value>
+  </data>
+  <data name="보험 정보 없음" xml:space="preserve">
+    <value>Insurance information none</value>
+  </data>
+  <data name="보험기간" xml:space="preserve">
+    <value>Insurance period</value>
+  </data>
+  <data name="보험명" xml:space="preserve">
+    <value>Insurance name</value>
+  </data>
+  <data name="보험사 긴급 연락처" xml:space="preserve">
+    <value>Insurance emergency contact</value>
+  </data>
+  <data name="보험사 담당자" xml:space="preserve">
+    <value>Insurance manager</value>
+  </data>
+  <data name="복사" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="본 문서는 반려 또는 회수 된 문서 입니다" xml:space="preserve">
+    <value>This document is Rejected or Recalled</value>
+  </data>
+  <data name="본 인(본 팀)은 아래와 같이 경비지급신청 을(를) 기획하오니 재가하여 주시기 바랍니다" xml:space="preserve">
+    <value>Please approve &lt;XXXXX&gt;  such as following.</value>
+  </data>
+  <data name="본문" xml:space="preserve">
+    <value>The body</value>
+  </data>
+  <data name="본문에 표시" xml:space="preserve">
+    <value>Mark on body</value>
+  </data>
+  <data name="본인글 권한" xml:space="preserve">
+    <value>Permission for yours</value>
+  </data>
+  <data name="본인은 참조자가 될수 없습니다" xml:space="preserve">
+    <value>You can't be a referrer to yourself</value>
+  </data>
+  <data name="부가세" xml:space="preserve">
+    <value>VAT</value>
+  </data>
+  <data name="부가세계정과목" xml:space="preserve">
+    <value>V.A.T Account</value>
+  </data>
+  <data name="부가세그룹" xml:space="preserve">
+    <value>VatCategory</value>
+  </data>
+  <data name="부가세율" xml:space="preserve">
+    <value>VAT</value>
+  </data>
+  <data name="부모부서" xml:space="preserve">
+    <value>Parent department</value>
+  </data>
+  <data name="부모폴더" xml:space="preserve">
+    <value>Parent document</value>
+  </data>
+  <data name="부서" xml:space="preserve">
+    <value>Department</value>
+  </data>
+  <data name="부서 공개" xml:space="preserve">
+    <value>Department</value>
+  </data>
+  <data name="부서 문서함" xml:space="preserve">
+    <value>Department Document box</value>
+  </data>
+  <data name="부서 수정" xml:space="preserve">
+    <value>Department modification</value>
+  </data>
+  <data name="부서 추가" xml:space="preserve">
+    <value>Department addition</value>
+  </data>
+  <data name="부서,직급관리" xml:space="preserve">
+    <value>Dpt,-position Mgt.</value>
+  </data>
+  <data name="부서-직급관리" xml:space="preserve">
+    <value>Dpt,-position Mgt.</value>
+  </data>
+  <data name="부서1" xml:space="preserve">
+    <value>Department</value>
+  </data>
+  <data name="부서검색" xml:space="preserve">
+    <value>Department search</value>
+  </data>
+  <data name="부서관리" xml:space="preserve">
+    <value>Department management</value>
+  </data>
+  <data name="부서권한이 삭제되었습니다" xml:space="preserve">
+    <value>Department authority has been deleted</value>
+  </data>
+  <data name="부서권한이 추가되었습니다" xml:space="preserve">
+    <value>Department authority has been added</value>
+  </data>
+  <data name="부서명" xml:space="preserve">
+    <value>Department name</value>
+  </data>
+  <data name="부처님 오신 날" xml:space="preserve">
+    <value>Buddha's birthday</value>
+  </data>
+  <data name="분 전 알림" xml:space="preserve">
+    <value>minutes ago notification</value>
+  </data>
+  <data name="분개유형" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="분개유형 등록" xml:space="preserve">
+    <value>Registration</value>
+  </data>
+  <data name="분개유형 선택" xml:space="preserve">
+    <value>Type Choice</value>
+  </data>
+  <data name="분개유형 수정" xml:space="preserve">
+    <value>Modify</value>
+  </data>
+  <data name="분개유형마스터" xml:space="preserve">
+    <value>Journal type</value>
+  </data>
+  <data name="분류" xml:space="preserve">
+    <value>Section</value>
+  </data>
+  <data name="분류 수정" xml:space="preserve">
+    <value>Section modification</value>
+  </data>
+  <data name="분류 추가" xml:space="preserve">
+    <value>Section addition</value>
+  </data>
+  <data name="분류명 수정" xml:space="preserve">
+    <value>Section name modification</value>
+  </data>
+  <data name="분류명 추가" xml:space="preserve">
+    <value>Section name addition</value>
+  </data>
+  <data name="분류에 하위 게시글이 존재합니다" xml:space="preserve">
+    <value>Sub-board post exist in section</value>
+  </data>
+  <data name="뷰어" xml:space="preserve">
+    <value>Viewer</value>
+  </data>
+  <data name="비고" xml:space="preserve">
+    <value>Remarks</value>
+  </data>
+  <data name="비고값 변경" xml:space="preserve">
+    <value>Modify Remark</value>
+  </data>
+  <data name="비밀" xml:space="preserve">
+    <value>Classified</value>
+  </data>
+  <data name="비밀문서" xml:space="preserve">
+    <value>Classified</value>
+  </data>
+  <data name="비밀번호" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="비밀번호 변경시에만 입력" xml:space="preserve">
+    <value>Enter only when you modify password</value>
+  </data>
+  <data name="비밀번호 초기화" xml:space="preserve">
+    <value>Password reset</value>
+  </data>
+  <data name="비밀번호 초기화에 실패하였습니다" xml:space="preserve">
+    <value>Reset password failed</value>
+  </data>
+  <data name="비밀번호 확인" xml:space="preserve">
+    <value>Password check</value>
+  </data>
+  <data name="비밀번호1" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="비밀번호를 초기화 하시겠습니까?" xml:space="preserve">
+    <value>Would you like to reset your password?</value>
+  </data>
+  <data name="비밀키" xml:space="preserve">
+    <value>Secret Key</value>
+  </data>
+  <data name="비밀키값이 틀렸습니다" xml:space="preserve">
+    <value>Secret key is not correct</value>
+  </data>
+  <data name="비용계정과목" xml:space="preserve">
+    <value>Exp. Acct.</value>
+  </data>
+  <data name="비우기" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="빈문항이 있습니다 해당 문항을 입력하세요" xml:space="preserve">
+    <value>Some question is empty. Please enter the empty question</value>
+  </data>
+  <data name="빠른검색" xml:space="preserve">
+    <value>Fast search</value>
+  </data>
+  <data name="사업등록자번호" xml:space="preserve">
+    <value>business registration No.</value>
+  </data>
+  <data name="사업본부" xml:space="preserve">
+    <value>Division</value>
+  </data>
+  <data name="사업부" xml:space="preserve">
+    <value>Business Unit</value>
+  </data>
+  <data name="사업부 등록" xml:space="preserve">
+    <value>Registration</value>
+  </data>
+  <data name="사업부 및 소속 직원 관리" xml:space="preserve">
+    <value>Business and staff management</value>
+  </data>
+  <data name="사업부 변경 시 입력 된 세부내역은 모두 삭제됩니다. 계속 진행하시겠습니까?" xml:space="preserve">
+    <value>If you change the Business Unit, All entered data will be removed. Are you sure to continue?</value>
+  </data>
+  <data name="사업부 선택" xml:space="preserve">
+    <value>Business Unit</value>
+  </data>
+  <data name="사업부 수정" xml:space="preserve">
+    <value>Modify</value>
+  </data>
+  <data name="사업부를 먼저 입력해 주십시오" xml:space="preserve">
+    <value>Business Unit is requried</value>
+  </data>
+  <data name="사업부별 문서" xml:space="preserve">
+    <value>Doc. by BU</value>
+  </data>
+  <data name="사업부별문서" xml:space="preserve">
+    <value>Doc. by BU</value>
+  </data>
+  <data name="사업부에 소속되는 직원은 중복 소속이 가능합니다 [전자결재 문서 작성시 사업부]" xml:space="preserve">
+    <value>사업부에 소속되는 직원은 중복 소속이 가능합니다 [전자결재 문서 작성시 사업부]</value>
+  </data>
+  <data name="사업자등록번호" xml:space="preserve">
+    <value>business registration No.</value>
+  </data>
+  <data name="사업자번호" xml:space="preserve">
+    <value>business registration No.</value>
+  </data>
+  <data name="사업자번호 중복입니다." xml:space="preserve">
+    <value>Duplicate business registration No.</value>
+  </data>
+  <data name="사업자번호를 등록해주세요" xml:space="preserve">
+    <value>Mandatory  business registration No.</value>
+  </data>
+  <data name="사업자번호를 입력해주세요" xml:space="preserve">
+    <value>Mandatory  business registration No.</value>
+  </data>
+  <data name="사업자번호를 확인해주세요" xml:space="preserve">
+    <value>The business registration number is wrong.</value>
+  </data>
+  <data name="사업장" xml:space="preserve">
+    <value>Business</value>
+  </data>
+  <data name="사용" xml:space="preserve">
+    <value>Using</value>
+  </data>
+  <data name="사용 그룹" xml:space="preserve">
+    <value>Using group</value>
+  </data>
+  <data name="사용 메뉴" xml:space="preserve">
+    <value>Using menu</value>
+  </data>
+  <data name="사용 직원" xml:space="preserve">
+    <value>Using employee</value>
+  </data>
+  <data name="사용시작일" xml:space="preserve">
+    <value>From Date</value>
+  </data>
+  <data name="사용안하는 그룹" xml:space="preserve">
+    <value>Unused group</value>
+  </data>
+  <data name="사용안하는 메뉴" xml:space="preserve">
+    <value>Unused menu</value>
+  </data>
+  <data name="사용안하는 직원" xml:space="preserve">
+    <value>Unused employee</value>
+  </data>
+  <data name="사용안함 처리는 불가합니다" xml:space="preserve">
+    <value>It is impossible to handle disuse</value>
+  </data>
+  <data name="사용여부" xml:space="preserve">
+    <value>Using Y/N</value>
+  </data>
+  <data name="사용유저 수" xml:space="preserve">
+    <value>Number of user</value>
+  </data>
+  <data name="사용일시" xml:space="preserve">
+    <value>UseDate</value>
+  </data>
+  <data name="사용자" xml:space="preserve">
+    <value>User</value>
+  </data>
+  <data name="사용자 관리" xml:space="preserve">
+    <value>Manage user</value>
+  </data>
+  <data name="사용자 메일함 등록" xml:space="preserve">
+    <value>Create user mailbox</value>
+  </data>
+  <data name="사용자 추가" xml:space="preserve">
+    <value>Add user</value>
+  </data>
+  <data name="사용자명" xml:space="preserve">
+    <value>User name</value>
+  </data>
+  <data name="사용자사원번호" xml:space="preserve">
+    <value>User Code</value>
+  </data>
+  <data name="사용자와 동일" xml:space="preserve">
+    <value>Same as user</value>
+  </data>
+  <data name="사용종료일" xml:space="preserve">
+    <value>To Date</value>
+  </data>
+  <data name="사용중" xml:space="preserve">
+    <value>Using</value>
+  </data>
+  <data name="사용중지" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="사용통화" xml:space="preserve">
+    <value>Currency</value>
+  </data>
+  <data name="사용한 비용이 선급금을 초과하였습니다. 결재완료 시 선급금이 추가 승인된 것으로 간주하여 추가금액이 지급됩니다." xml:space="preserve">
+    <value>Upon approved, the additional amount will be considered as approved and the additional amount will be paid.</value>
+  </data>
+  <data name="사원명" xml:space="preserve">
+    <value>Employee Name</value>
+  </data>
+  <data name="사원번호" xml:space="preserve">
+    <value>Employee Code</value>
+  </data>
+  <data name="사원선택" xml:space="preserve">
+    <value>Employee List</value>
+  </data>
+  <data name="사유" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="사유가 변경되었습니다" xml:space="preserve">
+    <value>The reason has been changed</value>
+  </data>
+  <data name="사진" xml:space="preserve">
+    <value>Picture</value>
+  </data>
+  <data name="삭제" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="삭제 시 주소록도 모두 삭제됩니다" xml:space="preserve">
+    <value>When you delete, all contacts are also deleted</value>
+  </data>
+  <data name="삭제 처리할 메일을 선택하세요" xml:space="preserve">
+    <value>Select the mail to delete</value>
+  </data>
+  <data name="삭제시 메일에 부여된 태그도 삭제됩니다" xml:space="preserve">
+    <value>Tags attached in mail are also deleted</value>
+  </data>
+  <data name="삭제시 메일은 휴지통으로 이동됩니다" xml:space="preserve">
+    <value>When you delete, all contacts are also deleted</value>
+  </data>
+  <data name="삭제시 메일함에 있는 메일은 받은메일함으로 이동됩니다" xml:space="preserve">
+    <value>When you delete, mail in inbox move to trash</value>
+  </data>
+  <data name="삭제시에는 모든 자료를 복원할 수 없습니다" xml:space="preserve">
+    <value>When you delete, all data can't be recovered</value>
+  </data>
+  <data name="삭제시에는 설문에 참여한 정보들도 모두 삭제됩니다" xml:space="preserve">
+    <value>When you delete, all information participated to survey are deleted</value>
+  </data>
+  <data name="삭제처리 되었습니다" xml:space="preserve">
+    <value>Deleted</value>
+  </data>
+  <data name="삭제처리가 되지 않았습니다" xml:space="preserve">
+    <value>Failed to delete</value>
+  </data>
+  <data name="삭제하시는 경우 본 메일에는 해당파일이 첨부되지 않습니다" xml:space="preserve">
+    <value>If you delete it, The file will not be attached to this mail</value>
+  </data>
+  <data name="삭제할 설문지를 좌측에서 선택해 주세요" xml:space="preserve">
+    <value>Select questionnaire on the left to delete</value>
+  </data>
+  <data name="삭제할 자신의 결재라인을 선택하세요" xml:space="preserve">
+    <value>Select your approval line to delete</value>
+  </data>
+  <data name="삭제할 자원분류를 선택하세요" xml:space="preserve">
+    <value>Select resource section to delete</value>
+  </data>
+  <data name="삭제할 주소그룹을 좌측에서 선택하세요" xml:space="preserve">
+    <value>Select contact group on the left to delete</value>
+  </data>
+  <data name="삭제할 주소록을 한개이상 선택하세요" xml:space="preserve">
+    <value>Select one or more contact book to delete</value>
+  </data>
+  <data name="삭제할 표준적요를 선택하세요" xml:space="preserve">
+    <value>Select Descriptions</value>
+  </data>
+  <data name="삭제할 프로젝트를 선택하세요" xml:space="preserve">
+    <value>Select project to delete</value>
+  </data>
+  <data name="상계처리" xml:space="preserve">
+    <value>Offset</value>
+  </data>
+  <data name="상기 메뉴에서 라디오 버튼을 체크한 페이지는 이후 로그인부터 시작페이지로 설정됩니다" xml:space="preserve">
+    <value>The page checked by radio button in the above menu is set start page after login</value>
+  </data>
+  <data name="상세" xml:space="preserve">
+    <value>Detail</value>
+  </data>
+  <data name="상세 검색" xml:space="preserve">
+    <value>Detail search</value>
+  </data>
+  <data name="상세:첨부파일명" xml:space="preserve">
+    <value>Detail:Attachment name</value>
+  </data>
+  <data name="상세내역" xml:space="preserve">
+    <value>Detail</value>
+  </data>
+  <data name="상세내용없음" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="상세내용있음" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="상세보기" xml:space="preserve">
+    <value>Detail view</value>
+  </data>
+  <data name="상세보기 하려는 직원을 선택하세요" xml:space="preserve">
+    <value>Select an employee to view details</value>
+  </data>
+  <data name="상세여부" xml:space="preserve">
+    <value>Detail</value>
+  </data>
+  <data name="상세정보" xml:space="preserve">
+    <value>Detail Information</value>
+  </data>
+  <data name="상세정보 없음" xml:space="preserve">
+    <value>Detail Information none</value>
+  </data>
+  <data name="상세주소" xml:space="preserve">
+    <value>Address details</value>
+  </data>
+  <data name="상신" xml:space="preserve">
+    <value>Sent</value>
+  </data>
+  <data name="상신 하시겠습니까?" xml:space="preserve">
+    <value>Would you like to submit an approval request?</value>
+  </data>
+  <data name="상신함" xml:space="preserve">
+    <value>Sent</value>
+  </data>
+  <data name="상위부서 권한을 삭제하고 선택부서의 권한을 설정하시겠습니까?" xml:space="preserve">
+    <value>Would you like to delete the upper authority and set it for the selected department?</value>
+  </data>
+  <data name="상위부서에 이미 권한이 존재합니다" xml:space="preserve">
+    <value>Authority already exists in the upper department</value>
+  </data>
+  <data name="상태" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="상태값을 변경할 항목을 선택하세요" xml:space="preserve">
+    <value>Select an item to change the status value</value>
+  </data>
+  <data name="생년월일" xml:space="preserve">
+    <value>Date of birth</value>
+  </data>
+  <data name="생성" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="생성일자" xml:space="preserve">
+    <value>Create Date</value>
+  </data>
+  <data name="생성일자 내림차순" xml:space="preserve">
+    <value>Date created in descending order</value>
+  </data>
+  <data name="생성일자 오름차순" xml:space="preserve">
+    <value>Date created in ascending order</value>
+  </data>
+  <data name="생성자" xml:space="preserve">
+    <value>Create By</value>
+  </data>
+  <data name="서명" xml:space="preserve">
+    <value>Signature</value>
+  </data>
+  <data name="서명 관리" xml:space="preserve">
+    <value>Signature management</value>
+  </data>
+  <data name="서명 사용" xml:space="preserve">
+    <value>Use signature</value>
+  </data>
+  <data name="서명 템플릿" xml:space="preserve">
+    <value>Signature template</value>
+  </data>
+  <data name="서명 표시 방법" xml:space="preserve">
+    <value>Signature display method</value>
+  </data>
+  <data name="서명내용을 입력해 주세요" xml:space="preserve">
+    <value>Enter a signature</value>
+  </data>
+  <data name="서식" xml:space="preserve">
+    <value>Format</value>
+  </data>
+  <data name="서식 관리" xml:space="preserve">
+    <value>Format management</value>
+  </data>
+  <data name="서식 등록" xml:space="preserve">
+    <value>Format registration</value>
+  </data>
+  <data name="서식 수정" xml:space="preserve">
+    <value>Format modification</value>
+  </data>
+  <data name="서식명" xml:space="preserve">
+    <value>Format name</value>
+  </data>
+  <data name="서식의 문서채번 규칙을 변경하시겠습니까?" xml:space="preserve">
+    <value>Would you like to modify the new number of full-format documents rule of format </value>
+  </data>
+  <data name="선급금" xml:space="preserve">
+    <value>CashAdvances</value>
+  </data>
+  <data name="선급금 신청" xml:space="preserve">
+    <value>Advance Payment Request</value>
+  </data>
+  <data name="선급금 지급 선택" xml:space="preserve">
+    <value>Add Cash Advances</value>
+  </data>
+  <data name="선급금보다 사용한 비용이 적습니다. 여분의 금액은 반납되고, 증빙이 첨부되어야 합니다." xml:space="preserve">
+    <value>The total expense less than prepaid payments.  Balance amount will be returned and proof must be attached.</value>
+  </data>
+  <data name="선급내역" xml:space="preserve">
+    <value>CashAdvances</value>
+  </data>
+  <data name="선택" xml:space="preserve">
+    <value>Select</value>
+  </data>
+  <data name="선택 내역 입력" xml:space="preserve">
+    <value>Input Choice</value>
+  </data>
+  <data name="선택 리스트가 없습니다" xml:space="preserve">
+    <value>No selected list</value>
+  </data>
+  <data name="선택 문서 첨부" xml:space="preserve">
+    <value>Selected document attach</value>
+  </data>
+  <data name="선택 직원만" xml:space="preserve">
+    <value>Only selected employee</value>
+  </data>
+  <data name="선택 직원만 열람" xml:space="preserve">
+    <value>Only selected employee can read</value>
+  </data>
+  <data name="선택 파일" xml:space="preserve">
+    <value>Selected file</value>
+  </data>
+  <data name="선택 파일 다운로드" xml:space="preserve">
+    <value>Selected file download</value>
+  </data>
+  <data name="선택 파일 첨부위치" xml:space="preserve">
+    <value>The location of the selected file</value>
+  </data>
+  <data name="선택 폴더만 검색됨" xml:space="preserve">
+    <value>Search the only selected folder</value>
+  </data>
+  <data name="선택그룹 수정" xml:space="preserve">
+    <value>Selected group modfication</value>
+  </data>
+  <data name="선택된 값이 존재하지 않습니다" xml:space="preserve">
+    <value>Selected value does not exist</value>
+  </data>
+  <data name="선택된 값이 존재하지 않습니다1" xml:space="preserve">
+    <value>Selected value does not exist</value>
+  </data>
+  <data name="선택된 메뉴가 없습니다" xml:space="preserve">
+    <value>The menu selected is empty</value>
+  </data>
+  <data name="선택된 메일이 없습니다 메일을 선택해주세요" xml:space="preserve">
+    <value>The menu selected is empty. Please choose the menu</value>
+  </data>
+  <data name="선택된 법인" xml:space="preserve">
+    <value>Corporation</value>
+  </data>
+  <data name="선택된 자원이 없습니다" xml:space="preserve">
+    <value>The selected resource does not exist</value>
+  </data>
+  <data name="선택된 파일이 존재하지 않습니다" xml:space="preserve">
+    <value>the selected file does not exist</value>
+  </data>
+  <data name="선택된 파일이 존재하지 않습니다1" xml:space="preserve">
+    <value>the selected file does not exist</value>
+  </data>
+  <data name="선택된 폴더/파일이 존재하지 않습니다" xml:space="preserve">
+    <value>the selected folder/file does not exist</value>
+  </data>
+  <data name="선택된 프로젝트가 없습니다" xml:space="preserve">
+    <value>the selected project does not exist</value>
+  </data>
+  <data name="선택완료" xml:space="preserve">
+    <value>Selected</value>
+  </data>
+  <data name="선택직원만 설문결과를 열람할때 이용할 수 있습니다" xml:space="preserve">
+    <value>Only selected employee can use when they read survey result</value>
+  </data>
+  <data name="선택직원만 설문조사에 참여할때 이용할 수 있습니다" xml:space="preserve">
+    <value>Only selected employee can user when they participate survey result</value>
+  </data>
+  <data name="선택하신 메일함을 삭제하시겠습니까?" xml:space="preserve">
+    <value />
+  </data>
+  <data name="선택하신 설문지를 삭제하시겠습니까?" xml:space="preserve">
+    <value>Are you sure  you want to delete questionnaire?</value>
+  </data>
+  <data name="선택하신 직원은 이미 대리결재자로 등록되어 있어" xml:space="preserve">
+    <value>Selected employee is already registered as proxy approver</value>
+  </data>
+  <data name="선택하신 태그를 삭제하시겠습니까?" xml:space="preserve">
+    <value>Would you like to delete selected tag?</value>
+  </data>
+  <data name="선택한 결재라인을 삭제하시겠습니까?" xml:space="preserve">
+    <value>Would you like to delete selected approval line?</value>
+  </data>
+  <data name="선택한 문서가 많은경우 시간이 오래걸릴수 있습니다" xml:space="preserve">
+    <value>It may take a long time if there are many selected documens</value>
+  </data>
+  <data name="선택한 문서가 없습니다" xml:space="preserve">
+    <value>No selected document</value>
+  </data>
+  <data name="선택한 문서를 다운로드 하시겠습니까?" xml:space="preserve">
+    <value>Are you sure to download?</value>
+  </data>
+  <data name="선택한 설문을 삭제 하시겠습니까?" xml:space="preserve">
+    <value>Would you like to delete selected survey?</value>
+  </data>
+  <data name="선택한 양식을 삭제하시겠습니까?" xml:space="preserve">
+    <value>Would you like to delete selected type?</value>
+  </data>
+  <data name="선택한 주소록을 삭제하시겠습니까?" xml:space="preserve">
+    <value>Would you like to delete selected contact book?</value>
+  </data>
+  <data name="선택한 직원을 프로젝트에서 제외 하시겠습니까?" xml:space="preserve">
+    <value>Would you like to exclude selected employee from project?</value>
+  </data>
+  <data name="선택한 쪽지를 삭제하시겠습니까?" xml:space="preserve">
+    <value>Would you like to delete selected message?</value>
+  </data>
+  <data name="선택한 폴더/파일을 삭제하시겠습니까?" xml:space="preserve">
+    <value>Would you like to delete selected folder/file?</value>
+  </data>
+  <data name="선택한 표준적요를 삭제하시겠습니까?" xml:space="preserve">
+    <value>Delete Descriptions?</value>
+  </data>
+  <data name="선택한 프로젝트를 삭제하시겠습니까?" xml:space="preserve">
+    <value>Would you like to delete selected project?</value>
+  </data>
+  <data name="선택한 항목을 개인납부 처리하시겠습니까?" xml:space="preserve">
+    <value>Do you want to personally pay the selected items?</value>
+  </data>
+  <data name="선택한 항목을 미작성 처리하시겠습니까?" xml:space="preserve">
+    <value>Do you want to unfill the selected item?</value>
+  </data>
+  <data name="선택한 항목을 상계처리 하시겠습니까?" xml:space="preserve">
+    <value>Do you want to offset the selected item?</value>
+  </data>
+  <data name="선택한 항목을 완료 처리하시겠습니까?" xml:space="preserve">
+    <value>Do you want to complete the selected item?</value>
+  </data>
+  <data name="선택한 항목의 지급상태를 변경하시겠습니까?" xml:space="preserve">
+    <value>Are you sure to modify?</value>
+  </data>
+  <data name="선택한 항목이 많은경우 시간이 오래걸릴수 있습니다" xml:space="preserve">
+    <value>It may take a long time if there are many selected records</value>
+  </data>
+  <data name="선택할 적요가 존재하지 않습니다" xml:space="preserve">
+    <value>There is no descriptions to choose</value>
+  </data>
+  <data name="선택항목이 없으면 적요를 선택하실수 없습니다" xml:space="preserve">
+    <value>If there is no selection, you cannot select the descriptions</value>
+  </data>
+  <data name="선택항목이 저장되었습니다" xml:space="preserve">
+    <value>Selection has been saved</value>
+  </data>
+  <data name="설문" xml:space="preserve">
+    <value>Survey</value>
+  </data>
+  <data name="설문 결과" xml:space="preserve">
+    <value>Result</value>
+  </data>
+  <data name="설문 기간" xml:space="preserve">
+    <value>Period</value>
+  </data>
+  <data name="설문 답변" xml:space="preserve">
+    <value>Survey answer</value>
+  </data>
+  <data name="설문 대상" xml:space="preserve">
+    <value>Survey target</value>
+  </data>
+  <data name="설문 등록" xml:space="preserve">
+    <value>Survey registration</value>
+  </data>
+  <data name="설문 문항 유형" xml:space="preserve">
+    <value>Survey question type</value>
+  </data>
+  <data name="설문 보기" xml:space="preserve">
+    <value>Survey view</value>
+  </data>
+  <data name="설문 보기 창 닫기" xml:space="preserve">
+    <value>Survey view form close</value>
+  </data>
+  <data name="설문 전" xml:space="preserve">
+    <value>Survey before</value>
+  </data>
+  <data name="설문 종료" xml:space="preserve">
+    <value>Survey end</value>
+  </data>
+  <data name="설문 중" xml:space="preserve">
+    <value>Be surveying</value>
+  </data>
+  <data name="설문 참여" xml:space="preserve">
+    <value>Participation</value>
+  </data>
+  <data name="설문 참여자" xml:space="preserve">
+    <value>Survey participant</value>
+  </data>
+  <data name="설문결과 열람자 선택" xml:space="preserve">
+    <value>Survey result reader selection</value>
+  </data>
+  <data name="설문결과를 열람하는 직원정보를 수정하시겠습니까?" xml:space="preserve">
+    <value>Would you like to modify information of employee who can read the survey result?</value>
+  </data>
+  <data name="설문기간" xml:space="preserve">
+    <value>Survey period</value>
+  </data>
+  <data name="설문답변을 제출하시겠습니까?" xml:space="preserve">
+    <value>Would you like to submit the survey result?</value>
+  </data>
+  <data name="설문대상자 선택" xml:space="preserve">
+    <value>Survey target selection</value>
+  </data>
+  <data name="설문대상정보를 수정하시겠습니까?" xml:space="preserve">
+    <value>Would you like to modify the survey target information?</value>
+  </data>
+  <data name="설문대상직원을 삭제하시겠습니까?" xml:space="preserve">
+    <value>Would you like to delete the survey target employee?</value>
+  </data>
+  <data name="설문에 답은 임시저장되며 최종 설문 참여시 반드시 제출 버튼을 클릭하여야 합니다" xml:space="preserve">
+    <value>Answers of survey are temporarily saved and when you participate the final survey,
+you must click the submit button</value>
+  </data>
+  <data name="설문열람 대상이 아니거나 선택된 설문지가 없습니다" xml:space="preserve">
+    <value>You are not a survey reading target or No questionnaire selected</value>
+  </data>
+  <data name="설문을 입력해 주세요" xml:space="preserve">
+    <value>Enter the survey</value>
+  </data>
+  <data name="설문의 문항수는 최대 8개입니다" xml:space="preserve">
+    <value>The survey has a maiximum of 8 questions</value>
+  </data>
+  <data name="설문의 문항을 선택하면 해당문항에 대한 답변을 열람할 수 있습니다" xml:space="preserve">
+    <value>when you choose the question, you can read answer about the question</value>
+  </data>
+  <data name="설문제목" xml:space="preserve">
+    <value>Survey title</value>
+  </data>
+  <data name="설문제목을 입력해 주세요" xml:space="preserve">
+    <value>Enter the survey title</value>
+  </data>
+  <data name="설문조사" xml:space="preserve">
+    <value>Survey</value>
+  </data>
+  <data name="설문조사관리" xml:space="preserve">
+    <value>Survey Mgt.</value>
+  </data>
+  <data name="설문조사관리 수정권한이 없습니다" xml:space="preserve">
+    <value>No permission to modify the survey management</value>
+  </data>
+  <data name="설문종료" xml:space="preserve">
+    <value>Survey end</value>
+  </data>
+  <data name="설문지 검색" xml:space="preserve">
+    <value>Questionnaire search</value>
+  </data>
+  <data name="설문지 등록" xml:space="preserve">
+    <value>Questionnaire registration</value>
+  </data>
+  <data name="설문지 삭제" xml:space="preserve">
+    <value>Questionnaire delete</value>
+  </data>
+  <data name="설문지 수정" xml:space="preserve">
+    <value>Questionnaire modification</value>
+  </data>
+  <data name="설문지 정보" xml:space="preserve">
+    <value>Information</value>
+  </data>
+  <data name="설문지 제목" xml:space="preserve">
+    <value>Questionnaire title</value>
+  </data>
+  <data name="설문진행중" xml:space="preserve">
+    <value>Be surveying</value>
+  </data>
+  <data name="설문참여대상이 아니거나 설문이 종료되었거나 선택된 설문지가 없습니다" xml:space="preserve">
+    <value>You are not a survey participation target or survey is finished or No questionnaire selected</value>
+  </data>
+  <data name="성명" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="성별" xml:space="preserve">
+    <value>Gender</value>
+  </data>
+  <data name="세금계산서 발행 내역 조회" xml:space="preserve">
+    <value>E-Tax List</value>
+  </data>
+  <data name="세금계산서 현황" xml:space="preserve">
+    <value>E-Tax List</value>
+  </data>
+  <data name="세금계산서발행번호" xml:space="preserve">
+    <value>Issue Number</value>
+  </data>
+  <data name="세로" xml:space="preserve">
+    <value>Portrait</value>
+  </data>
+  <data name="세부 내역" xml:space="preserve">
+    <value>Detail List</value>
+  </data>
+  <data name="소계" xml:space="preserve">
+    <value>Sub total</value>
+  </data>
+  <data name="소속 부서만" xml:space="preserve">
+    <value>Own department</value>
+  </data>
+  <data name="소속 직원" xml:space="preserve">
+    <value>Affiliate employee</value>
+  </data>
+  <data name="소속된 그룹없음" xml:space="preserve">
+    <value>no group affiliated</value>
+  </data>
+  <data name="소속된 그룹없음1" xml:space="preserve">
+    <value>no group affiliated</value>
+  </data>
+  <data name="소속된 그룹없음2" xml:space="preserve">
+    <value>no group affiliated</value>
+  </data>
+  <data name="소속부서" xml:space="preserve">
+    <value>affiliated department</value>
+  </data>
+  <data name="소유자사원명" xml:space="preserve">
+    <value>Owner Name</value>
+  </data>
+  <data name="소유자사원번호" xml:space="preserve">
+    <value>Owner Code</value>
+  </data>
+  <data name="소유주" xml:space="preserve">
+    <value>OwnerName</value>
+  </data>
+  <data name="수량" xml:space="preserve">
+    <value>Qty</value>
+  </data>
+  <data name="수신" xml:space="preserve">
+    <value>Received</value>
+  </data>
+  <data name="수신함" xml:space="preserve">
+    <value>Received</value>
+  </data>
+  <data name="수정" xml:space="preserve">
+    <value>Modify</value>
+  </data>
+  <data name="수정권한이 없습니다" xml:space="preserve">
+    <value>No permission to modify</value>
+  </data>
+  <data name="수정권한이 없습니다1" xml:space="preserve">
+    <value>No permission to modify</value>
+  </data>
+  <data name="수정권한이 없습니다2" xml:space="preserve">
+    <value>No permission to modify</value>
+  </data>
+  <data name="수정불가" xml:space="preserve">
+    <value>Uneditable</value>
+  </data>
+  <data name="수정일자" xml:space="preserve">
+    <value>Modified date</value>
+  </data>
+  <data name="수정자" xml:space="preserve">
+    <value>Modified By</value>
+  </data>
+  <data name="수정하려는 휴일 하나만 선택하세요" xml:space="preserve">
+    <value>Select only one holiday to modify</value>
+  </data>
+  <data name="수정할 게시글 분류를 선택하세요" xml:space="preserve">
+    <value>Select the board post section to modify</value>
+  </data>
+  <data name="수정할 권한이 없습니다" xml:space="preserve">
+    <value>No permission to modify</value>
+  </data>
+  <data name="수정할 문서서식을 선택하세요" xml:space="preserve">
+    <value>Select the document format to modify</value>
+  </data>
+  <data name="수정할 법인을 선택하세요" xml:space="preserve">
+    <value>Select the coporation to modify</value>
+  </data>
+  <data name="수정할 부서를 선택하세요" xml:space="preserve">
+    <value>Select the department to modify</value>
+  </data>
+  <data name="수정할 서명을 선택하세요" xml:space="preserve">
+    <value>Select the signature to modify</value>
+  </data>
+  <data name="수정할 설문지를 좌측에서 선택해 주세요" xml:space="preserve">
+    <value>Select the questionnaire to modify from the left </value>
+  </data>
+  <data name="수정할 자신의 결재라인을 선택하세요" xml:space="preserve">
+    <value>Select your approval line to modify</value>
+  </data>
+  <data name="수정할 자원분류를 선택하세요" xml:space="preserve">
+    <value>Select the resource section to modify</value>
+  </data>
+  <data name="수정할 주소그룹을 좌측에서 선택하세요" xml:space="preserve">
+    <value>Select the contact group to modify from the left</value>
+  </data>
+  <data name="수정할 주소록 한개만 선택하세요" xml:space="preserve">
+    <value>Select only one contact book to modify</value>
+  </data>
+  <data name="수정할 주소를 선택하세요" xml:space="preserve">
+    <value>Select the contact to modify</value>
+  </data>
+  <data name="수정할 직급을 선택하세요" xml:space="preserve">
+    <value>Select the position to modify</value>
+  </data>
+  <data name="수정할 직원을 선택하세요" xml:space="preserve">
+    <value>Select the employee to modify</value>
+  </data>
+  <data name="수정할 표준적요를 선택하세요" xml:space="preserve">
+    <value>Select Descriptions</value>
+  </data>
+  <data name="수정할 프로젝트를 선택하세요" xml:space="preserve">
+    <value>Select the project to modify</value>
+  </data>
+  <data name="수정할 항목을 한개이상 선택하세요" xml:space="preserve">
+    <value>Select one or more line to modify</value>
+  </data>
+  <data name="숙박비" xml:space="preserve">
+    <value>Accommodation</value>
+  </data>
+  <data name="숨은 참조" xml:space="preserve">
+    <value>Hidden reference</value>
+  </data>
+  <data name="숨은참조 메일주소를 입력해 주세요" xml:space="preserve">
+    <value>Enter the hidden reference mail address </value>
+  </data>
+  <data name="숨은참조 주소록" xml:space="preserve">
+    <value>Hidden reference contact book</value>
+  </data>
+  <data name="스케줄 등록" xml:space="preserve">
+    <value>Register schedule</value>
+  </data>
+  <data name="스케쥴" xml:space="preserve">
+    <value>Schedule</value>
+  </data>
+  <data name="스케쥴 등록" xml:space="preserve">
+    <value>Register schedule</value>
+  </data>
+  <data name="스케쥴 삭제권한이 없습니다" xml:space="preserve">
+    <value>No permission to delete schedule</value>
+  </data>
+  <data name="스케쥴 생성권한이 없습니다" xml:space="preserve">
+    <value>No permission to create schedule</value>
+  </data>
+  <data name="스케쥴 수정" xml:space="preserve">
+    <value>Schedule modification</value>
+  </data>
+  <data name="스케쥴 수정권한이 없습니다" xml:space="preserve">
+    <value>No permission to modify schedule</value>
+  </data>
+  <data name="스케쥴관리" xml:space="preserve">
+    <value>Schedule Mgt.</value>
+  </data>
+  <data name="스케쥴을 등록할 프로젝트를 선택하세요" xml:space="preserve">
+    <value>Select the project for register to schedule</value>
+  </data>
+  <data name="스케쥴이 등록되었습니다" xml:space="preserve">
+    <value>Schedule is registered</value>
+  </data>
+  <data name="스케쥴이 삭제되었습니다" xml:space="preserve">
+    <value>Schedule is deleted</value>
+  </data>
+  <data name="스케쥴이 수정되었습니다" xml:space="preserve">
+    <value>Schedule is modified</value>
+  </data>
+  <data name="스타일" xml:space="preserve">
+    <value>Style</value>
+  </data>
+  <data name="스팸 처리할 메일을 선택하세요" xml:space="preserve">
+    <value>Select the mail to deal with spam</value>
+  </data>
+  <data name="스팸메일로 처리되는 경우" xml:space="preserve">
+    <value>If treated as spam mail</value>
+  </data>
+  <data name="스팸메일함에서 삭제처리되는 경우" xml:space="preserve">
+    <value>If deleted in spam mail</value>
+  </data>
+  <data name="스팸메일함에서 이동하는 경우" xml:space="preserve">
+    <value>If moved in spam mail</value>
+  </data>
+  <data name="스팸메일함에서 이동하는 경우 자동으로 스팸주소록에서 삭제됩니다" xml:space="preserve">
+    <value>If moved in spam mail, It is automatically deleted from the spam contact.</value>
+  </data>
+  <data name="스팸처리" xml:space="preserve">
+    <value>Dealing with Spam</value>
+  </data>
+  <data name="슬라이드쇼" xml:space="preserve">
+    <value>Slide show</value>
+  </data>
+  <data name="승인" xml:space="preserve">
+    <value>Approval</value>
+  </data>
+  <data name="승인 상태가 잘못되었습니다." xml:space="preserve">
+    <value>The approval status is invalid.</value>
+  </data>
+  <data name="승인 용량" xml:space="preserve">
+    <value>Approval volume</value>
+  </data>
+  <data name="승인 현황" xml:space="preserve">
+    <value>Approval List</value>
+  </data>
+  <data name="승인/반려하기" xml:space="preserve">
+    <value>Approve/Reject</value>
+  </data>
+  <data name="승인대기 게시글 리스트" xml:space="preserve">
+    <value>Waiting for approval board post list</value>
+  </data>
+  <data name="승인대기 리스트" xml:space="preserve">
+    <value>Waiting for approval list</value>
+  </data>
+  <data name="승인된 문서" xml:space="preserve">
+    <value>Apprvd. Doc.</value>
+  </data>
+  <data name="승인번호" xml:space="preserve">
+    <value>Approval No.</value>
+  </data>
+  <data name="승인상태가 잘못되었습니다." xml:space="preserve">
+    <value>The approval status is wrong.</value>
+  </data>
+  <data name="승인요청" xml:space="preserve">
+    <value>Approval request</value>
+  </data>
+  <data name="승인일시" xml:space="preserve">
+    <value>Approval time</value>
+  </data>
+  <data name="시작 일시" xml:space="preserve">
+    <value>Starting date</value>
+  </data>
+  <data name="시작 페이지 설정" xml:space="preserve">
+    <value>Start page</value>
+  </data>
+  <data name="시작일" xml:space="preserve">
+    <value>Start Date</value>
+  </data>
+  <data name="시작일이 금일인 경우 등록되는 시간 기준입니다" xml:space="preserve">
+    <value>If staring date is today, It's based on registered time</value>
+  </data>
+  <data name="시작페이지가 변경되었습니다" xml:space="preserve">
+    <value>Start page has been changed</value>
+  </data>
+  <data name="식비" xml:space="preserve">
+    <value>Meals</value>
+  </data>
+  <data name="신규" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="신규등록" xml:space="preserve">
+    <value>New register</value>
+  </data>
+  <data name="신규사용자" xml:space="preserve">
+    <value>New user</value>
+  </data>
+  <data name="신규암호와 암호확인 값이 일치하지 않습니다" xml:space="preserve">
+    <value>The new password and password confirmation are not the same</value>
+  </data>
+  <data name="신청구분" xml:space="preserve">
+    <value>Request Type</value>
+  </data>
+  <data name="신청금액" xml:space="preserve">
+    <value>Requested Amount</value>
+  </data>
+  <data name="신청내역" xml:space="preserve">
+    <value>Request Details</value>
+  </data>
+  <data name="신청사유" xml:space="preserve">
+    <value>Reason for Request</value>
+  </data>
+  <data name="신청액이 카드승인금액과 다릅니다" xml:space="preserve">
+    <value>The application amount is different from the approved amount</value>
+  </data>
+  <data name="신청여부" xml:space="preserve">
+    <value>Request (Y/N)</value>
+  </data>
+  <data name="신청일" xml:space="preserve">
+    <value>Apprvd. Date</value>
+  </data>
+  <data name="신청자" xml:space="preserve">
+    <value>Applicant</value>
+  </data>
+  <data name="실명" xml:space="preserve">
+    <value>Real name</value>
+  </data>
+  <data name="실명 설문" xml:space="preserve">
+    <value>Real name</value>
+  </data>
+  <data name="실제일정은 작성자만 생성됨" xml:space="preserve">
+    <value>Actual schedule can only be created by writer</value>
+  </data>
+  <data name="아니오" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="아니요" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="아래" xml:space="preserve">
+    <value>Contents</value>
+  </data>
+  <data name="아이디(이메일)" xml:space="preserve">
+    <value>ID(Email)</value>
+  </data>
+  <data name="안읽은메일함" xml:space="preserve">
+    <value>Unread mailbox</value>
+  </data>
+  <data name="알림" xml:space="preserve">
+    <value>Notification</value>
+  </data>
+  <data name="알림 설정" xml:space="preserve">
+    <value>Notification settings</value>
+  </data>
+  <data name="알림 없음" xml:space="preserve">
+    <value>Non-notification</value>
+  </data>
+  <data name="양력" xml:space="preserve">
+    <value>Solar calendar</value>
+  </data>
+  <data name="양식 적용" xml:space="preserve">
+    <value>Type application</value>
+  </data>
+  <data name="양식선택" xml:space="preserve">
+    <value>Type selection</value>
+  </data>
+  <data name="양식이 저장되었습니다" xml:space="preserve">
+    <value>Type is saved</value>
+  </data>
+  <data name="양식저장" xml:space="preserve">
+    <value>Type save</value>
+  </data>
+  <data name="양식저장중에 에러가 발생하였습니다" xml:space="preserve">
+    <value>The error is occurred while saving the type</value>
+  </data>
+  <data name="업로드 직원" xml:space="preserve">
+    <value>Upload employee</value>
+  </data>
+  <data name="업종" xml:space="preserve">
+    <value>Biz class</value>
+  </data>
+  <data name="업체" xml:space="preserve">
+    <value>Vendor</value>
+  </data>
+  <data name="업체 필수" xml:space="preserve">
+    <value>Vendor</value>
+  </data>
+  <data name="업체 필수 여부" xml:space="preserve">
+    <value>Vendor</value>
+  </data>
+  <data name="업체필수" xml:space="preserve">
+    <value>Vendor</value>
+  </data>
+  <data name="없음" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="에게 부여된 메뉴권한" xml:space="preserve">
+    <value>Menu permissions granted to</value>
+  </data>
+  <data name="에러가 발생하였습니다" xml:space="preserve">
+    <value>Error is occurred</value>
+  </data>
+  <data name="에러가 발생하였습니다 문서를 ERP에서 다시 진행하세요" xml:space="preserve">
+    <value>Error is occurred Please proceed with the document again in ERP</value>
+  </data>
+  <data name="에서 호출" xml:space="preserve">
+    <value>Call from</value>
+  </data>
+  <data name="여" xml:space="preserve">
+    <value>Female</value>
+  </data>
+  <data name="여성" xml:space="preserve">
+    <value>Female</value>
+  </data>
+  <data name="연도별 관리" xml:space="preserve">
+    <value>management(yearly basis)</value>
+  </data>
+  <data name="연도별 휴일 및 기념일 등록" xml:space="preserve">
+    <value>Registration of holidays and anniversaries by year</value>
+  </data>
+  <data name="연도별 휴일 및 기념일 수정" xml:space="preserve">
+    <value>Modification of holidays and anniversaries by year</value>
+  </data>
+  <data name="영구 삭제" xml:space="preserve">
+    <value>Permanently delete</value>
+  </data>
+  <data name="예" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="예금주" xml:space="preserve">
+    <value>Account Holder</value>
+  </data>
+  <data name="예기치 못 한 오류" xml:space="preserve">
+    <value>Unexpected error</value>
+  </data>
+  <data name="예상비용" xml:space="preserve">
+    <value>Estimated budget</value>
+  </data>
+  <data name="예상이동거리" xml:space="preserve">
+    <value>Estimated Distance</value>
+  </data>
+  <data name="예약" xml:space="preserve">
+    <value>Reservation</value>
+  </data>
+  <data name="예약 내용" xml:space="preserve">
+    <value>Reservation content</value>
+  </data>
+  <data name="예약정보가 삭제되었습니다" xml:space="preserve">
+    <value>Reservation information is deleted</value>
+  </data>
+  <data name="오류가 발생하였습니다" xml:space="preserve">
+    <value>The Error occurred</value>
+  </data>
+  <data name="오류가 발생했습니다" xml:space="preserve">
+    <value>The Error occurred</value>
+  </data>
+  <data name="오류가 없습니다." xml:space="preserve">
+    <value>There are no error code.</value>
+  </data>
+  <data name="오름차순" xml:space="preserve">
+    <value>Asc</value>
+  </data>
+  <data name="옵션" xml:space="preserve">
+    <value>Option</value>
+  </data>
+  <data name="완료" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="외" xml:space="preserve">
+    <value>Besides</value>
+  </data>
+  <data name="외화" xml:space="preserve">
+    <value>Cur. Amt.</value>
+  </data>
+  <data name="외화금액" xml:space="preserve">
+    <value>Cur. Amt.</value>
+  </data>
+  <data name="외화환산금액과 입력한 원화금액이 다릅니다. 입력된 원화 금액을 수정해 주시기 바랍니다" xml:space="preserve">
+    <value>The foreign currency conversion amount and the entered KRW amount are different. Please correct the entered amount</value>
+  </data>
+  <data name="요청한 페이지가 존재하지 않습니다" xml:space="preserve">
+    <value>The requested page does not exist</value>
+  </data>
+  <data name="용량" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="용량 설정" xml:space="preserve">
+    <value>Volume setting</value>
+  </data>
+  <data name="용량 초과시 알림 %값이 없습니다" xml:space="preserve">
+    <value>When volume is exceeded, Notification % values does not exist</value>
+  </data>
+  <data name="용량 초과시 알림값은 50~99% 사이값만 가능합니다" xml:space="preserve">
+    <value>When volume is exceeded, Notification values can only be between 50% and 90%</value>
+  </data>
+  <data name="용량제한" xml:space="preserve">
+    <value>volume Limit</value>
+  </data>
+  <data name="우편번호" xml:space="preserve">
+    <value>Postcode</value>
+  </data>
+  <data name="원 이상일 경우" xml:space="preserve">
+    <value>KRW or more,</value>
+  </data>
+  <data name="원인번호" xml:space="preserve">
+    <value>Original number</value>
+  </data>
+  <data name="원화금액" xml:space="preserve">
+    <value>Amount(KRW)</value>
+  </data>
+  <data name="원화환산금액" xml:space="preserve">
+    <value>Amount(KRW)</value>
+  </data>
+  <data name="월" xml:space="preserve">
+    <value>Month</value>
+  </data>
+  <data name="월마감관리" xml:space="preserve">
+    <value>Month Closing Mgt.</value>
+  </data>
+  <data name="월마감정보를 설정하시겠습니까?" xml:space="preserve">
+    <value>Would you like to set the month closing information?</value>
+  </data>
+  <data name="웹 메일 계정이 설정되지 않았습니다" xml:space="preserve">
+    <value>Webmail is not set</value>
+  </data>
+  <data name="웹메일" xml:space="preserve">
+    <value>Webmail</value>
+  </data>
+  <data name="웹메일 관리" xml:space="preserve">
+    <value>Webmail management</value>
+  </data>
+  <data name="웹메일 설정" xml:space="preserve">
+    <value>Webmail setting</value>
+  </data>
+  <data name="웹메일 양식선택" xml:space="preserve">
+    <value>Webmail type selection</value>
+  </data>
+  <data name="웹메일 작성" xml:space="preserve">
+    <value>Webmail write</value>
+  </data>
+  <data name="웹메일 작성창이 열려 있지 않습니다" xml:space="preserve">
+    <value>Webmail write form is not opened</value>
+  </data>
+  <data name="웹메일1" xml:space="preserve">
+    <value>Webmail</value>
+  </data>
+  <data name="웹메일에서 메일받기를 클릭하세요" xml:space="preserve">
+    <value>Click the mail receiving from webmail</value>
+  </data>
+  <data name="웹메일용량을 체크 하세요" xml:space="preserve">
+    <value>Check the webmail volume</value>
+  </data>
+  <data name="웹메일은 메뉴권한만 적용됩니다" xml:space="preserve">
+    <value>Webmail only applies to menu permissions</value>
+  </data>
+  <data name="유형" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="유효기간" xml:space="preserve">
+    <value>Validity</value>
+  </data>
+  <data name="은 아래 설문만 작성하고" xml:space="preserve">
+    <value>은 아래 설문만 작성하고</value>
+  </data>
+  <data name="은행 통화는 변경 불가입니다." xml:space="preserve">
+    <value>Not modified BankCurrency</value>
+  </data>
+  <data name="은행그룹" xml:space="preserve">
+    <value>Bank Group</value>
+  </data>
+  <data name="은행명" xml:space="preserve">
+    <value>Bank Name</value>
+  </data>
+  <data name="은행을 확인해주세요" xml:space="preserve">
+    <value>Invalid BankGruop.</value>
+  </data>
+  <data name="은행주소" xml:space="preserve">
+    <value>Bank Address</value>
+  </data>
+  <data name="은행통화" xml:space="preserve">
+    <value>Bank Currency</value>
+  </data>
+  <data name="을 입력해주세요" xml:space="preserve">
+    <value>Must be entered.</value>
+  </data>
+  <data name="음력" xml:space="preserve">
+    <value>Lunar calendar</value>
+  </data>
+  <data name="이 경우 전자결재를 작성하실 수 없습니다" xml:space="preserve">
+    <value>In this case, Electronic approval cannot be completed</value>
+  </data>
+  <data name="이동" xml:space="preserve">
+    <value>Movement</value>
+  </data>
+  <data name="이동수단" xml:space="preserve">
+    <value>Transportation</value>
+  </data>
+  <data name="이동수단 정보" xml:space="preserve">
+    <value>Transportation Info.</value>
+  </data>
+  <data name="이동할 메일함을 선택하세요" xml:space="preserve">
+    <value>Select the mailbox to move</value>
+  </data>
+  <data name="이런 경우에는 분류를 삭제할 수 없습니다" xml:space="preserve">
+    <value>In this case, You can't delete the section </value>
+  </data>
+  <data name="이름" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="이메일" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="이메일 등록" xml:space="preserve">
+    <value>Email registration</value>
+  </data>
+  <data name="이메일 주소 형식이 틀립니다" xml:space="preserve">
+    <value>It's not a correct for email address form</value>
+  </data>
+  <data name="이메일 주소를 입력하세요" xml:space="preserve">
+    <value>Enter the email address</value>
+  </data>
+  <data name="이메일1" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="이메일값으로 비밀번호를 초기화 하였습니다" xml:space="preserve">
+    <value>The password initialize to email value</value>
+  </data>
+  <data name="이메일값으로 비밀번호를 초기화 합니다" xml:space="preserve">
+    <value>The password initialize to email value</value>
+  </data>
+  <data name="이메일의 계정 암호를 입력하세요" xml:space="preserve">
+    <value>Enter the account password of email</value>
+  </data>
+  <data name="이미 다른 예약정보가 있습니다" xml:space="preserve">
+    <value>There are already other reservation information</value>
+  </data>
+  <data name="이미 대화방이 폐쇄되었습니다" xml:space="preserve">
+    <value>Chat room was already closed</value>
+  </data>
+  <data name="이미 로그인한 정보가 있습니다" xml:space="preserve">
+    <value>There is already logged in information</value>
+  </data>
+  <data name="이미 분개장이 전기 처리 되어 반려 처리 할 수 없습니다." xml:space="preserve">
+    <value>The journal has already been posted and cannot be rejected.</value>
+  </data>
+  <data name="이미 상신처리 된 데이터 입니다." xml:space="preserve">
+    <value>The data has already been processed.</value>
+  </data>
+  <data name="이미 선택한 항목입니다" xml:space="preserve">
+    <value>This item is already selected</value>
+  </data>
+  <data name="이미 전체가 선택되어 있습니다" xml:space="preserve">
+    <value>All of them are already selected</value>
+  </data>
+  <data name="이미 존재하는 폴더명입니다" xml:space="preserve">
+    <value>This folder name is aleady existed</value>
+  </data>
+  <data name="이미 직원이 설문에 참여한 경우 답변도 모두 삭제됩니다" xml:space="preserve">
+    <value>If the employee has already taken the survey, All answers are also deleted</value>
+  </data>
+  <data name="이미 첨부된 문서입니다" xml:space="preserve">
+    <value>Documents are already attached</value>
+  </data>
+  <data name="이미 첨부된 파일은 다시 첨부되지 않습니다" xml:space="preserve">
+    <value>The already attached file can't be attached again</value>
+  </data>
+  <data name="이미 해당분류에 작성된 하위글이 있습니다" xml:space="preserve">
+    <value>There is already a sub-post written in the section</value>
+  </data>
+  <data name="이미지" xml:space="preserve">
+    <value>Image</value>
+  </data>
+  <data name="이용한도" xml:space="preserve">
+    <value>Limit</value>
+  </data>
+  <data name="이전 게시글" xml:space="preserve">
+    <value>Previous post</value>
+  </data>
+  <data name="이전 게시글이 존재하지 않습니다" xml:space="preserve">
+    <value>The previous post dose not exist</value>
+  </data>
+  <data name="이전 메일" xml:space="preserve">
+    <value>Previous mail</value>
+  </data>
+  <data name="이전 메일의 첨부파일" xml:space="preserve">
+    <value>Attachment of previous mail</value>
+  </data>
+  <data name="이전글" xml:space="preserve">
+    <value>Prev</value>
+  </data>
+  <data name="이전에 작성된 객관식 문항들은 삭제됩니다 진행하시겠습니까?" xml:space="preserve">
+    <value>Previous multiple choice questions will be deleted. Would you like to proceed?</value>
+  </data>
+  <data name="이전으로는 결재순서를 변경할 수 없습니다" xml:space="preserve">
+    <value>You can't change the approval order before</value>
+  </data>
+  <data name="이후에는 수정이 불가합니다" xml:space="preserve">
+    <value>It can't be modified after this</value>
+  </data>
+  <data name="익명" xml:space="preserve">
+    <value>Anonymilty</value>
+  </data>
+  <data name="익명 설문" xml:space="preserve">
+    <value>Anonymilty</value>
+  </data>
+  <data name="인원수(명)" xml:space="preserve">
+    <value>Number of Persons</value>
+  </data>
+  <data name="일반" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="일반 게시글 작성/수정" xml:space="preserve">
+    <value>General post write / modify</value>
+  </data>
+  <data name="일반 게시판" xml:space="preserve">
+    <value>General board</value>
+  </data>
+  <data name="일반게시글 작성 또는 수정창이 열려 있지 않습니다" xml:space="preserve">
+    <value>General post writing or modification form is not open</value>
+  </data>
+  <data name="일반문서" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="일비" xml:space="preserve">
+    <value>Per Diem</value>
+  </data>
+  <data name="일시" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="일은 마감되었습니다" xml:space="preserve">
+    <value>has been closed</value>
+  </data>
+  <data name="일이 가장 빠른 회계일자 입니다" xml:space="preserve">
+    <value>is the earliest possible date</value>
+  </data>
+  <data name="일자" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="일정" xml:space="preserve">
+    <value>Schedule</value>
+  </data>
+  <data name="일정 완료" xml:space="preserve">
+    <value>Schedule complete</value>
+  </data>
+  <data name="읽은 일시" xml:space="preserve">
+    <value>Read date</value>
+  </data>
+  <data name="읽은일시" xml:space="preserve">
+    <value>Read date</value>
+  </data>
+  <data name="읽음" xml:space="preserve">
+    <value>Read</value>
+  </data>
+  <data name="읽음 처리할 메일을 선택하세요" xml:space="preserve">
+    <value>Select mail to replace with read mark</value>
+  </data>
+  <data name="읽지않음/총메일" xml:space="preserve">
+    <value>Unread / All</value>
+  </data>
+  <data name="임시 저장 후 결재선 재구성 하여 상신 바랍니다" xml:space="preserve">
+    <value>After temporary saving, correct the approval line and proceed again</value>
+  </data>
+  <data name="임시저장" xml:space="preserve">
+    <value>Save as draft</value>
+  </data>
+  <data name="임시저장 문서" xml:space="preserve">
+    <value>Draft</value>
+  </data>
+  <data name="임시저장문서" xml:space="preserve">
+    <value>Draft</value>
+  </data>
+  <data name="임시저장문서를 삭제하시겠습니까?" xml:space="preserve">
+    <value>Are you sure you want to delete the Drafts document</value>
+  </data>
+  <data name="임시저장함" xml:space="preserve">
+    <value>Draft Document</value>
+  </data>
+  <data name="임직원" xml:space="preserve">
+    <value>An Executive employee</value>
+  </data>
+  <data name="입력된 Cost Center 의Business Area 가 동일하지 않습니다" xml:space="preserve">
+    <value>The Business Area of the entered Cost Center is different</value>
+  </data>
+  <data name="입력하신 암호가 틀립니다" xml:space="preserve">
+    <value>The password you entered is incorrect</value>
+  </data>
+  <data name="입력하신 회계일자" xml:space="preserve">
+    <value>The voucher date entered</value>
+  </data>
+  <data name="입장" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="입장전" xml:space="preserve">
+    <value>Before enter</value>
+  </data>
+  <data name="자금집행관리" xml:space="preserve">
+    <value>Payment management</value>
+  </data>
+  <data name="자금집행조회" xml:space="preserve">
+    <value>Payment lookup</value>
+  </data>
+  <data name="자기 자신을 대리결재자로 선택할 수 없습니다" xml:space="preserve">
+    <value>You can't select yourself as a proxy approver</value>
+  </data>
+  <data name="자동문서 채번" xml:space="preserve">
+    <value>Generate the number of automatic documents</value>
+  </data>
+  <data name="자동으로 보낸메일은 보낸메일함에만" xml:space="preserve">
+    <value>Automatically sent mail exists only in sent mailboxes</value>
+  </data>
+  <data name="자료실" xml:space="preserve">
+    <value>Data room</value>
+  </data>
+  <data name="자료실 열기" xml:space="preserve">
+    <value>Data room open</value>
+  </data>
+  <data name="자료실에서 첨부된 파일" xml:space="preserve">
+    <value>Attached file in data room</value>
+  </data>
+  <data name="자원 등록" xml:space="preserve">
+    <value>Resource registration</value>
+  </data>
+  <data name="자원 분류 등록" xml:space="preserve">
+    <value>Category registration</value>
+  </data>
+  <data name="자원 분류 삭제" xml:space="preserve">
+    <value>Category delete</value>
+  </data>
+  <data name="자원 분류 수정" xml:space="preserve">
+    <value>Category modification</value>
+  </data>
+  <data name="자원 분류 아이콘" xml:space="preserve">
+    <value>Category icon</value>
+  </data>
+  <data name="자원 삭제" xml:space="preserve">
+    <value>Resource delete</value>
+  </data>
+  <data name="자원 상세 정보" xml:space="preserve">
+    <value>Resource detailed information</value>
+  </data>
+  <data name="자원 수정" xml:space="preserve">
+    <value>Resource modification</value>
+  </data>
+  <data name="자원 예약 등록" xml:space="preserve">
+    <value>Resource reservation registration</value>
+  </data>
+  <data name="자원 정보" xml:space="preserve">
+    <value>Resource information</value>
+  </data>
+  <data name="자원명" xml:space="preserve">
+    <value>Resource name</value>
+  </data>
+  <data name="자원분류" xml:space="preserve">
+    <value>Resource section</value>
+  </data>
+  <data name="자원분류명" xml:space="preserve">
+    <value>Resource section name</value>
+  </data>
+  <data name="자원예약" xml:space="preserve">
+    <value>Resource reservation</value>
+  </data>
+  <data name="자원예약 관리" xml:space="preserve">
+    <value>Resource reservation management</value>
+  </data>
+  <data name="자원예약 등록" xml:space="preserve">
+    <value>Resource reservation registration</value>
+  </data>
+  <data name="자원예약 삭제권한이 없습니다" xml:space="preserve">
+    <value>You don't have the permission to delete a resource reservation</value>
+  </data>
+  <data name="자원예약 생성권한이 없습니다" xml:space="preserve">
+    <value>You don't have the permission to write a resource reservation</value>
+  </data>
+  <data name="자원예약 수정" xml:space="preserve">
+    <value>Resource reservation modification</value>
+  </data>
+  <data name="자원예약 수정권한이 없습니다" xml:space="preserve">
+    <value>You don't have the permission to modify the resource reservation</value>
+  </data>
+  <data name="자원예약관리" xml:space="preserve">
+    <value>Facilities Mgt.</value>
+  </data>
+  <data name="자원예약을 등록할 자원분류를 선택하세요" xml:space="preserve">
+    <value>Select resource classification to register resources reservation</value>
+  </data>
+  <data name="자원예약이 등록되었습니다" xml:space="preserve">
+    <value>Resource reservation has been registered</value>
+  </data>
+  <data name="자원예약이 수정되었습니다" xml:space="preserve">
+    <value>Resource reservation has been modified</value>
+  </data>
+  <data name="자원을 등록할 자원분류를 선택하세요" xml:space="preserve">
+    <value>Select resource classification to register resources</value>
+  </data>
+  <data name="작성부서" xml:space="preserve">
+    <value>Department</value>
+  </data>
+  <data name="작성부서1" xml:space="preserve">
+    <value>Department</value>
+  </data>
+  <data name="작성일" xml:space="preserve">
+    <value>Create date</value>
+  </data>
+  <data name="작성일자" xml:space="preserve">
+    <value>Create date</value>
+  </data>
+  <data name="작성자" xml:space="preserve">
+    <value>Creator</value>
+  </data>
+  <data name="작성자 기본선택" xml:space="preserve">
+    <value>Writer default selection</value>
+  </data>
+  <data name="작성자 이름순" xml:space="preserve">
+    <value>In order of writer's name</value>
+  </data>
+  <data name="작성자1" xml:space="preserve">
+    <value>Creator</value>
+  </data>
+  <data name="작성자명" xml:space="preserve">
+    <value>Writer Name</value>
+  </data>
+  <data name="작성자사원번호" xml:space="preserve">
+    <value>Writer Code</value>
+  </data>
+  <data name="작성하신 메일이 임시 저장되었습니다" xml:space="preserve">
+    <value>The mail you wrote has been saved temporarily</value>
+  </data>
+  <data name="잔액" xml:space="preserve">
+    <value>Balance</value>
+  </data>
+  <data name="잘못된 메일주소 형식이 존재합니다" xml:space="preserve">
+    <value>Invalid mail address form exists</value>
+  </data>
+  <data name="잠시만 기다려 주십시오" xml:space="preserve">
+    <value>Please wait a moment</value>
+  </data>
+  <data name="장소/메뉴" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="저장" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="저장된 양식호출" xml:space="preserve">
+    <value>Saved form call</value>
+  </data>
+  <data name="저장된 양식호출1" xml:space="preserve">
+    <value>Saved form call</value>
+  </data>
+  <data name="적요" xml:space="preserve">
+    <value>Descriptions</value>
+  </data>
+  <data name="적요 선택" xml:space="preserve">
+    <value>Descriptions</value>
+  </data>
+  <data name="적요(산출기준 등)" xml:space="preserve">
+    <value>Remarks</value>
+  </data>
+  <data name="적요분류" xml:space="preserve">
+    <value>Description Category</value>
+  </data>
+  <data name="전달" xml:space="preserve">
+    <value>Forward</value>
+  </data>
+  <data name="전달사항" xml:space="preserve">
+    <value>Comment</value>
+  </data>
+  <data name="전달사항이 없습니다" xml:space="preserve">
+    <value>No message</value>
+  </data>
+  <data name="전달자" xml:space="preserve">
+    <value>Forwarder</value>
+  </data>
+  <data name="전송" xml:space="preserve">
+    <value>Transmission</value>
+  </data>
+  <data name="전송할 파일을 선택하세요" xml:space="preserve">
+    <value>Select a file to transmit</value>
+  </data>
+  <data name="전자결재" xml:space="preserve">
+    <value>e-Approval</value>
+  </data>
+  <data name="전자결재 문서 작성시 법인선택" xml:space="preserve">
+    <value>Select a corporation when filling out a e-approval document</value>
+  </data>
+  <data name="전자결재 설정" xml:space="preserve">
+    <value>My Approval Setup</value>
+  </data>
+  <data name="전자결재 알림" xml:space="preserve">
+    <value>e-Approval notification</value>
+  </data>
+  <data name="전자결재 알림1" xml:space="preserve">
+    <value>e-Approval notification</value>
+  </data>
+  <data name="전자결재 알림설정값을 변경하시겠습니까?" xml:space="preserve">
+    <value>Do you want to change the e-approval notification setting value?</value>
+  </data>
+  <data name="전자결재 작성" xml:space="preserve">
+    <value>Prepare an E-approval</value>
+  </data>
+  <data name="전자결재 작성창이 열려 있지 않습니다" xml:space="preserve">
+    <value>The e-approval writing form is not open</value>
+  </data>
+  <data name="전자결재 현황" xml:space="preserve">
+    <value>The status of an E-approval</value>
+  </data>
+  <data name="전자결재관리" xml:space="preserve">
+    <value>The management of an E-approval</value>
+  </data>
+  <data name="전자결재는 메뉴권한만 적용됩니다" xml:space="preserve">
+    <value>e-Approval applies only to menu permission</value>
+  </data>
+  <data name="전자결제 현황" xml:space="preserve">
+    <value>The status of an E-approval</value>
+  </data>
+  <data name="전자세금계산서" xml:space="preserve">
+    <value>E-tax invoice</value>
+  </data>
+  <data name="전체" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="전체 메뉴" xml:space="preserve">
+    <value>All menu</value>
+  </data>
+  <data name="전체 멤버를 제외할 수 없습니다" xml:space="preserve">
+    <value>You can't exclude all members</value>
+  </data>
+  <data name="전체 문서함" xml:space="preserve">
+    <value>All Document</value>
+  </data>
+  <data name="전체 삭제" xml:space="preserve">
+    <value>Delete all</value>
+  </data>
+  <data name="전체 삭제1" xml:space="preserve">
+    <value>All delete</value>
+  </data>
+  <data name="전체 용량" xml:space="preserve">
+    <value>All volume</value>
+  </data>
+  <data name="전체 용량의" xml:space="preserve">
+    <value>Of all volume</value>
+  </data>
+  <data name="전체 주소록" xml:space="preserve">
+    <value>All address book</value>
+  </data>
+  <data name="전체 직원 열람" xml:space="preserve">
+    <value>All employee read</value>
+  </data>
+  <data name="전체 직원 추가" xml:space="preserve">
+    <value>All employee addition</value>
+  </data>
+  <data name="전체 쪽지함" xml:space="preserve">
+    <value>All message box</value>
+  </data>
+  <data name="전체 파일 다운로드" xml:space="preserve">
+    <value>Download all files</value>
+  </data>
+  <data name="전체 파일 다운로드1" xml:space="preserve">
+    <value>Download all files</value>
+  </data>
+  <data name="전체 하위부서" xml:space="preserve">
+    <value>All departments</value>
+  </data>
+  <data name="전체1" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="전체2" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="전체그룹" xml:space="preserve">
+    <value>All group</value>
+  </data>
+  <data name="전체문서" xml:space="preserve">
+    <value>All Document</value>
+  </data>
+  <data name="전체문서함" xml:space="preserve">
+    <value>All Document</value>
+  </data>
+  <data name="전체서식 문서채번 설정" xml:space="preserve">
+    <value>Settings to receive a new number of full-format documents</value>
+  </data>
+  <data name="전체서식 문서채번 설정값" xml:space="preserve">
+    <value>Settings value to receive a new number of full-format documents</value>
+  </data>
+  <data name="전체서식의 문서채번 규칙을 변경하시겠습니까?" xml:space="preserve">
+    <value>Do you want to modify the rules for receiving new numbers in a document format?</value>
+  </data>
+  <data name="전체선택" xml:space="preserve">
+    <value>All selection</value>
+  </data>
+  <data name="전체직원" xml:space="preserve">
+    <value>All employee</value>
+  </data>
+  <data name="전체직원이 게시판을 사용할때 체크할 수 있습니다" xml:space="preserve">
+    <value>You can check the board when all employees use it</value>
+  </data>
+  <data name="전체직원이 선택된 경우 직원을 삭제처리 할 수 없습니다" xml:space="preserve">
+    <value>Once all employee is selected, the employee can't be deleted</value>
+  </data>
+  <data name="전체직원이 선택된 경우 직원을 삭제처리 할 수 없습니다1" xml:space="preserve">
+    <value>Once all employee is selected, the employee can't be deleted</value>
+  </data>
+  <data name="전체직원이 선택된 경우 직원을 삭제처리 할 수 없습니다2" xml:space="preserve">
+    <value>Once all employee is selected, the employee can't be deleted</value>
+  </data>
+  <data name="전체파일" xml:space="preserve">
+    <value>All files</value>
+  </data>
+  <data name="전체파일을 다운로드할 프로젝트를 선택하세요" xml:space="preserve">
+    <value>Select project to download the all file</value>
+  </data>
+  <data name="전체항목 삭제" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="전체항목상제" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="전화" xml:space="preserve">
+    <value>Telephone</value>
+  </data>
+  <data name="전화번호" xml:space="preserve">
+    <value>Phone</value>
+  </data>
+  <data name="접근 가능한 메뉴가 없습니다" xml:space="preserve">
+    <value>There are no accessible menus</value>
+  </data>
+  <data name="접근권한관리" xml:space="preserve">
+    <value>Access authority Mgt.</value>
+  </data>
+  <data name="접근권한관리는 메뉴권한만 적용됩니다" xml:space="preserve">
+    <value>Access authority management only applies to menu authority</value>
+  </data>
+  <data name="접근권한이 이미 최상위 입니다" xml:space="preserve">
+    <value>Access authority is already highiest</value>
+  </data>
+  <data name="접속자" xml:space="preserve">
+    <value>Accessor</value>
+  </data>
+  <data name="정렬" xml:space="preserve">
+    <value>In order by</value>
+  </data>
+  <data name="정렬번호" xml:space="preserve">
+    <value>Arrayal number</value>
+  </data>
+  <data name="정보관리" xml:space="preserve">
+    <value>Information management</value>
+  </data>
+  <data name="정산내역" xml:space="preserve">
+    <value>Settlement Summary</value>
+  </data>
+  <data name="정산상태" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="정산완료" xml:space="preserve">
+    <value>Complete</value>
+  </data>
+  <data name="정산진행" xml:space="preserve">
+    <value>Progress</value>
+  </data>
+  <data name="정산할 내역을 선택하세요" xml:space="preserve">
+    <value>Select the details to be settled</value>
+  </data>
+  <data name="제목" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="제목1" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="제목순" xml:space="preserve">
+    <value>In the order of title</value>
+  </data>
+  <data name="제목없음" xml:space="preserve">
+    <value>Untitled</value>
+  </data>
+  <data name="제목을 입력해 주세요" xml:space="preserve">
+    <value>Enter the title</value>
+  </data>
+  <data name="제외된 직원은 프로젝트에 접근할 수 없습니다" xml:space="preserve">
+    <value>Excludede employee can't access</value>
+  </data>
+  <data name="제출" xml:space="preserve">
+    <value>submit</value>
+  </data>
+  <data name="조직도" xml:space="preserve">
+    <value>organization chart</value>
+  </data>
+  <data name="조회" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="조회 결과" xml:space="preserve">
+    <value>Result of searching</value>
+  </data>
+  <data name="조회 단어" xml:space="preserve">
+    <value>Searching word</value>
+  </data>
+  <data name="조회수" xml:space="preserve">
+    <value>Number of views</value>
+  </data>
+  <data name="조회중일때만 취소가 가능합니다" xml:space="preserve">
+    <value>Cancellation is only available when you look up</value>
+  </data>
+  <data name="존재하는 양식이 없습니다" xml:space="preserve">
+    <value>No type present</value>
+  </data>
+  <data name="존재하지 않는 계정입니다" xml:space="preserve">
+    <value>This account does not exist</value>
+  </data>
+  <data name="종료 일시" xml:space="preserve">
+    <value>End date</value>
+  </data>
+  <data name="종료 후 설문 결과 열람자 리스트" xml:space="preserve">
+    <value>The survery results readers list after the end</value>
+  </data>
+  <data name="종료일" xml:space="preserve">
+    <value>End Date</value>
+  </data>
+  <data name="종류" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="좌측에서 자원을 선택하세요" xml:space="preserve">
+    <value>Select a resource from the left</value>
+  </data>
+  <data name="주관식 답변" xml:space="preserve">
+    <value>A subjective answer</value>
+  </data>
+  <data name="주관식 설문을 선택하였습니다" xml:space="preserve">
+    <value>You select a subjectrive question</value>
+  </data>
+  <data name="주소" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="주소 등록" xml:space="preserve">
+    <value>Address registration</value>
+  </data>
+  <data name="주소 삭제" xml:space="preserve">
+    <value>Address delete</value>
+  </data>
+  <data name="주소 수정" xml:space="preserve">
+    <value>Address modify</value>
+  </data>
+  <data name="주소그룹은 개인주소록/공유주소록에서만 등록 가능합니다" xml:space="preserve">
+    <value>Address group can only be registered in personal address book / shared address book</value>
+  </data>
+  <data name="주소는 개인주소록/공유주소록에만 등록 가능합니다" xml:space="preserve">
+    <value>Address can only be registered in personal address book / shared address book</value>
+  </data>
+  <data name="주소록" xml:space="preserve">
+    <value>Address book</value>
+  </data>
+  <data name="주소입력하세요" xml:space="preserve">
+    <value>Enter the address</value>
+  </data>
+  <data name="중복 로그인 시 필요" xml:space="preserve">
+    <value>Requirement  for overlapping login</value>
+  </data>
+  <data name="중복 이메일(아이디)이 이미 존재합니다" xml:space="preserve">
+    <value>A overlapping ID already exists</value>
+  </data>
+  <data name="중복되는 기간에 대리결재설정은 한번만 가능합니다" xml:space="preserve">
+    <value>You can set up only once during overlapping periods</value>
+  </data>
+  <data name="중복되는 기간에 대리결재자를 지정하였습니다" xml:space="preserve">
+    <value>You designate proxy approver during overlapping periods</value>
+  </data>
+  <data name="중복된 메일함명이 있습니다" xml:space="preserve">
+    <value>A overlapping mailbox name exists</value>
+  </data>
+  <data name="중복된 이메일이 존재합니다" xml:space="preserve">
+    <value>A overlapping email exists</value>
+  </data>
+  <data name="중복된 태그명이 있습니다" xml:space="preserve">
+    <value>A overlapping tag name exists</value>
+  </data>
+  <data name="중요" xml:space="preserve">
+    <value>Important</value>
+  </data>
+  <data name="중요메일함" xml:space="preserve">
+    <value>Important mailbox</value>
+  </data>
+  <data name="중지" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="증빙일자" xml:space="preserve">
+    <value>Invoice date</value>
+  </data>
+  <data name="지급 총액" xml:space="preserve">
+    <value>Total amount of payment</value>
+  </data>
+  <data name="지급거래처" xml:space="preserve">
+    <value>Vendor</value>
+  </data>
+  <data name="지급거래처 선택" xml:space="preserve">
+    <value>Vender Search</value>
+  </data>
+  <data name="지급거래처명" xml:space="preserve">
+    <value>Vender Name</value>
+  </data>
+  <data name="지급거래처코드" xml:space="preserve">
+    <value>Vender Code</value>
+  </data>
+  <data name="지급계정" xml:space="preserve">
+    <value>Bank Account</value>
+  </data>
+  <data name="지급계좌" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="지급금액" xml:space="preserve">
+    <value>Payment Total</value>
+  </data>
+  <data name="지급방법" xml:space="preserve">
+    <value>Method</value>
+  </data>
+  <data name="지급상태" xml:space="preserve">
+    <value>PayStatus</value>
+  </data>
+  <data name="지급상태값 변경" xml:space="preserve">
+    <value>Modify PayStatus Value</value>
+  </data>
+  <data name="지급상태변경" xml:space="preserve">
+    <value>Modify PayStatus</value>
+  </data>
+  <data name="지급상태변경일시" xml:space="preserve">
+    <value>PayModifiedDateTime</value>
+  </data>
+  <data name="지급완료" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="지급요청일" xml:space="preserve">
+    <value>DueDate</value>
+  </data>
+  <data name="지급요청일은 빈값을 입력할 수 없습니다!" xml:space="preserve">
+    <value>Please fill the duedate field</value>
+  </data>
+  <data name="지급유형" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="지급은행" xml:space="preserve">
+    <value>Bank</value>
+  </data>
+  <data name="지급일자" xml:space="preserve">
+    <value>Payment Date</value>
+  </data>
+  <data name="지급정보" xml:space="preserve">
+    <value>Payment Information</value>
+  </data>
+  <data name="지급처" xml:space="preserve">
+    <value>Vendor</value>
+  </data>
+  <data name="지급총액" xml:space="preserve">
+    <value>Payment Total</value>
+  </data>
+  <data name="지급취소" xml:space="preserve">
+    <value>Caceled</value>
+  </data>
+  <data name="지출결의서 검증 오류" xml:space="preserve">
+    <value>Journal verification errors.</value>
+  </data>
+  <data name="지출결의서 대변 라인 생성시 오류 발생" xml:space="preserve">
+    <value>Error when creating credit line.</value>
+  </data>
+  <data name="지출결의서 라인 Exception 에러 발생" xml:space="preserve">
+    <value>Error when creating Ledger Journal line.</value>
+  </data>
+  <data name="지출결의서 라인 생성시 오류 발생" xml:space="preserve">
+    <value>Error generating line.</value>
+  </data>
+  <data name="지출결의서 부가세 생성시 오류 발생" xml:space="preserve">
+    <value>Error when creating VAT line.</value>
+  </data>
+  <data name="지출결의서 차변 라인 생성시 오류 발생" xml:space="preserve">
+    <value>Error when creating debit line.</value>
+  </data>
+  <data name="지출결의서 헤더 생성 중 오류 발생" xml:space="preserve">
+    <value>Error generating header.</value>
+  </data>
+  <data name="지출내역" xml:space="preserve">
+    <value>Payment Details</value>
+  </data>
+  <data name="지출내역 합계" xml:space="preserve">
+    <value>Expense Total</value>
+  </data>
+  <data name="지출합계" xml:space="preserve">
+    <value>Expense Total</value>
+  </data>
+  <data name="직급" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="직급 수정" xml:space="preserve">
+    <value>Position modification</value>
+  </data>
+  <data name="직급 추가" xml:space="preserve">
+    <value>Position addition</value>
+  </data>
+  <data name="직급관리" xml:space="preserve">
+    <value>Position management</value>
+  </data>
+  <data name="직급명" xml:space="preserve">
+    <value>Position name</value>
+  </data>
+  <data name="직원" xml:space="preserve">
+    <value>Staff</value>
+  </data>
+  <data name="직원 상세보기" xml:space="preserve">
+    <value>Employee detail view</value>
+  </data>
+  <data name="직원 수정" xml:space="preserve">
+    <value>Employee modification</value>
+  </data>
+  <data name="직원 최초등록 시 이메일 주소가 비밀번호가 됩니다" xml:space="preserve">
+    <value>The first time an employee is registered, the email address becomes a password</value>
+  </data>
+  <data name="직원 추가" xml:space="preserve">
+    <value>Employee addition</value>
+  </data>
+  <data name="직원들의 정보를 수정하시겠습니까?" xml:space="preserve">
+    <value>Do you want to modify employee information?</value>
+  </data>
+  <data name="직원명" xml:space="preserve">
+    <value>Employee name</value>
+  </data>
+  <data name="직원명1" xml:space="preserve">
+    <value>Employee name</value>
+  </data>
+  <data name="직원선택" xml:space="preserve">
+    <value>Employee selection</value>
+  </data>
+  <data name="직원을 등록할 부서를 선택하세요" xml:space="preserve">
+    <value>Select a department to register employees</value>
+  </data>
+  <data name="직원을 추가할 수 있습니다" xml:space="preserve">
+    <value>You can add employee</value>
+  </data>
+  <data name="직원정보관리" xml:space="preserve">
+    <value>Emp. Mgt.</value>
+  </data>
+  <data name="직월별 감사로그" xml:space="preserve">
+    <value>Log(Emp)</value>
+  </data>
+  <data name="직접입력" xml:space="preserve">
+    <value>Direct input</value>
+  </data>
+  <data name="진행" xml:space="preserve">
+    <value>In progress</value>
+  </data>
+  <data name="진행률" xml:space="preserve">
+    <value>Progress rate</value>
+  </data>
+  <data name="진행문서" xml:space="preserve">
+    <value>In progress document</value>
+  </data>
+  <data name="진행상태" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="진행중" xml:space="preserve">
+    <value>Ongoing</value>
+  </data>
+  <data name="진행중인 프로젝트 텝으로 이동하세요" xml:space="preserve">
+    <value>Go to the project tab in progress</value>
+  </data>
+  <data name="진행중인문서" xml:space="preserve">
+    <value>In Progress</value>
+  </data>
+  <data name="짧은부서명" xml:space="preserve">
+    <value>Short department name</value>
+  </data>
+  <data name="짧은이름" xml:space="preserve">
+    <value>Short name</value>
+  </data>
+  <data name="쪽지" xml:space="preserve">
+    <value>Message</value>
+  </data>
+  <data name="쪽지 내용 작성" xml:space="preserve">
+    <value>Message content write</value>
+  </data>
+  <data name="쪽지 받는사람 선택" xml:space="preserve">
+    <value>Message recipient selection</value>
+  </data>
+  <data name="쪽지 삭제" xml:space="preserve">
+    <value>Message delete</value>
+  </data>
+  <data name="쪽지 양식선택" xml:space="preserve">
+    <value>Message type selection</value>
+  </data>
+  <data name="쪽지 작성" xml:space="preserve">
+    <value>Message write</value>
+  </data>
+  <data name="쪽지 작성창이 열려 있지 않습니다" xml:space="preserve">
+    <value>The message form is not open</value>
+  </data>
+  <data name="쪽지내용" xml:space="preserve">
+    <value>Message content</value>
+  </data>
+  <data name="쪽지를 받는사람을 선택하세요" xml:space="preserve">
+    <value>Select the person who receives the message</value>
+  </data>
+  <data name="쪽지를 삭제하였습니다" xml:space="preserve">
+    <value>Message is deleted</value>
+  </data>
+  <data name="쪽지메뉴의 쓰기권한이 없습니다" xml:space="preserve">
+    <value>You do not have permission to write the message menu</value>
+  </data>
+  <data name="쪽지양식" xml:space="preserve">
+    <value>Message type</value>
+  </data>
+  <data name="차변" xml:space="preserve">
+    <value>Debit</value>
+  </data>
+  <data name="차변계정과목" xml:space="preserve">
+    <value>Debit Account</value>
+  </data>
+  <data name="차변과 대변의 합은 항상 0이어야 합니다" xml:space="preserve">
+    <value>The sum of debit and credit must be zero</value>
+  </data>
+  <data name="참여완료" xml:space="preserve">
+    <value>Participant completed</value>
+  </data>
+  <data name="참여자" xml:space="preserve">
+    <value>Participant</value>
+  </data>
+  <data name="참조" xml:space="preserve">
+    <value>Reference</value>
+  </data>
+  <data name="참조 메일주소를 입력해 주세요" xml:space="preserve">
+    <value>Enter a reference email</value>
+  </data>
+  <data name="참조 문서" xml:space="preserve">
+    <value>Reference</value>
+  </data>
+  <data name="참조 주소록" xml:space="preserve">
+    <value>Reference address book</value>
+  </data>
+  <data name="참조라인 직원추가" xml:space="preserve">
+    <value>Add employee in reference line</value>
+  </data>
+  <data name="참조문서" xml:space="preserve">
+    <value>Reference</value>
+  </data>
+  <data name="참조선추가" xml:space="preserve">
+    <value>Add Referrer</value>
+    <comment>참조자 추가시</comment>
+  </data>
+  <data name="참조자" xml:space="preserve">
+    <value>Referrer</value>
+  </data>
+  <data name="참조자 선택" xml:space="preserve">
+    <value>Referrer selection</value>
+  </data>
+  <data name="첨부" xml:space="preserve">
+    <value>Attached</value>
+  </data>
+  <data name="첨부된 문서가 없습니다" xml:space="preserve">
+    <value>No attached document</value>
+  </data>
+  <data name="첨부된 문서를 삭제하시겠습니까?" xml:space="preserve">
+    <value>Are you sure you want to delete the attached file?</value>
+  </data>
+  <data name="첨부된 파일을 삭제하시겠습니까?" xml:space="preserve">
+    <value>Are you sure you want to delete the attached file?</value>
+  </data>
+  <data name="첨부된 파일이 없습니다" xml:space="preserve">
+    <value>No attached file</value>
+  </data>
+  <data name="첨부문서를 선택하세요" xml:space="preserve">
+    <value>Please select an attachment</value>
+  </data>
+  <data name="첨부파일" xml:space="preserve">
+    <value>Attachment</value>
+  </data>
+  <data name="첨부파일 사용안함인 경우 기존 게시글의 첨부파일들이 보이지 않습니다" xml:space="preserve">
+    <value>If you check not to use attachment, you cannot see attachments from existing posts</value>
+  </data>
+  <data name="첨부파일 사용이 아니면 값을 변경할 수 없습니다" xml:space="preserve">
+    <value>You can't change the value unless you are using an attachment</value>
+  </data>
+  <data name="첨부파일 용량은 자연수값만 가능합니다" xml:space="preserve">
+    <value>Attachment volume is only natural number</value>
+  </data>
+  <data name="첨부파일 포함" xml:space="preserve">
+    <value>Include Attachment</value>
+  </data>
+  <data name="체크 시 최종결재자로 &quot;고정&quot; 지정 됩니다." xml:space="preserve">
+    <value>The checked user will be FIXED as the final approver</value>
+  </data>
+  <data name="체크시 최종결재자로 지정됩니다 // 최종결재자 취소는 체크된 직원을 삭제하여야 합니다" xml:space="preserve">
+    <value>The checked user will be set as the final approver // The checked user must be deleted to undo the setting</value>
+  </data>
+  <data name="초" xml:space="preserve">
+    <value>sec</value>
+  </data>
+  <data name="초과 시 알림" xml:space="preserve">
+    <value>Alert on excess</value>
+  </data>
+  <data name="초대에 응하시겠습니까?" xml:space="preserve">
+    <value>Would you like to accept the invitation?</value>
+  </data>
+  <data name="초대하기" xml:space="preserve">
+    <value>Invitation</value>
+  </data>
+  <data name="초대할 사람을 선택하세요" xml:space="preserve">
+    <value>Select the person you would like to invite</value>
+  </data>
+  <data name="초대할 사람을 선택하세요1" xml:space="preserve">
+    <value>Select the person you would like to invite</value>
+  </data>
+  <data name="총금액" xml:space="preserve">
+    <value>Total Amount</value>
+  </data>
+  <data name="총선" xml:space="preserve">
+    <value>General election</value>
+  </data>
+  <data name="최대입력값은 200 byte 입니다" xml:space="preserve">
+    <value>Maximun input value is 200 byte</value>
+  </data>
+  <data name="최상위" xml:space="preserve">
+    <value>Top</value>
+  </data>
+  <data name="최상위에는 파일을 업로드 할 수 없습니다" xml:space="preserve">
+    <value>You cannot upload a file at the top</value>
+  </data>
+  <data name="최신순" xml:space="preserve">
+    <value>From the latest</value>
+  </data>
+  <data name="최종 결재" xml:space="preserve">
+    <value>Final Approver</value>
+  </data>
+  <data name="최종결재" xml:space="preserve">
+    <value>Final Approval</value>
+  </data>
+  <data name="최종결재자" xml:space="preserve">
+    <value>Final Approver</value>
+  </data>
+  <data name="추가" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="추가 담당자 선택" xml:space="preserve">
+    <value>Aadditional employee selection</value>
+  </data>
+  <data name="추가승인" xml:space="preserve">
+    <value>Additional approval</value>
+  </data>
+  <data name="추석" xml:space="preserve">
+    <value>Thanksgiving Day</value>
+  </data>
+  <data name="출금액" xml:space="preserve">
+    <value>Withdrawal Amount</value>
+  </data>
+  <data name="출발지" xml:space="preserve">
+    <value>Departure</value>
+  </data>
+  <data name="출장" xml:space="preserve">
+    <value>Business Trip</value>
+  </data>
+  <data name="출장 시작일에 값이 없습니다" xml:space="preserve">
+    <value>No value on business trip start date</value>
+  </data>
+  <data name="출장 종료일에 값이 없습니다" xml:space="preserve">
+    <value>No value on business trip end date</value>
+  </data>
+  <data name="출장/교육 신청정보" xml:space="preserve">
+    <value>Trip/Training Information</value>
+  </data>
+  <data name="출장/교육 예산" xml:space="preserve">
+    <value>Total Estimated Training/Trip expenses</value>
+  </data>
+  <data name="출장/교육구분" xml:space="preserve">
+    <value>Type Of Training/Trip</value>
+  </data>
+  <data name="출장목적에 값이 없습니다" xml:space="preserve">
+    <value>No value for business trip purpose</value>
+  </data>
+  <data name="출장인원" xml:space="preserve">
+    <value>Accompanied employees</value>
+  </data>
+  <data name="취소" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="카드관리" xml:space="preserve">
+    <value>Card Mgt.</value>
+  </data>
+  <data name="카드번호" xml:space="preserve">
+    <value>Card No</value>
+  </data>
+  <data name="카드번호 / 사용자" xml:space="preserve">
+    <value>Card No/User</value>
+  </data>
+  <data name="카드사" xml:space="preserve">
+    <value>Credit card company</value>
+  </data>
+  <data name="카드사용내역" xml:space="preserve">
+    <value>Credit card billing statement</value>
+  </data>
+  <data name="카드사용내역관리자" xml:space="preserve">
+    <value>Authorized personnel(Credit card billing statement)</value>
+  </data>
+  <data name="카드사용자 수정" xml:space="preserve">
+    <value>Modify authorized user</value>
+  </data>
+  <data name="카드사용자관리" xml:space="preserve">
+    <value>Manage authorized user</value>
+  </data>
+  <data name="카드사용자현황" xml:space="preserve">
+    <value>List of authoirzed user</value>
+  </data>
+  <data name="카드승인일시" xml:space="preserve">
+    <value>Approcal date &amp; time</value>
+  </data>
+  <data name="카드정보에 지급거래처 정보가 등록되어 있지 않습니다" xml:space="preserve">
+    <value>Payment account information is not registered in card information</value>
+  </data>
+  <data name="카드정보에 카드소유자 정보가 등록되어 있지 않습니다" xml:space="preserve">
+    <value>Cardholder information is not registered in the card information</value>
+  </data>
+  <data name="카드정보에 카드소유자/지급거래처 정보가 등록되어 있지 않습니다" xml:space="preserve">
+    <value>Cardholder/Payment customer information is not registered in the card information</value>
+  </data>
+  <data name="카드항목 또는 일반항목별로만 선택하세요" xml:space="preserve">
+    <value>Select only by card item or general item</value>
+  </data>
+  <data name="코스트 센터 필수" xml:space="preserve">
+    <value>CostCenter</value>
+  </data>
+  <data name="코스트 센터 필수 여부" xml:space="preserve">
+    <value>Cost center</value>
+  </data>
+  <data name="코스트센터" xml:space="preserve">
+    <value>CostCenter</value>
+  </data>
+  <data name="코스트센터를 선택하세요" xml:space="preserve">
+    <value>Please select a CostCenter</value>
+  </data>
+  <data name="코스트센터필수" xml:space="preserve">
+    <value>CostCenter</value>
+  </data>
+  <data name="태그" xml:space="preserve">
+    <value>Tag</value>
+  </data>
+  <data name="태그 수정" xml:space="preserve">
+    <value>Tag modification</value>
+  </data>
+  <data name="태그 없음" xml:space="preserve">
+    <value>No tag</value>
+  </data>
+  <data name="태그 추가" xml:space="preserve">
+    <value>Add the tag</value>
+  </data>
+  <data name="태그 컬러" xml:space="preserve">
+    <value>Tag color</value>
+  </data>
+  <data name="태그설정" xml:space="preserve">
+    <value>Tag setting</value>
+  </data>
+  <data name="태그칼라" xml:space="preserve">
+    <value>Tag color</value>
+  </data>
+  <data name="템플릿 불러오기" xml:space="preserve">
+    <value>Open the template</value>
+  </data>
+  <data name="통화" xml:space="preserve">
+    <value>Currency</value>
+  </data>
+  <data name="통화를 확인해주세요" xml:space="preserve">
+    <value>invalid Currency code</value>
+  </data>
+  <data name="파일 다운로드" xml:space="preserve">
+    <value>File download</value>
+  </data>
+  <data name="파일 업로드" xml:space="preserve">
+    <value>File upload</value>
+  </data>
+  <data name="파일 업로드 위치" xml:space="preserve">
+    <value>The location of the file you want to upload</value>
+  </data>
+  <data name="파일 전송" xml:space="preserve">
+    <value>File send</value>
+  </data>
+  <data name="파일 첨부" xml:space="preserve">
+    <value>Attach files</value>
+  </data>
+  <data name="파일 추가" xml:space="preserve">
+    <value>Add files to attach</value>
+  </data>
+  <data name="파일만" xml:space="preserve">
+    <value>Only file</value>
+  </data>
+  <data name="파일만 첨부됩니다" xml:space="preserve">
+    <value>Only file will be on the attachment</value>
+  </data>
+  <data name="파일명" xml:space="preserve">
+    <value>File name</value>
+  </data>
+  <data name="파일업로드" xml:space="preserve">
+    <value>File upload</value>
+  </data>
+  <data name="파일을 삭제하시겠습니까?" xml:space="preserve">
+    <value>Do you want to delete the file?</value>
+  </data>
+  <data name="파일을 삭제하시겠습니까?1" xml:space="preserve">
+    <value>Do you want to delete the file?</value>
+  </data>
+  <data name="파일을 업로드할 프로젝트를 선택하세요" xml:space="preserve">
+    <value>Select the project whose file needs to be uploaded</value>
+  </data>
+  <data name="파일이 삭제되었습니다" xml:space="preserve">
+    <value>The file is deleted</value>
+  </data>
+  <data name="파일첨부" xml:space="preserve">
+    <value>File attachement</value>
+  </data>
+  <data name="팩스" xml:space="preserve">
+    <value>Fax</value>
+  </data>
+  <data name="팩스번호" xml:space="preserve">
+    <value>Fax number</value>
+  </data>
+  <data name="페이지 권한이 없습니다" xml:space="preserve">
+    <value>You do not have sufficient permissions to access this page</value>
+  </data>
+  <data name="페이지에 오류가 발생했습니다" xml:space="preserve">
+    <value>An error occurred while procressing your request</value>
+  </data>
+  <data name="폴더 생성" xml:space="preserve">
+    <value>Folder create</value>
+  </data>
+  <data name="폴더/파일이 삭제되었습니다" xml:space="preserve">
+    <value>The folder/file is deleted</value>
+  </data>
+  <data name="폴더명" xml:space="preserve">
+    <value>Folder name</value>
+  </data>
+  <data name="폴더명/파일명 내림차순" xml:space="preserve">
+    <value>Folder name/File name in descending order</value>
+  </data>
+  <data name="폴더명/파일명 오름차순" xml:space="preserve">
+    <value>Folder name/File name in ascending order</value>
+  </data>
+  <data name="폴더명에는 다음 특수 문자를 사용할 수 없습니다" xml:space="preserve">
+    <value>The following special characters cannot be used in the folder name</value>
+  </data>
+  <data name="폴더인 경우 하위폴더까지 모두 삭제됩니다" xml:space="preserve">
+    <value>All subfolders will be deleted if it is a folder</value>
+  </data>
+  <data name="폴더제외" xml:space="preserve">
+    <value>Exclude the folder</value>
+  </data>
+  <data name="표시계정명" xml:space="preserve">
+    <value>DisplayName</value>
+  </data>
+  <data name="표준적요관리" xml:space="preserve">
+    <value>Descriptions</value>
+  </data>
+  <data name="표준적요명" xml:space="preserve">
+    <value>Descriptions name</value>
+  </data>
+  <data name="표준적요명_표시언어" xml:space="preserve">
+    <value>DisplayName</value>
+  </data>
+  <data name="표준적요명_표시언어 (En)" xml:space="preserve">
+    <value>DisplayName</value>
+  </data>
+  <data name="표준적요명_표시언어(En)" xml:space="preserve">
+    <value>Descriptions name(EN)</value>
+  </data>
+  <data name="표준적요코드" xml:space="preserve">
+    <value>Descriptions code</value>
+  </data>
+  <data name="품명" xml:space="preserve">
+    <value>Item name</value>
+  </data>
+  <data name="품목" xml:space="preserve">
+    <value>Items</value>
+  </data>
+  <data name="프로젝트" xml:space="preserve">
+    <value>Project</value>
+  </data>
+  <data name="프로젝트 관련 첨부파일이 없습니다" xml:space="preserve">
+    <value>No attachment for the project</value>
+  </data>
+  <data name="프로젝트 기간" xml:space="preserve">
+    <value>Project period</value>
+  </data>
+  <data name="프로젝트 등록" xml:space="preserve">
+    <value>Project registration</value>
+  </data>
+  <data name="프로젝트 멤버선택" xml:space="preserve">
+    <value>Select the project member</value>
+  </data>
+  <data name="프로젝트 삭제" xml:space="preserve">
+    <value>Project deletion</value>
+  </data>
+  <data name="프로젝트 선택 안함" xml:space="preserve">
+    <value>No project selection</value>
+  </data>
+  <data name="프로젝트 수정" xml:space="preserve">
+    <value>Project modification</value>
+  </data>
+  <data name="프로젝트 진행 상태" xml:space="preserve">
+    <value>Project progress status</value>
+  </data>
+  <data name="프로젝트 진행률" xml:space="preserve">
+    <value>Project progress</value>
+  </data>
+  <data name="프로젝트관리" xml:space="preserve">
+    <value>Project management</value>
+  </data>
+  <data name="프로젝트명" xml:space="preserve">
+    <value>Project name</value>
+  </data>
+  <data name="프로젝트의 최소인원은 1명입니다" xml:space="preserve">
+    <value>The minimum number of people involved in the project is one</value>
+  </data>
+  <data name="필수" xml:space="preserve">
+    <value>Mandatory</value>
+  </data>
+  <data name="필수 결재완료자의 다음, 이미 결재한 직원또는 현재결재자의" xml:space="preserve">
+    <value>The next essential final approver, already approved employees or current approver</value>
+  </data>
+  <data name="필수 결재자" xml:space="preserve">
+    <value>essential approver</value>
+  </data>
+  <data name="필수 결재자 직원선택" xml:space="preserve">
+    <value>Select the essential approver from the employees</value>
+  </data>
+  <data name="필수 결재자에서 모든직원을 제외하시겠습니까?" xml:space="preserve">
+    <value>Do you want to exclude all employees from the essential approver?</value>
+  </data>
+  <data name="필수 결재자에서 최종결재자 정보를 수정하시겠습니까?" xml:space="preserve">
+    <value>Do you want to modify information of the final approver in the essential approver?</value>
+  </data>
+  <data name="필수 또는 기결재자" xml:space="preserve">
+    <value>Essential or approver</value>
+  </data>
+  <data name="필수 참조자" xml:space="preserve">
+    <value>Essential referrer</value>
+  </data>
+  <data name="필수 참조자 직원선택" xml:space="preserve">
+    <value>Select the essential refferer from the employees</value>
+  </data>
+  <data name="필수 참조자에서 모든직원을 제외하시겠습니까?" xml:space="preserve">
+    <value>Do you want to exclude all employees from the essential referrer?</value>
+  </data>
+  <data name="필수 합의자" xml:space="preserve">
+    <value>Essential person who agrees</value>
+  </data>
+  <data name="필수 합의자 직원선택" xml:space="preserve">
+    <value>Select the essential person who agrees from the employess</value>
+  </data>
+  <data name="필수 합의자에서 모든직원을 제외하시겠습니까?" xml:space="preserve">
+    <value>Do you want to exclude all employees form the essential person who agrees?</value>
+  </data>
+  <data name="필수합의자와 필수결재자는 중복직원이 존재할 수 없습니다" xml:space="preserve">
+    <value>The essential agreer and approver cannot be overlapped</value>
+  </data>
+  <data name="필요금액" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="하단의 좌측 문서서식을 먼저 선택하세요 문서서식을 변경하는 경우 기존 설정한 결재선이 초기화 됩니다" xml:space="preserve">
+    <value>Please select the document format in the left side. The pre-set approval line will be reset if the template is changed </value>
+  </data>
+  <data name="하루 종일 예약" xml:space="preserve">
+    <value>Full-day booking</value>
+  </data>
+  <data name="하위 등록된 자원정보와 자원예약일정이 모두 삭제됩니다" xml:space="preserve">
+    <value>All sub-enrolled resource information and resource reservation schedule will be deleted</value>
+  </data>
+  <data name="하위에 자식글도 모두 삭제 처리됩니다" xml:space="preserve">
+    <value>Deleting a comment will be deleted all replies to the comment</value>
+  </data>
+  <data name="한글10글자" xml:space="preserve">
+    <value>10 Korean characters</value>
+  </data>
+  <data name="합계" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="합의" xml:space="preserve">
+    <value>Agreement</value>
+  </data>
+  <data name="항공" xml:space="preserve">
+    <value>Flight</value>
+  </data>
+  <data name="항목추가" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="해당 검토자를 제외하시겠습니까?" xml:space="preserve">
+    <value>Would like to exclude the selected user from the review group?</value>
+  </data>
+  <data name="해당 결재자를 제외하시겠습니까?" xml:space="preserve">
+    <value>Would like to exclude the selected user from the approval group?</value>
+  </data>
+  <data name="해당 법인의 소속직원을 모두 삭제하시겠습니까?" xml:space="preserve">
+    <value>Do you want to delete all affiliated employees in the corporation?</value>
+  </data>
+  <data name="해당 서명을 삭제하시겠습니까?" xml:space="preserve">
+    <value>Do you want to delete the signiture?</value>
+  </data>
+  <data name="해당 소속직원을 삭제하시겠습니까?" xml:space="preserve">
+    <value>Do you want to delete the affiliated employee?</value>
+  </data>
+  <data name="해당 스케쥴을 삭제하시겠습니까?" xml:space="preserve">
+    <value>Do you want to delete the schedule?</value>
+  </data>
+  <data name="해당 이벤트를 삭제하시겠습니까?" xml:space="preserve">
+    <value>Do you want to delete the event?</value>
+  </data>
+  <data name="해당 자원예약을 삭제하시겠습니까?" xml:space="preserve">
+    <value>Do you want to delete the resource reservation?</value>
+  </data>
+  <data name="해당 직원을 검토자로 포함/미포함 하시겠습니까?" xml:space="preserve">
+    <value>Would like to include/exclude the selected user as a referrer?</value>
+  </data>
+  <data name="해당 직원을 결재라인에서 삭제하시겠습니까?" xml:space="preserve">
+    <value>Do you want to delete the employee from the approval line?</value>
+  </data>
+  <data name="해당 직원을 고정/유동 최종결재자로 설정 하시겠습니까?" xml:space="preserve">
+    <value>Would like to set the selected user as a fixed/unfixed final approver?</value>
+  </data>
+  <data name="해당 직원을 필수 결재자에서 제외하시겠습니까?" xml:space="preserve">
+    <value>Do you want to exclude the employee from the essential approval line?</value>
+  </data>
+  <data name="해당 직원을 필수 참조자에서 제외하시겠습니까?" xml:space="preserve">
+    <value>Do you want to exclude the employee from the essential referrer?</value>
+  </data>
+  <data name="해당 직원을 필수 합의자에서 제외하시겠습니까?" xml:space="preserve">
+    <value>Do you want to exclude the employee from the essential person who agrees?</value>
+  </data>
+  <data name="해당문서의 결재폼 형식을 수정하시겠습니까?" xml:space="preserve">
+    <value>Do you want to modify the approval form type of this document?</value>
+  </data>
+  <data name="해당문서의 서명표시 방법을 수정하시겠습니까?" xml:space="preserve">
+    <value>Do you want to modify the way the signiture is displayed in this document?</value>
+  </data>
+  <data name="해외" xml:space="preserve">
+    <value>Overseas</value>
+  </data>
+  <data name="행위" xml:space="preserve">
+    <value>Action</value>
+  </data>
+  <data name="현재" xml:space="preserve">
+    <value>Current</value>
+  </data>
+  <data name="현재 결재선 저장" xml:space="preserve">
+    <value>Save current approval line</value>
+  </data>
+  <data name="현재 사용량" xml:space="preserve">
+    <value>Current usage</value>
+  </data>
+  <data name="현재 소유자사원명" xml:space="preserve">
+    <value>Current owner name</value>
+  </data>
+  <data name="현재 입력 가능한 일자가 없습니다" xml:space="preserve">
+    <value>There is no possible date to input</value>
+  </data>
+  <data name="현재 지급거래처" xml:space="preserve">
+    <value>Current vendor</value>
+  </data>
+  <data name="현재사용자" xml:space="preserve">
+    <value>Current user</value>
+  </data>
+  <data name="현재작성자" xml:space="preserve">
+    <value>Current writer</value>
+  </data>
+  <data name="호출한 창이 닫혔는지 확인하세요" xml:space="preserve">
+    <value>Please close tabs</value>
+  </data>
+  <data name="홈으로 돌아가기" xml:space="preserve">
+    <value>Return to Homepage</value>
+  </data>
+  <data name="홈으로 돌아가기1" xml:space="preserve">
+    <value>Return to Homepage</value>
+  </data>
+  <data name="확인" xml:space="preserve">
+    <value>Check</value>
+  </data>
+  <data name="환율" xml:space="preserve">
+    <value>FX rate</value>
+  </data>
+  <data name="회계일자" xml:space="preserve">
+    <value>Voucher date</value>
+  </data>
+  <data name="회사" xml:space="preserve">
+    <value>Company </value>
+  </data>
+  <data name="회사 공개" xml:space="preserve">
+    <value>Company</value>
+  </data>
+  <data name="회사 기념일" xml:space="preserve">
+    <value>Company anniversary</value>
+  </data>
+  <data name="회사 메일 전체 용량" xml:space="preserve">
+    <value>All volume of company mail</value>
+  </data>
+  <data name="회사 휴무일" xml:space="preserve">
+    <value>Company hollyday</value>
+  </data>
+  <data name="회사공개" xml:space="preserve">
+    <value>Company open</value>
+  </data>
+  <data name="회사메일용량을 체크 하세요" xml:space="preserve">
+    <value>Check mailbox size</value>
+  </data>
+  <data name="회사명" xml:space="preserve">
+    <value>Company name</value>
+  </data>
+  <data name="회사전체" xml:space="preserve">
+    <value>All company</value>
+  </data>
+  <data name="휴대전화" xml:space="preserve">
+    <value>Mobile</value>
+  </data>
+  <data name="휴대폰번호" xml:space="preserve">
+    <value>Mobile number</value>
+  </data>
+  <data name="휴일 및 기념일 관리" xml:space="preserve">
+    <value>Manage a holiday and anniversary</value>
+  </data>
+  <data name="휴일 및 기념일 등록" xml:space="preserve">
+    <value>Register a holiday and anniversary</value>
+  </data>
+  <data name="휴일 및 기념일 수정" xml:space="preserve">
+    <value>Modify a holiday and anniversary</value>
+  </data>
+  <data name="휴일 및 기념일을" xml:space="preserve">
+    <value>Holiday and anniversary</value>
+  </data>
+  <data name="휴일 및 기념일이 복사 되었습니다" xml:space="preserve">
+    <value>Holiday and anniversary is copied</value>
+  </data>
+  <data name="휴일/기념일 명" xml:space="preserve">
+    <value>The name of holiday and anniversary</value>
+  </data>
+  <data name="휴일/기념일 타입" xml:space="preserve">
+    <value>The type of holiday and anniversary</value>
+  </data>
+  <data name="휴지통/스팸메일함/임시보관함 메일은 삭제시 복구되지 않습니다" xml:space="preserve">
+    <value>The mail from the trash box, spam mail box and drafts box cannot be resotred</value>
+  </data>
+  <data name="휴지통/스팸메일함/임시보관함에서 삭제처리되는 경우" xml:space="preserve">
+    <value>If it is deleted from the trash box, spam mail box and drafts box</value>
+  </data>
+  <data name="휴지통에서 삭제처리되는 경우" xml:space="preserve">
+    <value>If it is deleted from the trash</value>
+  </data>
+</root>

@@ -1,0 +1,344 @@
+﻿
+@{
+    Layout = "~/Views/Shared/_UploadLayout.cshtml";
+
+}
+
+
+	<div class="EditProfileWrap">
+		<div class="EditProfileTop">
+			<div class="EditProfileTitle">
+                <span>@_Language.Get("파일 첨부")</span>
+			</div>
+			<div class="EditProfileClose">
+				<button type="button" onclick="layerCloseMain()">
+					<span class="glyphicon glyphicon-remove"></span>
+				</button>
+			</div>
+		</div>
+		<div class="progress" style="height:3px; margin-bottom:0;">
+			<div class="progress-bar" style="width:0%; height:3px; background:red;">
+			</div>
+		</div>
+		<div style="width:100%;height:260px;padding:0px 10px 10px 10px;overflow:auto;" id="selectedFiles">
+		</div>
+		<div class="clearfix FileUploadBtnWrap">
+			<form name="userBoardInsert" id="userBoardInsert" action="/Main/FileUpload" method="POST" enctype="multipart/form-data">
+				@Html.AntiForgeryToken()
+
+				<input type="hidden" name="fileNames" id="fileNames" />
+				<input type="hidden" name="roomID" id="roomID" value="@ViewBag.RoomID" />
+				<input type="hidden" name="accountID" id="accountID" value="@ViewBag.AccountID" />
+
+				<input type="file" name="files" id="fu1" style="display:none;" multiple="multiple" onchange="javascript: filePostInit();" onclick="javascript: filePostInit();" />
+				<div class="indexLeftBtnWrap">
+                    <button type="submit" id="frmSubmit" value="Upload" class="IndexDefaultBtn FileUploadBtnIcon">
+                        @_Language.Get("파일 전송")
+                    </button>
+				</div>
+			</form>
+			<div class="indexRightBtnWrap">
+				<button type="button" class="IndexDefaultBtn" id="selFileBtn" onclick="clickFileButton()">
+                    <span class=""><i class="glyphicon glyphicon-paperclip"></i>>@_Language.Get("파일첨부")</span>
+				</button>
+				<button type="button" class="IndexDefaultBtn " onclick="layerCloseMain()">
+                    <span class="">@_Language.Get("취소")</span>
+				</button>
+			</div>
+		</div>
+	</div>
+
+@section scripts{
+    <script src="~/Scripts/jquery.form.js"></script>
+    <script>(function () {
+            var bar = $('.progress-bar');
+            var frm = document.fileFrom;
+            $('#userBoardInsert').ajaxForm({
+                beforeSend: function () {
+                    var percentValue = '0%';
+                    bar.width(percentValue);
+                },
+                uploadProgress: function (event, position, total, percentComplete) {
+                    var percentValue = percentComplete + '%';
+                    bar.width(percentValue);
+                },
+                success: function (json) {
+                    var percentValue = '100%';
+                    bar.width(percentValue);
+                },
+                complete: function (xhr) {
+                }
+            });
+        })();
+
+        function show(e) {
+            alert(e.value);
+        }</script>
+
+}
+
+
+
+
+<script>var selDiv = "";
+    var totalByte = 0;
+    var delFileNames = "";
+    var total = "";
+
+    document.addEventListener("DOMContentLoaded", filePostInit, false);
+
+    function filePostInit() {
+        document.querySelector('#fu1').addEventListener('change', handlePostFileSelect, false);
+        document.querySelector('#fu1').addEventListener('click', handlePostFileSelect, false);
+        selDiv = document.querySelector("#selectedFiles");
+        delFileNames = document.querySelector("#fileNames");
+        total = document.querySelector("#fileTotalByte");
+    }
+
+    function clickFileButton() {
+        document.getElementById("fu1").click();
+    }
+
+    function handlePostFileSelect(e) {
+        if (!e.target.files || !window.FileReader) return;
+        selDiv.innerHTML = "";
+        delFileNames.value = "";
+        totalByte = 0;
+        var files = e.target.files;
+        var filesArr = Array.prototype.slice.call(files);
+        var i = 0;
+        var j = 0;
+        filesArr.forEach(function (f) {
+            var f = files[i];
+
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                var html = null;
+                if (!f.type.match("image.*")) {
+                    var aa = f.name.split('.');
+
+                    switch (aa[1].toLowerCase()) {
+                        case 'docx':
+                        case 'doc':
+                            html = "<div class='CreatePostAttachDiv' id='uploadFile_" + j + "'><div class='CreatePostAttachDivTop clearfix'><div class='CreatePostAttachDivClose'><button type='button' onclick='delFile(uploadFile_" + j + "," + parseInt(f.size) + ",\"" + f.name + "\")'><span class='glyphicon glyphicon-remove'></span></button></div></div><div class='CreatePostAttachDivImg'><div class='CreatePostAttachDivImgIn CreatePostAttachDivImg2'><img src='/Content/Images/board/word2.png' /></div></div><div class='CreatePostAttachDivFileName'><span title='" + f.name + "'>" + f.name + "</span></div></div>";
+                            break;
+                        case 'xls':
+                        case 'xlsx':
+                            html = "<div class='CreatePostAttachDiv' id='uploadFile_" + j + "'><div class='CreatePostAttachDivTop clearfix'><div class='CreatePostAttachDivClose'><button type='button' onclick='delFile(uploadFile_" + j + "," + parseInt(f.size) + ",\"" + f.name + "\")'><span class='glyphicon glyphicon-remove'></span></button></div></div><div class='CreatePostAttachDivImg'><div class='CreatePostAttachDivImgIn CreatePostAttachDivImg2'><img src='/Content/Images/board/xls2.png' /></div></div><div class='CreatePostAttachDivFileName'><span title='" + f.name + "'>" + f.name + "</span></div></div>";
+                            break;
+                        case 'ppt':
+                        case 'pptx':
+                            html = "<div class='CreatePostAttachDiv' id='uploadFile_" + j + "'><div class='CreatePostAttachDivTop clearfix'><div class='CreatePostAttachDivClose'><button type='button' onclick='delFile(uploadFile_" + j + "," + parseInt(f.size) + ",\"" + f.name + "\")'><span class='glyphicon glyphicon-remove'></span></button></div></div><div class='CreatePostAttachDivImg'><div class='CreatePostAttachDivImgIn CreatePostAttachDivImg2'><img src='/Content/Images/board/ppt2.png' /></div></div><div class='CreatePostAttachDivFileName'><span title='" + f.name + "'>" + f.name + "</span></div></div>";
+                            break;
+                        case 'mp4':
+                            html = "<div class='CreatePostAttachDiv' id='uploadFile_" + j + "'><div class='CreatePostAttachDivTop clearfix'><div class='CreatePostAttachDivClose'><button type='button' onclick='delFile(uploadFile_" + j + "," + parseInt(f.size) + ",\"" + f.name + "\")'><span class='glyphicon glyphicon-remove'></span></button></div></div><div class='CreatePostAttachDivImg'><div class='CreatePostAttachDivImgIn CreatePostAttachDivImg2'><img src='/Content/Images/board/wmv2.png' /></div></div><div class='CreatePostAttachDivFileName'><span title='" + f.name + "'>" + f.name + "</span></div></div>";
+                            break;
+                        case 'zip':
+                            html = "<div class='CreatePostAttachDiv' id='uploadFile_" + j + "'><div class='CreatePostAttachDivTop clearfix'><div class='CreatePostAttachDivClose'><button type='button' onclick='delFile(uploadFile_" + j + "," + parseInt(f.size) + ",\"" + f.name + "\")'><span class='glyphicon glyphicon-remove'></span></button></div></div><div class='CreatePostAttachDivImg'><div class='CreatePostAttachDivImgIn CreatePostAttachDivImg2'><img src='/Content/Images/board/zip2.png' /></div></div><div class='CreatePostAttachDivFileName'><span title='" + f.name + "'>" + f.name + "</span></div></div>";
+                            break;
+                        case 'pdf':
+                            html = "<div class='CreatePostAttachDiv' id='uploadFile_" + j + "'><div class='CreatePostAttachDivTop clearfix'><div class='CreatePostAttachDivClose'><button type='button' onclick='delFile(uploadFile_" + j + "," + parseInt(f.size) + ",\"" + f.name + "\")'><span class='glyphicon glyphicon-remove'></span></button></div></div><div class='CreatePostAttachDivImg'><div class='CreatePostAttachDivImgIn CreatePostAttachDivImg2'><img src='/Content/Images/board/pdf2.png' /></div></div><div class='CreatePostAttachDivFileName'><span title='" + f.name + "'>" + f.name + "</span></div></div>";
+                            break;
+                        case 'hwp':
+                            html = "<div class='CreatePostAttachDiv' id='uploadFile_" + j + "'><div class='CreatePostAttachDivTop clearfix'><div class='CreatePostAttachDivClose'><button type='button' onclick='delFile(uploadFile_" + j + "," + parseInt(f.size) + ",\"" + f.name + "\")'><span class='glyphicon glyphicon-remove'></span></button></div></div><div class='CreatePostAttachDivImg'><div class='CreatePostAttachDivImgIn CreatePostAttachDivImg2'><img src='/Content/Images/board/hwp2.png' /></div></div><div class='CreatePostAttachDivFileName'><span title='" + f.name + "'>" + f.name + "</span></div></div>";
+                            break;
+                        default:
+                            html = "<div class='CreatePostAttachDiv' id='uploadFile_" + j + "'><div class='CreatePostAttachDivTop clearfix'><div class='CreatePostAttachDivClose'><button type='button' onclick='delFile(uploadFile_" + j + "," + parseInt(f.size) + ",\"" + f.name + "\")'><span class='glyphicon glyphicon-remove'></span></button></div></div><div class='CreatePostAttachDivImg'><div class='CreatePostAttachDivImgIn CreatePostAttachDivImg2'><img src='/Content/Images/board/txt2.png' /></div></div><div class='CreatePostAttachDivFileName'><span title='" + f.name + "'>" + f.name + "</span></div></div>";
+                            break;
+                    }
+
+                } else {
+                    html = "<div class='CreatePostAttachDiv' id='uploadFile_" + j + "'><div class='CreatePostAttachDivTop clearfix'><div class='CreatePostAttachDivClose'><button type='button' onclick='delFile(uploadFile_" + j + "," + parseInt(f.size) + ",\"" + f.name + "\")'><span class='glyphicon glyphicon-remove'></span></button></div></div><div class='CreatePostAttachDivImg '><div class='CreatePostAttachDivImgIn CreatePostAttachDivImg1'><img src=\"" + e.target.result + "\"></div></div><div class='CreatePostAttachDivFileName'><span title='" + f.name + "'>" + f.name + "</span></div></div>";
+                }
+                j = ++j;
+                selDiv.innerHTML += html;
+            }
+            reader.readAsDataURL(f);
+            i = ++i;
+            totalByte = totalByte + parseInt(f.size);
+        });
+        var chkVal = ((totalByte / 1024) / 1024);
+        $('#fileTotalByte').text(chkVal.toFixed(2));
+    }
+
+    function includeFileContent() {
+        includeFileNames = document.querySelector("#includeContent");
+        includeFileNames.value = "";
+        var idKey = [];
+        var i = 0;
+        $('input[name="includeContentFiles"]:checked').each(function () {
+            if (i == 0) {
+                includeFileNames.value += $(this).attr("value");
+            } else {
+                includeFileNames.value += "," + $(this).attr("value");
+            }
+            i = ++i;
+        });
+    }
+
+    function delFile(a, b, c) {
+        total = totalByte;
+        selDiv = document.querySelector("#selectedFiles");
+        total = total - b;
+        totalByte = total;
+
+        var chkVal = ((total / 1024) / 1024);
+        $('#fileTotalByte').text(chkVal.toFixed(2));
+
+        //console.dir(a);
+        selDiv.removeChild(a);
+        delFileNames = document.querySelector("#fileNames");
+        if (delFileNames.value == null || delFileNames.value == "") {
+            delFileNames.value += c;
+        } else {
+            delFileNames.value += "," + c;
+        }
+    }</script>
+
+
+
+@section Headers{
+    <style>
+
+
+        .CreatePostBtnB2 {
+            background: #fff;
+            color: #000;
+            border: 1px solid #b7b7b7;
+            padding: 5px 10px;
+        }
+
+            .CreatePostBtnB2:hover {
+                background: #eaeaea;
+                color: #000;
+            }
+
+
+
+        .CreatePostAttachDiv {
+            width: 103px;
+            float: left;
+            border: 1px solid #cecece;
+            background: #fff;
+            margin: 10px 10px 0px 0px
+        }
+
+
+        .CreatePostAttachDiv {
+            width: 103px;
+            float: left;
+            border: 1px solid #cecece;
+            background: #fff;
+            margin: 10px 10px 0px 0px
+        }
+
+        .CreatePostAttachDivTop {
+            padding: 5px 5px 0px 5px;
+        }
+
+        .CreatePostAttachDivChkbox {
+            float: left;
+            width: 20px;
+            height: 20px;
+        }
+
+        .CreatePostAttachDivClose {
+            float: right;
+        }
+
+            .CreatePostAttachDivClose button {
+                background: none;
+                border: none;
+                color: #bc0f0f;
+            }
+
+            .CreatePostAttachDivClose .glyphicon {
+                font-size: 14px;
+                top: 2px;
+            }
+
+        .CreatePostAttachDivChkbox input[type="checkbox"] {
+            display: none;
+        }
+
+            .CreatePostAttachDivChkbox input[type="checkbox"] + label {
+                display: inline-block;
+                height: 20px;
+                width: 20px;
+                background-image: url('../../Content/Images/Icon/board_chk.png');
+                background-position: 0 0px;
+                background-repeat: no-repeat;
+                cursor: pointer;
+                margin-bottom: 0;
+            }
+
+            .CreatePostAttachDivChkbox input[type="checkbox"]:checked + label {
+                background-image: url('../../Content/Images/Icon/board_chk.png');
+                background-position: 0 -36px;
+                background-repeat: no-repeat;
+            }
+
+
+
+
+        .CreatePostAttachDivImg {
+            width: 100%;
+            height: 101px;
+            padding: 5px;
+            text-align: center;
+        }
+
+        .CreatePostAttachDivImgIn {
+            width: 100%;
+            height: 91px;
+            background: #efefef;
+        }
+
+        .CreatePostAttachDivImg1 img {
+            width: 100%;
+            height: 91px;
+        }
+
+        .CreatePostAttachDivImg2 img {
+            width: 45px;
+            height: 45px;
+            margin-top: 24px;
+        }
+
+        .CreatePostAttachDivFileName {
+            height: 24px;
+            padding: 4px 5px 0px 5px;
+            background: #efefef;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .CreatePostAttachBtnWrap {
+            margin-top: 10px;
+            margin-bottom: 15px;
+        }
+
+        .CreatePostAttachBtnRight {
+            float: right;
+        }
+
+        .CreatePostAttachBtnWrap button {
+            height: 26px;
+            padding: 0 8px;
+            border-radius: 3px;
+        }
+
+        .CreatePostAttachBtn {
+            background: #fff;
+            color: #000;
+            border: 1px solid #b7b7b7;
+        }
+
+            .CreatePostAttachBtn:hover {
+                background: #eaeaea;
+                color: #000;
+            }
+    </style>
+
+}

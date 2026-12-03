@@ -1,0 +1,1640 @@
+﻿
+@{
+    ViewBag.Title = _Language.Get("전자결재");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+    //문서번호가 존재하는지 확인
+    int docType = 0;
+    string refNo = "";
+    if (ViewBag.DocType != null)
+    {
+        docType = (int)ViewBag.DocType;
+        refNo = ViewBag.RefNo;
+    }
+}
+
+<script>
+	var head = $('head').html();
+    $('head').append("<link href='/Content/WebMail/Index.css' rel='stylesheet' />"); //메뉴, index 권한, 리스트
+    $('head').append("<link href='/Content/WebMail/MailConfig.css' rel='stylesheet' />"); //설정,탭
+	$('head').append("<link href='/Content/Approval/Index.css' rel='stylesheet' />");
+	$('head').append("<link href='/Content/Approval/SelectDocumentType.css' rel='stylesheet' />");
+	$('head').append("<link href='/Content/Message/CreateMessage.css' rel='stylesheet' />");//유저 리스트
+	$('head').append("<link href='/Content/Schedule/Index.css' rel='stylesheet' />");//등록
+	$('head').append("<link href='/Content/Board/Index.css' rel='stylesheet' />");//유저 목록
+	$('head').append("<link href='/Content/Board/PostView.css' rel='stylesheet' />");//작성
+	$('head').append("<link href='/Content/Board/CreateEditPost.css' rel='stylesheet' />");//작성
+    $('head').append("<link href='/Content/SharedUI/SharedComponent.css' rel='stylesheet' />");
+	$('head').append("<link href='/Content/Project/Index.css' rel='stylesheet' />");//열람 첨부파일
+    $('head').append("<link href='/Content/Approval/ApprovalCustom.css' rel='stylesheet' />");
+    @if (UIWidth == "1400px") {
+    <text>
+    $('head').append("<link href='/Content/WebMail/SDIAddCss.css' rel='stylesheet' />");
+
+    </text>
+    }
+</script>
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">
+        <div class="indexWrapSection1 clearfix">
+            <div class="IndexMenuBtnWrap fLeft">
+                <div class="IndexMenuBtn" onclick="approvalCollapsableMenu()">
+                    <i class="glyphicon glyphicon-menu-hamburger IndexMenuBtnIcon"></i>
+                </div>
+            </div>
+            @if (UIWidth == "1400px")
+            {
+                //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+                <div class="windowTitle">
+                    @_Language.Get("전자결재")
+                </div>
+            }
+            <div class="indexLeftAuthWrap">
+                <span class="WebMailAuth">@_Language.Get("전자결재는 메뉴권한만 적용됩니다")</span>
+            </div>
+            @* 아래 주석처리된 소스는 박상선부장이 라이브에 커스텀전자결재문서 처리시 테스트 하는 문서임
+            <div class="indexLeftAuthWrap">
+                <input type="text" id="approvalSendTest" value="" style="width:100px;" class="form-control" />
+            </div>
+            <div class="indexLeftAuthWrap">
+                <input type="button" value="SendTest" class="form-control" onclick="approvalDocumentSendTest()"/>
+            </div>*@
+
+
+            <input type="hidden" name="boxType" id="approvalBoxType" value="dashBoard" />
+            <input type="hidden" name="boxID" id="approvalBoxID" value="0" />
+            <input type="hidden" id="approvalDashBoardDocID" value="0" />
+        </div>
+        <div class="indexWrapSection2 clearfix indexWrapSection2Sdi" style="border-width:1px 0px 0px 0px;">
+            <div class="indexWrapSection2Menu" style="width:280px; border:0px;" id="approvalSlideLeftWrap">
+                <div id="approvalBoxListView" class="indexListWrapYAutoSlider" style="padding-left:0px;">
+                    @Html.Action("ApprovalBoxList", "Approval")
+                </div>
+            </div>
+            <div class="indexWrapSection2Contents" style="width:Calc(100% - 280px);" id="approvalSlideRightWrap">
+                <div id="approvalDocumentBoxView" class="indexListWrapYAutoSlider" style="padding-left:18px;">
+                    @if (docType != 0)
+                    {
+                        @Html.Action("SelectDocumentType", "Approval", new { docTypeID = docType, refNo })
+                    }
+                    else
+                    {
+                        @Html.Action("ApprovalDashBoard", "Approval")
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<form id="approvalDownloadZipFile" action="/Approval/DownloadZipFile" method="POST">
+    <input type="hidden" name="docID" id="approvalZipUseID" value="" />
+    <input type="submit" id="approvalDownloadZipSubmitBtn" style="display:none;" />
+</form>
+
+<form id="approvalDownloadFile" action="/Approval/Download" method="POST">
+    <input type="hidden" name="fileID" id="approvalAttachmentID" value="" />
+    <input type="submit" id="approvalDownloadSubmitBtn" style="display:none;" />
+</form>
+
+<script>
+    $(window).bind("popstate", function (event) {
+        var data = event.originalEvent.state;  // 이부분으로 뒤로가기 할때마다 아까 저장한 히스토리 스택에 쌓인 URL을 불러 온다
+        if (data) {
+            $('.mdiMainWrap').html(data);
+        }
+    });
+
+    function setHistoryPush() {
+        var data = $('.mdiMainWrap').html();
+        history.pushState(data, null, '#');
+    }
+
+    $(document).ready(function () {
+        setHistoryPush();
+    });
+    //HRTest 문서 GET 삭제
+    history.replaceState({}, null, location.pathname);
+
+    function approvalDocumentSendTest() {
+        var docID = $('#approvalSendTest').val();
+        if (docID != "") {
+            $('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                data: { docID: docID},
+                url: "/Approval/SendDocumentTest",
+                success: function (str) {
+                    $('#loading').hide();
+                    if (str == "success") {
+                        alert("전송처리");
+                    } else {
+                        alert(str);
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+
+    }
+
+    function approvalCollapsableMenu() {
+        var jbWidth1 = $('#approvalSlideLeftWrap').width();
+        var width = parseInt(jbWidth1);
+        if (width == 280) {
+            $('#approvalSlideLeftWrap').css('width', '0px');
+            $('#approvalSlideRightWrap').css('width', '100%');
+        } else {
+            $('#approvalSlideLeftWrap').css('width', '280px');
+            $('#approvalSlideRightWrap').css('width', 'Calc(100% - 280px)');
+        }
+    }
+
+    function approvalCallDocumentListView() {
+		var boxType = $('#approvalBoxType').val();
+        var boxID = $('#approvalBoxID').val();
+		switch (boxType)
+        {
+            case "configuration":
+                $('#loading').show();
+                $.ajax({
+                    type: "GET",
+                    cache: false,
+                    url: "/Approval/Configuration",
+                    success: function (str) {
+                        $('#approvalDocumentBoxView').html(str);
+                        $('#loading').hide();
+                        setHistoryPush();
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                        $('#loading').hide();
+                    }
+                });
+                break;
+            case "myBox":
+            case "return":
+            case "temp":
+            case "ing":
+            case "ing2":
+            case "refference":
+            case "end":
+            case "end2":
+            case "accountBox":
+            case "partBox":
+            case "comBox":
+				$('#loading').show();
+                $.ajax({
+                    type: "GET",
+                    cache: false,
+                    data: {boxType: boxType, boxID: boxID},
+                    url: "/Approval/ApprovalDocumentBox",
+                    success: function (str) {
+                        $('#approvalDocumentBoxView').html(str);
+                        $('#loading').hide();
+                        setHistoryPush();
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                        $('#loading').hide();
+                    }
+                });
+                break;
+            case "total":
+				$('#loading').show();
+                $.ajax({
+                    type: "GET",
+                    cache: false,
+                    url: "/Approval/ApprovalAllDocumentBox",
+                    success: function (str) {
+                        
+                        if (str != "alert('조회 권한이 없습니다.');" && str != "alert('잠시 후에 다시 이용해 주세요.');") {
+                            $('#approvalDocumentBoxView').html(str);
+                        }
+                        
+
+                        $('#loading').hide();
+                        setHistoryPush();
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                        $('#loading').hide();
+                    }
+                });
+                break;
+            case "dashBoard":
+				$('#loading').show();
+                $.ajax({
+                    type: "GET",
+                    cache: false,
+                    url: "/Approval/ApprovalDashBoard",
+                    success: function (str) {
+                        $('#approvalDocumentBoxView').html(str);
+                        $('#loading').hide();
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                        $('#loading').hide();
+                    }
+                });
+                break;
+        }
+    }
+
+    function approvalDownloadZip(docID) {
+        $('#approvalZipUseID').val(docID);
+        $('#approvalDownloadZipSubmitBtn').click();
+    }
+
+    function approvalDownloadAttachment(fileID) {
+        $('#approvalAttachmentID').val(fileID);
+        $('#approvalDownloadSubmitBtn').click();
+    }
+
+
+    //결재처리 : 합의,반려,결재,결재완료
+    //문서별 금액에 따른 필수 결재자 처리 입구 (회수, 반려문서 View Edit)
+    function approvalActiveApproval(alID, flag, appType) {
+        var message = "@_Language.Get("결재 하시겠습니까?")";
+        if (appType == "1") {
+            message = "@_Language.Get("상신 하시겠습니까?")";
+        }
+
+        if (flag == "back") {
+            if (!confirm("@_Language.Get("반려처리 하시겠습니까?")")) {
+                return false;
+            }
+        } else {
+            if (!confirm(message)) {
+                return false;
+            }
+        }
+
+        var corporationID = $('#approvalCorporationID').val();
+        if (appType == "1") {
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { docID: 0, alID: alID, docType: null, corporationID: corporationID, docTypeID: 0},
+                url: "/Approval/CheckLimitAmount",
+                success: function (chkStr) {
+                    if (chkStr != "success") {
+                        $('#approvalSendSubmitBtn1').attr('disabled', false);
+                        $('#approvalSendSubmitBtn2').attr('disabled', false);
+                        $('#approvalTempSubmitBtn1').attr('disabled', false);
+                        $('#approvalTempSubmitBtn2').attr('disabled', false);
+                        alert(chkStr);
+                        return false;
+                    } else {
+                        var comment = $('#contorlApprovalComment').val();
+
+                        $('#approvalSendSubmitBtn1').attr('disabled', true);
+                        $('#approvalSendSubmitBtn2').attr('disabled', true);
+                        $('#approvalrefundBtn1').attr('disabled', true);
+                        $('#approvalrefundBtn2').attr('disabled', true);
+
+                        $('#loading').show();
+                        $.ajax({
+                            type: "POST",
+                            cache: false,
+                            data: { alID: alID, flag: flag, comment: comment },
+                            url: "/Approval/ActiveApproval",
+                            success: function (str) {
+                                $('#loading').hide();
+                                if (str == "success") {
+                                    var docID = $('#approvalSelectDocumentID').val();
+                                    $("#pushDocumentID").val(docID);
+                                    $("#pushDocumentFlag").val("approval");
+                                    $("#pushDocumentSubmitBtn").click();
+                                    approvalCallApprovalBoxListWithApprovalDocumentBox('myBox', 0);
+                                } else {
+                                    $('#approvalSendSubmitBtn1').attr('disabled', false);
+                                    $('#approvalSendSubmitBtn2').attr('disabled', false);
+                                    $('#approvalrefundBtn1').attr('disabled', false);
+                                    $('#approvalrefundBtn2').attr('disabled', false);
+                                    alert(str);
+                                }
+                            },
+                            error: function (jqXHR, textStatus, errorThrown) {
+                                $('#approvalSendSubmitBtn1').attr('disabled', false);
+                                $('#approvalSendSubmitBtn2').attr('disabled', false);
+                                $('#approvalrefundBtn1').attr('disabled', false);
+                                $('#approvalrefundBtn2').attr('disabled', false);
+                                alert("@_Language.Get("에러가 발생하였습니다")");
+                                $('#loading').hide();
+                            }
+                        });
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    $('#approvalSendSubmitBtn1').attr('disabled', false);
+                    $('#approvalSendSubmitBtn2').attr('disabled', false);
+                    $('#approvalTempSubmitBtn1').attr('disabled', false);
+                    $('#approvalTempSubmitBtn2').attr('disabled', false);
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            });
+        } else {
+             var comment = $('#contorlApprovalComment').val();
+
+             $('#approvalSendSubmitBtn1').attr('disabled', true);
+             $('#approvalSendSubmitBtn2').attr('disabled', true);
+             $('#approvalrefundBtn1').attr('disabled', true);
+             $('#approvalrefundBtn2').attr('disabled', true);
+
+             $('#loading').show();
+             $.ajax({
+                 type: "POST",
+                 cache: false,
+                 data: { alID: alID, flag: flag, comment: comment },
+                 url: "/Approval/ActiveApproval",
+                 success: function (str) {
+                     $('#loading').hide();
+                     if (str == "success") {
+                         var docID = $('#approvalSelectDocumentID').val();
+                         $("#pushDocumentID").val(docID);
+                         $("#pushDocumentFlag").val("approval");
+                         $("#pushDocumentSubmitBtn").click();
+                         approvalCallApprovalBoxListWithApprovalDocumentBox('myBox', 0);
+                     } else {
+                         $('#approvalSendSubmitBtn1').attr('disabled', false);
+                         $('#approvalSendSubmitBtn2').attr('disabled', false);
+                         $('#approvalrefundBtn1').attr('disabled', false);
+                         $('#approvalrefundBtn2').attr('disabled', false);
+                         alert(str);
+                     }
+                 },
+                 error: function (jqXHR, textStatus, errorThrown) {
+                     $('#approvalSendSubmitBtn1').attr('disabled', false);
+                     $('#approvalSendSubmitBtn2').attr('disabled', false);
+                     $('#approvalrefundBtn1').attr('disabled', false);
+                     $('#approvalrefundBtn2').attr('disabled', false);
+                     alert("@_Language.Get("에러가 발생하였습니다")");
+                     $('#loading').hide();
+                 }
+             });
+        }
+    }
+
+    //결재문서회수
+    function approvalReturnApprovalDocument(alID) {
+        if (!confirm("@_Language.Get("결재문서를 회수하시겠습니까?")")) {
+        //if (!confirm("@_Language.Get("문서 회수 시 작성하신 커멘트는 삭제됩니다. 진행하시겠습니까?")")){
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { alID: alID},
+            url: "/Approval/ReturnApprovalDocument",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    approvalCallApprovalBoxListWithApprovalDocumentBox('myBox',0);
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    //전자결재문서 수정
+    function approvalEditApprovalDocument(docID) {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { docID: docID},
+            url: "/Approval/EditApprovalDocument",
+            success: function (str) {
+                $('#loading').hide();
+                $('#approvalDocumentListView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    function approvalPushAfterEditApprovalDocument(docID) {
+
+        if (typeof approvalSendButtonOpen === "function") {
+            progressStep2();
+            approvalSendButtonOpen();
+        }
+
+        $("#pushDocumentID").val(docID);
+        $("#pushDocumentFlag").val("approval");
+        $("#pushDocumentSubmitBtn").click();
+
+        approvalCallApprovalBoxListWithApprovalDocumentBox('ing',0);
+    }
+
+    //결재선 수정
+    function approvalChangeApprovalLine(docID) {
+
+        $('#approvalDocumentBoxView').animate({ scrollTop: '0px' }, 150);
+        var corpID = $('#approvalCorporationID').val();
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { docID: docID, corporationID: corpID},
+            url: "/Approval/ChangeApprovalLine",
+            success: function (str) {
+                $('#approvalChangeTabApprovalLineWrap').css('display','none');
+                $('#loading').hide();
+                $('#approvalCreateApprovalLineTabView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    function approvalChangeRefLineSetting_receiveWindow(flag, accountIDs) {
+        var array = eval("[" + accountIDs + "]");
+        var docID = $('#approvalSelectDocumentID').val();
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { docID: docID, accountIDs: array},
+            url: "/Approval/AddAccountChangeRefApprovalLine",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    approvalChangeApprovalLine(docID)
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    function approvalAddAccountChangeRefApprovalLine() {
+        var viewTypeSharedUI = "true,false,false";//직원 사용,개인주소록 사용안함, 공유주소록 사용안함
+        var returnWindow = "approvalChangeRefLineSetting";
+        var returnManuName = "@_Language.Get("참조라인 직원추가")";
+        openSelectMemberWindow(viewTypeSharedUI, returnWindow, returnManuName);
+    }
+    function approvalChangeLineSetting_receiveWindow(flag, accountIDs) {
+        accountIDs = updateArray(accountIDs);
+
+        var array = eval("[" + accountIDs + "]");
+
+        var docID = $('#approvalSelectDocumentID').val();
+
+        var appIsforce = eval("[" + $('#appisforce').val() + "]");
+
+        var appIsforceNew = [];
+        if (array.length != appIsforce.length) {
+            for (var i = 0; i < array.length; i++) {             
+                if (i < 1) {
+                    appIsforceNew.push(appIsforce[i]);
+                } else if (i == 1) {
+                    appIsforceNew.push(0);
+                } else {
+                    appIsforceNew.push(appIsforce[i - 1]);
+                }
+            }
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { docID: docID, accountIDs: array, appIsforce: appIsforceNew},
+            url: "/Approval/AddAccountChangeApprovalLine",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    approvalChangeApprovalLine(docID)
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    function approvalAddAccountChangeApprovalLine() {
+        @*@Html.Action("SelectAccountWindow", "SharedUI", new { viewTypeSharedUI = "true,false,false", returnWindow = "boardManagerUseAccount" , returnManuName = "게시판 사용자선택" })*@
+        @*viewTypeSharedUI[true/false,true/false,true/false] : 텝(임직원,개인,공유)을 보이는 방법*@
+        @*returnWindow + "_receiveWindow(flag, accountIDs[배열-전체선택시 필요])"*@
+        //이미 열려있는 경우, 다른 사용으로 열려 있는 경우, 닫혀있는 경우
+        //창 열기/닫기 함수 site.js openSelectMemberWindow(viewTypeSharedUI,returnWindow,returnManuName), closeSelectMemberWindow()
+
+        var viewTypeSharedUI = "true,false,false";//직원 사용,개인주소록 사용안함, 공유주소록 사용안함
+        var returnWindow = "approvalChangeLineSetting";
+        var returnManuName = "@_Language.Get("결재라인 직원추가")";
+        openSelectMemberWindow(viewTypeSharedUI, returnWindow, returnManuName);
+    }
+    function approvalChangeApprovalLineApprovalType(docID, appLineID,appType) {
+        //alert(docID+"///"+appLineID+"///"+appType);
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { appLineID: appLineID, appType: appType},
+            url: "/Approval/ChangeApprovalLineApprovalType",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    approvalChangeApprovalLine(docID);
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("에러입니다");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function approvalDeleteApprovalLineRef(docID, appLineID) {
+        if (!confirm("@_Language.Get("해당 직원을 결재라인에서 삭제하시겠습니까?")")) {
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { appLineID: appLineID},
+            url: "/Approval/DeleteApprovalLine",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+
+                    //직원선택 창 오픈인지, 본인건지 확인
+                    var chkHeight = $('#selectMemberWindow').height();
+                    var chkOpen = false;
+                    if (chkHeight == 0) {
+                        chkOpen = false;
+                    } else {
+                        var useReturnName = $('#callReturnWindow').val();
+                        if (useReturnName == "approvalChangeLineSetting" || useReturnName == "approvalChangeRefLineSetting") {
+                            chkOpen = true;
+                        }
+                    }
+
+                    var boxType = $('#approvalBoxType').val();
+
+                    $('#loading').show();
+                    $.ajax({
+                        type: "GET",
+                        cache: false,
+                        data: { docID: docID,boxType: boxType,callType: "reload"},
+                        url: "/Approval/ApprovalDocumentView",
+                        success: function (str) {
+                            $('#loading').hide();
+                            $('#approvalDocumentListView').html(str);
+                            if (chkOpen) {
+                                callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+                            }
+                        },
+                        error: function (jqXHR, textStatus, errorThrown) {
+                            alert("@_Language.Get("에러가 발생하였습니다")");
+                            $('#loading').hide();
+                        }
+                    });
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+
+
+    }
+
+    function apporvalDeleteApprovalParalledLineChange(appLineID,groupID, DocID) {
+        if (!confirm("@_Language.Get("해당 직원을 검토그룹에서 삭제하시겠습니까?")")) {
+            return false;
+        }
+        var corpID = $('#approvalCorporationID').val();
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { appLineID: appLineID, docTypeID: DocID, corpID: corpID, groupID: groupID},
+            url: "/Approval/DeleteApprovalParalleLine",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    $.ajax({
+                        type: "POST",
+                        cache: false,
+                        data: { docTypeID: DocID, groupID: groupID, applineID: appLineID, corpID: corpID },
+                        url: "/Approval/ChangeApprovalParalleLineAccountGet",
+                        success: function (str) {
+                            $('#ApprovalParallelWrap').css('display', 'block');
+                            $('#ApprovalParallelWrap').html(str);
+                            //$('#loading').hide();
+
+                        },
+                        error: function (jqXHR, textStatus, errorThrown) {
+                            alert("@_Language.Get("에러가 발생하였습니다")");
+                            $('#loading').hide();
+                        }
+                    });
+
+                } else {
+                    alert(str);
+                    $('#loading').hide();
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+
+
+    }
+
+    function approvalDeleteApprovalLine(docID, appLineID) {
+        if (!confirm("@_Language.Get("해당 직원을 결재라인에서 삭제하시겠습니까?")")) {
+            return false;
+        }
+
+         //결재선을 재구성하는 인원 이상에 반드시 한명의 결재자가 존재해야 함.
+        var chkAccount = $('#approvalChangeLineSettingIDs0').val();
+
+        var array = eval("[" + chkAccount + "]");
+        if (array.length == 2) {
+            alert("@_Language.Get("결재선은 본인포함 최소 2인이상으로 구성되어야 합니다")");
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { appLineID: appLineID},
+            url: "/Approval/DeleteApprovalLine",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+
+                    //직원선택 창 오픈인지, 본인건지 확인
+                    var chkHeight = $('#selectMemberWindow').height();
+                    var chkOpen = false;
+                    if (chkHeight == 0) {
+                        chkOpen = false;
+                    } else {
+                        var useReturnName = $('#callReturnWindow').val();
+                        if (useReturnName == "approvalChangeLineSetting" || useReturnName == "approvalChangeRefLineSetting") {
+                            chkOpen = true;
+                        }
+                    }
+
+                    var boxType = $('#approvalBoxType').val();
+
+                    $('#loading').show();
+                    $.ajax({
+                        type: "GET",
+                        cache: false,
+                        data: { docID: docID,boxType: boxType,callType: "reload"},
+                        url: "/Approval/ApprovalDocumentView",
+                        success: function (str) {
+                            $('#loading').hide();
+                            $('#approvalDocumentListView').html(str);
+                            if (chkOpen) {
+                                callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+                            }
+                        },
+                        error: function (jqXHR, textStatus, errorThrown) {
+                            alert("@_Language.Get("에러가 발생하였습니다")");
+                            $('#loading').hide();
+                        }
+                    });
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    function approvalCloseChangeApprovalLine(docID) {
+        //직원선택 창 오픈인지, 본인건지 확인
+        var chkHeight = $('#selectMemberWindow').height();
+        var chkOpen = false;
+        if (chkHeight == 0) {
+            chkOpen = false;
+        } else {
+            var useReturnName = $('#callReturnWindow').val();
+            if (useReturnName == "approvalChangeLineSetting" || useReturnName == "approvalChangeRefLineSetting") {
+                chkOpen = true;
+            }
+        }
+
+        if (chkOpen) {
+            closeSelectMemberWindow();
+        }
+
+        var retunVal = $("#approvalChangeTapApprovalChkVal").val();
+        approvalChangeApprovalLineTabRead(retunVal, docID);
+
+        $('#approvalChangeTabApprovalLineWrap').css('display', 'block');
+    }
+
+    //문서 삭제
+    function approvalDeleteDocument(docID) {
+        if (!confirm("@_Language.Get("문서를 삭제하시겠습니까?")")) {
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { docID: docID},
+            url: "/Approval/DeleteApprovalDocument",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    //좌측 카운트 다시 리로딩
+                    var flag = $('#approvalBoxType').val();
+                    var boxID = $('#approvalBoxID').val();
+                    approvalCallApprovalBoxListWithApprovalDocumentBox(flag, boxID)
+                } else {
+                    alert(str);
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+
+    //결재시 전달사항 관련 함수
+    function checkApprovalCommentContentsSize() {
+    var maxByte = 200; //최대 입력 바이트 수
+    var str = $('#contorlApprovalComment').val();
+    var str_len = str.length;
+
+    var rbyte = 0;
+    var rlen = 0;
+    var str2 = "";
+
+    for (var comi = 0; comi < str_len; comi++) {
+        var oneChar = escape(str.charAt(comi));
+
+        if (oneChar.length == 1) {
+            rbyte++;
+        } else if (oneChar.indexOf("%u") != -1) {
+            rbyte += 2;
+        } else if (oneChar.indexOf("%") != -1) {
+            rbyte++;
+        }
+
+        if (rbyte <= maxByte) {
+            rlen = comi + 1; //return할 문자열 갯수
+        }
+    }
+
+    if (rbyte > maxByte) {
+        alert("@_Language.Get("최대입력값은 200 byte 입니다")");
+        str2 = str.substr(0, rlen); //문자열 자르기
+        $('#contorlApprovalComment').val(str2);
+        checkApprovalCommentContentsSize();
+    } else {
+        $('#contorlApprovalCommentSize').text(rbyte);
+    }
+}
+
+    //문서에 첨부된 파일관련 함수
+    function approvalDeleteAttachmentFile(fileID) {
+        if (!confirm("@_Language.Get("첨부된 파일을 삭제하시겠습니까?")")) {
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { fileID: fileID},
+            url: "/Approval/DeleteApprovalAttachment",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    approvalCallApprovedDocumentAttachmentFiles();
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    function approvalCallApprovedDocumentAttachmentFiles() {
+        var docID = $('#approvalSelectDocumentID').val();
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { docID: docID, callType: "approval"},
+            url: "/Approval/ApprovedDocumentAttachmentFiles",
+            success: function (str) {
+                $('#loading').hide();
+                $('#approvedDocumentAttachmentFilesView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    //첨부된문서 삭제함수
+    function approvalDeleteRefferenceDocument(refID) {
+        if (!confirm("@_Language.Get("첨부된 문서를 삭제하시겠습니까?")")) {
+            return false;
+        }
+
+        var docID = $('#approvalSelectDocumentID').val();
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { refID: refID},
+            url: "/Approval/DeleteApprovalRefferenceDocument",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    $('#loading').show();
+                    $.ajax({
+                        type: "POST",
+                        cache: false,
+                        data: { docID: docID, callType: "approval"},
+                        url: "/Approval/ApprovedDocumentAttachmentList",
+                        success: function (str) {
+                            $('#loading').hide();
+                            $('#attachmentApprovedDocumentListView').html(str);
+                        },
+                        error: function (jqXHR, textStatus, errorThrown) {
+                            alert("@_Language.Get("에러가 발생하였습니다")");
+                            $('#loading').hide();
+                        }
+                    });
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+
+
+
+    }
+
+    //Push function
+    function approvalCallPush(docID) {
+        CopySharedUIReferenceRoomFileList("Approval", docID);
+
+        //server.broadCase
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { docID: docID },
+            url: "/Approval/CheckIsSaveTemporaryOfDocument",
+            success: function (str) {
+
+                //2021-10-22 전자결재 생성시 커튼콜 처리
+                approvalSendButtonOpen();
+
+                $('#loading').hide();
+                if (str != "isSaveTemporary") {
+                    $("#pushDocumentID").val(docID);
+                    $("#pushDocumentFlag").val("approval");
+                    $("#pushDocumentSubmitBtn").click();
+                }
+
+
+                //결재진행중인 문서함으로 이동, 임시저장인 경우 임시저장함으로 이동
+                var chk = $('#approvalIsSaveTemporary').val();
+                if (chk == "False") {
+                    approvalCallApprovalBoxListWithApprovalDocumentBox('ing',0);
+
+                } else {
+                    approvalCallApprovalBoxListWithApprovalDocumentBox('temp',0);
+                }
+
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+
+
+    }
+
+    function approvalCallApprovalBoxListWithApprovalDocumentBox(flag,boxID) {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/Approval/ApprovalBoxList",
+            success: function (str) {
+                $('#loading').hide();
+                $('#approvalBoxListView').html(str);
+                approvalSelectBox(flag,boxID);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+
+        history.replaceState({}, null, location.pathname);
+    }
+
+    function approvalOpenApprovalDocumentBoxesView(callType) {
+        layOutView();
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: {callType: callType},
+            url: "/Approval/ApprovedDocumentsBox", //ApprovalDocumentBoxesView
+            success: function (str) {
+                $('#popUpLayer4').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    //문서작성관련 함수들
+    function approvalCreateDocument() {
+        var chk = '@ViewBag.ChkCorporation';
+        
+        if (chk == "False") {
+            alert("@_Language.Get("결재문서를 작성하려면 반드시 법인에 소속되어야 합니다") @_Language.Get("현재 소속된 법인이 없습니다")");
+            return;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/Approval/SelectDocumentType",
+            success: function (str) {
+                $('#approvalDocumentBoxView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    //문서서식선택 & 결재선설정 함수들
+    function approvalPreviewDocumentType(docTypeID) {
+        CallSharedUIViewer("approvalManager", docTypeID, 0);
+    }
+    function approvalSelectDocumentType(docTypeID, viewIdentity) {
+        $("[name=approvalDocumentType]").removeClass('SelectDocumentTypeMenuSelect');
+        $("#docType_" + viewIdentity).addClass("SelectDocumentTypeMenuSelect");
+        $("#approvalDocumentTypeID").val(docTypeID);
+
+
+        approvalCallMakeApprovalLine(docTypeID,0);
+    }
+    function approvalCallMakeApprovalLine(docTypeID, almID) {
+        var corpID = $('#approvalSelectBusinessUnitID').val();
+        if (corpID == null || corpID == "") {
+            corpID = 0;
+        } else {
+            $('#approvalDocumentCorporationID').val(corpID);
+        }        
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { docTypeID: docTypeID, almID: almID, corporationID: corpID},
+            url: "/Approval/MakeApprovalLine",
+            success: function (str) {
+
+                $('#loading').hide();
+                $('#approvalMakeApprovalLineView').html(str);
+                approvalCheckOpenAddAccountWindow();//직원선택창 갱신
+                setHistoryPush();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    function approvalCallMakeApprovalLineAccount(approvalAccountIDs, approvalTypes, appIsforce) {
+        $("[id^=ApprovalApprovalLineSortHandle_]").removeClass("TreeListMenuLine2");
+        $("[id^=ApprovalApprovalLineSortHandle_]").addClass("TreeListMenuLine");
+        $('#ApprovalParallelWrap').css('display', 'none');
+       
+       
+        var docTypeID = $('#approvalDocumentTypeID').val();
+        var corpID = $('#approvalDocumentCorporationID').val();
+
+        var paralleaAccountID = $('#approvalParalleLineMakeIDs0').val();
+        var paralleaGroupID = $('#approvalParalleGroupID').val();
+
+        var paralAccountarray1 = eval("[" + paralleaAccountID + "]");
+        var paralGrouparray1 = eval("[" + paralleaGroupID + "]");
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { docTypeID: docTypeID, approvalAccountIDs: approvalAccountIDs, approvalTypes: approvalTypes, corporationID: corpID, appParalleAccounts: paralAccountarray1, appParalleGroupIDs: paralGrouparray1, isforce:appIsforce },
+            url: "/Approval/MakeApprovalLineAccount",
+            success: function (str) {
+                $('#loading').hide();
+                $('#approvalMakeApprovalLineAccountView').html(str);
+                setHistoryPush();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    function apporvalDeleteApprovalLineMake(accountID, orderNo) {
+        var array = [];
+        var chkInt = 0;
+        var delAccountIndexNo = -1;
+        var chkorder = 1;
+        $('input[name="appLineAccounts"]').each(function () {
+           
+            var value = $(this).attr("value");
+
+            if (chkorder != orderNo) {
+                array.push(value);
+            } else {
+                delAccountIndexNo = chkInt;
+            }
+            //if (value != accountID) {
+            //    array.push(value);
+            //} else {
+            //    delAccountIndexNo = chkInt;
+            //}
+
+            chkInt = chkInt + 1;
+            chkorder = chkorder + 1
+        });
+      
+        var approvalTypes = [];
+        chkInt = 0;
+        $('input[name="approvalTypes"]').each(function () {
+            var value = $(this).attr("value");
+            if (delAccountIndexNo != chkInt) {
+                approvalTypes.push(value);
+            }
+            chkInt = chkInt + 1;
+        });
+
+        var appIsforce = [];
+        chkInt = 0;
+        $('input[name="isforce"]').each(function () {
+            var value = $(this).attr("value");
+            if (delAccountIndexNo != chkInt) {
+                appIsforce.push(value);
+            }
+            chkInt = chkInt + 1;
+        });
+
+
+        approvalCallMakeApprovalLineAccount(array, approvalTypes, appIsforce);
+        approvalCheckOpenAddAccountWindow();//직원정보 갱신
+    }
+
+    function updateArray(sdata) {
+        var rString = "";
+        var sArray = sdata.split(',');
+        for (var i = 0; i < sArray.length; i++) {
+            if (i < 1) {
+                rString = rString + sArray[i] + ',';
+            } else if (i == 1) {
+                rString = rString + sArray[sArray.length - 1] + ',';
+            } else {
+                rString = rString + sArray[i-1] + ',';
+            }
+        }
+        return rString;
+    }
+
+    //receive function
+    function approvalLineSetting_receiveWindow(flag, accountIDs) {
+        //flag : 0:조직도 , 1:개인주소록, 2:공유주소록
+        //직원리스트를 받아서 사용하는 곳에서 DB정보 갱신
+        accountIDs = updateArray(accountIDs);
+        try {
+            $('#sharedUISelectedAccountIDs').val(accountIDs);
+        } catch { }
+        var array = eval("[" + accountIDs + "]");
+        
+        //검토자와 중복선택 안하도록 체크
+        var duplicateChk = true;
+        //var data = $('#approvalParalleLineMakeIDs0').val();
+
+        //if (data != "")
+        //{
+        //    var array2 = eval("[" + data + "]");
+        //    for (j = 0; j < array.length; j++)
+        //    {
+        //        for (i = 0; i < array2.length; i++)
+        //        {
+        //            if (array2[i] == array[j]) {
+        //                duplicateChk = false;
+        //            }
+        //        }
+        //    }
+        //}
+
+        if (duplicateChk == false) {
+            alert("@_Language.Get("이미 선택한 항목입니다")");
+            return false;
+        }
+
+        var approvalTypes = [];
+        $('input[name="approvalTypes"]').each(function () {
+            var value = $(this).attr("value");
+            approvalTypes.push(value);
+        });
+
+        var appIsforce = [];
+        $('input[name="isforce"]').each(function () {
+            var value = $(this).attr("value");
+            appIsforce.push(value);
+        });
+
+
+        var approvalTypesNew = [];
+        var appIsforceNew = [];
+        if (array.length != approvalTypes.length) {
+            for (var i = 0; i < array.length; i++) {
+                //if (i > (approvalTypes.length - 1)) {
+                //    approvalTypesNew.push(4);
+                //} else if (i == (approvalTypes.length - 1)) {
+                //    approvalTypesNew.push(4);
+                //} else {
+                //    approvalTypesNew.push(approvalTypes[i]);
+                //}
+                if (i < 1) {
+                    approvalTypesNew.push(approvalTypes[i]);
+                    appIsforceNew.push(appIsforce[i]);
+                } else if (i == 1) {
+                    approvalTypesNew.push(4);
+                    appIsforceNew.push(0);
+                } else {
+                    approvalTypesNew.push(approvalTypes[i - 1]);
+                    appIsforceNew.push(appIsforce[i - 1]);
+                }
+            }
+        }
+
+        approvalCallMakeApprovalLineAccount(array, approvalTypesNew, appIsforceNew);
+
+    }
+    function approvalApprovalLineMakeChangeApprovalType(accountID, orderNo) {
+        if ($('#approvalLineSetApprovalType1_' + accountID + '_' + orderNo).prop('checked')) {
+            $("#approvalLineSetApprovalType_" + accountID + '_' + orderNo).val(4);
+        } else {
+            $("#approvalLineSetApprovalType_" + accountID + '_' + orderNo).val(2);
+        }
+    }
+    function approvalCheckOpenAddAccountWindow() {
+        //직원선택 창 오픈인지, 본인건지 확인
+        var chkHeight = $('#selectMemberWindow').height();
+        var chkOpen = false;
+        if (chkHeight == 0) {
+            chkOpen = false;
+        } else {
+            var useReturnName = $('#callReturnWindow').val();
+            if (useReturnName == "approvalLineSetting") {
+                chkOpen = true;
+            }
+        }
+
+        if (chkOpen) {
+            callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+        }
+    }
+    function apporvalAddApprovalLineMake() {
+        var docType = $('#approvalDocumentTypeID').val();
+        if (docType == "" || docType == "0") {
+            alert("@_Language.Get("문서서식을 먼저 선택하세요")");
+            return false;
+        }
+
+        var corpID = $('#approvalDocumentCorporationID').val();
+        if (corpID == 0) {
+            alert("@_Language.Get("사업부를 먼저 입력해 주십시오")");
+            $('#approvalSelectBusinessUnitID').focus();
+            return false;
+        }
+        @*@Html.Action("SelectAccountWindow", "SharedUI", new { viewTypeSharedUI = "true,false,false", returnWindow = "boardManagerUseAccount" , returnManuName = "게시판 사용자선택" })*@
+        @*viewTypeSharedUI[true/false,true/false,true/false] : 텝(임직원,개인,공유)을 보이는 방법*@
+        @*returnWindow + "_receiveWindow(flag, accountIDs[배열-전체선택시 필요])"*@
+        //이미 열려있는 경우, 다른 사용으로 열려 있는 경우, 닫혀있는 경우
+        //창 열기/닫기 함수 site.js openSelectMemberWindow(viewTypeSharedUI,returnWindow,returnManuName), closeSelectMemberWindow()
+
+        var viewTypeSharedUI = "true,false,false";//직원 사용,개인주소록 사용안함, 공유주소록 사용안함
+        var returnWindow = "approvalLineSetting";
+        var returnManuName = "@_Language.Get("결재라인 선택")";
+        openSelectMemberWindow(viewTypeSharedUI, returnWindow, returnManuName);
+    }
+    function approvalCheckOpenAddRefAccountWindow() {
+        //직원선택 창 오픈인지, 본인건지 확인
+        var chkHeight = $('#selectMemberWindow').height();
+        var chkOpen = false;
+        if (chkHeight == 0) {
+            chkOpen = false;
+        } else {
+            var useReturnName = $('#callReturnWindow').val();
+            if (useReturnName == "approvalRefLineMake") {
+                chkOpen = true;
+            }
+        }
+
+        if (chkOpen) {
+            callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+        }
+    }
+    function apporvalDeleteApprovalRefLineMake(accountID) {
+        var array = [];
+        $('input[name="appLineRefAccounts"]').each(function () {
+            var value = $(this).attr("value");
+            if (value != accountID) {
+                array.push(value);
+            }
+        });
+        approvalRefLineMake_receiveWindow('', array);
+        approvalCheckOpenAddRefAccountWindow();
+    }
+    function approvalRefLineMake_receiveWindow(flag, accountIDs) {
+        //flag : 0:조직도 , 1:개인주소록, 2:공유주소록
+        //직원리스트를 받아서 사용하는 곳에서 DB정보 갱신
+        var array = eval("[" + accountIDs + "]");
+        var docTypeID = $('#approvalDocumentTypeID').val();
+        var corpID = $('#approvalDocumentCorporationID').val();
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { docTypeID: docTypeID, appLineRefAccounts: array, corporationID: corpID },
+            url: "/Approval/MakeApprovalRefLineAccount",
+            success: function (str) {
+                $('#loading').hide();
+                $('#approvalMakeApprovalRefLineAccountView').html(str);
+                setHistoryPush();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function apporvalAddParalleApprovalLineMake(grpId) {
+        var docType = $('#approvalDocumentTypeID').val();
+        if (docType == "" || docType == "0") {
+           alert("@_Language.Get("문서서식을 먼저 선택하세요")");
+            return false;
+        }
+
+        var corpID = $('#approvalDocumentCorporationID').val();
+        if (corpID == 0) {
+            alert("@_Language.Get("사업부를 먼저 입력해 주십시오")");
+            $('#approvalSelectBusinessUnitID').focus();
+            return false;
+        }
+
+        $('#approvalParalleSelGroupID').val(grpId);
+        var viewTypeSharedUI = "true,false,false";//직원 사용,개인주소록 사용안함, 공유주소록 사용안함
+        var returnWindow = "approvalParalleLineMake";
+        var returnManuName = "@_Language.Get("검토선택")";
+        openSelectMemberWindow(viewTypeSharedUI, returnWindow, returnManuName);
+    }
+
+    function approvalParalleLineMake_receiveWindow(flag, accountIDs) {
+        //flag : 0:조직도 , 1:개인주소록, 2:공유주소록
+        //직원리스트를 받아서 사용하는 곳에서 DB정보 갱신
+        var array = eval("[" + accountIDs + "]");
+
+        //결재자와 중복선택 안하도록 체크
+        var duplicateChk = true;
+        var data = $('#approvalLineSettingIDs0').val();
+        if (data != "")
+        {
+            var array2 = eval("[" + data + "]");
+            for (j = 0; j < array.length; j++)
+            {
+                for (i = 0; i < array2.length; i++)
+                {
+                    if (array2[i] == array[j]) {
+                        duplicateChk = false;
+                    }
+                }
+            }
+        }
+
+        if (duplicateChk == false) {
+            alert("@_Language.Get("이미 선택한 항목입니다")");
+            return false;
+        }
+
+
+        var docTypeID = $('#approvalDocumentTypeID').val();
+        var corpID = $('#approvalDocumentCorporationID').val();
+        var selgroupID = $('#approvalParalleSelGroupID').val();
+        var groupID = $('#approvalParalleGroupID').val();
+
+        var arrayGrp = eval("[" + groupID + "]");
+
+        if (array.length != arrayGrp.length) {
+            arrayGrp.push($('#approvalParalleSelGroupID').val());
+        }
+
+        $('#loading').show();
+        $.ajax({
+                type: "POST",
+                cache: false,
+            data: { docTypeID: docTypeID, corporationID: corpID, groupID: selgroupID, approvalParallelAccountIDs: array, appGroupIDs: arrayGrp},
+                url: "/Approval/MakeApprovalParalleLineAccount",
+            success: function (str) {
+                    $('#ApprovalParallelWrap').html(str);
+                $('#loading').hide();
+                setHistoryPush();
+
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+        });
+        $('#loading').hide();
+    }
+
+    function apporvalDeleteApprovalParalledLineMake(accountID, grpId) {
+        $('#approvalParalleSelGroupID').val(grpId);
+        var chkApl = $("#approvalParalleLineMakeIDs0").val();
+
+        var array = eval("[" + chkApl + "]");
+
+        var groupID = $('#approvalParalleGroupID').val();
+
+        var arrayGrp = eval("[" + groupID + "]");
+        var groupID = "";
+        var arraynew = [];
+
+        for (var chk = 0; chk < array.length; chk++) {
+            if (array[chk] != accountID) {
+                arraynew.push(array[chk]);
+                groupID = groupID + arrayGrp[chk] +',';
+            }
+        }
+
+
+        $('#approvalParalleGroupID').val(groupID);
+        approvalParalleLineMake_receiveWindow('', arraynew);
+    }
+
+    function apporvalAddRefApprovalLineMake() {
+        var docType = $('#approvalDocumentTypeID').val();
+        if (docType == "" || docType == "0") {
+           alert("@_Language.Get("문서서식을 먼저 선택하세요")");
+            return false;
+        }
+
+        var corpID = $('#approvalDocumentCorporationID').val();
+        if (corpID == 0) {
+            alert("@_Language.Get("사업부를 먼저 입력해 주십시오")");
+            $('#approvalSelectBusinessUnitID').focus();
+            return false;
+        }
+
+        var viewTypeSharedUI = "true,false,false";//직원 사용,개인주소록 사용안함, 공유주소록 사용안함
+        var returnWindow = "approvalRefLineMake";
+        var returnManuName = "@_Language.Get("참조자 선택")";
+        openSelectMemberWindow(viewTypeSharedUI, returnWindow, returnManuName);
+    }
+
+    function approvalCallApprovalDocumentList() {
+        $('#approvalDocumentBoxPage').val("");
+         $('#approvalDocumentListSubmitBtn').click();
+    }
+
+    function approvalCallApprovalDocumentListWithPage() {
+        var page = $('#approvalDocumentBoxTempPage').val();
+        $('#approvalDocumentBoxPage').val(page);
+        $('#approvalDocumentListSubmitBtn').click();
+    }
+
+    function approvalSelectBox(flag,boxID) {
+        $('#approvalBoxType').val(flag);
+        $('#approvalBoxID').val(boxID);
+
+        $("[name=approvalBox]").removeClass('MailBoxListMenuSelect ');
+		switch (flag) {
+            case "dashBoard":
+                $("#approvalBox_dashBoard").addClass("MailBoxListMenuSelect");
+                break;
+            case "myBox":
+                $("#approvalBox_myBox").addClass("MailBoxListMenuSelect");
+                break;
+            case "return":
+				$("#approvalBox_return").addClass("MailBoxListMenuSelect");
+                break;
+            case "configuration":
+				$("#approvalBox_configuration").addClass("MailBoxListMenuSelect");
+                break;
+            case "temp":
+				$("#approvalBox_temp").addClass("MailBoxListMenuSelect");
+                break;
+            case "ing":
+				$("#approvalBox_ing").addClass("MailBoxListMenuSelect");
+                break;
+            case "ing2":
+				$("#approvalBox_ing2").addClass("MailBoxListMenuSelect");
+                break;
+            case "refference":
+				$("#approvalBox_refference").addClass("MailBoxListMenuSelect");
+                break;
+            case "end":
+				$("#approvalBox_end").addClass("MailBoxListMenuSelect");
+                break;
+            case "end2":
+                $("#approvalBox_end2").addClass("MailBoxListMenuSelect");
+                break;
+            case "total":
+				$("#approvalBox_total").addClass("MailBoxListMenuSelect");
+                break;
+            case "accountBox":
+				$("#approvalBox_accountBox_"+boxID).addClass("MailBoxListMenuSelect");
+                break;
+            case "partBox":
+				$("#approvalBox_partBox_"+boxID).addClass("MailBoxListMenuSelect");
+                break;
+            case "comBox":
+				$("#approvalBox_comBox_"+boxID).addClass("MailBoxListMenuSelect");
+                break;
+        }
+        approvalCallDocumentListView();
+
+    }
+
+    function approvalSelectBoxWrap(flag, corID) {
+        $("[name=mainDepthHandle]").removeClass('ApprovalBoxListArrowSelect');
+        $("[name=mainDepthWrap]").css('display','none');
+        switch (flag) {
+            case "accountBox":
+            case "partBox":
+                $("#approvalBox_" + flag + "Handle").addClass("ApprovalBoxListArrowSelect");
+                $("#approvalBox_" + flag).css('display', 'block');
+                break;
+            case "comBox":
+                $("#approvalBox_" + flag + "Handle_" + corID).addClass("ApprovalBoxListArrowSelect");
+                $("#approvalBox_corporationBox_" + corID).css('display', 'block');
+                break;
+        }
+
+    }
+
+    function approvalSelectDeptBoxWrap(idKey) {
+        $("[name=subDepthHandle]").removeClass('ApprovalBoxListArrowSelect');
+        $("[name=subDepthWrap]").css('display', 'none');
+        $("#" + idKey).addClass("ApprovalBoxListArrowSelect");
+        $("#wrap_" + idKey).css('display', 'block');
+    }
+
+    function approvalChangeApprovalLineTabRead(flag, docID) {
+        //flag : 0 그룹권한, 1 메뉴권한
+        var url = "/Approval/ApprovalLineView";
+        switch (flag) {
+            case "0":
+                url = "/Approval/ApprovalLineView";
+                $("#approvalChangeTapApprovalChkVal").val('0');
+                break;
+            case "1":
+                url = "/Approval/ApprovalLineFormat";
+                $("#approvalChangeTapApprovalChkVal").val('1');
+                break;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: url,
+            data: {docID: docID},
+            success: function (str) {
+                $('#approvalCreateApprovalLineTabView').html(str);
+                $('#loading').hide();
+                setHistoryPush();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+
+
+
+    function approvalSelectBox2(flag, boxID,docID) {
+        $('#approvalBoxType').val(flag);
+        $('#approvalBoxID').val(boxID);
+        $('#approvalDashBoardDocID').val(docID);
+
+        $("[name=approvalBox]").removeClass('MailBoxListMenuSelect');
+        switch (flag) {
+            case "myBox":
+                $("#approvalBox_myBox").addClass("MailBoxListMenuSelect");
+                break;
+            case "return":
+                $("#approvalBox_return").addClass("MailBoxListMenuSelect");
+                break;
+            case "ing":
+                $("#approvalBox_ing").addClass("MailBoxListMenuSelect");
+                break;
+            case "end":
+                $("#approvalBox_end").addClass("MailBoxListMenuSelect");
+                break;
+            case "end2":
+                $("#approvalBox_end2").addClass("MailBoxListMenuSelect");
+                break;
+            case "total":
+                $("#approvalBox_total").addClass("MailBoxListMenuSelect");
+                break;
+        }
+
+        approvalDashBoardCallDocumentView()
+    }
+
+    function approvalDashBoardCallDocumentView() {
+        var boxType = $('#approvalBoxType').val();
+        var boxID = $('#approvalBoxID').val();
+        var docID = $('#approvalDashBoardDocID').val();
+
+		$('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { boxType: boxType, boxID: boxID, docID: docID },
+            url: "/Approval/ApprovalDocumentBox",
+            success: function (str) {
+                $('#approvalDocumentBoxView').html(str);
+                $('#loading').hide();
+                setHistoryPush();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+
+    //지급기안서 전자결재 문서저장중 에러시호출되고 이후 이동
+    function errorCustom9Doc(str) {
+        alert(str);
+        approvalCallApprovalBoxListWithApprovalDocumentBox('dashBoard', 0);
+        history.replaceState({}, null, location.pathname);
+    }
+</script>

@@ -1,0 +1,99 @@
+﻿@model IEnumerable<NGI.Core.Models.Board>
+
+@{
+    Layout = null;
+    string idKey = "";
+}
+
+<div id="boardManagerBoardSortable">
+    @foreach (var item in Model)
+    {
+        //OrganizationTreeSelect
+        idKey = "boardManagerBoard_" + item.ID;
+
+        string imgStr = "icon_gallery_notUse.png";
+        if (item.BoardType)
+        {
+            imgStr = "icon_license_notUse.png";
+            if (item.StateFlag)
+            {
+                imgStr = "icon_license_use.png";
+            }
+        }
+        else
+        {
+            if (item.StateFlag)
+            {
+                imgStr = "icon_gallery_use.png";
+            }
+        }
+        <table menuID="@item.ID" class="BoardListTreeTb sortableBoardManagerBoard">
+            <tr>
+                <td>
+                    <div class="portlet-header ui-sortable-handle BoardListMenuLine">
+                        <div></div>
+                        <div></div>
+                    </div>
+                </td>
+                <td>
+                    <table>
+                        <tr class="OrganizationTreeFolder OrganizationTreeFolder1" name="boardManagerBoardListSelect" id="classWrap_@idKey" onclick="boardManagerSelectBoard('@item.ID','@idKey')">
+                            <td class="folder" style="padding-top:1px;">
+                                <img src="/Content/Images/tree/@imgStr" />
+                            </td>
+                            <td class="OrganizationTreeMenu">
+                                @item.BoardName [@item.BoardTypeStr]
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+        <!--메뉴 end-->
+    }
+</div>
+
+@if (Model.Count() == 0)
+{
+    <div class="SharedEmpthWrap">
+        <span class="SharedEmpthWrapIcon">Empty List</span>
+    </div>
+}
+
+<script>
+
+    var boardID = $('#boardManagerBoardID').val();
+    if (boardID != null && boardID != "0") {
+        var viewIdentity = "boardManagerBoard_" + boardID;
+        $("[name=boardManagerBoardListSelect]").removeClass("OrganizationTreeSelect");
+        $("[name=boardManagerBoardListSelect]").addClass("OrganizationTreeFolder OrganizationTreeFolder1");
+        $("#classWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+    }
+
+
+    $(function () {
+        $("#boardManagerBoardSortable").sortable({
+            connectWith: ".sortableBoardManagerBoard",
+            handle: ".portlet-header",
+            //placeholder: "portlet-placeholderMenu",
+            update: function (event, ui) {
+                var currentID = ui.item.attr("menuID");
+                var newOrderNo = ui.item.index() + 1;
+                $('#loading').show();
+                $.ajax({
+                    type: "POST",
+                    cache: false,
+                    data: { currentID: currentID, newOrderNo: newOrderNo },
+                    url: "/BoardManager/ChangeSortingBoard",
+                    success: function (str) {
+                        $('#loading').hide();
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                        $('#loading').hide();
+                    }
+                });
+            }
+        }).disableSelection();
+    });
+</script>

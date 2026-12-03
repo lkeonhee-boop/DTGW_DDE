@@ -1,0 +1,287 @@
+﻿@model NGI.Core.Models.ApprovalDocument
+@using NGI.Core.Models;
+
+@{
+	Layout = null;
+	List<ExpCurrency> currencies = (List<ExpCurrency>)ViewBag.Currencies;
+	List<ExpBankGroup> bankGroup = (List<ExpBankGroup>)ViewBag.BankGroup;
+	var vendor = Model.ExpVendor.FirstOrDefault();
+}
+
+<div class="" style="padding:0 5px 0 5px; font-size:12px;">
+	<div class="CustomDoc4Wrap" style="background: #fefefe; border: 1px solid #ccc; padding: 15px 5px 20px 5px; margin-bottom: 16px;">
+		<table class="TblDefault TblFixed " style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;table-layout:fixed">
+			<colgroup> 
+				<col width="50%">
+				<col width="50%">
+			</colgroup>
+			<tbody>
+				<tr class="MyScheduleTblTr">
+					<th style="height: 30px;padding: 5px 20px 0 20px;vertical-align: top;text-align:left;text-align:left;font-size:12px;font-weight:bold;">
+						<span class="glyphicon glyphicon-ok DefaultIcon"></span>@_Language.Get("신청구분")
+					</th>
+					<th style="height: 30px;padding: 5px 20px 0 20px;vertical-align: top;text-align:left;text-align:left;font-size:12px;font-weight:bold;">
+						<div style="display: none;">
+							<span class="fa fa-building DefaultIcon"></span>@_Language.Get("공급업체")
+						</div>
+					</th>
+				</tr>
+				<tr class="">
+					<td style="height:36px;vertical-align:top;padding:0 20px;">
+						<div style="width: 100%;height: 32px;line-height: 30px;padding-left: 8px;border: 1px solid #ccc;background: #fefefe;font-size:12px;" class="DivEllipsis">
+							@vendor.InputTypeStr
+						</div>
+					</td>
+					<td style="height:36px;vertical-align:top;padding:0 20px;">
+						<div style="width: 100%;height: 32px;line-height: 30px;padding-left: 8px;border: 1px solid #ccc;background: #fefefe;font-size:12px;display: none;" class="DivEllipsis">
+							@vendor.VendorName
+						</div>
+					</td>
+				</tr>
+				<tr class="MyScheduleTblTr">
+					<th style="height: 30px;padding: 5px 20px 0 20px;vertical-align: top;text-align:left;text-align:left;font-size:12px;font-weight:bold;">
+						<span class="fa fa-info-circle DefaultIcon"></span>@_Language.Get("사유")
+					</th>
+					<th style="height: 30px;padding: 5px 20px 0 20px;vertical-align: top;text-align:left;text-align:left;font-size:12px;font-weight:bold;">
+						<span class="glyphicon glyphicon-ok DefaultIcon"></span>@_Language.Get("국내")/@_Language.Get("국외")
+					</th>
+				</tr>
+				<tr class="">
+					<td style="height:36px;vertical-align: top;padding:0 20px;">
+						<div style="width: 100%;height: 32px;line-height: 30px;padding-left: 8px;border: 1px solid #ccc;background: #fefefe;font-size:12px;" class="DivEllipsis">
+							@vendor.InputText
+						</div>
+					</td>
+					<td style="height:36px;vertical-align:top;padding:0 20px;">
+						<div style="width: 100%;height: 32px;line-height: 30px;padding-left: 8px;border: 1px solid #ccc;background: #fefefe;font-size:12px;" class="DivEllipsis">
+							@vendor.DomesticCheckStr
+						</div>
+					</td>
+				</tr>
+				<tr class="MyScheduleTblTr">
+					<th style="height: 30px;padding: 5px 20px 0 20px;vertical-align: top;text-align: left;text-align: left;font-size: 12px;font-weight: bold;">
+						<span class="fa fa-info-circle DefaultIcon"></span>@_Language.Get("구매처그룹")
+					</th>
+                    <th style="height: 30px;padding: 5px 20px 0 20px;vertical-align: top;text-align: left;text-align: left;font-size: 12px;font-weight: bold;">
+                        <span class="fa fa-info-circle DefaultIcon"></span>Retail Group
+                    </th>
+				</tr>
+				<tr class="">
+					<td style="height:36px;vertical-align:top;padding:0 20px;">
+						<div style="width: 100%;height: 32px;line-height: 30px;padding-left: 8px;border: 1px solid #ccc;background: #fefefe;font-size:12px;" class="DivEllipsis">
+							@{
+								string vendGroupName = vendor.ExpVendGroup.Name;
+							}
+							@vendGroupName
+						</div>
+					</td>
+					<td style="height:36px;vertical-align:top;padding:0 20px;">
+                        <div style="width: 100%;height: 32px;line-height: 30px;padding-left: 8px;border: 1px solid #ccc;background: #fefefe;font-size:12px;">
+                            @vendor.ExpRetailGroup.Description
+                        </div>
+					</td>
+				</tr>
+				<tr class="MyScheduleTblTr">
+					<th style="height: 30px;padding: 5px 20px 0 20px;vertical-align: top;text-align:left;text-align:left;font-size:12px;font-weight:bold;">
+						<span class="fa fa-building DefaultIcon"></span>@_Language.Get("회사명")
+					</th>
+					<th style="height: 30px;padding: 5px 20px 0 20px;vertical-align: top;text-align:left;text-align:left;font-size:12px;font-weight:bold;">
+						<span class="fa fa-user DefaultIcon"></span>@_Language.Get("대표자명")
+					</th>
+				</tr>
+				<tr class="">
+					<td style="height:36px;vertical-align:top;padding:0 20px;">
+						<div style="width: 100%;height: 32px;line-height: 30px;padding-left: 8px;border: 1px solid #ccc;background: #fefefe;font-size:12px;"class="DivEllipsis">
+							@vendor.VendorName
+						</div>
+					</td>
+					<td style="height:36px;vertical-align:top;padding:0 20px;">
+						<div style="width: 100%;height: 32px;line-height: 30px;padding-left: 8px;border: 1px solid #ccc;background: #fefefe;font-size:12px;"class="DivEllipsis">
+							@vendor.RepresentName
+						</div>
+					</td>
+				</tr>
+				<tr class="MyScheduleTblTr">
+					<th style="height: 30px;padding: 5px 20px 0 20px;vertical-align: top;text-align:left;text-align:left;font-size:12px;font-weight:bold;">
+						<span class="fa fa-info-circle DefaultIcon"></span>@_Language.Get("사업자등록번호")
+					</th>
+					<th style="height: 30px;padding: 5px 20px 0 20px;vertical-align: top;text-align:left;text-align:left;font-size:12px;font-weight:bold;">
+						<span class="glyphicon glyphicon-phone-alt DefaultIcon"></span>@_Language.Get("전화번호")
+					</th>
+				</tr>
+				<tr class="">
+					<td style="height:36px;vertical-align:top;padding:0 20px;">
+						<div style="width: 100%;height: 32px;line-height: 30px;padding-left: 8px;border: 1px solid #ccc;background: #fefefe;font-size:12px;"class="DivEllipsis">
+							@vendor.BizReqno
+						</div>
+					</td>
+					<td style="height:36px;vertical-align:top;padding:0 20px;">
+						<div style="width: 100%;height: 32px;line-height: 30px;padding-left: 8px;border: 1px solid #ccc;background: #fefefe;font-size:12px;"class="DivEllipsis">
+							@vendor.PhoneNo
+						</div>
+					</td>
+				</tr>
+				<tr class="MyScheduleTblTr">
+					<th style="height: 30px;padding: 5px 20px 0 20px;vertical-align: top;text-align:left;text-align:left;font-size:12px;font-weight:bold;">
+						<span class="fa fa-info-circle DefaultIcon"></span>@_Language.Get("팩스번호")
+					</th>
+					<th style="height: 30px;padding: 5px 20px 0 20px;vertical-align: top;text-align:left;text-align:left;font-size:12px;font-weight:bold;">
+						<span class="glyphicon glyphicon-phone DefaultIcon"></span>@_Language.Get("휴대전화")
+					</th>
+				</tr>
+				<tr class="">
+					<td style="height:36px;vertical-align:top;padding:0 20px;">
+						<div style="width: 100%;height: 32px;line-height: 30px;padding-left: 8px;border: 1px solid #ccc;background: #fefefe;font-size:12px;"class="DivEllipsis">
+							@vendor.FaxNo
+						</div>
+					</td>
+					<td style="height:36px;vertical-align:top;padding:0 20px;">
+						<div style="width: 100%;height: 32px;line-height: 30px;padding-left: 8px;border: 1px solid #ccc;background: #fefefe;font-size:12px;"class="DivEllipsis">
+							@vendor.MobileNo
+						</div>
+					</td>
+				</tr>
+				<tr class="MyScheduleTblTr">
+					<th style="height: 30px;padding: 5px 20px 0 20px;vertical-align: top;text-align:left;text-align:left;font-size:12px;font-weight:bold;">
+						<span class="fa fa-won DefaultIcon"></span>@_Language.Get("거래통화")
+					</th>
+					<th style="height: 30px;padding: 5px 20px 0 20px;vertical-align: top;text-align:left;text-align:left;font-size:12px;font-weight:bold;">
+						<span class="fa fa-envelope DefaultIcon"></span>E-Mail
+					</th>
+				</tr>
+				<tr class="">
+					<td style="height:36px;vertical-align: top;padding:0 20px;">
+						<div style="width: 100%;height: 32px;line-height: 30px;padding-left: 8px;border: 1px solid #ccc;background: #fefefe;font-size:12px;"class="DivEllipsis">
+							@{
+								var currency = vendor.ExpCurrency.Code;
+							}
+							@currency
+						</div>
+					</td>
+					<td style="height:36px;vertical-align: top;padding:0 20px;">
+						<div style="width: 100%;height: 32px;line-height: 30px;padding-left: 8px;border: 1px solid #ccc;background: #fefefe;font-size:12px;"class="DivEllipsis">
+							@vendor.Email
+						</div>
+					</td>
+				</tr>
+				<tr class="MyScheduleTblTr">
+					<th style="height: 30px;padding: 5px 20px 0 20px;vertical-align: top;text-align:left;text-align:left;font-size:12px;font-weight:bold;">
+						<span class="fa fa-map-marker DefaultIcon"></span>@_Language.Get("우편번호")
+					</th>
+					<th style="height: 30px;padding: 5px 20px 0 20px;vertical-align: top;text-align:left;text-align:left;font-size:12px;font-weight:bold;">
+						<span class="glyphicon glyphicon-home DefaultIcon"></span>@_Language.Get("주소")
+					</th>
+				</tr>
+				<tr class="">
+					<td style="height:36px;vertical-align: top;padding:0 20px;">
+                        <div style="width: 100%;height: 32px;line-height: 30px;padding-left: 8px;border: 1px solid #ccc;background: #fefefe;font-size:12px;">
+                            @vendor.ZipCode
+                        </div>
+					</td>
+					<td style="height:36px;vertical-align: top;padding:0 20px;">
+						<div style="width: 100%;height: 32px;line-height: 30px;padding-left: 8px;border: 1px solid #ccc;background: #fefefe;font-size:12px;" class="DivEllipsis">
+							@vendor.AddressText
+						</div>
+					</td>
+				</tr>
+				<tr class="MyScheduleTblTr">
+					<th style="height: 30px;padding: 5px 20px 0 20px;vertical-align: top;text-align:left;text-align:left;font-size:12px;font-weight:bold;">
+						<span class="fa fa-university DefaultIcon"></span>@_Language.Get("은행그룹")
+					</th>
+					<th style="height: 30px;padding: 5px 20px 0 20px;vertical-align: top;text-align:left;text-align:left;font-size:12px;font-weight:bold;">
+						<span class="fa fa-info-circle DefaultIcon"></span>Swift Code
+					</th>
+				</tr>
+				<tr class="">
+					<td style="height:36px;vertical-align: top;padding:0 20px;">
+						<div style="width: 100%;height: 32px;line-height: 30px;padding-left: 8px;border: 1px solid #ccc;background: #fefefe;font-size:12px;"class="DivEllipsis">
+							@{
+								var bankGroupName = _Language.Get("선택");
+								if (vendor.BankgroupID != 0)
+								{
+									var bg = bankGroup.Where(m => m.ID == (int)vendor.BankgroupID).FirstOrDefault();
+									bankGroupName = bg.Name;
+								}
+							}
+							@bankGroupName
+						</div>
+					</td>
+					<td style="height:36px;vertical-align: top;padding:0 20px;">
+						<div style="width: 100%;height: 32px;line-height: 30px;padding-left: 8px;border: 1px solid #ccc;background: #fefefe;font-size:12px;"class="DivEllipsis">
+							@vendor.SwiftNo
+						</div>
+					</td>
+				</tr>
+				<tr class="MyScheduleTblTr">
+					<th style="height: 30px;padding: 5px 20px 0 20px;vertical-align: top;text-align:left;text-align:left;font-size:12px;font-weight:bold;">
+						<span class="fa fa-won DefaultIcon"></span>@_Language.Get("은행통화")
+					</th>
+					<th style="height: 30px;padding: 5px 20px 0 20px;vertical-align: top;text-align:left;text-align:left;font-size:12px;font-weight:bold;">
+						<span class="fa fa-user DefaultIcon"></span>@_Language.Get("예금주")
+					</th>
+				</tr>
+				<tr class="">
+					<td style="height:36px;vertical-align: top;padding:0 20px;">
+						<div style="width: 100%;height: 32px;line-height: 30px;padding-left: 8px;border: 1px solid #ccc;background: #fefefe;font-size:12px;"class="DivEllipsis">
+							@{
+								var bankCurrency = _Language.Get("선택");
+								if (vendor.BankCurrencyID != 0)
+								{
+									bankCurrency = currencies.Where(m => m.ID == (int)vendor.BankCurrencyID).Select(m => m.Code).FirstOrDefault();
+								}
+							}
+							@bankCurrency
+						</div>
+					</td>
+					<td style="height:36px;vertical-align: top;padding:0 20px;">
+						<div style="width: 100%;height: 32px;line-height: 30px;padding-left: 8px;border: 1px solid #ccc;background: #fefefe;font-size:12px;"class="DivEllipsis">
+							@vendor.BankAccountOwner
+						</div>
+					</td>
+				</tr>
+				<tr class="MyScheduleTblTr">
+					<th style="height: 30px;padding: 5px 20px 0 20px;vertical-align: top;text-align:left;text-align:left;font-size:12px;font-weight:bold;">
+						<span class="fa fa-money DefaultIcon"></span>@_Language.Get("계좌번호")
+					</th>
+					<th style="height: 30px;padding: 5px 20px 0 20px;vertical-align: top;text-align:left;text-align:left;font-size:12px;font-weight:bold;">
+						<span class="fa fa-info-circle DefaultIcon"></span>IBAN
+					</th>
+				</tr>
+				<tr class="">
+					<td style="height:36px;vertical-align: top;padding:0 20px;">
+                        <div style="width: 100%;height: 32px;line-height: 30px;padding-left: 8px;border: 1px solid #ccc;background: #fefefe;font-size:12px;" class="DivEllipsis">
+                            @{
+                                try
+                                {
+                                    @Encrypts.DecryptByAES256(vendor.AccountNum)
+                                }
+                                catch
+                                {
+                                    @vendor.AccountNum
+                                }
+                            }
+                        </div>
+					</td>
+					<td style="height:36px;vertical-align: top;padding:0 20px;">
+						<div style="width: 100%;height: 32px;line-height: 30px;padding-left: 8px;border: 1px solid #ccc;background: #fefefe;font-size:12px;"class="DivEllipsis">
+							@vendor.BankIban
+						</div>
+					</td>
+				</tr>
+				<tr class="MyScheduleTblTr">
+					<th colspan="2" style="height: 30px;padding: 5px 20px 0 20px;vertical-align: top;text-align:left;text-align:left;font-size:12px;font-weight:bold;">
+						<span class="glyphicon glyphicon-home DefaultIcon"></span>@_Language.Get("은행주소")
+					</th>
+				</tr>
+				<tr class="">
+					<td colspan="2" style="height:36px;vertical-align: top;padding:0 20px;">
+						<div style="width: 100%;height: 32px;line-height: 30px;padding-left: 8px;border: 1px solid #ccc;background: #fefefe;font-size:12px;" class="DivEllipsis">
+							@vendor.BankAddress
+						</div>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+

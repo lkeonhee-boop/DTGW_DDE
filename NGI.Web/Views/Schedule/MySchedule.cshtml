@@ -1,0 +1,473 @@
+﻿@model NGI.Core.Models.ScheduleReservation
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    string startDayStr = Model.StartDate.ToString("yyyy-MM-dd HH:mm:ss");
+    string endDayStr = Model.EndDate.ToString("yyyy-MM-dd HH:mm:ss");
+
+    string allDayChk = "";
+
+    if (Model.StartDate.Date.ToString("yyyy-MM-dd") == Model.EndDate.Date.ToString("yyyy-MM-dd") && Model.StartDate.Hour == 0 && Model.StartDate.Minute == 0 && Model.EndDate.Hour == 23 && Model.EndDate.Minute == 59)
+    {
+        allDayChk = "checked";
+    }
+
+    AjaxOptions ajaxCreateMyScheduleOpts = new AjaxOptions
+    {
+        UpdateTargetId = "scheduleWindow",
+        Url = "/Schedule/MySchedule",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+
+    //본인의 일정인지 체크
+    bool isMySchadule = true;
+    int _accountID = (Int32)ViewBag.UserID;
+    if (Model.ID != 0 && _accountID != Model.AccountID)
+    {
+        isMySchadule = false;
+    }
+
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+}
+<link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+
+
+@using (Ajax.BeginForm(ajaxCreateMyScheduleOpts))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.ID)
+    @Html.HiddenFor(m => m.AccountID)
+
+    <div class="SharedUIWindowWrap">
+        <div class="SharedUIWindowTop ">
+            <div id="MySchaduleMove" class="SharedUIWindowTitleWrap SharedUIWindowCursorMove">
+                <div class="SharedUIWindowTitle">
+                    @if (Model.ID == 0)
+                    {
+                        <i class="fa fa-calendar SharedUIWindowTitleIcon"></i><span class="SharedUIWindowTitleText">@_Language.Get("스케쥴 등록")</span>
+                    }
+                    else if (Model.ID != 0 && isMySchadule)
+                    {
+                        <span class="fa fa-calendar SharedUIWindowTitleIcon"></span><span class="SharedUIWindowTitleText" style="color:#e87c87;">@_Language.Get("스케쥴 수정")/@_Language.Get("삭제")</span>
+                    }
+                    else
+                    {
+                        <i class="fa fa-calendar SharedUIWindowTitleIcon"></i><span class="SharedUIWindowTitleText">@_Language.Get("스케쥴")</span>
+                    }
+                </div>
+            </div>
+            <div class="SharedUIWindowBtnWrap">
+                <button type="button" class="SharedUIWindowCloseBtn" onclick="closeMySchaduleWindow()">
+                    <span class="glyphicon glyphicon-remove" style=""></span>
+                </button>
+            </div>
+        </div>
+        <div class="SharedUIWindowContentWrap">
+            <div class="MyScheduleContent clearfix">
+                <div class="MyScheduleAreaDiv">
+                    <table class="DefaultTbl ">
+                        <tr class="MyScheduleTblTr">
+                            <td>
+                                <div class="MyScheduleChk">
+                                    @if (isMySchadule)
+                                    {
+                                        <input type="checkbox" id="scheduleAllDay" value="true" name="IsAllDay" @allDayChk onchange="scheduleChangeAllDay()">
+                                        <label for="scheduleAllDay" class="NS MyScheduleChkLabel">
+                                            <span class=""><i class="fa fa-calendar-check-o"></i>@_Language.Get("하루 종일 예약")</span>
+                                        </label>
+                                    }
+                                    else
+                                    {
+                                        <input type="checkbox" value="true" id="scheduleAllDay" name="IsAllDay" @allDayChk disabled>
+                                        <label for="scheduleAllDay" class="NS MyScheduleChkLabel">
+                                            <span class=""><i class="fa fa-calendar-check-o"></i>@_Language.Get("하루 종일 예약")</span>
+                                        </label>
+                                    }
+                                </div>
+                                @if (Model.ID == 0)
+                                {
+                                    <div class="MyScheduleSelect">
+                                        @{
+                                            List<Project> projects = (List<Project>)ViewBag.ProjectList;
+                                            int projectID = (Int32)ViewBag.ProjectID;
+                                        }
+                                        <select class="NoLineSelect" name="ProjectID">
+                                            <option value="0" selected>@_Language.Get("프로젝트 선택 안함")</option>
+                                            @foreach (var item in projects)
+                                            {
+                                                string selectStr = "";
+                                                if (projectID == item.ID)
+                                                {
+                                                    selectStr = "selected";
+                                                }
+                                                <option value="@item.ID" @selectStr>@item.Name</option>
+                                            }
+                                        </select>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <input type="hidden" name="ProjectID" value="0" />
+                                }
+                            </td>
+                        </tr>
+                        <tr class="MyScheduleTblTr">
+                            <th>
+                                <span class="glyphicon glyphicon-calendar"></span>@_Language.Get("시작 일시") ~ @_Language.Get("종료 일시")
+                            </th>
+
+                        </tr>
+                        <tr class="MyScheduleTblTr">
+                            <td>
+                                <div class="clearfix">
+                                    @if (isMySchadule)
+                                    {
+                                        <div class="CreateResourceCalendar" style="position: relative;">
+                                            <input autocomplete="off" class="text-box single-line" id="scheduleStartDate" name="StartDate" type="datetime" value="@startDayStr" onkeypress="if(event.keyCode==13){return false;}">
+                                            <label for="scheduleStartDate">
+                                                <span class="glyphicon glyphicon-calendar"></span>
+                                            </label>
+                                        </div>
+                                        <div class="CreateResourceCalendarText">
+                                            ~
+                                        </div>
+                                        <div class="CreateResourceCalendar" style="position: relative;">
+                                            <input autocomplete="off" class="text-box single-line" id="scheduleEndDate" name="EndDate" type="datetime" value="@endDayStr" onkeypress="if(event.keyCode==13){return false;}">
+                                            <label for="scheduleEndDate">
+                                                <span class="glyphicon glyphicon-calendar"></span>
+                                            </label>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="CreateResourceCalendar" style="width:100%;">
+                                            @startDayStr ~ @endDayStr
+                                        </div>
+                                    }
+                                </div>
+                                <div>
+                                    <div class="MyScheduleInputErrText MyScheduleInputErrTextLeft">
+                                        @Html.ValidationMessageFor(model => model.StartDate, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="MyScheduleInputErrText MyScheduleInputErrTextLeft2">
+                                        @Html.ValidationMessageFor(model => model.EndDate, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="MyScheduleTblTr">
+                            <th>
+                                <span class="glyphicon glyphicon-repeat"></span>@_Language.Get("반복")
+                            </th>
+                        </tr>
+                        <tr class="MyScheduleTblTr">
+                            <td>
+                                @{
+                                    string repeatChk1 = "";
+                                    string repeatChk2 = "";
+                                    string repeatChk3 = "";
+                                    switch (Model.RepeatType)
+                                    {
+                                        case 0:
+                                            repeatChk1 = "checked";
+                                            break;
+                                        case 1:
+                                            repeatChk2 = "checked";
+                                            break;
+                                        case 2:
+                                            repeatChk3 = "checked";
+                                            break;
+                                    }
+
+                                    string repeatDisabled = "";
+                                    if (!isMySchadule)
+                                    {
+                                        repeatDisabled = "disabled";
+                                    }
+                                }
+                                <div class="MyScheduleChk">
+                                    <input type="radio" id="scheduleRepeatType0" value="0" @repeatChk1 @repeatDisabled name="RepeatType">
+                                    <label for="scheduleRepeatType0" class="NS MyScheduleChkLabel">
+                                        <span class="">@_Language.Get("반복 없음")</span>
+                                    </label>
+                                </div>
+                                <div class="MyScheduleChk">
+                                    <input type="radio" id="scheduleRepeatType1" value="1" @repeatChk2 @repeatDisabled name="RepeatType">
+                                    <label for="scheduleRepeatType1" class="NS MyScheduleChkLabel">
+                                        <span class="">@_Language.Get("매년 반복")</span>
+                                    </label>
+                                </div>
+                                <div class="MyScheduleChk">
+                                    <input type="radio" id="scheduleRepeatType2" value="2" @repeatChk3 @repeatDisabled name="RepeatType">
+                                    <label for="scheduleRepeatType2" class="NS MyScheduleChkLabel">
+                                        <span class="">@_Language.Get("매월 반복")</span>
+                                    </label>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="MyScheduleTblTr">
+                            <th>
+                                <span class="fa fa-clock-o"></span>@_Language.Get("알림")
+                            </th>
+                        </tr>
+                        <tr class="MyScheduleTblTr">
+                            <td>
+                                @{
+                                    string isNoticeChk1 = "checked";
+                                    string isNoticeChk2 = "";
+                                    if (Model.IsNotice)
+                                    {
+                                        isNoticeChk2 = "checked";
+                                    }
+
+                                    string isNoticeDisabled = "";
+                                    if (!isMySchadule)
+                                    {
+                                        isNoticeDisabled = "disabled";
+                                    }
+                                }
+                                <div class="MyScheduleChk">
+                                    <input type="radio" id="scheduleIsNoticeFalse" value="false" name="IsNotice" @isNoticeChk1 @isNoticeDisabled>
+                                    <label for="scheduleIsNoticeFalse" class="NS MyScheduleChkLabel">
+                                        <span class="">@_Language.Get("알림 없음")</span>
+                                    </label>
+                                </div>
+                                <div class="MyScheduleChk">
+                                    <input type="radio" id="scheduleIsNoticeTrue" value="true" name="IsNotice" @isNoticeChk2 @isNoticeDisabled>
+                                    <label for="scheduleIsNoticeTrue" class="NS MyScheduleChkLabel">
+                                        <span class="">5@_Language.Get("분 전 알림")</span>
+                                    </label>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="MyScheduleTblTr">
+                            <th colspan="2">
+                                <span class="glyphicon glyphicon-info-sign"></span>@_Language.Get("예약 내용")
+                            </th>
+
+                        </tr>
+                        <tr class="MyScheduleTblTr">
+                            <td colspan="2">
+                                <div class="clearfix">
+                                    <div class="MyScheduleInput">
+                                        @if (isMySchadule)
+                                        {
+                                            <input type="text" id="schaduleTitle" name="Title" maxlength="45" value="@Model.Title" onkeypress="if(event.keyCode==13){return false;}" />
+                                        }
+                                        else
+                                        {
+                                            @Model.Title
+                                        }
+                                    </div>
+                                    <div class="MyScheduleChk2">
+                                        @{
+                                            string doneStr = "";
+                                            if (Model.Done)
+                                            {
+                                                doneStr = "checked";
+                                            }
+
+                                            string doneDisabled = "";
+                                            if (!isMySchadule)
+                                            {
+                                                doneDisabled = "disabled";
+                                            }
+                                        }
+                                        <input type="checkbox" id="schaduleDone" value="true" name="Done" @doneStr @doneDisabled>
+                                        <label for="schaduleDone" class="NS MyScheduleChkLabel">
+                                            <span class="">@_Language.Get("일정 완료")</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="MyScheduleInputErrText">
+                                    @Html.ValidationMessageFor(model => model.Title, "", new { @class = "text-danger" })
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="MyScheduleTblTr">
+                            <th>
+                                <span class="glyphicon glyphicon-star"></span>@_Language.Get("스타일")
+                            </th>
+                        </tr>
+                        <tr class="MyScheduleTblTr">
+                            <td>
+                                @{
+                                    string openTypeChk1 = "";
+                                    string openTypeChk2 = "";
+                                    string openTypeChk3 = "";
+                                    switch (Model.OpenType)
+                                    {
+                                        case 1:
+                                            openTypeChk1 = "checked";
+                                            break;
+                                        case 2:
+                                            openTypeChk2 = "checked";
+                                            break;
+                                        case 3:
+                                            openTypeChk3 = "checked";
+                                            break;
+                                    }
+
+                                    string openTypeDisabled = "";
+                                    if (!isMySchadule)
+                                    {
+                                        openTypeDisabled = "disabled";
+                                    }
+                                }
+                                <label class="MyScheduleRadioHead">
+                                    <input type="radio" value="3" id="scheduleOpenType3" name="OpenType" @openTypeChk3 @openTypeDisabled onchange="scheduleCheckOpenType()">
+                                    <span class="Radiochkmark"></span>
+                                    <span class="MyScheduleRadioMark MyScheduleRadioMarkColor1"><i class="glyphicon glyphicon-user"></i>@_Language.Get("개인")</span>
+                                </label>
+                                <label class="MyScheduleRadioHead">
+                                    <input type="radio" value="2" id="scheduleOpenType2" name="OpenType" @openTypeChk2 @openTypeDisabled onchange="scheduleCheckOpenType()">
+                                    <span class="Radiochkmark"></span>
+                                    <span class="MyScheduleRadioMark MyScheduleRadioMarkColor2"><span>@_Language.Get("부서 공개")</span></span>
+                                </label>
+                                <label class="MyScheduleRadioHead">
+                                    <input type="radio" value="1" id="scheduleOpenType1" name="OpenType" @openTypeChk1 @openTypeDisabled onchange="scheduleCheckOpenType()">
+                                    <span class="Radiochkmark"></span>
+                                    <span class="MyScheduleRadioMark MyScheduleRadioMarkColor3"><span>@_Language.Get("회사 공개")</span></span>
+                                </label>
+                            </td>
+                        </tr>
+
+                        <tr class="MyScheduleTblTr">
+                            <td class="MyScheduleTd">
+                                @{
+                                    string eventColorChk1 = "";
+                                    string eventColorChk2 = "";
+                                    string eventColorChk3 = "";
+                                    string eventColorChk4 = "";
+                                    string eventColorChk5 = "";
+                                    switch (Model.EventColor)
+                                    {
+                                        case "#e87c87":
+                                            eventColorChk1 = "checked";
+                                            break;
+                                        case "#f19838":
+                                            eventColorChk2 = "checked";
+                                            break;
+                                        case "#a2be1c":
+                                            eventColorChk3 = "checked";
+                                            break;
+                                        case "#4dc8c3":
+                                            eventColorChk4 = "checked";
+                                            break;
+                                        case "#aa7fde":
+                                            eventColorChk5 = "checked";
+                                            break;
+                                    }
+
+                                    string eventColorDisabled = "";
+                                    if (!isMySchadule || Model.OpenType != 3)
+                                    {
+                                        eventColorDisabled = "disabled";
+                                    }
+                                }
+
+                                <label class="MyScheduleRadioHead">
+                                    <input type="radio" value="#e87c87" id="eventColorDefault" name="EventColor" @eventColorChk1 @eventColorDisabled>
+                                    <span class="Radiochkmark"></span>
+                                    <span class="MyScheduleRadioMark2 MyScheduleRadioMarkColor1">@_Language.Get("일정")</span>
+                                </label>
+                                <label class="MyScheduleRadioHead">
+                                    <input type="radio" value="#f19838" name="EventColor" @eventColorChk2 @eventColorDisabled>
+                                    <span class="Radiochkmark"></span>
+                                    <span class="MyScheduleRadioMark2 MyScheduleRadioMarkColor4">@_Language.Get("일정")</span>
+
+                                </label>
+                                <label class="MyScheduleRadioHead">
+                                    <input type="radio" value="#a2be1c" name="EventColor" @eventColorChk3 @eventColorDisabled>
+                                    <span class="Radiochkmark"></span>
+                                    <span class="MyScheduleRadioMark2 MyScheduleRadioMarkColor5">@_Language.Get("일정")</span>
+
+                                </label>
+                                <label class="MyScheduleRadioHead">
+                                    <input type="radio" value="#4dc8c3" name="EventColor" @eventColorChk4 @eventColorDisabled>
+                                    <span class="Radiochkmark"></span>
+                                    <span class="MyScheduleRadioMark2 MyScheduleRadioMarkColor6">@_Language.Get("일정")</span>
+
+                                </label>
+                                <label class="MyScheduleRadioHead">
+                                    <input type="radio" value="#aa7fde" name="EventColor" @eventColorChk5 @eventColorDisabled>
+                                    <span class="Radiochkmark"></span>
+                                    <span class="MyScheduleRadioMark2 MyScheduleRadioMarkColor7">@_Language.Get("일정")</span>
+
+                                </label>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="MyScheduleContentBtnWrap">
+                    @if (isMySchadule)
+                    {
+                        if (Model.ID == 0)
+                        {
+                    <button type="submit" class="IndexDefaultBtn">@_Language.Get("등록")</button>
+                        }
+                        else
+                        {
+                <button type="submit" class="IndexDefaultBtn">@_Language.Get("수정")</button>
+                <button type="button" class="IndexDefaultBtn" onclick="scheduleDeleteSchedule(@Model.ID)">@_Language.Get("삭제")</button>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+
+<script>
+    @if (!isMySchadule) {
+    <text>
+        $('#scheduleCalendar').fullCalendar('refetchEvents');
+        $('#scheduleCalendar').fullCalendar('unselect');
+    </text>
+    }
+
+    $(function () {
+        $("#scheduleStartDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD HH:mm',
+            maxDate: '@endDayStr',
+            date: '@startDayStr'
+        });
+
+        $("#scheduleEndDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD HH:mm',
+            minDate: '@startDayStr',
+            date: '@endDayStr'
+        });
+
+        $("#scheduleStartDate").on("dp.change", function (e) {
+            $('#scheduleEndDate').data("DateTimePicker").minDate(e.date);
+        });
+
+        $("#scheduleEndDate").on("dp.change", function (e) {
+            $('#scheduleStartDate').data("DateTimePicker").maxDate(e.date);
+        });
+
+        $('#scheduleStartDate').datetimepicker({
+            stepping: 15
+        });
+
+        $('#scheduleEndDate').datetimepicker({
+            stepping: 15
+        });
+    });
+
+
+</script>
+
+

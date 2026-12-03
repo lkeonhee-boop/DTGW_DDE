@@ -1,0 +1,638 @@
+﻿.BoardListTreeTb {
+	margin-bottom: 2px;
+}
+
+.BoardListMenuLine {
+	float: left;
+	width: 12px;
+	cursor: move;
+	height: 22px;
+	padding: 0px 0px 0px 0px;
+	border: 1px solid #7c9bbe
+}
+
+	.BoardListMenuLine div {
+		float: left;
+		width: 4px;
+		height: 100%;
+		background-color: #58b6d3;
+		margin: 0 0px;
+	}
+
+		.BoardListMenuLine div:first-child {
+			margin-right: 2px;
+		}
+
+.BoardInfomationWrap div {
+	line-height: 1;
+}
+
+.BoardInfomationWrap {
+	width: 100%;
+	height: 100%;
+}
+
+	.BoardInfomationWrap table {
+		width: 100%;
+	}
+
+.BoardInfomationWrapMenuTitle {
+	height: 26px;
+	margin-bottom: 8px;
+	border-bottom: 1px solid #d1d1d1;
+}
+
+.BoardInfomationWrapMenuTitleIcon {
+	margin-right: 6px;
+}
+
+	.BoardInfomationWrapMenuTitleIcon img {
+		vertical-align: middle;
+		padding-bottom: 1px;
+	}
+
+.BoardInfomationLeft {
+	width: 50%;
+	height: calc(100% - 34px);
+	float: left;
+	border-right: 1px solid #d1d1d1;
+	padding-right: 10px;
+}
+
+.BoardInfomationRight {
+	width: 50%;
+	height: calc(100% - 34px);
+	float: left;
+	padding-left: 10px;
+}
+
+.BoardInfomationContent1 {
+	width: 100%;
+	height: 54%;
+	padding-bottom: 8px;
+}
+
+.BoardInfomationContent2 {
+	width: 100%;
+	height: 46%;
+	padding: 0px;
+}
+
+.BoardInfomationContent3 {
+	width: 100%;
+	height: 38%;
+	padding-bottom: 8px;
+}
+
+.BoardInfomationContent4 {
+	width: 100%;
+	height: 62%;
+	padding: 0px;
+}
+
+.BoardInfomationTdTbl {
+	width: 100%;
+	height: 100%;
+}
+/*권한, 옵션 타이틀*/
+.BoardInfomationTopTitle {
+	height: 22px;
+	padding-top: 4px;
+}
+
+	.BoardInfomationTopTitle span {
+		font-weight: bold;
+		border-left: 2px solid #5f5f61;
+		padding-left: 8px;
+	}
+
+/*타이틀*/
+
+.BoardInfomationContentTitleWrap {
+	padding: 8px 0px 0 2px;
+	height: 44px;
+	border-bottom: 1px solid #d1d1d1;
+}
+
+.BoardInfomationTbTitle {
+	float: left;
+	padding-top: 6px;
+}
+
+
+.BoardInfomationTbMark {
+	float: right;
+	margin-left: 6px;
+}
+
+.BoardInfomationTbTitle .glyphicon {
+	margin-right: 6px;
+	color: #5f5f61;
+}
+
+.BoardInfomationTbTitle glyphicon-tags {
+	margin-right: 8px;
+}
+
+.BoardInfomationTbMark1 {
+	display: inline-block;
+	margin-top: 6px;
+	padding-left: 22px;
+	background: url('../Images/tree/icon_user.png') 0 -2px no-repeat;
+}
+
+.BoardInfomationTbMark2 {
+	display: inline-block;
+	margin-top: 6px;
+	padding-left: 22px;
+	background: url('../Images/tree/icon_user_notUse.png') 0 -2px no-repeat;
+}
+
+.BoardInfomationTbMark3 {
+	border-radius: 2px;
+	border: 1px solid #dc3545;
+	color: #dc3545;
+	display: inline-block;
+	padding: 5px 6px;
+}
+
+.BoardInfomationTbMark4 {
+	border:1px solid #dadada;
+	color: #5f5f61;
+}
+
+/*셀렉트*/
+.BoardInfomationContentSelect {
+	width: 100%;
+	padding: 6px 0;
+	height: 96px;
+}
+
+.BoardInfomationContentSelect2 {
+	width: 100%;
+	padding: 6px 0;
+	height: 54px;
+}
+
+.BoardInfomationContentSelect3 {
+	width: 100%;
+	padding: 12px 0 0 0;
+	height: 96px;
+}
+
+.BoardInfomationTbSelect {
+	width: 100%;
+}
+
+	.BoardInfomationTbSelect td {
+		height: 42px;
+		vertical-align: middle;
+		padding-left: 5px;
+	}
+
+.BoardInfomationTbHeadLine {
+	display: block;
+	border-left: 1px solid #d1d1d1;
+	padding-left: 8px;
+}
+.BoardInfomationTbHeadLine label{margin-top:3px;margin-bottom:3px;}
+
+
+
+.BoardInfomationContentSelectHeadChk input {
+	display: none;
+}
+
+.BoardInfomationContentSelectHeadChk label {
+	padding: 0 6px;
+	height: 26px;
+	/*width: 100%;*/
+	cursor: pointer;
+	background: #fff;
+	border:1px solid #dadada;
+	border-radius: 2px;
+	margin: 0 1px 0 1px;
+	font-weight: 400;
+	color: #5f5f61;
+	line-height: 24px;
+}
+	.BoardInfomationContentSelectHeadChk label:last-child {
+		margin-right:0;
+	}
+	.BoardInfomationContentSelectHeadChk input:checked + label {
+		background: #fff;
+		color: #dc3545;
+		border: 1px solid #dc3545;
+		font-weight: 500;
+		margin-bottom: 0;
+	}
+
+/*리스트 테이블 레이아웃*/
+
+.BoardInfomationContent1List {
+	width: 100%;
+	height: Calc(100% - 140px);
+	border:1px solid #dadada;
+}
+
+.BoardInfomationContent2List {
+	width: 100%;
+	height: Calc(100% - 98px);
+	border:1px solid #dadada;
+}
+
+.BoardInfomationContent3List {
+	width: 100%;
+	height: Calc(100% - 44px);
+	border: solid #d1d1d1;
+	border-width: 0px 1px 1px 1px;
+}
+
+.BoardInfomationContent4List {
+	width: 100%;
+	height: Calc(100% - 196px);
+	border:1px solid #dadada;
+}
+
+.BoardInfomationTbList {
+	width: 100%;
+	height: 100%;
+	overflow-x: hidden;
+	overflow-y: auto;
+	padding: 5px;
+}
+
+
+/*리스트 테이블*/
+
+.BoardInfomationTbListDiv {
+	float: left;
+	margin: 5px;
+	border:1px solid #dadada;
+}
+
+.BoardInfomationTbListDiv1 {
+	width: calc(100%-10px);
+	max-width: 489px;
+}
+
+.BoardInfomationTbListDiv2 {
+	width: 187px;
+}
+
+.BoardInfomationTbListDiv:hover {
+	background: #e5e5e5;
+}
+
+.BoardInfomationTbListDiv td {
+	height: 25px;
+	vertical-align: middle;
+}
+/*.BoardInfomationTbListDivTd1 {
+	width: 50px;
+	height: 50px;
+	table-layout: fixed;
+}
+.BoardInfomationTbListDivTd2 {
+	width: calc(100%-240px);
+	table-layout: fixed;
+}
+.BoardInfomationTbListDivTd3 {
+	width: 190px;
+	table-layout: fixed;
+}*/
+.BoardInfomationTbListDiv .TblFixed {
+	table-layout: fixed;
+}
+
+
+.BoardInfomationTbListDivImg {
+	width: 32px;
+	height: 32px;
+	margin: 0 auto;
+	border-radius: 16px;
+	background: #808080;
+	text-align: center;
+	vertical-align: middle;
+}
+
+	.BoardInfomationTbListDivImg img {
+		width: 32px;
+		height: 32px;
+		border-radius: 16px;
+	}
+
+.BoardInfomationTbListDivName {
+	padding-top: 6px;
+	float: left;
+	max-width: 80%;
+	margin-right: 6px;
+	word-break: break-word;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	height: 100%;
+}
+
+	.BoardInfomationTbListDivName img {
+		margin-bottom: 2px;
+	}
+
+button.BoardInfomationTbListDivDletebtn {
+	outline: none;
+}
+
+.BoardInfomationTbListDivDletebtn {
+	margin-top: 5px;
+	padding: 0 4px;
+	border: 0px solid #fff;
+	background: none;
+	color: #bdbec3;
+}
+
+	.BoardInfomationTbListDivDletebtn:hover {
+		/*border:1px solid #dadada;
+		background: #e5e5e5;*/
+		color: #5f5f61;
+	}
+
+
+.BoardInfomationTbListDivLeft {
+	float: left;
+	min-width: 40px;
+	max-width: 79%;
+	margin-right: 6px;
+	word-break: break-word;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	padding-top: 4px;
+	height: 100%;
+}
+
+.BoardInfomationTbListDivLeft1 {
+	float: left;
+}
+
+.BoardInfomationTbListDivRight {
+	float: right;
+}
+
+.BoardInfomationTbListDivLeft .fa {
+	color: #bdbec3;
+	padding-right: 6px;
+}
+
+
+
+.BoardInfomationTbListDivIcon {
+	/*display: inline-block;*/
+	height: 14px;
+	padding-left: 20px;
+	background: url('../Images/Icon/icon_userGroup_b.png') 0 0px no-repeat;
+}
+
+
+/*리스트 체크 박스*/
+
+.BoardInfomationContentSelectHeadChk2 {
+	margin-right: 10px;
+}
+
+	.BoardInfomationContentSelectHeadChk2 label {
+		padding: 0 4px;
+		height: 22px;
+		line-height: 21px;
+		font-size: 11px;
+	}
+
+/*타이틀2 라인*/
+
+.BoardInfomationTbHeadLine2 {
+	display: inline-block;
+	border-left: 1px solid #d1d1d1;
+	padding-left: 8px;
+}
+/*타이틀2 체크박스*/
+.BoardInfomationTbHeadChk {
+	display: inline-block;
+}
+
+	.BoardInfomationTbHeadChk input {
+		display: none;
+	}
+
+		.BoardInfomationTbHeadChk input + label {
+			cursor: pointer;
+			margin-bottom: 0px;
+		}
+
+			.BoardInfomationTbHeadChk input + label .BoardInfomationTbHeadChkBox {
+				display: inline-block;
+				width: 16px;
+				height: 16px;
+				border-radius: 2px;
+				border:1px solid #dadada;
+				background: #fff;
+				cursor: pointer;
+				font-size: 10px;
+				margin: 0 0 2px 2px;
+				vertical-align: middle;
+				border: 1px solid red;
+			}
+
+		.BoardInfomationTbHeadChk input:checked + label .BoardInfomationTbHeadChkBox {
+			display: inline-block;
+			border: 1px solid #929292;
+			width: 16px;
+			height: 16px;
+			background: #e5e5e5 url('../Images/Icon/btn_chk2.png') 0px -1px no-repeat;
+			background-size: 14px
+		}
+
+
+/*게시글 분류*/
+
+.glyphicon-tag_notUse {
+	color: #bb1d1d;
+}
+
+.glyphicon-tag_Use {
+	color: #6a88ae;
+}
+
+.BoardInfomationTbMark .glyphicon-tag {
+	margin-top: 6px;
+	margin-right: 4px;
+}
+
+.BoardInfomationTbListtLine {
+	float: left;
+	width: 13px;
+	cursor: move;
+	height: 50px;
+	padding: 0px 0px 0px 0px;
+	/*border: 1px solid #7c9bbe*/
+}
+
+	.BoardInfomationTbListtLine div {
+		float: left;
+		width: 5px;
+		height: 100%;
+		background-color: #58b6d3;
+		margin: 0 0px;
+	}
+
+		.BoardInfomationTbListtLine div:first-child {
+			margin-right: 3px;
+		}
+/*게시글 분류 - 리스트*/
+.BoardInfomationTbListDiv3 {
+	border:1px solid #dadada;
+	float: left;
+	margin: 5px;
+	width: 127px;
+	cursor: pointer;
+}
+
+	.BoardInfomationTbListDiv3 td {
+		height: 25px;
+		vertical-align: middle;
+	}
+
+.BoardInfomationTbListDiv3TagTb td {
+	padding: 0 6px;
+}
+
+.BoardInfomationTbListDiv3TagTbTd1 {
+	border-bottom: 1px solid #d1d1d1;
+	background: #e5e5e5;
+	max-width: 0px;
+	text-align: center;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.BoardInfomationTbListDivLeft1 {
+	max-width: 70px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.BoardInfomationTbListDiv3TagTbTd1 .glyphicon {
+	margin-right: 6px;
+}
+
+.BoardInfomationTbListDiv3:hover {
+	background: #e4ebf2;
+	border: 1px solid #7c9bbe;
+}
+
+	.BoardInfomationTbListDiv3:hover .BoardInfomationTbListDiv3TagTbTd1 {
+		background: #e4ebf2;
+		border-color: #7c9bbe;
+	}
+
+.BoardInfomationTbListDiv3TagTbTd2 .BoardInfomationTbListDivLeft1 {
+	margin-top: 3px;
+}
+
+.BoardInfomationTbListDiv3TagTbTd2 .BoardInfomationTbListDivDletebtn {
+	margin-top: 2px;
+}
+/*선택된*/
+.BoardInfomationTbListDiv3Select {
+	border: 1px dashed #212020;
+	background: #f8eceb;
+}
+
+	.BoardInfomationTbListDiv3Select .BoardInfomationTbListDiv3TagTbTd1 {
+		background: #f8eceb;
+		border-bottom: 1px dashed #212020;
+	}
+	/*선택 hover*/
+
+
+	.BoardInfomationTbListDiv3Select:hover {
+		border: 1px dashed #212020;
+		background: #eee;
+	}
+
+		.BoardInfomationTbListDiv3Select:hover .BoardInfomationTbListDiv3TagTbTd1 {
+			background: #eee;
+			border-bottom: 1px dashed #212020;
+		}
+
+
+/*게시글 열람자*/
+
+.BoardInfomationTbListDiv4Tb {
+	border: 1px dashed #d1d1d1;
+}
+
+
+
+
+/*BoardInfomationOptionLastTb*/
+
+.BoardInfomationOptionLastTb .glyphicon, .BoardInfomationOptionLastTb .fa {
+	margin-right: 6px;
+	color: #5f5f61;
+}
+
+.BoardInfomationOptionLastTb input[type="text"] {
+	border:1px solid #dadada;
+	height: 26px;
+	padding-right: 8px;
+	margin: 0 8px;
+	width: 172px;
+	text-align: right;
+}
+
+
+
+.BoardInfomationOptionLastTbUse input {
+	display: none;
+}
+
+.BoardInfomationOptionLastTbUse label {
+	cursor: pointer;
+	text-align: center;
+	margin-bottom: 0px;
+}
+
+	.BoardInfomationOptionLastTbUse label:last-child {
+		margin-left: -5px;
+	}
+
+.BoardInfomationOptionLastTbUse span {
+	padding: 0 6px;
+	height: 26px;
+	display: inline-block;
+	border:1px solid #dadada;
+	background: #fff;
+	line-height: 24px;
+}
+
+.BoardInfomationOptionLastTbUse input:checked + .BoardInfomationOptionLastTbUsechk {
+	padding: 0 6px;
+	height: 26px;
+	display: inline-block;
+	background: #5f5f61;
+	color: #fff;
+}
+
+.BoardInfomationOptionLastTbUse1 {
+	margin-right: 5px;
+}
+
+.BoardInfomationTbHeadLine2 .fa-reply {
+	transform: rotate(180deg);
+}
+
+
+td.BoardManagerAddTd {
+	padding:0px;
+}

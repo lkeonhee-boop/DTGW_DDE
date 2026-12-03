@@ -1,0 +1,309 @@
+﻿@{
+    Layout = null;
+
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+    bool fixedGroup = (bool)ViewBag.FixedGroup;
+
+    AjaxOptions authSelectedAccountOpts = new AjaxOptions
+    {
+        UpdateTargetId = "sortableSelectedAccount",
+        Url = "/AuthManager/ControllAccountByGroupSelectedAccounts",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+
+    AjaxOptions authSelectAccountAllOpts = new AjaxOptions
+    {
+        UpdateTargetId = "sortableSelectAccount",
+        Url = "/AuthManager/ControllAccountByGroupAccountsAll",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+<div class="ControlBox">
+    <div class="clearfix pBottom5 pTop5">
+        @using (Ajax.BeginForm(null, null, authSelectedAccountOpts, new { id = "boardPostInfomationFrm" }))
+        {
+            <div class="indexSearchBtnWrap2 float-right">
+                <div class="indexSearchBoxWrap">
+                    <input class="form-control" placeholder="" name="searchStr" type="text">
+                </div>
+                <div class="indexSearchIconWrap">
+                    <button class="btn btn-default" type="submit" id="authSelectedAccountSubmitBtn">
+                        <span class="glyphicon glyphicon-search"></span>
+                    </button>
+                </div>
+            </div>
+            <input type="hidden" name="groupID" value="@ViewBag.GroupID" />
+        }
+
+    </div>
+    <div class="ControlBoxTitle">
+        <div class="ControlBoxTitleLeft">
+            <label for="selectedAccountAll">
+                <input type="checkbox" value="" id="selectedAccountAll" onchange="checkSelectedAccountAll()" />
+                <span class="NS">@_Language.Get("전체선택")</span>
+            </label>
+        </div>
+        <div class="ControlBoxTitleRight">
+            @_Language.Get("그룹에 속한 직원")
+        </div>
+    </div>
+    <div id="sortableSelectedAccount" class="connectedSortable ControlBoxGrid">
+        @Html.Action("ControllAccountByGroupSelectedAccounts", "AuthManager", new { groupID = ViewBag.GroupID })
+    </div>
+
+</div>
+<div class="ControlBoxBtn">
+    <div class="ControlBoxBtnDiv">
+        <button class="btn btn-default" type="button" title="Exclude" onclick="deleteAccountFromGroup()">
+            <span class="glyphicon glyphicon glyphicon-chevron-right"></span>
+        </button>
+        <button class="btn btn-default" type="button" title="Include" onclick="addAccountToGroup()">
+            <span class="glyphicon glyphicon glyphicon-chevron-left"></span>
+        </button>
+    </div>
+</div>
+<div class="ControlBox">
+    <div class="clearfix pBottom5 pTop5">
+        @using (Ajax.BeginForm(null, null, authSelectAccountAllOpts, new { id = "boardPostInfomationFrm" }))
+        {
+            <div class="indexSearchBtnWrap2 float-right">
+                <div class="indexSearchBoxWrap">
+                    <input class="form-control" placeholder="" name="searchStr" type="text">
+                </div>
+                <div class="indexSearchIconWrap">
+                    <button class="btn btn-default" type="submit" id="authSelectAccountAllSubmitBtn">
+                        <span class="glyphicon glyphicon-search"></span>
+                    </button>
+                </div>
+            </div>
+            <input type="hidden" name="groupID" value="@ViewBag.GroupID" />
+        }
+    </div>
+    <div class="ControlBoxTitle">
+        <div class="ControlBoxTitleLeft">
+            <label for="selectAccountAll">
+                <input type="checkbox" value="" id="selectAccountAll" onchange="checkSelectAccountAll()" />
+                <span class="NS">@_Language.Get("전체선택")</span>
+            </label>
+        </div>
+        <div class="ControlBoxTitleRight">
+            @_Language.Get("전체직원")
+        </div>
+    </div>
+    <div id="sortableSelectAccount" class="connectedSortable ControlBoxGrid">
+        @Html.Action("ControllAccountByGroupAccountsAll", "AuthManager", new { groupID = ViewBag.GroupID })
+    </div>
+</div>
+
+
+
+<script>
+
+
+
+    $(function () {
+        $("#sortableSelectedAccount, #sortableSelectAccount").sortable({
+            connectWith: ".connectedSortable",
+            handle: ".portlet-header",
+            placeholder: "portlet-placeholder",
+            start: function (event, ui) {
+                $(ui.item[0]).show().css('width', '280px');
+            },
+            stop: function (event, ui) {
+                $(ui.item[0]).css('width', '100%');
+            },
+            update: function (event, ui) {
+
+                var accountID = ui.item.attr("accountID");
+                var parentID = ui.item.attr("parentID");
+                var containerID = $(this).attr("id");
+                if (parentID != containerID) {
+                    @if (!menuAuth[1]) {
+                        <text>
+                        alert("@_Language.Get("수정할 권한이 없습니다")");
+                        callControllAccountByGroup();
+                        return false;
+                        </text>
+                    }
+
+                    @if (fixedGroup) {
+                        <text>
+                        alert("@_Language.Get("고정그룹은 수정할 수 없습니다")");
+                        callControllAccountByGroup();
+                        return false;
+                        </text>
+                    }
+                    //Move
+                    var groupID = $('#authManageAccountGroupID').val();
+                    var idKey = [];
+                    idKey.push(accountID);
+                    var url = "/AuthManager/DeleteAccountsFromGroup";
+                    if (parentID == "sortableSelectAccount") {
+                        url = "/AuthManager/AddAccountsToGroup";
+                    }
+
+                    $('#loading').show();
+                    $.ajax({
+                        type: "POST",
+                        cache: false,
+                        data: { idKey: idKey, groupID: groupID },
+                        url: url,
+                        success: function (str) {
+                            $('#loading').hide();
+                            callControllAccountByGroup();
+                            //관계된 윈도우창이 있는경우 갱신
+                            //checkAuthManagerRelationWindow("ChangeEmpOfGroup");
+
+                        },
+                        error: function (jqXHR, textStatus, errorThrown) {
+                            alert("@_Language.Get("에러가 발생하였습니다")");
+                            $('#loading').hide();
+                        }
+                    });
+                }
+            }
+        }).disableSelection();
+    });
+
+
+    function deleteAccountFromGroup() {
+        @if (!menuAuth[1]) {
+            <text>
+
+            alert("@_Language.Get("수정할 권한이 없습니다")");
+
+            callControllAccountByGroup();
+            return false;
+            </text>
+        }
+
+    @if (fixedGroup) {
+            <text>
+            alert("@_Language.Get("고정그룹은 삭제할 수 없습니다")");
+            callControllAccountByGroup();
+            return false;
+            </text>
+        }
+
+        var groupID = $('#authManageAccountGroupID').val();
+        var totalCheckboxes = $('input[name="selectedAccount"]:checked').length;
+        if (totalCheckboxes == 0 || groupID == "") {
+            alert("@_Language.Get("선택된 값이 존재하지 않습니다")");
+            return false;
+        }
+
+        var idKey = [];
+        $('input[name="selectedAccount"]:checked').each(function () {
+            idKey.push($(this).attr("value"));
+        });
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { idKey: idKey, groupID: groupID },
+            url: "/AuthManager/DeleteAccountsFromGroup",
+            success: function (str) {
+                callControllAccountByGroup();
+                $('#loading').hide();
+
+                //관계된 윈도우창이 있는경우 갱신
+                //checkAuthManagerRelationWindow("ChangeEmpOfGroup");
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function addAccountToGroup() {
+        @if (!menuAuth[1]) {
+            <text>
+        alert("@_Language.Get("수정할 권한이 없습니다")");
+
+            callControllAccountByGroup();
+            return false;
+            </text>
+        }
+
+    @if (fixedGroup) {
+            <text>
+            alert("@_Language.Get("고정그룹은 수정할 수 없습니다")");
+            callControllAccountByGroup();
+            return false;
+            </text>
+        }
+
+        var groupID = $('#authManageAccountGroupID').val();
+
+        var totalCheckboxes = $('input[name="selectAccount"]:checked').length;
+        if (totalCheckboxes == 0 || groupID == "") {
+            alert("@_Language.Get("선택된 값이 존재하지 않습니다")");
+            return false;
+        }
+
+        var idKey = [];
+        $('input[name="selectAccount"]:checked').each(function () {
+            idKey.push($(this).attr("value"));
+        });
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { idKey: idKey, groupID: groupID },
+            url: "/AuthManager/AddAccountsToGroup",
+            success: function (str) {
+                callControllAccountByGroup();
+                $('#loading').hide();
+                //관계된 윈도우창이 있는경우 갱신
+                //checkAuthManagerRelationWindow("ChangeEmpOfGroup");
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("에러입니다");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function checkSelectedAccountAll() {
+        if ($('#selectedAccountAll').prop('checked')) {
+            $('input[name="selectedAccount"]').prop('checked', true);
+        } else {
+            $('input[name="selectedAccount"]').prop('checked', false);
+        }
+    }
+
+    function checkSelectedAccountAllOrNot() {
+        var allCount = $('input[name="selectedAccount"]').length;
+        var checkCount = $('input[name="selectedAccount"]:checked').length;
+        if (allCount == checkCount) {
+            $('#selectedAccountAll').prop('checked', true);
+        } else {
+            $('#selectedAccountAll').prop('checked', false);
+        }
+    }
+
+    function checkSelectAccountAll() {
+        if ($('#selectAccountAll').prop('checked')) {
+            $('input[name="selectAccount"]').prop('checked', true);
+        } else {
+            $('input[name="selectAccount"]').prop('checked', false);
+        }
+    }
+
+    function checkSelectAccountAllOrNot() {
+        var allCount = $('input[name="selectAccount"]').length;
+        var checkCount = $('input[name="selectAccount"]:checked').length;
+        if (allCount == checkCount) {
+            $('#selectAccountAll').prop('checked', true);
+        } else {
+            $('#selectAccountAll').prop('checked', false);
+        }
+    }
+
+</script>

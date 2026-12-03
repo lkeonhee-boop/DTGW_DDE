@@ -1,0 +1,69 @@
+﻿@using NGI.Core.Models;
+@{
+    Layout = null;
+}
+<script>
+    var head = $('head').html();
+    $('head').append("<link href='/Content/SharedUI/SharedComponent.css' rel='stylesheet' />");
+</script>
+
+<div class="ReadingUser">
+	@switch ((string)ViewBag.Caller)
+	{
+		case "Board":
+			List<BoardPostAccount> accounts = (List<BoardPostAccount>)ViewBag.ReadingAccounts;
+
+			<div class="ReadingUserTitle">
+				<span class="PostViewTextC2"><i class="glyphicon glyphicon-eye-open"></i>@_Language.Get("게시글 열람자")  (@accounts.Count())</span>
+			</div>
+			<div class="ReadingUserGrid clearfix">
+				@foreach (var item in accounts)
+				{
+					var account = item.Account;
+					string imgStr = "/Content/Images/Icon/profile.png";
+					if (account.AccountDetail.Count() > 0)
+					{
+						var accoutDetail = account.AccountDetail.FirstOrDefault();
+						if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+						{
+							imgStr = accoutDetail.ImagePath;
+						}
+					}
+
+					<div class="ReadingUserDiv">
+						<table>
+							<tr>
+								<td rowspan="2" scope="col" width="48px">
+									<div class="PostInfomationBodyImg">
+										<img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+									</div>
+								</td>
+								<td scope="col" width="*" class="tLeft tdEllipsis tBottom">
+									@account.AccountName
+								</td>
+								<td scope="col" width="30%" class="tBottom tRight">
+									<span class="PostViewTextC">@item.ReadDate.ToString("yyyy-MM-dd")</span>
+								</td>
+							</tr>
+							<tr>
+								<td class="tLeft tdEllipsis tTop">
+									@account.Department.DepartmentName
+								</td>
+								<td class="tRight tTop">
+									<span class="PostViewTextC">@item.ReadDate.ToString("HH:mm:ss")</span>
+								</td>
+							</tr>
+						</table>
+					</div>
+
+				}
+
+
+			</div>
+
+
+
+			break;
+	}
+
+</div>

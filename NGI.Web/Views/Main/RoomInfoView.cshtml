@@ -1,0 +1,71 @@
+﻿@model NGI.Core.Models.RoomService
+@using NGI.Core.Models;
+
+@{
+	Layout = null;
+	var users = Model.RoomAccount.OrderByDescending(m => m.AccountType).ThenBy(m => m.Account.AccountName).ToList();
+	List<Account> accounts = (List<Account>)ViewBag.Accounts;
+
+	string userState = "";
+	var toDay = DateTime.Now;
+}
+
+	<div class="ChatRoomUserListWrap">
+		@foreach (var user in users)
+		{
+
+			string userStateClass = "ChatRoomUserState1";
+			switch (user.AccountState)
+			{
+				case 0:
+					userState = _Language.Get("입장전");
+					userStateClass = "ChatRoomUserState1";
+					break;
+				case 1:
+					userState = _Language.Get("입장");
+					userStateClass = "ChatRoomUserState2";
+					break;
+				case 2:
+					userState = _Language.Get("거절");
+					userStateClass = "ChatRoomUserState3";
+					break;
+			}
+			var account = accounts.Where(m => m.ID == user.AccountID).FirstOrDefault();
+			var detail = account.AccountDetail.FirstOrDefault();
+			string imgStr = "/Content/Images/Icon/profile2.png";
+			if (!string.IsNullOrEmpty(detail.ImagePath)) { 
+				imgStr = detail.ImagePath+"?m="+toDay.ToString("yyyyMMddHHmmss");
+			}
+
+			<div class="ChatRoomUserListDiv">
+				<div class="LoginAccountsListDivChkNone">
+					<span class="LoginAccountsListDivImg NS">
+						<img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile2.png';" />
+					</span>
+				</div>
+
+				<div class="LoginAccountsListDivText">
+					<table class="DefaultTbl TblFixed">
+						<tr>
+							<td scope="col" width="*" class="tMiddle">
+								<div class="DivEllipsis LoginAccountsListDivText1" style="max-width:100%;">
+									@account.Department.DepartmentName
+								</div>
+							</td>
+							<td scope="col" width="60px" rowspan="2" class="tMiddle tRight">
+								<span class="ChatRoomUserState @userStateClass">@userState</span>
+							</td>
+						</tr>
+						<tr>
+							<td scope="col" width="*" class="tMiddle">
+								<div class="DivEllipsis LoginAccountsListDivText2">
+									@user.Account.AccountName
+								</div>
+							</td>
+						</tr>
+					</table>
+				</div>
+
+			</div>
+		}
+	</div>

@@ -1,0 +1,344 @@
+﻿/*자원 분류 등록*/
+.CreateResourceTypeArea {
+	padding: 16px 20px 0 20px;
+}
+
+	.CreateResourceTypeArea tr th {
+		height: 44px;
+		vertical-align: middle;
+	}
+
+	.CreateResourceTypeArea tr td {
+		vertical-align: top;
+		height: 60px;
+		width: 100%;
+	}
+
+.CreateResourceTypeAreaInput input {
+	width: 100%;
+	height: 40px;
+	padding-left: 10px;
+	border:1px solid #dadada;
+}
+
+.CreateResourceTypeAreaErrText {
+	margin-top: 2px;
+}
+
+
+
+.CreateResourceTypeUse input {
+	display: none;
+}
+
+.CreateResourceTypeUse label {
+	cursor: pointer;
+	text-align: center;
+}
+
+	.CreateResourceTypeUse label:last-child {
+		margin-left: -4px;
+	}
+
+.CreateResourceTypeUse span {
+	padding: 0 20px;
+	height: 40px;
+	display: inline-block;
+	border:1px solid #dadada;
+	background: #fff;
+	line-height: 40px;
+}
+
+.CreateResourceTypeUse input:checked + .CreateResourceTypeUsechk {
+	padding: 0 20px;
+	height: 40px;
+	display: inline-block;
+	background: #5f5f61;
+	color: #fff;
+}
+
+.CreateAccountGroupBtnWrap {
+	text-align: center;
+	margin-top: 80px;
+}
+
+
+
+
+
+.CreateResourceTypeSelect input {
+	display: none;
+}
+
+.CreateResourceTypeSelect label {
+	cursor: pointer;
+	text-align: center;
+	margin-right: 6px;
+}
+
+
+.CreateResourceTypeSelect span {
+	/*padding: 0 20px;*/
+	width: 80px;
+	height: 54px;
+	display: inline-block;
+	border:1px solid #dadada;
+	background: #fff;
+	line-height: 54px;
+	text-align: center;
+}
+
+.CreateResourceTypeSelect .fa {
+	font-size: 24px;
+	color: #929292;
+	position: relative;
+	top: 2px;
+}
+
+.CreateResourceTypeSelect input:checked + .CreateResourceTypeSelectChk {
+	/*padding: 0 20px;*/
+	width: 80px;
+	height: 54px;
+	display: inline-block;
+	background: #5f5f61;
+	color: #fff;
+}
+
+	.CreateResourceTypeSelect input:checked + .CreateResourceTypeSelectChk .fa {
+		font-size: 26px;
+		color: #fff;
+	}
+
+
+
+/*자원등록*/
+.CreateResourceWrap {
+	padding: 0 5px;
+	height: 100%;
+}
+
+	.CreateResourceWrap form {
+		height: 100%;
+	}
+
+.CreateResourceArea {
+	padding: 16px 5px 0 5px;
+	height: Calc(100% - 75px);
+}
+
+
+
+.CreateResourceAreaDiv {
+	/*padding:16px 0;*/
+	/*border-bottom: 1px solid #d1d1d1;*/
+	padding: 14px 0 8px 0;
+}
+
+
+.CreateResourceAreaDiv2 {
+	padding: 2px 0 8px 0;
+}
+
+.CreateResourceTbl tr th, .CreateResourceTbl2 tr th {
+	height: 24px;
+	vertical-align: middle;
+	padding: 0 10px;
+}
+
+.CreateResourceTblTr td {
+	vertical-align: top;
+	height: 52px;
+	padding: 0 10px;
+}
+
+.CreateResourceTblTr2 td {
+	vertical-align: top;
+	height: 38px;
+	padding: 0 10px;
+}
+
+.CreateResourceInput input, .CreateResourceInput select {
+	width: 100%;
+	height: 32px;
+	padding-left: 8px;
+	border:1px solid #dadada;
+}
+
+.CreateResourceTbl tr th .fa, .CreateResourceTbl tr th .glyphicon, .CreateResourceTbl2 tr th .fa, .CreateResourceTbl2 tr th .glyphicon {
+	display: inline-block;
+	padding: 0 8px 0 2px;
+	color: #bdbec3;
+}
+
+
+.ResourceCreateDetailSelect {
+	padding: 0 0px 3px 0px;
+}
+
+.ResourceCreateDetailSelect2 {
+	padding: 0 0px 10px 0px;
+}
+
+.CreateResourceTypeUse2 input {
+	display: none;
+}
+
+.CreateResourceTypeUse2 label {
+	cursor: pointer;
+	text-align: center;
+}
+
+	.CreateResourceTypeUse2 label:last-child {
+		margin-left: -4px;
+	}
+
+
+.CreateResourceTypeUse2 span {
+	padding: 0 12px;
+	height: 32px;
+	line-height: 32px;
+	display: inline-block;
+	border:1px solid #dadada;
+	background: #fff;
+}
+
+.CreateResourceTypeUse2 input:checked + .CreateResourceTypeUsechk2 {
+	padding: 0 12px;
+	height: 32px;
+	display: inline-block;
+	background: #5f5f61;
+	color: #fff;
+}
+
+
+
+.CreateResourceImg {
+	margin-top: 10px;
+	width: 259px;
+	height: 194px;
+	margin: 0 auto;
+	border:1px solid #dadada;
+	background: #e5e5e5;
+	text-align: center;
+	line-height: 194px;
+	overflow: hidden;
+}
+
+	.CreateResourceImg img {
+		max-width: 100%;
+		max-height: 194px;
+	}
+
+.CreateResourceImgBtn {
+	width: 259px;
+	margin: 0 auto;
+	text-align: right;
+	padding-top: 11px;
+}
+
+	.CreateResourceImgBtn button {
+		margin-left: 4px;
+	}
+
+
+.CreateResourceBtnWrap {
+	text-align: right;
+	padding: 0 15px 10px 15px;
+}
+
+	.CreateResourceBtnWrap button {
+		margin-left: 4px;
+	}
+
+
+
+
+/*달력*/
+
+.CreateResourceCalendar {
+	float: left;
+	margin-bottom: 0;
+	vertical-align: middle;
+	width: 45%;
+	line-height: 32px;
+}
+
+	.CreateResourceCalendar input {
+		border:1px solid #dadada;
+		width: calc(100% - 32px);
+		height: 32px;
+		color: #808080;
+		font-size: 12px;
+		border-right: 0px;
+	}
+
+	.CreateResourceCalendar label {
+		width: 32px;
+		height: 32px;
+		margin-left: -5px;
+		text-align: center;
+		background-color: #fff;
+		border:1px solid #dadada;
+		color: #b5b7c3;
+		font-size: 12px;
+		cursor: pointer;
+		border-left: 0px;
+		line-height: 30px
+	}
+
+	.CreateResourceCalendar .glyphicon {
+		font-size: 14px;
+		top: 2px;
+	}
+
+.CreateSurveyCalendar label:hover {
+	background: #e5e5e5;
+	color: #929292;
+}
+
+
+
+.CreateResourceCalendarText {
+	width: 10%;
+	float: left;
+	text-align: center;
+	/*padding: 5px 0 0 0;*/
+	font-size: 14px;
+	line-height: 32px;
+}
+
+
+
+
+.CreateResourceCalendar2 input {
+	border:1px solid #dadada;
+	width: calc(100% - 32px);
+	height: 32px;
+	color: #808080;
+	font-size: 12px;
+	border-right: 0px;
+}
+
+.CreateResourceCalendar2 label {
+	width: 32px;
+	height: 32px;
+	margin-left: -5px;
+	text-align: center;
+	background-color: #fff;
+	border:1px solid #dadada;
+	color: #b5b7c3;
+	font-size: 12px;
+	cursor: pointer;
+	border-left: 0px;
+	line-height: 30px
+}
+
+.CreateResourceCalendar2 .glyphicon {
+	font-size: 14px;
+	top: 2px;
+}
+
+.CreateResourceCalendar2 label:hover {
+	background: #e5e5e5;
+	color: #929292;
+}

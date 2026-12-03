@@ -1,0 +1,61 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.ExpTaxList>
+@using PagedList.Mvc;
+@{
+    Layout = null;
+}
+
+<table class="TblDefault">
+    <colgroup>
+        <col width="12%" />
+        <col width="16%" />
+        <col width="*" />
+        <col width="13%" />
+        <col width="13%" />
+        <col width="13%" />
+        <col width="12%" />
+    </colgroup>
+    <tbody>
+        @foreach (var item in Model)
+        {
+
+            <tr class="TbListBoxTBodyTR">
+                <td>
+                    @item.WriteDateTime.ToString("yyyy-MM-dd")
+                </td>
+                <td>
+                    @item.InvoicerCorpNum
+                </td>
+                <td class="tLeft PostInfomationBodyTdTextOver" title="">
+                    @item.InvoicerCorpName
+                </td>
+                <td class="tRight">
+                    @item.SupplyAmt.ToString("#,##0.00")
+                </td>
+                <td class="tRight">
+                    @item.Vat.ToString("#,##0.00")
+                </td>
+                <td class="tRight">
+                    @item.TotalAmt.ToString("#,##0.00")
+                </td>
+                <td>
+                    @item.TaxStatusStr
+                </td>
+            </tr>
+        }
+
+        @if (Model.Count() == 0)
+        {
+            <tr class="TbListBoxTBodyTRNoLine">
+                <td colspan="7" style="height:220px;">
+                    <span class="AddressBookBodyTREmptyIcon">Empty List</span>
+                </td>
+            </tr>
+        }
+
+    </tbody>
+</table>
+
+<div class="pageRap" style="width:100%;text-align:center;margin-top:20px;">
+    @Html.PagedListPager(Model, page => Url.Action("ApprovalExpBillStatus", new { page, sorting = ViewBag.Sorting }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "ApprovalExpBillStatusView", LoadingElementId = "loading" }))
+</div>
+

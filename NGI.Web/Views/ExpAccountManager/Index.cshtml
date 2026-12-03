@@ -1,0 +1,267 @@
+﻿@{
+    ViewBag.Title = _Language.Get("계정과목관리");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+    AjaxOptions expAccountManagerListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "expAccountManagerExpAccountListView",
+        Url = "/ExpAccountManager/ExpAccountList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+
+}
+<script>
+    var head = $('head').html();
+	$('head').append("<link href='/Content/ExpAccountManager/Index.css' rel='stylesheet' />");
+	$('head').append("<link href='/Content/Board/Index.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/Schedule/Index.css' rel='stylesheet' />");//등록
+</script>
+
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">
+        <div class="indexWrapSection1 clearfix">
+            @if (UIWidth == "1400px")
+            {
+                //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+                <div class="windowTitle">
+                    @_Language.Get("계정과목관리")
+                </div>
+            }
+            <div class="indexLeftAuthWrap" style="display:none;" >
+                @if (menuAuth[0])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>write</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>write</button>
+                }
+
+                @if (menuAuth[1])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>update</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>update</button>
+                }
+
+                @if (menuAuth[2])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>delete</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>delete</button>
+                }
+            </div>
+            <input type="hidden" id="expaccountAccountID" value="" />
+            @using (Ajax.BeginForm(null, null, expAccountManagerListOpts, new { id = "expAccountManagerListFrm" }))
+            {
+                <input type="hidden" id="expAccountManagerSorting" name="sorting" value="" />
+                <input type="hidden" id="expAccountManagerPage" name="page" value="" />
+                <div class="indexLeftBtnWrap">
+                    <div class="IndexFilteringDIV">
+                        <input type="radio" id="expAccountManagerAll" name="useType" value="all" checked onchange="expAccountManagerCallExpAccountList()" />
+                        <label for="expAccountManagerAll" class="IndexFilteringFirst">
+                            <span>@_Language.Get("전체")</span>
+                        </label>
+                        <input type="radio" id="expAccountManagerUse" name="useType" value="1" onchange="expAccountManagerCallExpAccountList()" />
+                        <label for="expAccountManagerUse">
+                            <span>@_Language.Get("사용")</span>
+                        </label>
+                        <input type="radio" id="expAccountManagerNoUse" name="useType" value="0" onchange="expAccountManagerCallExpAccountList()" />
+                        <label for="expAccountManagerNoUse" class="IndexFilteringlast">
+                            <span>@_Language.Get("미사용")</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="indexLeftBtnWrap">
+                    @Html.DropDownList("expAccountManagerCorporationID", (IEnumerable<SelectListItem>)ViewBag.CorporationLists, new { @class = "NoLineSelect", @style = "width:300px;", onchange = "expAccountManagerCallExpAccountList()" })
+                </div>
+                <div class="indexRightBtnWrap">
+                    <button type="button" class="IndexDefaultBtn" onclick="expAccountManagerCallExpAccountList()"><i class="glyphicon glyphicon-refresh"></i>@_Language.Get("조회")</button>
+                    @if (menuAuth[1])
+                    {
+                        <button type="button" class="IndexDefaultBtn" onclick="expAccountEditExpAccount()"><i class="glyphicon glyphicon-pencil"></i>@_Language.Get("수정")</button>
+                    }
+                </div>
+                <div class="indexRightBtnWrap">
+                    <div class="indexSearchBtnWrap">
+                        <div class="indexSearchBoxWrap">
+                            <input class="form-control" placeholder="@_Language.Get("계정명")" name="searchStr" type="text">
+                        </div>
+                        <div class="indexSearchIconWrap">
+                            <button type="submit" style="display:none;" id="expAccountManagerExpAccountListSubmitBtn"></button>
+                            <button class="btn btn-default" type="button" onclick="expAccountManagerCallExpAccountList()">
+                                <span class="glyphicon glyphicon-search"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+
+        <input type="hidden" id="expAccountManagerTempPage" value="" />
+        </div>
+        <div class="indexWrapSection2 " id="expAccountManagerExpAccountListView">
+            @Html.Action("ExpAccountList", "ExpAccountManager", new { expAccountManagerCorporationID = ViewBag.FirstCorID})
+        </div>
+    </div>
+</div>
+
+<script>
+    function expAccountManagerCallExpAccountList() {
+        $('#expAccountManagerPage').val("");
+        $('#expAccountManagerExpAccountListSubmitBtn').click();
+    }
+
+    function expAccountManagerPageWithCallExpAccountList() {
+        var page = $('#expAccountManagerTempPage').val();
+        $('#expAccountManagerPage').val(page);
+        $('#expAccountManagerExpAccountListSubmitBtn').click();
+    }
+
+    function expAccountEditExpAccount() {
+
+        var accountID = $('#expaccountAccountID').val();
+        if (accountID == 0 || accountID == "") {
+            alert("@_Language.Get("수정할 계정을 선택하세요")");
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { accountID: accountID },
+            url: "/ExpAccountManager/EditExpAccount",
+            success: function (str) {
+                $('#expAccountManagerExpAccountListView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function expaccountManagerSelectAccount(viewIdentity, expaccountID) {
+        if ($('#expaccountList_' + viewIdentity).hasClass('ExpAccountListTRSelect')) {
+            $('#expaccountAccountID').val("");
+            $("[name=expaccountAccountList]").removeClass();
+            $("[name=expaccountAccountList]").addClass("PostInfomationBodyTR");
+        } else {
+            $('#expaccountAccountID').val(expaccountID);
+            $("[name=expaccountAccountList]").removeClass();
+            $("[name=expaccountAccountList]").addClass("PostInfomationBodyTR");
+            $("#expaccountList_" + viewIdentity).addClass("PostInfomationBodyTR ExpAccountListTRSelect");
+        }
+    }
+
+    //sorting
+    function expManagerAccountListChangeClass() {
+        var sort = $('#expAccountManagerSorting').val();
+        $('[name=expManagerAccountListSort]').removeClass();
+        $('[name=expManagerAccountListSort]').addClass('Sorting');
+        switch (sort) {
+            case "expManagerAccountCode":
+                $('#expManagerAccountCode').removeClass('Sorting');
+                $('#expManagerAccountCode').addClass('SortingUp');
+                break;
+            case "expManagerAccountCode_desc":
+                $('#expManagerAccountCode').removeClass('Sorting');
+                $('#expManagerAccountCode').addClass('SortingDown');
+                break;
+            case "expManagerAccountName":
+                $('#expManagerAccountName').removeClass('Sorting');
+                $('#expManagerAccountName').addClass('SortingUp');
+                break;
+            case "expManagerAccountName_desc":
+                $('#expManagerAccountName').removeClass('Sorting');
+                $('#expManagerAccountName').addClass('SortingDown');
+                break;
+            case "expManagerAccountEName":
+                $('#expManagerAccountEName').removeClass('Sorting');
+                $('#expManagerAccountEName').addClass('SortingUp');
+                break;
+            case "expManagerAccountEName_desc":
+                $('#expManagerAccountEName').removeClass('Sorting');
+                $('#expManagerAccountEName').addClass('SortingDown');
+                break;
+            case "expManagerAccountType":
+                $('#expManagerAccountType').removeClass('Sorting');
+                $('#expManagerAccountType').addClass('SortingUp');
+                break;
+            case "expManagerAccountType_desc":
+                $('#expManagerAccountType').removeClass('Sorting');
+                $('#expManagerAccountType').addClass('SortingDown');
+                break;
+            case "expManagerAccountUse":
+                $('#expManagerAccountUse').removeClass('Sorting');
+                $('#expManagerAccountUse').addClass('SortingUp');
+                break;
+            case "expManagerAccountUse_desc":
+                $('#expManagerAccountUse').removeClass('Sorting');
+                $('#expManagerAccountUse').addClass('SortingDown');
+                break;
+        }
+    }
+
+    function expManagerAccountListSort(sort) {
+        var chkClass = $('#' + sort).attr('class');
+        switch (sort) {
+            case "expManagerAccountCode":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#expAccountManagerSorting').val("expManagerAccountCode");
+                } else if (chkClass == "SortingUp") {
+                    $('#expAccountManagerSorting').val("expManagerAccountCode_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#expAccountManagerSorting').val("");
+                }
+                break;
+            case "expManagerAccountName":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#expAccountManagerSorting').val("expManagerAccountName");
+                } else if (chkClass == "SortingUp") {
+                    $('#expAccountManagerSorting').val("expManagerAccountName_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#expAccountManagerSorting').val("");
+                }
+                break;
+            case "expManagerAccountEName":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#expAccountManagerSorting').val("expManagerAccountEName");
+                } else if (chkClass == "SortingUp") {
+                    $('#expAccountManagerSorting').val("expManagerAccountEName_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#expAccountManagerSorting').val("");
+                }
+                break;
+            case "expManagerAccountType":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#expAccountManagerSorting').val("expManagerAccountType");
+                } else if (chkClass == "SortingUp") {
+                    $('#expAccountManagerSorting').val("expManagerAccountType_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#expAccountManagerSorting').val("");
+                }
+                break;
+            case "expManagerAccountUse":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#expAccountManagerSorting').val("expManagerAccountUse");
+                } else if (chkClass == "SortingUp") {
+                    $('#expAccountManagerSorting').val("expManagerAccountUse_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#expAccountManagerSorting').val("");
+                }
+                break;
+        }
+        expAccountManagerCallExpAccountList();
+    }
+
+</script>

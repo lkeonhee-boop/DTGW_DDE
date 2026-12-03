@@ -1,0 +1,40 @@
+﻿@model IEnumerable<NGI.Core.Models.Menu>
+@{
+    Layout = null;
+    string idKey = "";
+}
+@foreach (var item in Model)
+{
+    if (item.ClickType)
+    {
+        idKey = "authManagerMenuList_" + item.ID;
+        string imgLink = "icon_license_notUse.png";
+        if (item.StateFlag)
+        {
+            imgLink = "icon_license_use.png";
+        }
+
+        string url = "/" + item.ControllerName + "/" + item.ActionName;
+        <table>
+            <tr class="OrganizationTreeFolder OrganizationTreeFolder1" name="authManagerMenuListSelect" id="classWrap_@idKey" onclick="authManagerMenuListSelect('@item.ID','@idKey')">
+                <td class="folder">
+                    <img src="~/Content/Images/tree/@imgLink" />
+                </td>
+                <td class="OrganizationTreeMenu">
+                    <span>@item.MenuName</span><span style="margin-left:5px;">@url</span>
+                </td>
+            </tr>
+        </table>
+    }
+}
+
+
+<script>
+    var menuID = $('#authManagerAuthMenuMenuID').val();
+    if (menuID != null && menuID != "0") {
+        var viewIdentity = "authManagerMenuList_" + menuID;
+        $("[name=authManagerGroupListSelect]").removeClass();
+        $("[name=authManagerGroupListSelect]").addClass("OrganizationTreeFolder OrganizationTreeFolder1");
+        $("#classWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+    }
+</script>

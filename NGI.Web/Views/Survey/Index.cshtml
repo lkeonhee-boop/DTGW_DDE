@@ -1,0 +1,278 @@
+﻿
+@{
+    ViewBag.Title = _Language.Get("설문조사");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+    AjaxOptions surveySurveyListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "surveySurveyList",
+        Url = "/Survey/SurveyList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+
+}
+<script>
+var head = $('head').html();
+$('head').append("<link href='/Content/Survey/Index.css' rel='stylesheet' />");
+$('head').append("<link href='/Content/Board/Index.css' rel='stylesheet' />");
+$('head').append("<link href='/Content/BoardManager/Index.css' rel='stylesheet' />");
+$('head').append("<link href='/Content/Survey/SurveyQuestionTab.css' rel='stylesheet' />");
+$('head').append("<link href='/Content/SurveyManager/QuestionManager.css' rel='stylesheet' />");
+</script>
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">
+            <div class="indexWrapSection1">
+                @if (UIWidth == "1400px")
+                {
+                    //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+                <div class="windowTitle">
+                    @_Language.Get("설문조사")
+                </div>
+                }
+            <div class="indexLeftAuthWrap" style="display:none;">
+                @if (menuAuth[0])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>write</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>write</button>
+                }
+
+                @if (menuAuth[1])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>update</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>update</button>
+                }
+
+                @if (menuAuth[2])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>delete</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>delete</button>
+                }
+            </div>
+
+                <input type="hidden" id="surveySurveyTabNo" value="0" />
+                @using (Ajax.BeginForm(null, null, surveySurveyListOpts, new { id = "surveySurveyListFrm" }))
+                {
+                    <input type="hidden" id="surveySurveyID" name="surveyID" value="@ViewBag.FirstSurveyID" />
+                    <div class="indexLeftBtnWrap">
+                        <div class="IndexFilteringDIV">
+                            <input type="radio" id="surveyStateFlagAll" name="stateFlag" checked value="0" onchange="surveyCallSurveyList()" />
+                            <label for="surveyStateFlagAll" class="IndexFilteringFirst NS">
+                                <span class="">@_Language.Get("전체")</span>
+                            </label>
+                            <input type="radio" id="surveyStateFlagIng" name="stateFlag" value="1" onchange="surveyCallSurveyList()">
+                            <label for="surveyStateFlagIng" class="NS">
+                                <span class="fa fa-hourglass SurveyInfomationIcon2"></span>
+                                <span class="">@_Language.Get("설문 중")</span>
+                            </label>
+                            <input type="radio" id="surveyStateFlagEnd" name="stateFlag" value="2" onchange="surveyCallSurveyList()">
+                            <label for="surveyStateFlagEnd" class="IndexFilteringlast NS">
+                                <span class="fa fa-hourglass-end SurveyInfomationIcon4"></span>
+                                <span class="">@_Language.Get("설문 종료")</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="indexRightBtnWrap">
+                        <div class="indexSearchBtnWrap2">
+                            <div class="indexSearchBoxWrap">
+                                <input class="form-control" placeholder="@_Language.Get("설문지 제목")" name="searchStr" type="text">
+                            </div>
+                            <div class="indexSearchIconWrap">
+                                <button class="btn btn-default" type="button" onclick="surveyCallSurveyList()">
+                                    <span class="glyphicon glyphicon-search"></span>
+                                </button>
+                                <button type="submit" style="display:none;" id="surveySurveyListSubmitBtn"></button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="indexWrapSection2" style="border-width:1px 0px 0px 0px">
+                <div class="indexWrapSection2Menu" style="border: 0px;">
+                    <div id="surveySurveyList" class="indexContentWrapFixed" style="padding-left:8px;">
+                        @Html.Action("SurveyList", "Survey")
+                    </div>
+                </div>
+                <div class="indexWrapSection2Contents" style="width:Calc(100%-300px); border-width: 1px 0px 0px 0px">
+                    <div id="surveySurveyInfomation" class="indexListWrapYAutoSlider" style="padding-left:18px;">
+                        <div class="SurveyTab">
+                            <ul class="nav nav-tabs" role="tablist" style="">
+                                <li class="nav-item">
+                                    <a onclick="surveySurveyInfomationTab(0)" class="nav-link active show" style="cursor:pointer;" data-toggle="tab">@_Language.Get("설문지 정보")</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a onclick="surveySurveyInfomationTab(1)" class="nav-link" style="cursor:pointer;" data-toggle="tab">@_Language.Get("설문 참여")</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a onclick="surveySurveyInfomationTab(2)" class="nav-link" style="cursor:pointer;" data-toggle="tab">@_Language.Get("설문 결과")</a>
+                                </li>
+                            </ul>
+                        </div>
+                        <div id="surveyTabView" class="SurveyTabWrapView">
+                            @Html.Action("SurveyInfomationTab", "Survey", new { surveyId = ViewBag.FirstSurveyID })
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </div>
+</div>
+
+<script>
+    function surveyCallSurveyList() {
+        $('#surveySurveyListSubmitBtn').click();
+    }
+
+    function surveySelectSurveyList(surveyID,viewIdentity) {
+        $("#surveySurveyID").val(surveyID);
+        $("[name=surveySuveySelectList]").removeClass();
+        $("[name=surveySuveySelectList]").addClass("SurveyListMenu");
+        $("#classWrap_" + viewIdentity).addClass("SurveyListMenu SurveyListMenuSelect");
+        var flag = $('#surveySurveyTabNo').val();
+        surveySurveyInfomationTab(parseInt(flag));
+    }
+
+    function surveySendSurvey() {
+       if (confirm("@_Language.Get("설문답변을 제출하시겠습니까?") \n @_Language.Get("이후에는 수정이 불가합니다")")) {
+            var surveyID = $("#surveySurveyID").val();
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { surveyID: surveyID },
+                url: "/Survey/SendSurvey",
+                success: function (str) {
+                    $('#loading').hide();
+                    surveySurveyInfomationTab(1);//설문참여 리로딩
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+    }
+
+    function surveyResultExample(isAnonymous, isSubjective, questionID, exampleID) {
+        //alert(isAnonymous+"///"+isSubjective+"///"+questionID+"///"+exampleID);
+
+        $("[name=surveyResultQuestion_"+questionID+"]").removeClass();
+        $("[name=surveyResultQuestion_"+questionID+"]").addClass("tLeft tMiddle QuestionListDivTabQuestion");
+        $("#surveyResultQuestionExaple_" + exampleID).addClass("tLeft tMiddle QuestionListDivTabQuestion QuestionListDivTabQuestionSelect");
+        if ((isAnonymous == "False") || isSubjective == "True") {
+            var surveyID = $("#surveySurveyID").val();
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { surveyID: surveyID, surveyExampleID: exampleID },
+                url: "/Survey/SurveyExampleAnswerList",
+                success: function (str) {
+                    $('#SurveyExampleAnswerList_' + questionID).html(str);
+                    $('#loading').hide();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                   alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        } else {
+            $('#SurveyExampleAnswerList_' + questionID).html("");
+        }
+    }
+
+
+    function surveySaveAnswer(chkSubject, exampleID) {
+
+        if (!$('#surveyAnswer_' + exampleID).prop('checked')) {
+            $('#surveyAnswer_' + exampleID).prop('checked', true);
+        }
+
+        var surveyID = $("#surveySurveyID").val();
+        var subjectVal = "";
+        if (chkSubject == "True") {
+            subjectVal = $('#multipleSubjectiveAnswer_' + exampleID).val();
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { surveyID:surveyID,exampleID: exampleID, subjectiveAnswer : subjectVal },
+            url: "/Survey/SaveAnswer",
+            success: function (str) {
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+
+    function surveySaveSubjectiveAnswer(surveyQuestionID) {
+        var val = $('#suveySubjectiveAnswer_' + surveyQuestionID).val();
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { surveyQuestionID: surveyQuestionID, answer: val },
+            url: "/Survey/SaveSubjectiveAnswer",
+            success: function (str) {
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+               alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+
+    function surveySurveyInfomationTab(flag) {
+        $('#surveySurveyTabNo').val(flag);
+        //flag : 0 설문지 정보, 1 설문 참여, 2 설문 결과
+        var url = "/Survey/SurveyInfomationTab";
+        switch (flag) {
+            case 0:
+                url = "/Survey/SurveyInfomationTab";
+                break;
+            case 1:
+                url = "/Survey/SurveyQuestionTab";
+                break;
+            case 2:
+                url = "/Survey/SurveyResultTab";
+                break;
+        }
+
+        var surveyId = $('#surveySurveyID').val();
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: {surveyId:surveyId},
+            url: url,
+            success: function (str) {
+                $('#surveyTabView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+</script>

@@ -1,0 +1,75 @@
+﻿@model IEnumerable<NGI.Core.Models.Message>
+@{
+    Layout = null;
+    var toDay = DateTime.Now;
+
+}
+
+
+<table class="DefaultTbl TblFixed">
+    <colgroup>
+        <col width="20%" />
+        <col width="*" />
+        <col width="12%" />
+    </colgroup>
+    @foreach (var item in Model)
+    {
+        var account = item.Account;
+        int _accountID = (Int32)ViewBag.UserID;
+        bool readChk = false;
+        if (item.MessageAccount.Where(m => m.AccountID == _accountID && m.IsRead).Select(m => m.ReadDate).Any())
+        {
+            readChk = true;
+        }
+        var meReadDate = item.MessageAccount.Where(m => m.AccountID == _accountID && m.IsRead).Select(m => m.ReadDate).FirstOrDefault();
+        string imgStr = "/Content/Images/Icon/profile.png";
+        if (account.AccountDetail.Count() > 0)
+        {
+            var accoutDetail = account.AccountDetail.FirstOrDefault();
+            if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+            {
+                imgStr = accoutDetail.ImagePath + "?mb=" + toDay.ToString("yyyyMMddHHmmss");
+            }
+        }
+
+        <tr class="DashBoardListTr">
+            <td class="tLeft">
+                <table class="DefaultTbl TblFixed">
+                    <tr class="PostInfomationBodyImgTr1">
+                        <td rowspan="2" scope="col" width="40px">
+                            <div class="PostInfomationBodyImg">
+                                <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                            </div>
+                        </td>
+                        <td scope="col" width="*" class="tLeft">
+                            <div class="DivEllipsis">
+                                @account.AccountName
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+            <td class="tLeft tdSelectText ">
+                <div id="text_@item.ID" class="DivEllipsis" onclick="CallSharedUIViewer('message',0,'@item.ID')">
+                    @Html.Raw(item.Content)
+                </div>
+                <script>
+                        var text = $('#text_@item.ID').text();
+                        $('#text_@item.ID').text(text);
+                </script>
+            </td>
+            <td class="tRight">
+                @item.SendDate.ToString("yyyy-MM-dd HH:mm")
+            </td>
+        </tr>
+    }
+
+    @if (Model.Count() == 0)
+    {
+        <tr class="DashBoardListEmtpy">
+            <td colspan="3">
+                <span class="ListEmptyIcon">Empty List</span>
+            </td>
+        </tr>
+    }
+</table>

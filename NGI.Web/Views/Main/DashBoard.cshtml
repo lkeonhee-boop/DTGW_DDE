@@ -1,0 +1,180 @@
+﻿@model NGI.Core.Models.Account
+@using NGI.Core.Models;
+@{
+    Layout = null;
+
+    AccountGroup group = (AccountGroup)ViewBag.Group;
+
+    List<Menu> menus = (List<Menu>)ViewBag.Menus;
+
+    string groupName = _Language.Get("소속된 그룹없음");
+    if (group != null)
+    {
+        groupName = group.AccountGroupName;
+    }
+
+    HttpCookie InitPage = System.Web.HttpContext.Current.Request.Cookies["initPage"];
+    int initMenuID = 0;
+    if (InitPage != null)
+    {
+        initMenuID = Convert.ToInt32(InitPage.Value);
+    }
+    else
+    {
+        InitPage = new HttpCookie("initPage");
+        InitPage.Value = "0";
+        InitPage.Expires = DateTime.Now.AddDays(10);
+        Response.SetCookie(InitPage);
+
+        initMenuID = 0;
+    }
+
+    var detail = Model.AccountDetail.FirstOrDefault();
+
+    string imgStr = "/Content/Images/Icon/profile2.png";
+    if (!string.IsNullOrEmpty(detail.ImagePath))
+    {
+        imgStr = detail.ImagePath;
+    }
+
+
+    bool isVOC = false;
+    var mobileNo = "";
+    var userStr = "user";
+
+    AccountVocManager vocAccount = Model.AccountVocManager.Where(m => m.AccountID == Model.ID).FirstOrDefault();
+    if (vocAccount != null && ViewBag.ServerType == "LIVE")
+    {
+        isVOC = true;
+        mobileNo = vocAccount.MobileNumber;
+        userStr = vocAccount.ManagerType;
+    }
+
+}
+
+<div class="clearfix DashBoardWrap">
+    <div class="DashBoardContentL">
+        <div class="DashBoardContentBox">
+            @Html.Action("DashBoard", "Approval")
+        </div>
+        <div class="DashBoardContentBox">
+            @Html.Action("DashBoard", "Board")
+        </div>
+        @*<div class="DashBoardContentBox">
+                @Html.Action("DashBoard", "Message")
+            </div>
+            <div class="clearfix">
+                <div class="DashBoardContentBox mb-0 DashBoardAddress">
+                    @Html.Action("DashBoard", "AddressBook")
+                </div>
+                <div class="DashBoardContentBox mb-0 DashBoardItem">
+                    @Html.Action("DashBoard", "Resource")
+                </div>
+            </div>*@
+    </div>
+    <div class="DashBoardContentR">
+        <div class="DashBoardProfile">
+            <div class="DashBoardProfileInfo">
+                <table class="TblDefault TblFixed">
+                    <tr class="">
+                        <td rowspan="2" scope="col" width="64px">
+                            <div class="DashBoardProfileImg">
+                                <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile2.png';" />
+                            </div>
+                        </td>
+                        <td scope="col" width="*" class="tdEllipsis pTop5">
+                            <span>[@groupName]</span>
+                            <span class="font-weight-bold">
+                                @Model.AccountName
+                            </span>
+                        </td>
+                        <td rowspan="2" scope="col" width="40px" class="tRight">
+                            <button type="button" class="DashBoardProfileBtn" onclick="callProfile()">
+                                <i class="glyphicon glyphicon-cog"></i>
+                            </button>
+                            @if (isVOC)
+                            {
+                                <button type="button" class="DashBoardProfileBtn" onclick="callVOCWebSite()">
+                                    <i class="glyphicon glyphicon-wrench"></i>
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                    <tr class="">
+                        <td class="tdEllipsis pBottom5">
+                            <i class="glyphicon glyphicon-envelope DefaultIconS"></i> @Model.Email
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            @*<div class="DashBoardProfileSelect clearfix">
+                    <label class="fLeft lHeight30">
+                        <i class="fa fa-home DefaultIcon"></i>@_Language.Get("시작 페이지 설정")
+                    </label>
+                    <select class="NoLineSelect fRight" onchange="changeInitPage()" id="setInitialPage">
+                        @{
+                            string chk1 = "";
+                            if (initMenuID == 0)
+                            {
+                                chk1 = "selected";
+                            }
+                        }
+                        <option @chk1 value="0">HOME</option>
+                        @foreach (var item in menus)
+                        {
+                            string chk = "";
+                            if (initMenuID == item.ID)
+                            {
+                                chk = "selected";
+                            }
+                            <option @chk value="@item.ID">@_Language.Get(item.MenuName)</option>
+                        }
+                    </select>
+                </div>*@
+        </div>
+        <div class="DashBoardSchedule">
+            @Html.Action("DashBoard", "Schedule")
+        </div>
+    </div>
+
+</div>
+@if (isVOC)
+{
+    <form action="https://voc.nware.co.kr/Account/Index" method="post" target="_blank">
+        <input type="hidden" name="companyCode" value="31" />
+        <input type="hidden" name="accountID" value="@Model.EmpCd" />
+        <input type="hidden" name="accountName" value="@Model.AccountName" />
+        <input type="hidden" name="mobileNo" value="@mobileNo" />
+        <input type="hidden" name="email" value="@Model.Email" />
+        <input type="hidden" name="managerType" value="@userStr" />
+        <button type="submit" id="vocSiteSpcialSubmitBtn" style="display:none;"></button>
+    </form>
+}
+
+
+<script>
+
+    function callVOCWebSite() {
+        $('#vocSiteSpcialSubmitBtn').click();
+    }
+
+
+    function changeInitPage() {
+        var menuID = $("#setInitialPage").val();
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { menuID: menuID },
+            url: "/Main/ChangeInitPage",
+            success: function (str) {
+                $('#loading').hide();
+               alert("@_Language.Get("시작페이지가 변경되었습니다")");
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+</script>

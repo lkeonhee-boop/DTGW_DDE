@@ -1,0 +1,518 @@
+﻿
+@{
+    ViewBag.Title = _Language.Get("자금집행조회");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+    AjaxOptions fundExeLookupListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "fundExeLookupApprovalListView",
+        Url = "/FundExeLookup/ApprovalList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST",
+        OnComplete = "fundExeLookupResetScrollPosition()"
+    };
+
+    var toDay = DateTime.Now;
+    string startDayStr = toDay.AddDays(-14).ToString("yyyy-MM-dd");
+    string endDayStr = toDay.ToString("yyyy-MM-dd");
+
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+
+}
+<script>
+    var head = $('head').html();
+    $('head').append("<link href='/Content/ExpCardManager/Index.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/Schedule/Index.css' rel='stylesheet' />");//등록
+    $('head').append("<link href='/Content/ExpStandRemark/Index.css' rel='stylesheet' />");//등록
+    $('head').append("<link href='/Content/Board/Index.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/FundExeManager/Index.css?a=3' rel='stylesheet' />");
+</script>
+
+<link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">
+
+        @using (Ajax.BeginForm(null, null, fundExeLookupListOpts, new { id = "fundExeLookupListFrm" }))
+        {
+            <input type="hidden" name="sorting" id="fundExeLookupSorting" value="" />
+
+            <div class="indexWrapSection1 clearfix" style="height: 50px;">
+                @if (UIWidth == "1400px")
+                {
+                    //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+                    <div class="windowTitle">
+                        @_Language.Get("자금집행조회")
+                    </div>
+                }
+
+
+                <div class="indexRightBtnWrap">
+                    <div class="IndexControllCalendar" style="position: relative;">
+                        <input id="fundExeLookupStartDate" name="startDateStr" value="" type="text" class="date-picker" style="text-align:center;" onkeypress="if(event.keyCode==13){return false;}" autocomplete="off" />
+                        <label for="fundExeLookupStartDate">
+                            <span class="glyphicon glyphicon-calendar"></span>
+                        </label>
+                    </div>
+                    <div class="IndexControllCalendarText">
+                        ~
+                    </div>
+                    <div class="IndexControllCalendar" style="position: relative;">
+                        <input id="fundExeLookupEndDate" name="endDateStr" value="" type="text" class="date-picker" style="text-align:center;" onkeypress="if(event.keyCode==13){return false;}" autocomplete="off" />
+                        <label for="fundExeLookupEndDate">
+                            <span class="glyphicon glyphicon-calendar"></span>
+                        </label>
+                    </div>
+                    <div class="IndexControllCalendarBtn">
+                        <button type="button" onclick="fundExeLookupCallApprovalList()" class="IndexDefaultBtn"><i class="glyphicon glyphicon-refresh"></i>@_Language.Get("조회")</button>
+                    </div>
+                </div>
+                <div class="indexRightBtnWrap" style="margin-right:10px;margin-left:10px;padding-top:12px;">
+                    <label>@_Language.Get("지급요청일") :</label>
+                </div>
+                <div class="indexRightBtnWrap">
+                    <div class="ApprovalAllDocumentBoxSelect SelectLabelLine">
+                        <label>@_Language.Get("문서서식") :</label>
+                        @Html.DropDownList("fundExeManagerDocumentID", (IEnumerable<SelectListItem>)ViewBag.DocumentLists, new { @class = "NoLineSelect", @style = "width:350px;" })
+                    </div>
+                </div>
+                <div class="indexRightBtnWrap">
+                    <div class="ApprovalAllDocumentBoxSelect">
+                        <label>@_Language.Get("사업부") :</label>
+                        @Html.DropDownList("fundExeManagerCorporationID", (IEnumerable<SelectListItem>)ViewBag.CorporationLists, new { @class = "NoLineSelect"})
+                    </div>
+                </div>
+
+
+            </div>
+            <div class="clearfix" style="height:50px;padding:0px 10px;">
+                <div class="indexLeftBtnWrap">
+                    <div class="IndexFilteringDIV">
+                        <input type="radio" id="fundExeLookupApprovalAll" name="isApproval" value="all" onchange="fundExeLookupCallApprovalList()" />
+                        <label for="fundExeLookupApprovalAll" class="IndexFilteringFirst">
+                            <span>@_Language.Get("전체")</span>
+                        </label>
+                        <input type="radio" id="fundExeLookupApprovalIng" name="isApproval" value="ing" onchange="fundExeLookupCallApprovalList()" />
+                        <label for="fundExeLookupApprovalIng">
+                            <span>@_Language.Get("결재중")</span>
+                        </label>
+                        <input type="radio" id="fundExeLookupApprovalEnd" name="isApproval" value="end" checked onchange="fundExeLookupCallApprovalList()" />
+                        <label for="fundExeLookupApprovalEnd" class="IndexFilteringlast">
+                            <span>@_Language.Get("결재완료")</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="indexLeftBtnWrap">
+                    <div class="IndexFilteringDIV">
+                        <input type="radio" id="fundExeLookupPaymentAll" name="payment" value="all" checked onchange="fundExeLookupCallApprovalList()" />
+                        <label for="fundExeLookupPaymentAll" class="IndexFilteringFirst">
+                            <span>@_Language.Get("전체")</span>
+                        </label>
+                        <input type="radio" id="fundExeLookupPaymentNot" name="payment" value="no" onchange="fundExeLookupCallApprovalList()" />
+                        <label for="fundExeLookupPaymentNot">
+                            <span>@_Language.Get("미지급")</span>
+                        </label>
+                        <input type="radio" id="fundExeLookupPaymentYes" name="payment" value="yes" onchange="fundExeLookupCallApprovalList()" />
+                        <label for="fundExeLookupPaymentYes" >
+                            <span>@_Language.Get("지급완료")</span>
+                        </label>
+                        <input type="radio" id="fundExeLookupPaymentCancel" name="payment" value="cancel" onchange="fundExeLookupCallApprovalList()" />
+                        <label for="fundExeLookupPaymentCancel" class="IndexFilteringlast">
+                            <span>@_Language.Get("지급취소")</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="indexRightBtnWrap">
+                    @*<button type="button" class="IndexDefaultBtn" onclick="fundExeLookupSelectedChangePayStatus(0)">
+                        <i class="glyphicon glyphicon-remove"></i>@_Language.Get("미지급")
+                    </button>
+                    <button type="button" class="IndexDefaultBtn" onclick="fundExeLookupSelectedChangePayStatus(1)">
+                        <i class="glyphicon glyphicon-ok"></i>@_Language.Get("지급완료")
+                    </button>
+                    <button type="button" class="IndexDefaultBtn" onclick="fundExeLookupSelectedChangePayStatus(2)">
+                        <i class="glyphicon glyphicon-ban-circle"></i>@_Language.Get("지급취소")
+                    </button>*@
+                    <button type="button" class="IndexDefaultBtn" onclick="fundExeLookupDownloadFile()">
+                        <i class="glyphicon glyphicon-download"></i>@_Language.Get("첨부파일") Zip
+                    </button>
+                    <button type="button" class="IndexDefaultBtn" onclick="fundExeLookupDownloadExcel()">
+                        <i class="glyphicon glyphicon-download"></i>@_Language.Get("Excel")
+                    </button>
+                </div>
+                <div class="indexRightBtnWrap">
+                    <div class="indexSearchBtnWrap">
+                        <div class="indexSearchBoxWrap">
+                            <input class="form-control" placeholder="@_Language.Get("문서제목"),@_Language.Get("문서번호"), @_Language.Get("작성자"), @_Language.Get("거래처")" name="searchStr" id="searchStr" type="text">
+                        </div>
+                        <div class="indexSearchIconWrap">
+                            <button type="submit" style="display:none;" id="fundExeLookupSubmitBtn"></button>
+                            <button class="btn btn-default" type="button" onclick="fundExeLookupCallApprovalList()">
+                                <span class="glyphicon glyphicon-search"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        <input type="hidden" id="fundExeLookupRightBottomScrollTop" value="0" />
+        <input type="hidden" id="fundExeLookupRightBottomScrollLeft" value="0" />
+        <div class="indexWrapSection2" id="fundExeLookupApprovalListView" style="height: Calc(100% - 140px);padding:10px;">
+         @*   @Html.Action("ApprovalList", "fundExeLookup", new { fundExeManagerDocumentID = 0, fundExeManagerCorporationID = 0, isApproval = "end", payment = "all" })*@
+        </div>
+    </div>
+</div>
+
+
+<div id="fundExeLookupHiddenView" style="width:100%;display:none;">
+</div>
+
+<form id="fundExeLookupDownloadZipFile" action="/fundExeLookup/DownloadZipFile" method="POST">
+    <input type="hidden" name="idKeys" id="fundExeLookupZipUseIDs" value="" />
+    <input type="submit" id="fundExeLookupDownloadZipSubmitBtn" style="display:none;" />
+</form>
+
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+
+<script>
+    function fundExeLookupCallApprovalList() {
+        $('#fundExeLookupSubmitBtn').click();
+    }
+
+    function fundExeLookupResetScrollPosition() {
+        var sl = $("#fundExeLookupRightBottomScrollLeft").val();
+        var st = $("#fundExeLookupRightBottomScrollTop").val();
+        $("#fundExeLookupRightBottomWrap").scrollLeft(sl);
+        $("#fundExeLookupRightBottomWrap").scrollTop(st);
+        $("#fundExeLookupRightTopWrap").scrollLeft(sl);
+        $("#fundExeLookupLeftBottomWrap").scrollTop(st);
+
+        //리스트 호출이후에 값초기화
+        $("#fundExeLookupRightBottomScrollLeft").val(0);
+        $("#fundExeLookupRightBottomScrollTop").val(0);
+    }
+
+    function fundExeLookupHistoryView(idKey) {
+        //키를 조심해서 선택해서 던져야함 히스토리테이블 6개임
+        layOutView();
+        $('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                data: { idKey: idKey},
+                url: "/FundExeLookup/StatusHistoryView",
+                success: function (str) {
+                    $('#loading').hide();
+                    $('#popUpLayer1').html(str);
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+    }
+
+    function fundExeLookupDownloadFile() {
+        var totalCheckboxes = $('input[name="fundExeLookupSelectDoc"]:checked').length;
+
+        if (totalCheckboxes == 0) {
+           alert("@_Language.Get("다운로드할 항목을 한개이상 선택하세요")");
+           return false;
+        }
+
+        if (confirm("@_Language.Get("선택한 문서의 첨부파일을 다운로드 하시겠습니까?")" + "\n" + "@_Language.Get("선택한 문서가 많은경우 시간이 오래걸릴수 있습니다")")) {
+
+            var idKeys = [];
+            $('input[name="fundExeLookupSelectDoc"]:checked').each(function () {
+                var chk = $(this).attr("value");    
+                idKeys.push(chk);
+            });
+            $('input[name="fundExeLookupSelectDoc"]').prop('checked', false);
+            $('#fundExeLookupDocSelectAll').prop('checked', false);
+
+
+            $('#fundExeLookupZipUseIDs').val(idKeys);
+            $('#fundExeLookupDownloadZipSubmitBtn').click();
+        }
+
+    }
+
+
+    function fundExeLookupCallPDF(docID) {
+                
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { docID: docID, callType: "approved" },
+            url: "/Approval/ApprovedDocumentView",
+            success: function (str) {                
+                $('#fundExeLookupHiddenView').html(str);
+                $('#loading').hide();
+                approvalDocumentDownloadPDF('Portrait');
+                $('#fundExeLookupHiddenView').html("");
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+
+
+    function fundExeLookupDownloadExcel() {
+        var totalCheckboxes = $('input[name="fundExeLookupSelectDoc"]:checked').length;
+
+        if (totalCheckboxes == 0) {
+           alert("@_Language.Get("다운로드할 항목을 한개이상 선택하세요")");
+           return false;
+        }
+
+        if (confirm("@_Language.Get("선택한 문서를 다운로드 하시겠습니까?")" + "\n" + "@_Language.Get("선택한 문서가 많은경우 시간이 오래걸릴수 있습니다")")) {
+
+
+
+            //전체선택이 아닌경우 => 문서번호s를 보낸다
+            if ($('#fundExeLookupDocSelectAll').prop('checked')) {
+
+                //전체 선택인 경우 => 기간날짜값을 보내고
+                var startDate = $("#fundExeLookupStartDate").val();
+                var endDate = $("#fundExeLookupEndDate").val();
+                var searchStr = $("#searchStr").val();
+                var fundExeManagerDocumentID = $("#fundExeManagerDocumentID").val();
+                var fundExeManagerCorporationID = $("#fundExeManagerCorporationID").val();
+                var isApproval = $('input[name=isApproval]:checked').val();
+                var payment = $('input[name=payment]:checked').val();
+
+                window.location.href = "/FundExeLookup/DownloadExcelTot?startDate=" + startDate + "&endDate=" + endDate + "&searchStr=" + searchStr + "&fundExeManagerDocumentID=" + fundExeManagerDocumentID + "&fundExeManagerCorporationID=" + fundExeManagerCorporationID + "&isApproval=" + isApproval +  "&payment=" + payment;
+
+            } else {
+
+                var idKeys = [];
+                $('input[name="fundExeLookupSelectDoc"]:checked').each(function () {
+                    var chk = $(this).attr("value");
+                    idKeys.push(chk);
+                });
+                $('input[name="fundExeLookupSelectDoc"]').prop('checked', false);
+                $('#fundExeLookupDocSelectAll').prop('checked', false);
+
+                window.location.href = "/FundExeLookup/DownloadExcel?idKeys=" + idKeys;
+
+            }
+
+        }
+
+    }
+
+    function fundExeLookupSelectedChangePayStatus(payStatus) {
+
+        var totalCheckboxes = $('input[name="fundExeLookupSelectDetail"]:checked').length;
+
+        if (totalCheckboxes == 0) {
+           alert("@_Language.Get("수정할 항목을 한개이상 선택하세요")");
+           return false;
+        }
+
+        if (confirm("@_Language.Get("선택한 항목의 지급상태를 변경하시겠습니까?")"+"\n"+"@_Language.Get("선택한 항목이 많은경우 시간이 오래걸릴수 있습니다")")) {
+
+            var idKeys = [];
+            $('input[name="fundExeLookupSelectDetail"]:checked').each(function () {
+                var chk = $(this).attr("value");
+                idKeys.push(chk);
+            });
+
+            var scrollTop = $("#fundExeLookupRightBottomWrap").scrollTop();
+            var scrollLeft = $("#fundExeLookupRightBottomWrap").scrollLeft();
+            $("#fundExeLookupRightBottomScrollTop").val(scrollTop);
+            $("#fundExeLookupRightBottomScrollLeft").val(scrollLeft);
+
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { idKeys: idKeys, payStatus: payStatus },
+                url: "/FundExeLookup/SelectedChangePayStatus",
+                success: function (str) {
+                    $('#loading').hide();
+                    if (str == "fail") {
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                    fundExeLookupCallApprovalList();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                    fundExeLookupCallApprovalList();
+                }
+            });
+
+        }
+
+    }
+
+    function fundExeLookupChangePayStatus(idKey) {
+        var payStatus = $("#fundExeLookupPayStatus_" + idKey).val();
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { idKey: idKey, payStatus: payStatus },
+            url: "/FundExeLookup/ChangePayStatus",
+            success: function (str) {
+                $('#loading').hide();
+                //str = 조중현_2021-01-16 16:22
+                if (str == "fail") {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    fundExeLookupCallApprovalList();
+                } else {
+                    var chks = str.split('_');
+                    $('#fundExeLookupChangeName_' + idKey).text(chks[0]);
+                    $('#fundExeLookupChangeDate_' + idKey).text(chks[1]);
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+                fundExeLookupCallApprovalList();
+            }
+        });
+    }
+
+
+    function fundExeLookupSelectDocAll() {
+        if ($('#fundExeLookupDocSelectAll').prop('checked')) {
+            $('input[name="fundExeLookupSelectDoc"]').prop('checked', true);
+        } else {
+            $('input[name="fundExeLookupSelectDoc"]').prop('checked', false);
+        }
+    }
+
+    function fundExeLookupSelectDocAllOrNot() {
+        var allCount = $('input[name="fundExeLookupSelectDoc"]').length;
+        var checkCount = $('input[name="fundExeLookupSelectDoc"]:checked').length;
+        if (allCount == checkCount) {
+            $('#fundExeLookupDocSelectAll').prop('checked', true);
+        } else {
+            $('#fundExeLookupDocSelectAll').prop('checked', false);
+        }
+    }
+
+    function fundExeLookupSelectDetailAll() {
+        if ($('#fundExeLookupDetailSelectAll').prop('checked')) {
+            $('input[name="fundExeLookupSelectDetail"]').prop('checked', true);
+        } else {
+            $('input[name="fundExeLookupSelectDetail"]').prop('checked', false);
+        }
+    }
+
+    function fundExeLookupSelectDetailAllOrNot() {
+        var allCount = $('input[name="fundExeLookupSelectDetail"]').length;
+        var checkCount = $('input[name="fundExeLookupSelectDetail"]:checked').length;
+        if (allCount == checkCount) {
+            $('#fundExeLookupDetailSelectAll').prop('checked', true);
+        } else {
+            $('#fundExeLookupDetailSelectAll').prop('checked', false);
+        }
+    }
+
+    function sortFundExeLookupChangeClass() {
+        var sort = $('#fundExeLookupSorting').val();
+        $('[name=fundExeLookupApprovalList]').removeClass();
+        $('[name=fundExeLookupApprovalList]').addClass('Sorting');
+        switch (sort) {
+            case "docType":
+                $('#fundExeLookupSortDocType').removeClass('Sorting');
+                $('#fundExeLookupSortDocType').addClass('SortingUp');
+                break;
+            case "docType_desc":
+                $('#fundExeLookupSortDocType').removeClass('Sorting');
+                $('#fundExeLookupSortDocType').addClass('SortingDown');
+                break;
+            case "docNo":
+                $('#fundExeLookupSortDocNum').removeClass('Sorting');
+                $('#fundExeLookupSortDocNum').addClass('SortingUp');
+                break;
+            case "docNo_desc":
+                $('#fundExeLookupSortDocNum').removeClass('Sorting');
+                $('#fundExeLookupSortDocNum').addClass('SortingDown');
+                break;
+            case "title":
+                $('#fundExeLookupSortTitle').removeClass('Sorting');
+                $('#fundExeLookupSortTitle').addClass('SortingUp');
+                break;
+            case "title_desc":
+                $('#fundExeLookupSortTitle').removeClass('Sorting');
+                $('#fundExeLookupSortTitle').addClass('SortingDown');
+                break;
+        }
+    }
+
+    function fundExeLookupApprovalSort(sort) {
+        var chkClass = $('#' + sort).attr('class');
+        switch (sort) {
+            case "fundExeLookupSortDocType":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#fundExeLookupSorting').val("docType");
+                } else if (chkClass == "SortingUp") {
+                    $('#fundExeLookupSorting').val("docType_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#fundExeLookupSorting').val("");
+                }
+                break;
+            case "fundExeLookupSortDocNum":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#fundExeLookupSorting').val("docNo");
+                } else if (chkClass == "SortingUp") {
+                    $('#fundExeLookupSorting').val("docNo_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#fundExeLookupSorting').val("");
+                }
+                break;
+            case "fundExeLookupSortTitle":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#fundExeLookupSorting').val("title");
+                } else if (chkClass == "SortingUp") {
+                    $('#fundExeLookupSorting').val("title_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#fundExeLookupSorting').val("");
+                }
+                break;
+        }
+        fundExeLookupCallApprovalList();
+    }
+
+
+
+    $(function () {
+        $("#fundExeLookupStartDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            maxDate: '@endDayStr',
+            date: '@startDayStr'
+        });
+
+        $("#fundExeLookupEndDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            minDate: '@startDayStr',
+            date: '@endDayStr'
+        });
+
+        $("#fundExeLookupStartDate").on("dp.change", function (e) {
+            $('#fundExeLookupEndDate').data("DateTimePicker").minDate(e.date);
+            //fundExeLookupCallApprovalList();
+        });
+        $("#fundExeLookupEndDate").on("dp.change", function (e) {
+            $('#fundExeLookupStartDate').data("DateTimePicker").maxDate(e.date);
+            //fundExeLookupCallApprovalList();
+        });
+    });
+</script>

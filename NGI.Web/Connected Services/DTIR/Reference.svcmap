@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ReferenceGroup xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" ID="486a6f71-cdf5-4f02-b355-ae0c67b27c22" xmlns="urn:schemas-microsoft-com:xml-wcfservicemap">
+  <ClientOptions>
+    <GenerateAsynchronousMethods>false</GenerateAsynchronousMethods>
+    <GenerateTaskBasedAsynchronousMethod>true</GenerateTaskBasedAsynchronousMethod>
+    <EnableDataBinding>true</EnableDataBinding>
+    <ExcludedTypes />
+    <ImportXmlTypes>false</ImportXmlTypes>
+    <GenerateInternalTypes>false</GenerateInternalTypes>
+    <GenerateMessageContracts>false</GenerateMessageContracts>
+    <NamespaceMappings />
+    <CollectionMappings />
+    <GenerateSerializableTypes>true</GenerateSerializableTypes>
+    <Serializer>Auto</Serializer>
+    <UseSerializerForFaults>true</UseSerializerForFaults>
+    <ReferenceAllAssemblies>true</ReferenceAllAssemblies>
+    <ReferencedAssemblies />
+    <ReferencedDataContractTypes />
+    <ServiceContractMappings />
+  </ClientOptions>
+  <MetadataSources>
+    <MetadataSource Address="https://ax.fmsdev.jejudreamtower.com/namespaces/AXSF/services/DT_EAGroup/mex" Protocol="mex" SourceId="1" />
+  </MetadataSources>
+  <Metadata>
+    <MetadataFile FileName="tempuri.org.wsdl" MetadataType="Wsdl" ID="a8675c52-03be-4e34-83e6-3618ef984fad" SourceId="1" SourceUrl="https://ax.fmsdev.jejudreamtower.com/namespaces/AXSF/services/DT_EAGroup/mex" />
+    <MetadataFile FileName="service.wsdl" MetadataType="Wsdl" ID="b1322749-c30a-46de-b27f-9cb2b9998f91" SourceId="1" SourceUrl="https://ax.fmsdev.jejudreamtower.com/namespaces/AXSF/services/DT_EAGroup/mex" />
+    <MetadataFile FileName="service.xsd" MetadataType="Schema" ID="58a1d4cf-8f81-44c3-bff4-27afb0bdb2ac" SourceId="1" SourceUrl="https://ax.fmsdev.jejudreamtower.com/namespaces/AXSF/services/DT_EAGroup/mex" />
+    <MetadataFile FileName="Arrays.xsd" MetadataType="Schema" ID="690beaec-6d55-4486-bba2-f9b7b5084740" SourceId="1" SourceUrl="https://ax.fmsdev.jejudreamtower.com/namespaces/AXSF/services/DT_EAGroup/mex" />
+    <MetadataFile FileName="tempuri.org.xsd" MetadataType="Schema" ID="199e6b69-1f63-473d-a2dd-cc9cd64ba17a" SourceId="1" SourceUrl="https://ax.fmsdev.jejudreamtower.com/namespaces/AXSF/services/DT_EAGroup/mex" />
+    <MetadataFile FileName="datacontracts.xsd" MetadataType="Schema" ID="287346a3-c7db-40c5-b892-218a7a570b3e" SourceId="1" SourceUrl="https://ax.fmsdev.jejudreamtower.com/namespaces/AXSF/services/DT_EAGroup/mex" />
+  </Metadata>
+  <Extensions>
+    <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />
+    <ExtensionFile FileName="configuration.svcinfo" Name="configuration.svcinfo" />
+  </Extensions>
+</ReferenceGroup>

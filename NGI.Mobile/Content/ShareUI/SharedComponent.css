@@ -1,0 +1,743 @@
+﻿/*첨부파일*/
+
+/*.PostViewContent {
+	width: 100%;
+	border-top: 1px solid #d1d1d1;
+	padding: 20px 0 90px 0;
+}*/
+
+.PostViewAttach {
+	padding-bottom: 18px;
+	border-bottom: 1px solid #eee;
+}
+
+.PostViewLargeAttach {
+	padding-top: 14px;
+}
+
+.AttachTitle {
+	width:100%;
+	padding: 0 5px 0 5px;
+}
+
+.AttachTitleLeft {
+	/*float: left;*/
+	padding:6px 0;
+}
+
+.AttachTitleIcon {
+	color: #b5b7c3;
+	margin-right: 6px;
+	font-size: 14px;
+	top: 3px;
+}
+
+.AttachTitleRight {
+	float: right;
+}
+
+	.AttachTitleRight .fa {
+		margin-right: 4px;
+		color: #bdbec3;
+		font-size: 14px;
+		position: relative;
+		top: 1px;
+	}
+
+.AttachGrid {
+	width:100%;
+	padding-top: 8px;
+}
+
+.AttachDiv table {
+	width: 100%;
+}
+
+.AttachDiv {
+	width: 207px;
+	/*height: 62px;*/
+	border: 1px solid #d1d1d1;
+	padding: 6px 6px 6px 6px;
+	float: left;
+	margin: 5px;
+	background: #fff;
+}
+
+	.AttachDiv td {
+		height: 23px;
+	}
+
+.AttachDivImg img {
+	width: 45px;
+	height: 45px;
+}
+
+.AttachBtn {
+	width: 30px;
+	height: 30px;
+	border: 1px solid transparent;
+	color: #bdbec3;
+	font-size: 16px;
+	background: transparent;
+}
+
+	.AttachBtn:hover {
+		background: #f9f9f9;
+		color: #5f5f61;
+	}
+	.AttachBtn i {
+		top:3px;
+	}
+	.AttachBtn .glyphicon-remove {
+		color: #dc3545;
+	}
+/*댓글*/
+.Comment {
+	padding:0 5px 10px 5px;
+}
+.CommentTitle {
+	padding:0 2px;
+}
+.CommentWrite {
+	width: 100%;
+	margin-top: 20px;
+	border: 1px solid #d1d1d1;
+}
+
+.CommentForm {
+	width: 100%;
+	padding: 10px;
+	height: 100px;
+}
+
+	.CommentForm textarea {
+		width: 100%;
+		height: 100%;
+		padding: 6px 8px 0px 8px;
+		border: none;
+	}
+
+.CommentTool {
+	border-top: 1px solid #eee;
+	height: 40px;
+}
+
+.CommentToolLeft {
+	height: 100%;
+	float: left;
+	line-height: 39px;
+	padding-left: 10px;
+}
+
+.CommentToolRight {
+	height: 100%;
+	float: right;
+}
+
+.CommentBtn {
+	height: 100%;
+	border: none;
+	border-left: 1px solid #eee;
+	padding: 0 36px;
+	background: none;
+	font-size:1.2rem;
+}
+
+	.CommentBtn .fa {
+		margin-right: 6px;
+		color: #b5b7c3;
+		font-size: 14px;
+	}
+
+	.CommentBtn:hover, .CommentListBtn:hover {
+		background: #f9f9f9;
+	}
+
+.CommentList {
+	padding: 5px 0 0 0;
+}
+
+.CommentListDiv {
+	padding: 18px 0 10px 0;
+	border-bottom: 1px solid #eee;
+}
+
+.CommentListDivLast {
+	padding: 18px 0 0 0;
+	border: 0px;
+}
+
+.CommentListDiv table {
+	width: 100%;
+}
+
+.CommentListInfoTd {
+	height: 18px;
+	line-height:1;
+	word-break: break-all;
+}
+
+.CommentListTextTd {
+	height: 20px;
+	word-break: break-word;
+}
+
+.CommentListBtnTd {
+	height: 35px;
+	word-break: break-word;
+}
+
+.CommentListInfoTd span {
+	display: inline-block;
+	max-width: 30%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.CommentListPosition {
+	padding-right: 8px;
+}
+
+.CommentListName {
+	padding-left: 8px;
+}
+
+.CommentListdate {
+	padding-left: 20px;
+	line-height: 17px;
+}
+
+
+.CommentListDate {
+	display:inline-block;
+	line-height:26px;
+	color:#808080;
+	padding-right:12px;
+}
+.CommentListBtn {
+	height: 26px;
+	border: none;
+	padding: 0 12px;
+	background: none;
+	font-size: 12px;
+}
+	.CommentListBtn:active {
+		background:#f9f9f9;
+	}
+
+
+.ProfileImg {
+	width: 32px;
+	height: 32px;
+	border-radius: 16px;
+	background: #808080;
+	text-align: center;
+	vertical-align: middle;
+}
+
+	.ProfileImg img {
+		width: 32px;
+		height: 32px;
+		border-radius: 16px;
+	}
+
+
+.ProfileImg2 {
+	width: 26px;
+	height: 26px;
+	border-radius: 13px;
+	background: #808080;
+	text-align: center;
+	vertical-align: middle;
+}
+
+	.ProfileImg2 img {
+		width: 26px;
+		height: 26px;
+		border-radius: 13px;
+	}
+
+/*답글*/
+.PostViewReply .PostInfomationBodyTR {
+	border-top: 1px solid #eee;
+}
+
+/*열람자 리스트*/
+.ReadingUser {
+	padding: 10px 3px;
+}
+
+.ReadingUserTitle {
+	padding: 0 2px;
+}
+
+.ReadingUserGrid {
+	border: 1px solid #d1d1d1;
+	margin-top: 20px;
+	padding: 5px;
+	min-height: 200px;
+	/*overflow-x: hidden;
+	overflow-y: auto;*/
+}
+
+	.ReadingUserGrid table {
+		width: 100%;
+	}
+
+.ReadingUserDiv {
+	width: 276px;
+	height: 52px;
+	float: left;
+	border: 1px solid #d1d1d1;
+	margin: 5px;
+	padding:0 8px;
+}
+
+	.ReadingUserDiv td {
+		height: 25px;
+		padding: 1px 0;
+	}
+
+
+/*공통*/
+.PostViewTextC, .AttachDateC {
+	font-size: 1.2rem;
+	color: #808080;
+}
+
+.PostViewTextC2, .AttachTitleC, .CommentTitleC {
+	font-weight: bold;
+	color: #121733;
+	font-size: 1.2rem;
+}
+
+	.PostViewTextC2 .glyphicon, .AttachTitleC .glyphicon {
+		font-size: 14px;
+		top: 3px;
+		margin-right: 6px;
+	}
+
+	.CommentTitleC .fa {
+		font-size: 14px;
+		margin-right: 6px;
+	}
+
+
+
+/*파일업로드*/
+.CreateAttach {
+	padding: 0 5px;
+}
+
+.EditAttach {
+	margin-top: 20px;
+}
+
+.CreateAttachTitleLeft {
+	float: left;
+	height: 30px;
+	line-height: 30px;
+}
+
+.CreateAttachRight {
+	float: right;
+}
+
+.CreateAttachSize {
+	display: inline-block;
+	margin-right: 10px;
+}
+
+.CreateAttachSize2 {
+	padding-left: 9px;
+	background: url('../Images/Icon/icon_bar.png') 0 3px no-repeat;
+}
+
+.CreateAttachTitle {
+	margin-bottom: 6px;
+}
+
+.CreateAttachGrid {
+	margin: 0 0 12px 0;
+	padding: 5px;
+	border: 1px solid #d1d1d1;
+}
+
+	.CreateAttachGrid table {
+		width: 100%;
+	}
+
+.CreateAttachDiv {
+	width: 202px;
+	float: left;
+	margin: 5px;
+	border: 1px solid #d1d1d1;
+}
+
+.CreateAttach table, .CreateAttachDivTitleTb, .CreateAttachDivTitleTb {
+	width: 100%;
+}
+
+	.CreateAttachDivTitleTb td {
+		height: 26px;
+		border-bottom: 1px solid #eee;
+	}
+
+.CreateAttachhBtn {
+	border: 0px;
+	background: none;
+	height: 100%;
+	width: 26px;
+	height: 26px;
+	color: #dc3545;
+}
+
+	.CreateAttachhBtn:hover {
+		background: #f9f9f9;
+	}
+
+.CreateAttachChkDiv input {
+	display: none;
+}
+
+.CreateAttachChkDiv label {
+	padding: 0 6px;
+	height: 26px;
+	/*width: 100%;*/
+	cursor: pointer;
+	background: #fff;
+	border-right: 1px solid #eee;
+	margin-bottom: 0;
+	font-weight: normal;
+	line-height: 26px;
+}
+
+	.CreateAttachChkDiv label .glyphicon {
+		color: #5f5f61;
+		margin-right: 6px;
+	}
+
+	.CreateAttachChkDiv label:hover {
+		background: #f9f9f9;
+	}
+
+.CreateAttachChkDiv input:checked + label {
+	background: #fff;
+	color: #dc3545;
+	border-right: 1px solid #eee;
+	background: #f8eceb;
+}
+
+	.CreateAttachChkDiv input:checked + label .glyphicon {
+		color: #dc3545;
+	}
+
+.CreateAttachDivContent {
+	padding: 8px;
+}
+
+.CreateAttachDivContentTb td {
+	height: 23px;
+	vertical-align: middle;
+}
+
+.CreateAttachDivContentTb img {
+	width: 46px;
+	height: 46px;
+}
+
+/*자료실 첨부 파일*/
+
+.ReferenceRoomAttachWrap {
+	padding: 0 5px;
+	padding-bottom: 10px;
+}
+
+.ReferenceRoomAttachTitle {
+	margin-bottom: 20px
+}
+
+	.ReferenceRoomAttachTitle .fa {
+		position: relative;
+		top: 1px;
+		font-size: 14px;
+	}
+
+
+
+
+/*SharedUIViewer----------------------------------------------------------*/
+.SharedUIViewerWrap {
+	width: 100%;
+	height: 100%;
+	border: 1px solid #5bc3b9;
+	border-radius: 0 0 5px 5px
+	/*background: #343436;*/
+}
+
+.SharedUIWindowWrap {
+	width: 100%;
+	height: 100%;
+	/*min-height: 550px;*/
+	border: 1px solid #5bc3b9;
+	border-radius: 0 0 5px 5px
+	/*background: #fff;*/
+}
+
+.SharedUIWindowTop {
+	height: 50px;
+	background: #5bc3b9;
+}
+
+.SharedUIWindowTitleWrap { /*검색창 없음*/
+	float: left;
+	width: Calc(100% - 50px);
+	height: 100%;
+	background: #5bc3b9;
+}
+
+.SharedUIWindowTitleWrapS { /*검색창 있음*/
+	float: left;
+	width: Calc(100% - 345px);
+	height: 100%;
+	background: #5bc3b9;
+}
+
+.SharedUIWindowBtnWrap {
+	float: right;
+	padding: 10px 10px 0 0;
+}
+
+.SharedUIWindowTitle {
+	float: left;
+	margin-left: 12px;
+	line-height: 48px;
+}
+
+/*.SharedUIWindowTitle {
+	float: left;
+	margin-left: 12px;
+	line-height: 48px;
+}*/
+.SharedUIWindowTitleText {
+	font-size: 16px;
+	font-weight: bold;
+	color: #fff;
+}
+
+.SharedUIWindowTitleIcon {
+	color: #fff; /*fa, glyphicon 사용시*/
+	font-size: 16px;
+	margin-right: 8px;
+	font-weight: normal;
+}
+
+.SharedUIWindowTitleIconAdd {
+	background: url('../Images/Icon/icon_add.png') 0 center no-repeat;
+	padding-left: 26px;
+}
+
+.SharedUIWindowSliderTitleIcon {
+	background: url('../Images/Icon/board/board_slider.png') 0 12px no-repeat;
+	padding-left: 26px;
+}
+
+.SharedUIWindowTitle2:before {
+	content: "";
+	float: left;
+	width: 1px;
+	height: 16px;
+	background: #8be1d9;
+	margin: 17px 10px 0 12px;
+}
+
+.SharedUIWindowTitle2 {
+	float: left;
+	/*padding: 13px 0px 0px 10px;*/
+	color: #fff;
+	line-height: 48px;
+}
+
+	.SharedUIWindowTitle2 span {
+		font-size: 12px;
+		margin-right: 4px;
+	}
+
+.SharedUIWindowTitle2MenuName {
+	font-weight: bold;
+	color: #ff3737;
+	display: inline-block;
+	padding-left: 22px;
+	background: url('../Images/tree/icon_license_use_w.png') 0px center no-repeat;
+}
+
+.SharedUIWindowTitle2Text {
+	color: #fff;
+}
+
+button.SharedUIWindowDownBtn {
+	margin-right: 6px;
+}
+
+.SharedUIWindowCloseBtn {
+	width: 30px;
+	height: 30px;
+	border: none;
+	background: none;
+}
+
+	.SharedUIWindowCloseBtn:hover {
+		border: 1px solid #8be1d9;
+		border-radius: 5px;
+		background: #7781C8;
+	}
+
+	.SharedUIWindowCloseBtn span {
+		color: #fff;
+		font-size: 12px;
+	}
+/*뷰어 컨텐츠*/
+.SharedUIViewerContentWrap {
+	width: 100%;
+	height: Calc(100% - 50px);
+	padding: 10px;
+	background: #343436;
+	border-radius: 0 0 5px 5px;
+}
+.SharedUIViewerImgScroll {
+	width: 100%;
+	height: Calc(100% - 40px);
+	overflow: auto;
+}
+.SharedUIViewerImg {
+	text-align: center;
+	min-width: 350px;
+	width: 100%;
+	height: 100%;
+	overflow: auto;
+	display:flex;
+	align-items: center;
+	justify-content:center;
+}
+
+	.SharedUIViewerImg img {
+		max-width: 100%;
+		max-height: 100%;
+	}
+
+.SharedUIViewerText {
+	width: 100%;
+	height: 620px;
+	background: #fff;
+	overflow: auto;
+	padding: 10px;
+}
+
+	.SharedUIViewerText ul, .SharedUIViewerText ol {
+		margin: 1em !important;
+		padding-left: 40px !important;
+		padding-right: 40px !important;
+		line-height: 1.6;
+	}
+
+.SharedUIViewerContentTitle {
+	width: 100%;
+	height: 40px;
+	color: #fff;
+	text-align: center;
+	font-size: 16px;
+	padding-top: 8px;
+}
+/*기본*/
+.SharedUIWindowContentWrap {
+	width: 100%; /*left메뉴 없을 때*/
+	padding: 5px;
+	background: #fff;
+	border-radius: 0 0 5px 5px
+}
+
+.SharedUIWindowContentsWrap {
+	width: 100%; /*left메뉴 있을 때*/
+	background: #fff;
+	border-radius: 0 0 5px 5px
+}
+
+.SharedUIWindowLeft {
+	width: 300px;
+	height: 500px;
+	border-right: 1px solid #5bc3b9;
+	float: left;
+	padding: 3px; /*-----------------------------*/
+}
+
+.SharedUIWindowLeftMenu {
+	border: 1px solid #5bc3b9;
+	width: 100%;
+	height: Calc(100% - 45px);
+	border-top: 0px;
+	border-bottom-left-radius: 5px;
+}
+
+.SharedUIWindowLeftMenuList {
+	width: 100%;
+	height: 100%;
+	overflow: auto;
+	padding: 5px;
+}
+
+.SharedUIWindowRight {
+	width: calc(100% - 300px);
+	height: 500px;
+	float: left;
+	padding: 3px;
+}
+
+.SharedUIWindowRightContent {
+	/*width: 540px;*/
+	overflow: hidden;
+	height: 500px;
+}
+
+
+/*SelectDocumentWindow 추가*/
+
+.SelectDocumentListWrap .glyphicon-edit {
+	padding: 0 2px;
+	color: #929292;
+	font-size: 14px;
+	width: 16px;
+	height: 16px;
+}
+
+.SelectDocumentListWrap {
+	border: 1px solid #5bc3b9;
+	width: 100%;
+	height: 100%;
+	overflow-y: auto;
+	overflow-x: auto;
+}
+
+.SelectDocumentListTbl {
+	width: 100%;
+}
+
+.SelectDocumentListTblTd {
+	padding: 10px;
+}
+
+.SelectDocumentListWrap .OrganizationTreeMenu {
+	line-height: 16px;
+}
+
+.SharedUIWindowCursorMove {
+	cursor: move;
+}
+
+
+/* 모바일 */
+@media all and (max-width:700px) {
+	.CommentBtn {
+		padding: 0 24px;
+	}
+}

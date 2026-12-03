@@ -1,0 +1,427 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.Message>
+@using PagedList.Mvc;
+@{
+    Layout = null;
+    var toDay = DateTime.Now;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+    string searchingStr = (string)ViewBag.SearchStr;
+    int _accountID = (Int32)ViewBag.UserID;
+
+    DateTime chkDate = DateTime.Now;
+    int i = 0;
+}
+
+<div class="MessageBoxAllWrap">
+    <div class="PostInfomationTop clearfix">
+        <div class="PostInfomationTopTitle">
+            <span class="MessageBoxAllIcon">@_Language.Get("전체 쪽지함")</span>
+        </div>
+        @if (!string.IsNullOrEmpty(searchingStr))
+        {
+            <div class="PostInfomationTopSearch">
+                <span class="PostInfomationTopSearcIcon">
+                    <span class="glyphicon glyphicon-search"></span>
+                </span>
+                <span class="">
+                    @_Language.Get("조회 결과") :
+                    <span> @Model.Count()</span>
+                    @_Language.Get("개")
+                </span>
+                <span>
+                    @_Language.Get("조회단어") :
+                    <span class="SearchList">
+                        @searchingStr
+                    </span>
+                </span>
+            </div>
+        }
+        <div class="PostInfomationTopPage">
+            <span>
+                Total :
+                <span> @ViewBag.totalCount</span>
+            </span>
+            <span>
+                [
+                <span>@ViewBag.page</span>
+                page /
+                <span>@ViewBag.MaxPage</span>
+                page ]
+            </span>
+        </div>
+    </div>
+
+    <div class="MessageBoxAllContentWrap">
+        @if (Model.Count() == 0)
+        {
+            <div class="EmptyListPage">
+                <div class="EmptyListPageIcon"></div>
+                <div class="EmptyListPageTitle">
+                    Empty List
+                </div>
+            </div>
+        }
+
+
+        @foreach (var item in Model)
+        {
+
+            if (i == 0)
+            {
+                chkDate = item.SendDate;
+
+                <div class="MessageBoxAllDateLine">
+                    <span class="MessageBoxAllDateLineText">@chkDate.Date.ToString("yyyy-MM-dd")</span>
+                </div>
+            }
+
+
+            if (chkDate.Date.ToString("yyyy-MM-dd") != item.SendDate.Date.ToString("yyyy-MM-dd"))
+            {
+                chkDate = item.SendDate;
+
+                <div class="MessageBoxAllDateLine">
+                    <span class="MessageBoxAllDateLineText">@chkDate.Date.ToString("yyyy-MM-dd")</span>
+                </div>
+            }
+
+            if (item.AccountID == _accountID && !item.IsDelete)
+            {
+                //MessageBoxUserShow
+
+                <div class="MessageBoxAllDiv d-flex justify-content-end ">
+                    <div class="MessageBoxAllCotainerSend MessageBoxAllCotainerSendBubble">
+                        <div class="MessageBoxAllCotainerText">
+                            @Html.Raw(item.Content)
+
+                            @{
+                                var files = item.MessageAttachment.Where(m => m.IncludeContent).OrderBy(m => m.ID).ToList();
+                            }
+
+                            @if (files.Count() > 0)
+                            {
+                                <div style="width:100%;">
+                                    @foreach (var file in files)
+                                    {
+                                        string[] chkStr = file.FileName.Split('.');
+                                        if (chkStr[1].ToLower() == "mp4")
+                                        {
+                                            <div style="margin-top:10px;">
+                                                <label for="messageAmount_@file.ID">[ @file.FileName ] Width :</label>
+                                                <input type="text" id="messageAmount_@file.ID" readonly style="border:0; color:#f6931f; font-weight:bold;width:20px;">
+                                                <span>%</span>
+                                            </div>
+                                            <div id="messageSlider_@file.ID" style="width:300px;margin-bottom:10px;"></div>
+
+                                            <div id="messagePlayer_@file.ID" style="width:100%;"></div>
+                                            <script>
+                                            $(function () {
+                                                $("#messageSlider_"+"@file.ID").slider({
+                                                    value: 30,
+                                                    min: 10,
+                                                    max: 100,
+                                                    step: 5,
+                                                    slide: function (event, ui) {
+                                                        $("#messageAmount_"+"@file.ID").val(ui.value);
+                                                        $('#messagePlayer_'+"@file.ID").css('width', ui.value + '%');
+                                                    }
+                                                });
+                                                $("#messageAmount_" + "@file.ID").val(30);
+                                            });
+
+                                                jwplayer('messagePlayer_'+@file.ID).setup({
+                                                    file: '@file.FilePath',
+                                                    title: '@file.FileName',
+                                                    width: '30%',
+                                                    autostart: false,
+                                                    logo: {
+                                                        file: '/Content/Images/logo.png'
+                                                    },
+                                                    mute: false,
+                                                    repeat: false,
+                                                    skin: {
+                                                        name: "six"
+                                                    },
+                                                    aspectratio: '4:3'
+
+                                                });
+                                            </script>
+                                        }
+                                        else
+                                        {
+                                            <div style="margin-top:10px;">
+                                                <label for="messageAmount_@file.ID">[ @file.FileName ] Width :</label>
+                                                <input type="text" id="messageAmount_@file.ID" readonly style="border:0; color:#f6931f; font-weight:bold;width:20px;">
+                                                <span>%</span>
+                                            </div>
+                                            <div id="messageSlider_@file.ID" style="width:300px;margin-bottom:10px;"></div>
+
+                                            <div id="messagePlayer_@file.ID" style="width:30%;">
+                                                <img src="@file.FilePath" style="width:100%;max-width:800px;" />
+                                            </div>
+
+                                            <script>
+                                            $(function () {
+                                                $("#messageSlider_"+"@file.ID").slider({
+                                                    value: 30,
+                                                    min: 10,
+                                                    max: 100,
+                                                    step: 5,
+                                                    slide: function (event, ui) {
+                                                        $("#messageAmount_"+"@file.ID").val(ui.value);
+                                                        $('#messagePlayer_'+"@file.ID").css('width', ui.value + '%');
+                                                    }
+                                                });
+                                                $("#messageAmount_" + "@file.ID").val(30);
+                                            });
+                                            </script>
+                                        }
+
+                                    }
+                                </div>
+                            }
+                        </div>
+                        @if (item.MessageAttachment.Count() > 0)
+                        {
+                            <div class="MessageBoxAllAttach">
+                                @*첨부파일 재사용*@
+                                @Html.Action("SharedUIAttachment", "SharedUI", new { caller = "Message", id = 0, longID = item.ID })
+                                @*caller : 호출한곳 Board  , id = int 타입의 ID, longID = long 타입의 ID*@
+                            </div>
+                        }
+                        <div class="ReadingUser">
+                            <div class="MessageBoxUserTitle MessageBoxUserShow clearfix">
+                                <span class="PostViewTextC2"><i class="glyphicon glyphicon-user"></i>@_Language.Get("받은 사람") (@item.MessageAccount.Count())</span>
+                                <i class="glyphicon MessageBoxUserArrowIcon"></i>
+                            </div>
+                            <div class="CreateMessageUserListGrid clearfix">
+                                @{
+                                    var accounts = item.MessageAccount.OrderBy(m => m.Account.Position.OrderNo).ToList();
+                                }
+
+                                @foreach (var ma in accounts)
+                                {
+                                    string imgStr2 = "/Content/Images/Icon/profile.png";
+                                    if (ma.Account.AccountDetail.Count() > 0)
+                                    {
+                                        var accoutDetail = ma.Account.AccountDetail.FirstOrDefault();
+                                        if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                                        {
+                                            imgStr2 = accoutDetail.ImagePath + "?mb=" + toDay.ToString("yyyyMMddHHmmss");
+                                        }
+                                    }
+
+                                    string messageReadClassStr = "";
+                                    if (ma.IsRead)
+                                    {
+                                        messageReadClassStr = "MessageViewUserDivRead";
+                                    }
+                                    //MessageViewUserDivRead
+
+                                    <div class="MessageBoxAllUserDiv @messageReadClassStr">
+                                        <table class="DefaultTbl">
+                                            <tr>
+                                                <td rowspan="2" scope="col" width="48px">
+                                                    <div class="PostInfomationBodyImg">
+                                                        <img src="@imgStr2" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                                    </div>
+                                                </td>
+                                                <td scope="col" width="*" class="tLeft tdEllipsis tBottom">
+                                                    @ma.Account.AccountName
+                                                </td>
+                                                @if (ma.IsRead)
+                                                {
+                                                    <td scope="col" width="30%" class="tBottom tRight">
+                                                        <span class="PostViewTextC">@ma.ReadDate.ToString("yyyy-MM-dd")</span>
+                                                    </td>
+                                                }
+
+                                            </tr>
+                                            <tr>
+                                                <td class="tLeft tdEllipsis tTop">
+                                                    @ma.Account.Department.DepartmentName
+                                                </td>
+                                                @if (ma.IsRead)
+                                                {
+                                                    <td class="tRight tTop">
+                                                        <span class="PostViewTextC">@ma.ReadDate.ToString("HH:mm")</span>
+                                                    </td>
+                                                }
+                                            </tr>
+                                        </table>
+                                    </div>
+
+
+                                }
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="MessageBoxAllDateSend" style="">
+                        <span>@_Language.Get("보낸일시") : @item.SendDate.ToString("yyyy-MM-dd HH:mm")</span>
+                        @if (menuAuth[2])
+                        {
+                            <button type="button" class="MessageBoxAllDeleteBtn" onclick="messageDeleteMessage2('@item.ID','send')"><i class="glyphicon glyphicon-trash"></i>@_Language.Get("쪽지 삭제")</button>
+                        }
+                        
+                    </div>
+                </div>
+
+            }
+
+            if (item.AccountID != _accountID || (item.AccountID == _accountID && item.MessageAccount.Where(m => m.AccountID == _accountID && !m.IsDelete).Any()))
+            {
+
+                var ma = item.MessageAccount.Where(m => m.AccountID == _accountID).FirstOrDefault();
+
+                string imgStr2 = "/Content/Images/Icon/profile2.png";
+                if (item.Account.AccountDetail.Count() > 0)
+                {
+                    var accoutDetail = item.Account.AccountDetail.FirstOrDefault();
+                    if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                    {
+                        imgStr2 = accoutDetail.ImagePath + "?mb=" + toDay.ToString("yyyyMMddHHmmss");
+                    }
+                }
+
+                <div class="MessageBoxAllDiv d-flex">
+                    <div class="MessageBoxAllProfile">
+                        <div class="MessageBoxAllProfileImg">
+                            <img src="@imgStr2" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile2.png';" />
+                        </div>
+                        <div class="MessageBoxAllProfileText DivEllipsis">
+                            @if (!string.IsNullOrEmpty(searchingStr))
+                            {
+                                @Html.Raw(item.Account.AccountName.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                            }
+                            else
+                            {
+                                @item.Account.AccountName
+                            }
+
+                        </div>
+                        <div class="MessageBoxAllProfileText DivEllipsis">@item.Account.Department.DepartmentName</div>
+                    </div>
+                    <div class="MessageBoxAllCotainer MessageBoxAllCotainerBubble">
+                        <div class="MessageBoxAllCotainerText">
+                            @Html.Raw(item.Content)
+
+                            @{
+                                var files = item.MessageAttachment.Where(m => m.IncludeContent).OrderBy(m => m.ID).ToList();
+                            }
+
+                            @if (files.Count() > 0)
+                            {
+                                <div style="width:100%;">
+                                    @foreach (var file in files)
+                                    {
+                                        string[] chkStr = file.FileName.Split('.');
+                                        if (chkStr[1].ToLower() == "mp4")
+                                        {
+                                            <div style="margin-top:10px;">
+                                                <label for="messageReceiveAmount_@file.ID">[ @file.FileName ] Width :</label>
+                                                <input type="text" id="messageReceiveAmount_@file.ID" readonly style="border:0; color:#f6931f; font-weight:bold;width:20px;">
+                                                <span>%</span>
+                                            </div>
+                                            <div id="messageReceiveSlider_@file.ID" style="width:300px;margin-bottom:10px;"></div>
+
+                                            <div id="messageReceivePlayer_@file.ID" style="width:100%;"></div>
+                                            <script>
+                                            $(function () {
+                                                $("#messageReceiveSlider_"+"@file.ID").slider({
+                                                    value: 30,
+                                                    min: 10,
+                                                    max: 100,
+                                                    step: 5,
+                                                    slide: function (event, ui) {
+                                                        $("#messageReceiveAmount_"+"@file.ID").val(ui.value);
+                                                        $('#messageReceivePlayer_'+"@file.ID").css('width', ui.value + '%');
+                                                    }
+                                                });
+                                                $("#messageReceiveAmount_" + "@file.ID").val(30);
+                                            });
+
+                                                jwplayer('messageReceivePlayer_'+@file.ID).setup({
+                                                    file: '@file.FilePath',
+                                                    title: '@file.FileName',
+                                                    width: '30%',
+                                                    autostart: false,
+                                                    logo: {
+                                                        file: '/Content/Images/logo.png'
+                                                    },
+                                                    mute: false,
+                                                    repeat: false,
+                                                    skin: {
+                                                        name: "six"
+                                                    },
+                                                    aspectratio: '4:3'
+
+                                                });
+                                            </script>
+                                        }
+                                        else
+                                        {
+                                            <div style="margin-top:10px;">
+                                                <label for="messageReceiveAmount_@file.ID">[ @file.FileName ] Width :</label>
+                                                <input type="text" id="messageReceiveAmount_@file.ID" readonly style="border:0; color:#f6931f; font-weight:bold;width:20px;">
+                                                <span>%</span>
+                                            </div>
+                                            <div id="messageReceiveSlider_@file.ID" style="width:300px;margin-bottom:10px;"></div>
+
+                                            <div id="messageReceivePlayer_@file.ID" style="width:30%;">
+                                                <img src="@file.FilePath" style="width:100%;max-width:800px;" />
+                                            </div>
+
+                                            <script>
+                                            $(function () {
+                                                $("#messageReceiveSlider_"+"@file.ID").slider({
+                                                    value: 30,
+                                                    min: 10,
+                                                    max: 100,
+                                                    step: 5,
+                                                    slide: function (event, ui) {
+                                                        $("#messageReceiveAmount_"+"@file.ID").val(ui.value);
+                                                        $('#messageReceivePlayer_'+"@file.ID").css('width', ui.value + '%');
+                                                    }
+                                                });
+                                                $("#messageReceiveAmount_" + "@file.ID").val(30);
+                                            });
+                                            </script>
+                                        }
+
+                                    }
+                                </div>
+                            }
+
+
+                        </div>
+                        @if (item.MessageAttachment.Count() > 0)
+                        {
+                            <div class="MessageBoxAllAttach">
+                                @*첨부파일 재사용*@
+                                @Html.Action("SharedUIAttachment", "SharedUI", new { caller = "Message", id = 0, longID = item.ID })
+                                @*caller : 호출한곳 Board  , id = int 타입의 ID, longID = long 타입의 ID*@
+                            </div>
+                        }
+                    </div>
+                    <div class="MessageBoxAllDate" style="">
+                        <span>@_Language.Get("보낸 일시") : @item.SendDate.ToString("yyyy-MM-dd HH:mm")</span>
+                        @if (ma != null)
+                        {
+                            <span class="MessageBoxAllDateText">@_Language.Get("읽은 일시") : @ma.ReadDate.ToString("yyyy-MM-dd HH:mm")</span>
+                        }
+
+                        @if (menuAuth[2])
+                        {
+                    <button type="button" class="MessageBoxAllDeleteBtn" onclick="messageDeleteMessage2('@item.ID','receive')"><i class="glyphicon glyphicon-trash"></i>@_Language.Get("쪽지 삭제")</button>
+                        }
+                    </div>
+                </div>
+            }
+
+            i = i + 1;
+        }
+    </div>
+    <div class="pageRap" style="width:100%;text-align:center;margin:26px 0px 0px 0px;padding:0px;">
+        @Html.PagedListPager(Model, page => Url.Action("MessageBoxAll", new { page, pageCount = ViewBag.PageCount, startDateStr = ViewBag.StartDateStr, endDateStr = ViewBag.EndDateStr, searchStr = ViewBag.SearchStr, sorting = ViewBag.Sorting }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "messageBoxView", LoadingElementId = "loading" }))
+    </div>
+</div>

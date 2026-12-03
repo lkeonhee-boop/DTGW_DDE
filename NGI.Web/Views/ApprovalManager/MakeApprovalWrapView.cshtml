@@ -1,0 +1,150 @@
+﻿
+@model NGI.Core.Models.ApprovalDocumentType
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+    List<ApprovalCorporation> corpLists = (List<ApprovalCorporation>)ViewBag.CorporationLists;
+    int corporationID = (int)ViewBag.CorporationID;
+    int documentTypeID = (int)ViewBag.DocumentTypeID;
+    int grpID = (int)ViewBag.GroupID;
+
+}
+
+@if (Model != null)
+{
+    var approvalForceAccount = Model.ApprovalForceAccount.Where(m => m.AccountID == grpID && m.ApprovalDocumentTypeID == documentTypeID && m.ApprovalType == 6 && m.CorporationID == corporationID).ToList();
+    int[] approvalForceAccountIDs = new int[] { };
+    if (approvalForceAccount.Count() > 0)
+    {
+        approvalForceAccountIDs = approvalForceAccount.Select(m => m.AccountID).ToArray();
+    }
+
+
+    //var approvalParalleAccount = Model.ApprovalParallelAccount.Where(m => m.GroupID == grpID).ToList();
+    var approvalParalleAccount = Model.ApprovalParallelAccount.Where(m => m.ApprovalDocumentTypeID == documentTypeID && m.CorporationID == corporationID && m.ID == grpID).ToList();
+    int[] approvalParlleAccountIDs = new int[] { };
+    if (approvalParalleAccount.Count() > 0)
+    {
+        approvalParlleAccountIDs = approvalParalleAccount.Select(m => m.AccountID).ToArray();
+    }
+
+    foreach (var item in approvalForceAccount)
+    {
+        var account = item.Account;
+
+
+
+        <input type="hidden" id="approvalManagerBusinessUnitID" value="@ViewBag.CorporationID" />
+        <input type="hidden" id="approvalManagerDocumentTypeID" value="@ViewBag.DocumentTypeID" />
+        <input type="hidden" id="approvalManagerGroupID" value="@ViewBag.GroupID" />
+        <input type="hidden" id="ApprovalAddParallelIDs0" value="" />
+        <script>
+            var stringArray = @Html.Raw(Json.Encode(approvalParlleAccountIDs));
+            $('#ApprovalAddParallelIDs0').val(stringArray);
+        </script>
+        <table style="width:Calc(100% - 5px);">
+            <tr>
+                <td class="MakeApprovalDeptParallelTd1">                    
+                    <div class="CreateMessageUserLeft">
+                        <div id="existCheck_ApprovalAddParallel"></div>
+                        <i class="glyphicon glyphicon-user DefaultIcon"></i>[<span id="extApprovalSelectedDeptName" style="font-weight:bold;">@_Language.Get(@account.AccountName)</span>]
+                    </div>
+                    <div class="float-right" style="margin-bottom:5px;">
+                        <button type="button" class="IndexDefaultBtn fRight" onclick="ApprovalCallParallelWrap('@ViewBag.GroupID')">
+                            <i class="glyphicon glyphicon-remove"></i>[@_Language.Get(@account.AccountName)] @_Language.Get("닫기")
+                        </button>
+                        <button type="button" class="IndexDefaultBtn" onclick="ApprovalAddParallel()"><i class="fa fa-users" aria-hidden="true" style="margin-right:0px;"></i> <i class="fa fa-plus" aria-hidden="true" style="margin-right:5px; font-size:2px;"></i>@_Language.Get("직원 추가")</button>
+
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="DocumentConfigUserListGrid" valign="top" >
+                    <div class="clearfix" style="width:100%;overflow-x:hidden; height:200px;" id="approvalMakeApprovalDeptAccountLineView">
+                        @Html.Action("MakeApprovalAccountLine", "ApprovalManager", new { documentTypeID = ViewBag.DocumentTypeID, corporationID = ViewBag.CorporationID, ealdtID = ViewBag.GroupID })
+                    </div>
+                </td>
+            </tr>
+        </table>
+    }
+}
+<script>
+
+    function ApprovalAddParallel() {
+        @*@Html.Action("SelectAccountWindow", "SharedUI", new { viewTypeSharedUI = "true,false,false", returnWindow = "boardManagerUseAccount" , returnManuName = "게시판 사용자선택" })*@
+        @*viewTypeSharedUI[true/false,true/false,true/false] : 텝(임직원,개인,공유)을 보이는 방법*@
+        @*returnWindow + "_receiveWindow(flag, accountIDs[배열-전체선택시 필요])"*@
+        //이미 열려있는 경우, 다른 사용으로 열려 있는 경우, 닫혀있는 경우
+        //창 열기/닫기 함수 site.js openSelectMemberWindow(viewTypeSharedUI,returnWindow,returnManuName), closeSelectMemberWindow()
+        
+        var viewTypeSharedUI = "true,false,false";//직원 사용,개인주소록 사용안함, 공유주소록 사용안함
+        var returnWindow = "ApprovalAddParallel";
+        var returnManuName = "@_Language.Get("결재자 직원선택")";
+        openSelectMemberWindow(viewTypeSharedUI, returnWindow, returnManuName);
+    }
+
+    function ApprovalAddParallel_receiveWindow(flag, accountIDs) {
+        //flag : 0:조직도 , 1:개인주소록, 2:공유주소록
+        //직원리스트를 받아서 사용하는 곳에서 DB정보 갱신
+        var array = eval("[" + accountIDs + "]");
+
+        ////필수합의자-필수결재자는 중복 처리 될 수 없음
+        //var chk = false;
+        //var appVal = $('#approvalManagerAddAccountToAgreementIDs0').val();
+        //var chkArray = eval("[" + appVal + "]");
+        //var OrderNo = [];
+        //for (var i = 0; i < array.length; i++) {
+        //    for (var j = 0; j < chkArray.length; j++) {
+        //        if (parseInt(array[i]) == parseInt(chkArray[j])) {
+        //            chk = true;
+        //        }
+        //    }
+        //    OrderNo.push(i+1);
+        //}
+
+        @*if (chk) {
+            alert("@_Language.Get("필수합의자와 필수결재자는 중복직원이 존재할 수 없습니다")");
+            //직원선택 창 오픈인지, 본인건지 확인
+            var chkHeight = $('#selectMemberWindow').height();
+            var chkOpen = false;
+            if (chkHeight == 0) {
+                chkOpen = false;
+            } else {
+                var useReturnName = $('#callReturnWindow').val();
+                if (useReturnName == "approvalManagerAddAccountToApproval") {
+                    chkOpen = true;
+                }
+            }
+
+            if (chkOpen) {
+                callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+            }
+            return false;
+        }*@
+
+        var dtID = $('#approvalManagerDocumentTypeID').val();
+        var corpID = $("#approvalManagerBusinessUnitID").val();
+        var grpID = $("#approvalManagerGroupID").val();
+
+       // alert("documentTypeID:" + dtID + ", idKey:" + array  + ", grpID:" + grpID + ", corporationID:" + corpID);
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+
+            data: { documentTypeID: dtID, idKey: array, grpID: grpID, corporationID: corpID },
+            url: "/ApprovalManager/AddAccountParallel",
+            success: function (str) {
+                $('#loading').hide();
+                ApprovalCallParallelWrapView(grpID);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+     
+</script>

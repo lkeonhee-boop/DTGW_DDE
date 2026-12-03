@@ -1,0 +1,76 @@
+﻿@model IEnumerable<NGI.Core.Models.BoardPost>
+@{
+    Layout = null;
+    bool useCategory = (bool)ViewBag.UseCategory;
+    bool useAttachments = (bool)ViewBag.UseAttachments;
+    bool useComment = (bool)ViewBag.UseComment;
+    string parentCategoryName = (string)ViewBag.ParentCategoryName;
+    string searchingStr = (string)ViewBag.SearchingStr;
+    string titleWidthStr = "width:60%;";
+
+    if (useCategory)
+    {
+        titleWidthStr = "width:50%;";
+    }
+
+    if (useAttachments)
+    {
+        if (titleWidthStr == "width:50%;")
+        {
+            titleWidthStr = "width:40%;";
+        }
+        else
+        {
+            titleWidthStr = "width:50%;";
+        }
+    }
+}
+@foreach (var item in Model)
+{
+    var account = item.Account;
+
+    string childMargin = "";
+    int margin = 26 * (item.TreeLevel - 1) + 10;
+    childMargin = "margin-left:" + margin.ToString() + "px;";
+
+    <div class="PostListTbody clearfix">
+        @if (useCategory)
+        {
+            <div class="ThType DivEllipsis">
+                @if (useCategory)
+                {
+                    if (item.BoardPostCategory.FirstOrDefault() != null)
+                    {
+                        parentCategoryName = item.BoardPostCategory.Select(m => m.BoardCategory.BoardCategoryName).FirstOrDefault();
+                    }
+                    <span class="PostListText">@parentCategoryName</span>
+                }
+            </div>
+        }
+
+        <!--분류 display:none 할 경우 ThTitle width값 40% -> 50%로 변경-->
+        <div class="ThTitle tLeft" style="@titleWidthStr">
+            <div class="DivEllipsis" onclick="boardCallBoardPostView('0','@item.ID','@searchingStr')">
+                <i class="fa fa-reply fa-rotate-180 ThTitleReplyIcon" style="@childMargin"></i>
+                [@_Language.Get("답글")] @item.Title
+            </div>
+            <div class="PostListText DivEllipsis">
+                [@item.BoardComment.Count()]
+            </div>
+        </div>
+        <div class="ThName DivEllipsis">
+            @account.AccountName
+        </div>
+        <div class="ThAttach">
+            <i class="glyphicon glyphicon-paperclip DefaultIcon"></i>
+        </div>
+        <div class="ThDate DivEllipsis">
+            @item.RegDate.ToShortDateString()
+        </div>
+        <div class="ThView DivEllipsis">
+            <i class="fa fa-eye DefaultIcon"></i> @item.BoardPostAccount.Count()
+        </div>
+    </div>
+    @Html.Action("PostChildList", "Board", new { parentPostID = item.ID, UseCategory = useCategory, UseAttachments = useAttachments, UseComment = useComment, ParentCategoryName = parentCategoryName, SearchingStr = searchingStr })
+}
+

@@ -1,0 +1,234 @@
+﻿@{
+    ViewBag.Title = _Language.Get("카드사용내역");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+    
+    AjaxOptions expExpenseCardListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "expExpenseCardListView",
+        Url = "/ExpExpenseCard/ExpExpenseCardList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+
+    var toDay = DateTime.Now;
+    string startDayStr = toDay.AddMonths(-1).ToString("yyyy-MM-dd");
+    string endDayStr = toDay.ToString("yyyy-MM-dd");
+
+
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+
+}
+
+<script>
+    var head = $('head').html();
+    $('head').append("<link href='/Content/ExpExpenseCard/Index.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/Schedule/Index.css' rel='stylesheet' />");//등록
+    $('head').append("<link href='/Content/ExpCardManager/Index.css' rel='stylesheet' />");//등록
+</script>
+<link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">
+        <div class="IndexSection1_1">
+            <div class="clearfix">
+                @if (UIWidth == "1400px")
+                {
+                    //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+                    <div class="windowTitle">
+                        @_Language.Get("카드사용내역")
+                    </div>
+                }
+
+                <div class="indexLeftAuthWrap">
+                    @if (menuAuth[0])
+                    {
+                        <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>write</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>write</button>
+                    }
+
+                    @if (menuAuth[1])
+                    {
+                        <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>update</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>update</button>
+                    }
+
+                    @if (menuAuth[2])
+                    {
+                        <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>delete</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>delete</button>
+                    }
+                </div>
+
+                <input type="hidden" id="expCardApvListID" value="" />
+                @using (Ajax.BeginForm(null, null, expExpenseCardListOpts, new { id = "expExpenseCardListFrm" }))
+                {
+                    <input type="hidden" id="expExpenseCardSorting" name="sorting" value="" />
+                    <input type="hidden" id="expExpenseCardPage" name="page" value="" />
+
+                    <div class="indexLeftBtnWrap">
+                        @Html.DropDownList("ExpExpenseCardStatusCD", (IEnumerable<SelectListItem>)ViewBag.ApvStatusLists, new { @class = "NoLineSelect", @style = "width:200px;", onchange = "expExpenseCardCallExpExpenseCardList()" })
+                    </div>
+
+                    <div class="indexRightBtnWrap">
+                        <div class="indexSearchBtnWrap2">
+                            <div class="indexSearchBoxWrap">
+                                <input class="form-control" placeholder="@_Language.Get("카드번호"), @_Language.Get("가맹점")" name="searchStr" type="text">
+                            </div>
+                            <div class="indexSearchIconWrap">
+                                <button type="submit" style="display:none;" id="expExpenseCardExpExpenseCardListSubmitBtn"></button>
+                                <button class="btn btn-default" type="button" onclick="expExpenseCardCallExpExpenseCardList()">
+                                    <span class="glyphicon glyphicon-search"></span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="indexRightBtnWrap">
+                        <div class="IndexControllCalendar" style="position: relative;">
+                            <input id="expExpenseCardStartDate" name="startDateStr" value="" type="text" class="date-picker" style="text-align:center;" onkeypress="if(event.keyCode==13){return false;}" autocomplete="off">
+                            <label for="expExpenseCardStartDate">
+                                <span class="glyphicon glyphicon-calendar"></span>
+                            </label>
+                        </div>
+                        <div class="IndexControllCalendarText">
+                            ~
+                        </div>
+                        <div class="IndexControllCalendar" style="position: relative;">
+                            <input id="expExpenseCardEndDate" name="endDateStr" value="" type="text" class="date-picker" style="text-align:center;" onkeypress="if(event.keyCode==13){return false;}" autocomplete="off">
+                            <label for="expExpenseCardEndDate">
+                                <span class="glyphicon glyphicon-calendar"></span>
+                            </label>
+                        </div>
+                        <div class="IndexControllCalendarBtn">
+                            <button type="button" class="IndexDefaultBtn" onclick="expExpenseCardCallExpExpenseCardList()"><i class="glyphicon glyphicon-refresh"></i>@_Language.Get("조회")</button>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="clearfix">
+                <div class="fRight mTop10">
+                    <button type="button" class="IndexDefaultBtn">
+                        <i class="glyphicon glyphicon-ok"></i>@_Language.Get("상계처리")
+                    </button>
+                    <button type="button" class="IndexDefaultBtn" onclick="expExpenseCardEditExpenseCard()"><i class="fa fa-money"></i>@_Language.Get("개인납부")</button>
+                    <button type="button" class="IndexDefaultBtn" onclick="expExpenseCardPassExpenseCard()"><i class="glyphicon glyphicon-export"></i>@_Language.Get("내역전달")</button>
+                </div>
+            </div>
+        </div>
+
+        <input type="hidden" id="expExpenseCardTempPage" value="" />
+        <div class="IndexSection2_1 bTBRL" id="expExpenseCardListView">
+            @Html.Action("ExpExpenseCardList", "ExpExpenseCard", new { expExpenseCardStatusCD = ViewBag.FirstCorID })
+        </div>
+
+    </div>
+</div>
+
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+
+<script>
+    function expExpenseCardCallExpExpenseCardList() {
+        $('#expExpenseCardPage').val("");
+        $('#expExpenseCardExpExpenseCardListSubmitBtn').click();
+    }
+
+    function expExpenseCardPageWithCallExpenseCardList() {
+        var page = $('#expExpenseCardTempPage').val();
+        $('#expExpenseCardPage').val(page);
+        $('#expExpenseCardExpExpenseCardListSubmitBtn').click();
+    }
+
+    function expExpenseCardEditExpenseCard() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/ExpExpenseCard/EditExpenseCard",
+            success: function (str) {
+                $('#ExpExpenseCardListView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function expExpenseCardPassExpenseCard() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/ExpExpenseCard/PassExpenseCard",
+            success: function (str) {
+                $('#ExpExpenseCardListView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+        $(function () {
+        $("#expExpenseCardStartDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            maxDate: '@endDayStr',
+            date: '@startDayStr'
+        });
+
+        $("#expExpenseCardEndDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            minDate: '@startDayStr',
+            date: '@endDayStr'
+        });
+
+        $("#expExpenseCardStartDate").on("dp.change", function (e) {
+            $('#expExpenseCardEndDate').data("DateTimePicker").minDate(e.date);
+            expExpenseCardCallExpExpenseCardList();
+        });
+        $("#expExpenseCardEndDate").on("dp.change", function (e) {
+            $('#expExpenseCardStartDate').data("DateTimePicker").maxDate(e.date);
+            expExpenseCardCallExpExpenseCardList();
+        });
+        });
+
+        function checkselectExpExpenseCardListAll() {
+        if ($('#selectExpExpenseCardListAll').prop('checked')) {
+            $('input[name="ExpExpenseCardListSelect"]').prop('checked', true);
+        } else {
+            $('input[name="ExpExpenseCardListSelect"]').prop('checked', false);
+        }
+
+    function checkSelectedExpExpenseCardListAllOrNot() {
+        var allCount = $('input[name="ExpExpenseCardListSelect"]').length;
+        var checkCount = $('input[name="ExpExpenseCardListSelect"]:checked').length;
+        if (allCount == checkCount) {
+            $('#selectExpExpenseCardListAll').prop('checked', true);
+        } else {
+            $('#selectExpExpenseCardListAll').prop('checked', false);
+        }
+    }
+    }
+
+</script>

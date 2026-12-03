@@ -1,0 +1,202 @@
+﻿@model IEnumerable<NGI.Core.Models.MonthDeadLine>
+
+@{
+    Layout = null;
+    int selectedYear = (int)ViewBag.SelectedYear;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+    var editStr = "disabled";
+}
+<link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+
+<div class="yScroll100 pTRBL10">
+    <div class="TbListBox">
+        <table class="TblDefault">
+            <colgroup>
+                <col width="10%" />
+                <col width="15%" />
+                <col width="*" />
+                <col width="15%" />
+                <col width="15%" />
+                <col width="15%" />
+                <col width="15%" />
+
+            </colgroup>
+            <thead>
+                <tr class="TbListBoxTHeadTR TbListBoxTHeadTR2">
+                    <th>
+                        <span class="">@_Language.Get("대상연월")</span>
+                    </th>
+                    <th>
+                        <span class=""> @_Language.Get("마감일자")</span>
+                    </th>
+                    <th>
+                        <span class="">@_Language.Get("상태")</span>
+                    </th>
+                    <th>
+                        <span class="">@_Language.Get("생성일자")</span>
+                    </th>
+                    <th>
+                        <span class="">@_Language.Get("생성자")</span>
+                    </th>
+                    <th>
+                        <span class="">@_Language.Get("수정일자")</span>
+                    </th>
+                    <th>
+                        <span class="">@_Language.Get("수정자")</span>
+                    </th>
+
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    string idKey = "monthDeadline_" + item.ID;
+
+                    var minDate = item.PerMonth.ToString("yyyy-MM-dd HH:mm:ss");
+                    //해당월중에도 마감가능하도록 수정요청(2023-07-28)
+                    minDate = item.PerMonth.ToString("yyyy-MM-24 HH:mm:ss");
+
+                    var oldDate = "";
+                    if (item.DeadLineDate != null)
+                    {
+                        var ss = (DateTime)item.DeadLineDate;
+                        oldDate = ss.ToString("yyyy-MM-dd");
+                    }
+                    <tr class="TbListBoxTBodyTR tHover TbListBoxTBodyTR2">
+                        <td class="tCenter">
+                            @item.PerMonth.ToString("yyyy-MM")
+                        </td>
+                        <td>
+                            <div class="CustomListTdDate">
+                                @if (item.DeadLineDate != null)
+                                {
+                                    <input type="hidden" id="deadLineOldDate_@idKey" value="@oldDate" />
+                                    if (menuAuth[1])
+                                    {
+                                        editStr = "";
+                                    }
+                                    <input id="deadLineDate_@idKey" @editStr value="@oldDate" type="text" class="CustomListTdDateInput" style="text-align:left;" onkeypress="if(event.keyCode==13){return false;}">
+                                    if (menuAuth[1])
+                                    {
+                                        <label for="deadLineDate_@idKey" class="CustomListTdDateLabel">
+                                            <span class="fa fa-calendar"></span>
+                                        </label>
+                                    }
+                                    <script>
+                                        $(function () {
+                                                $("#deadLineDate_@idKey").datetimepicker({
+                                                    locale: 'kr',
+                                                    format: 'YYYY-MM-DD',
+                                                    minDate: '@minDate',
+                                                    date: '@oldDate'
+                                                });
+
+                                            $("#deadLineDate_@idKey").on("dp.change", function (e) {
+                                                    monthDeadLineEditDeadLine('@idKey','@item.ID');
+                                                });
+                                        });
+                                    </script>
+                                }
+                                else
+                                {
+                                    var nextDate = item.PerMonth.AddMonths(1);
+                                    var lastDay = DateTime.DaysInMonth(nextDate.Year, nextDate.Month);
+                                    var defDate = nextDate.ToString("yyyy") + "-" + nextDate.ToString("MM") + "-" + lastDay.ToString();
+
+                                    <input type="hidden" id="deadLineOldDate_@idKey" value="@oldDate" />
+
+                                    <input id="deadLineDate_@idKey" value="" disabled type="text" class="CustomListTdDateInput" style="text-align:left;" onkeypress="if(event.keyCode==13){return false;}">
+                                    if (menuAuth[0])
+                                    {
+                                        <label for="deadLineDate_@idKey" class="CustomListTdDateLabel" onclick="setMonthDeadline('@idKey','@defDate','@item.ID')">
+                                            <span class="fa fa-calendar"></span>
+                                        </label>
+                                    }
+                                    <script>
+                                        $(function () {
+                                            $("#deadLineDate_@idKey").datetimepicker({
+                                                locale: 'kr',
+                                                format: 'YYYY-MM-DD',
+                                                minDate: '@minDate',
+                                                date: '@nextDate.ToString("yyyy-MM-dd")'
+                                            });
+                                            @if (item.DeadLineDate == null) {
+                                            <text>
+                                            $("#deadLineDate_@idKey").val("");
+                                            </text>
+                                            }
+
+                                            $("#deadLineDate_@idKey").on("dp.change", function (e) {
+                                                monthDeadLineChangeDate('@idKey','@item.ID');
+                                            });
+                                        });
+                                    </script>
+                                }
+
+
+                            </div>
+
+                        </td>
+                        <td>
+                            @{
+                                var deadLineSelected1 = "";
+                                var deadLineSelected2 = "selected";
+
+                                switch (item.Status)
+                                {
+                                    case 1:
+                                        deadLineSelected1 = "selected";
+                                        deadLineSelected2 = "";
+                                        break;
+                                    case 2:
+                                        deadLineSelected1 = "";
+                                        deadLineSelected2 = "selected";
+                                        break;
+
+                                }
+
+                                string disabledStr2 = "";
+                                if (item.DeadLineDate == null || !menuAuth[1])
+                                {
+                                    disabledStr2 = "disabled";
+                                }
+                            }
+                            <input type="hidden" id="monthDeadLineOldSatus_@idKey" value="@item.Status" />
+                            <select class="CustomListTdInput SelectCenter" id="monthDeadLineSatus_@idKey" @disabledStr2 onchange="monthDeadLineEditDeadLine('@idKey','@item.ID')">
+                                <option value="1" @deadLineSelected1>Close</option>
+                                <option value="2" @deadLineSelected2>Open</option>
+                            </select>
+                        </td>
+                        <td id="monthDeadLineCreateDate_">
+                            @if (item.EditDate != null)
+                            {
+                                @item.CreateDate.Value.ToString("yyyy-MM-dd HH:mm")
+                            }
+                        </td>
+                        <td id="monthDeadLineCreater_">
+                            @item.CreaterName
+                        </td>
+                        <td id="monthDeadLineEditDate_">
+                            @if (item.EditDate != null)
+                            {
+                                @item.EditDate.Value.ToString("yyyy-MM-dd HH:mm")
+                            }
+                        </td>
+                        <td id="monthDeadLineEditor_">
+                            @item.EditorName
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+    </div>
+</div>

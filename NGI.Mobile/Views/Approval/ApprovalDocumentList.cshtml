@@ -1,0 +1,160 @@
+﻿@model IEnumerable<NGI.Core.Models.ApprovalDocument>
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    string searchingStr = (string)ViewBag.SearchStr;
+    string boxType = (string)ViewBag.BoxType;
+    int page = (int)ViewBag.page;
+    string titleWidth = "width:16%;";
+    if (boxType == "end" || boxType == "end2") {
+        titleWidth = "width:44%;";
+    }
+}
+    <div class="">
+        @if (Model.Count() > 0)
+        {
+            <div class="PostListTb">
+                @if (page == 1)
+                {
+                    <div class="PostListThead clearfix">
+                        <!--제목 width:16% 그 외의 항목 width:14%로 동일-->
+                        <div class="ThApprovalNum DivEllipsis">@_Language.Get("문서번호")</div>
+                        <div class="ThApprovalType DivEllipsis">@_Language.Get("문서서식")</div>
+                        <div class="ThApprovalTitle DivEllipsis" style="@titleWidth">@_Language.Get("제목")</div>
+                        @if (boxType != "end" && boxType != "end2")
+                        {
+                            string colName1 = _Language.Get("작성자");
+                            string colName2 = _Language.Get("작성부서");
+                            if (boxType == "ing" || boxType == "ing2")
+                            {
+                                colName1 = _Language.Get("결재자");
+                                colName2 = _Language.Get("결재부서");
+                            }
+
+                            <div class="ThApprovalName DivEllipsis">
+                                @colName1
+                            </div>
+                            <div class="ThApprovalDept DivEllipsis">
+                                @_Language.Get("결재부서")
+                            </div>
+                        }
+
+                        @{
+                            string colName3 = _Language.Get("문서작성일");
+                            string colName4 = _Language.Get("결재요청일");
+                            if (boxType == "end" || boxType == "end2")
+                            {
+                                colName4 = _Language.Get("결재완료일");
+                            }
+                        }
+                        <div class="ThApprovalDate DivEllipsis">@colName3</div>
+                        <div class="ThApprovalDate DivEllipsis">@colName4</div>
+                    </div>
+                }
+
+                @foreach (var item in Model)
+                {
+                    string docNo = (string)ViewBag.DocNo;
+                    string docTypeName = item.ApprovalDocumentType.Name;
+                    string docTypeNameSearchStr = (string)ViewBag.DocTypeName;
+
+                    Account account = null;
+                    if (boxType == "ing" || boxType == "ing2")
+                    {
+                        account = item.ApprovalLine.Where(m => m.IsCurrent).Select(m => m.Account).FirstOrDefault();
+                    }
+                    else
+                    {
+                        account = item.Account;
+                    }
+
+                    <div class="PostListTbody clearfix w-100">
+                        <div class="ThApprovalNum DivEllipsis">
+                            @if (!string.IsNullOrEmpty(docNo))
+                            {
+                                @Html.Raw(item.DocumentNo.Trim().Replace(docNo, "<span class='text-danger'>" + docNo + "</span>"))
+                            }
+                            else
+                            {
+                                @item.DocumentNo
+                            }
+                        </div>
+                        <div class="ThApprovalType DivEllipsis">
+                            @if (!string.IsNullOrEmpty(docTypeNameSearchStr))
+                            {
+                                @Html.Raw(docTypeName.Trim().Replace(docTypeNameSearchStr, "<span class='text-danger'>" + docTypeNameSearchStr + "</span>"))
+                            }
+                            else
+                            {
+                                @docTypeName
+                            }
+                        </div>
+                        <div class="ThApprovalTitle tLeft DivEllipsis" style="@titleWidth" onclick="approvalSelectApprovalDocument(@item.ID)">
+                            @if (!string.IsNullOrEmpty(searchingStr))
+                            {
+                                @Html.Raw(item.Title.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                            }
+                            else
+                            {
+                                @item.Title
+                            }
+                        </div>
+                        @if (boxType != "end" && boxType != "end2")
+                        {
+                            <div class="ThApprovalName DivEllipsis ThdivisionLine">
+                                @account.AccountName
+                            </div>
+                            <div class="ThApprovalDept DivEllipsis">
+                                @account.Department.DepartmentName
+                            </div>
+                        }
+
+                        <!--모바일용으로 700px 이상일 땐 display:none 처리함-->
+                        <div class="ThApprovalMDivide"></div>
+                        <div class="ThApprovalDate DivEllipsis ThdivisionLine">
+                            <span class="ThApprovalDateMText">@_Language.Get("문서작성일") :</span>
+                            @item.RegDate.ToString("yyyy/MM/dd")
+                        </div>
+                        <div class="ThApprovalDate2 DivEllipsis">
+                            <span class="ThApprovalDateMText">@_Language.Get("결재요청일") :</span>
+                            @if (boxType == "end" || boxType == "end2")
+                            {
+                                var endAppHistory = item.ApprovalLine.Where(m => m.ApprovalType == 5).Select(p => p.ApprovalLineHistory.Where(w => w.ApprovalType.IsApprovalEnd).FirstOrDefault()).FirstOrDefault();
+                                string requestAppDateStr = endAppHistory.RegDate.ToString("yyyy/MM/dd");
+
+                                <span>@requestAppDateStr</span>
+                            }
+                            else
+                            {
+                                int orderNo = item.ApprovalLine.Where(m => m.IsCurrent).Select(m => m.OrderNo).FirstOrDefault();
+                                orderNo = orderNo - 1;
+                                if (orderNo <= 0)
+                                {
+                                    orderNo = 1;
+                                }
+
+                                var requestAppHistory = item.ApprovalLine.Where(m => m.OrderNo == orderNo).Select(p => p.ApprovalLineHistory.OrderByDescending(w => w.RegDate).FirstOrDefault()).FirstOrDefault();
+                                string requestAppDateStr = requestAppHistory.RegDate.ToString("yyyy/MM/dd");
+
+                                <span>@requestAppDateStr</span>
+                            }
+                        </div>
+                    </div>
+                }
+
+            </div>
+        }
+        else
+        {
+
+            <div class="ListTbodyEmpty">
+                <i class="fa fa-inbox DefaultIcon"></i>Empty List
+            </div>
+        }
+
+    </div>
+
+
+<script>
+    $('#maxPage').val('@ViewBag.MaxPage');
+</script>

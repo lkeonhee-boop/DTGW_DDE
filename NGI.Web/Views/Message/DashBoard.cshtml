@@ -1,0 +1,32 @@
+﻿
+@{
+    Layout = null;
+    HttpCookie mdioptionCookie = System.Web.HttpContext.Current.Request.Cookies["_mdioption"];
+    var mdioption = "0";
+    if (mdioptionCookie != null)
+    {
+        mdioption = mdioptionCookie.Value;
+    }
+    string menuLink = "/Message/Index";
+}
+
+<div class="clearfix DashBoardContentTop">
+    <div class="DefaultTabTitle">
+        @_Language.Get("받은 쪽지")
+    </div>
+    @if (mdioption == "1")
+    {
+        <div class="DefaultTabMore" onclick="createWindow('14','@menuLink', '@_Language.Get("쪽지")')">
+            Move<i class="fa fa-angle-right"></i>
+        </div>
+    }
+    else
+    {
+        <div class="DefaultTabMore" onclick="window.location='@menuLink'">
+            Move<i class="fa fa-angle-right"></i>
+        </div>
+    }
+</div>
+<div class="DashBoardContentList">
+    @Html.Action("DashBoardReceiveMessageList", "Message")
+</div>

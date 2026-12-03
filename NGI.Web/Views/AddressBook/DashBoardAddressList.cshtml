@@ -1,0 +1,109 @@
+﻿@using NGI.Core.Models;
+@{
+    Layout = null;
+    List<AddressEBook> eList = new List<AddressEBook>();
+    List<AddressSBook> sList = new List<AddressSBook>();
+    string addType = (string)ViewBag.AddressType;
+    if (string.IsNullOrEmpty(addType) || addType == "eAddress")
+    {
+        eList = (List<AddressEBook>)ViewBag.EList;
+    }
+    else
+    {
+        sList = (List<AddressSBook>)ViewBag.SList;
+    }
+}
+
+<div class="pTop5">
+    @if (string.IsNullOrEmpty(addType) || addType == "eAddress")
+    {
+        foreach (var item in eList)
+        {
+            <div class="DashBoardAddressList">
+                <table class="TblDefault bTBRL">
+                    <tbody>
+                        <tr class="DashBoardAddressListTr1">
+                            <td scope="col" width="*">
+                                <div class="DashBoardAddressListText DivEllipsis font-weight-bold">
+                                    <i class="glyphicon glyphicon-user DefaultIconS"></i>@item.Name
+                                </div>
+                                <div class="DashBoardAddressListText DivEllipsis">
+                                    @item.CompanyName
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="DashBoardAddressListTr2">
+                            <td>
+                                <div class="DashBoardAddressListText DivEllipsis">
+                                    <i class="glyphicon glyphicon-envelope DefaultIconS"></i>@item.Email
+                                </div>
+                                <div class="DashBoardAddressListText DivEllipsis"><i class="glyphicon glyphicon-phone DefaultIconS"></i>@item.Mobile</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+    else
+    {
+        foreach (var item in sList)
+        {
+            <div class="DashBoardAddressList">
+                <table class="TblDefault bTBRL">
+                    <tbody>
+                        <tr class="DashBoardAddressListTr1">
+                            <td scope="col" width="*">
+                                <div class="DashBoardAddressListText DivEllipsis font-weight-bold">
+                                    <i class="glyphicon glyphicon-user DefaultIconS"></i>@item.Name
+                                </div>
+                                <div class="DashBoardAddressListText DivEllipsis">
+                                    @item.CompanyName
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="DashBoardAddressListTr2">
+                            <td>
+                                <div class="DashBoardAddressListText DivEllipsis">
+                                    <i class="glyphicon glyphicon-envelope DefaultIconS"></i>@item.Email
+                                </div>
+                                <div class="DashBoardAddressListText DivEllipsis"><i class="glyphicon glyphicon-phone DefaultIconS"></i>@item.Mobile</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+
+    @if (string.IsNullOrEmpty(addType) || addType == "eAddress")
+    {
+        if (eList.Count() == 0)
+        {
+            <div class="">
+                <table class="TblDefault">
+                    <tr class="DashBoardListEmtpy">
+                        <td>
+                            <span class="ListEmptyIcon">Empty List</span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        }
+    }
+    else
+    {
+        if (sList.Count() == 0)
+        {
+            <div class="">
+                <table class="TblDefault">
+                    <tr class="DashBoardListEmtpy">
+                        <td>
+                            <span class="ListEmptyIcon">Empty List</span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        }
+    }
+</div>

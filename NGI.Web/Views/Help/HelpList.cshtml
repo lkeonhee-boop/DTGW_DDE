@@ -1,0 +1,43 @@
+﻿@model IEnumerable<NGI.Core.Models.Help>
+
+@{
+    Layout = null;
+    string idKey = "";
+}
+
+@foreach (var item in Model)
+{
+    idKey = "treeHelp_" + item.HelpGroupID + "_" + item.ID;
+
+    <table>
+        <tr>
+            <td class="OrganizationTreeIcon">
+                <div id="spacer_@idKey" style="width:16px;display:block;">
+                </div>
+            </td>
+            <td>
+                <table>
+                    <tr class="OrganizationTreeFolder OrganizationTreeFolder1" name="helpTreeSelect" id="subClassWrap_@idKey" onclick="callHelpView('@item.HelpGroupID','@item.ID','0', '@idKey')">
+                        <td class="folder" style="padding-top:0px;">
+                            <img src="~/Content/Images/tree/icon_help_use.png" /> 
+                        </td>
+                        <td class="OrganizationTreeMenu">
+                            @item.Name
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+}
+
+<script>
+    var groupID = $('#helpGroupID').val();
+    var helpID = $('#helpID').val();
+    if (helpID != null && helpID != "0") {
+        var viewIdentity = "treeHelp_" + groupID + "_" + helpID;
+            $("[name=helpTreeSelect]").removeClass();
+            $("[name=helpTreeSelect]").addClass("OrganizationTreeFolder OrganizationTreeFolder1");
+            $("#subClassWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+    }
+</script>

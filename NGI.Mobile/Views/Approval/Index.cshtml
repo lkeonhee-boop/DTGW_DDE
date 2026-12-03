@@ -1,0 +1,660 @@
+﻿
+@{
+    ViewBag.Title = "Index";
+    var toDay = DateTime.Now;
+    string startDayStr = toDay.AddMonths(-1).ToString("yyyy-MM-dd");
+    string endDayStr = toDay.ToString("yyyy-MM-dd");
+
+    AjaxOptions approvalOpts = new AjaxOptions
+    {
+        UpdateTargetId = "approvalDocumentBoxView",
+        Url = "/Approval/ApprovalDocumentList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST",
+        OnComplete = "$('html, body').animate({ scrollTop: '0px' }, 150);"
+    };
+
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+}
+
+
+@section Header{
+    <link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+    <link href="~/Content/Approval/index.css" rel="stylesheet" />
+    <link href="~/Content/Approval/ApprovqlDocLine.css" rel="stylesheet" />
+    <link href="~/Content/Approval/ApprovalCustom.css" rel="stylesheet" />
+    <style>
+        .DefaultHeadChk input {
+            display: none;
+        }
+
+        .DefaultHeadChk label {
+            padding: 6px 8px;
+            min-height: 30px;
+            /*width: 100%;*/
+            cursor: pointer;
+            background: #fff;
+            border: 1px solid #dadada;
+            border-radius: 5px;
+            margin-bottom: 0;
+            font-weight: normal;
+            line-height: 1.2;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .DefaultHeadChk input:checked + label {
+            background: #fff;
+            color: #dc3545;
+            border: 1px solid #dc3545;
+            font-weight: bold;
+            margin-bottom: 0;
+        }
+
+        .DefaultHeadChk i {
+            margin-right: 6px;
+            color: #b5b7c3;
+        }
+
+        .DefaultHeadChk input:checked + label i {
+            color: #dc3545;
+        }
+
+    </style>
+}
+
+
+<input type="hidden" id="isContentView" value="0" />
+<input type="hidden" name="viewCheck" id="viewCheck" value="0" />
+<input type="hidden" name="maxPage" id="maxPage" value="0" />
+
+<div class="IndexWrap">
+    <div class="IndexTop">
+
+        @using (Ajax.BeginForm(null, null, approvalOpts, new { id = "approvalFrm" }))
+        {
+            <div class="clearfix ">
+                <input type="hidden" name="boxType" id="approvalBoxName" value="myBox" />
+                <input type="hidden" name="page" id="page" value="1" />
+
+                <div class="fRight pBottom10">
+                    <div class="fLeft mLeft10">
+                        <input class="DefaultSearchInput" placeholder="@_Language.Get("문서번호"), @_Language.Get("제목"), @_Language.Get("내용")" name="searchStr" id="approvalSearchStr" type="text" onkeypress="if(event.keyCode==13){return false;}">
+                    </div>
+                    <div class="fLeft">
+                        <button class="DefaultSearchBtn" type="button" onclick="callApprovalDocumentList()">
+                            <span class="glyphicon glyphicon-search DefaultIconN"></span>
+                        </button>
+                        <input type="submit" id="approvalSubmitBtn" style="display:none;" />
+                    </div>
+                </div>
+                <div class="fRight pBottom10">
+                    <div class="DefaultCalendar">
+                        <input type="text" name="startDateStr" id="approvalStartDate" style="text-align:center;" onkeypress="if(event.keyCode==13){return false;}" class="date-picker" autocomplete="off" />
+                        <label for="approvalStartDate">
+                            <span class="glyphicon glyphicon-calendar"></span>
+                        </label>
+                    </div>
+                    <div class="DefaultCalendarText">
+                        ~
+                    </div>
+                    <div class="DefaultCalendar">
+                        <input type="text" name="endDateStr" id="approvalEndDate" style="text-align:center;" onkeypress="if(event.keyCode==13){return false;}" class="date-picker" autocomplete="off" />
+                        <label for="approvalEndDate">
+                            <span class="glyphicon glyphicon-calendar"></span>
+                        </label>
+                    </div>
+                    <div class="fLeft mLeft10">
+                        <button type="button" class="DefaultBtn" onclick="callApprovalDocumentList()">
+                            <i class="fa fa-refresh DefaultIconN"></i>
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="clearfix ">
+                <!--한개 일 때 width:296px-->
+
+                <div class="PostListSelect fRight pBottom10">
+                    <select class="LineSelect fLeft mLeft10" style="width:250px;" name="sorting" id="approvalSorting" onchange="callApprovalDocumentList()">
+                        <option value="">@_Language.Get("최신순")</option>
+                        <option value="title">@_Language.Get("제목") @_Language.Get("내림차순")</option>
+                        <option value="title_desc">@_Language.Get("제목") @_Language.Get("오름차순")</option>
+                        <option value="docNo">@_Language.Get("문서번호") @_Language.Get("내림차순")</option>
+                        <option value="docNo_desc">@_Language.Get("문서번호") @_Language.Get("오름차순")</option>
+                        <option value="docType">@_Language.Get("문서서식") @_Language.Get("내림차순")</option>
+                        <option value="docType_desc">@_Language.Get("문서서식") @_Language.Get("오름차순")</option>
+                    </select>
+                </div>
+                <div class="fRight pBottom10">
+                    <div class="DefaultHeadChk indexLeftBtnWrap">
+                        <input type="checkbox" name="dateCheck" id="dateCheck" value="1" onchange="callApprovalDocumentList()" />
+                        <label for="dateCheck" class="NS"><i class="glyphicon glyphicon-filter MailBoxListMenuIcon" style="margin-right: 0px;"></i></label>
+                    </div>
+                </div>
+            </div>
+        }
+
+
+    </div>
+
+    <div id="approvalDocumentBoxView" class="IndexListWrap">
+        @Html.Action("ApprovalDocumentList", "Approval", new { boxType = "myBox" })
+        @*@Html.Action("ApprovalDocumentView", "Approval", new { })*@
+    </div>
+    <div id="pageLoading" style="display:none;text-align:center;width:100%;">
+        <img src="~/Content/Images/loading.gif" style="width:100px;" />
+    </div>
+</div>
+
+
+<form id="approvalDownloadFile" action="/Approval/Download" method="POST">
+    <input type="hidden" name="fileID" id="approvalAttachmentID" value="" />
+    <input type="submit" id="approvalDownloadSubmitBtn" style="display:none;" />
+</form>
+
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+
+
+<script>
+    function callApprovalDocumentList() {
+        $('#isContentView').val("0");
+        $("#page").val(1);
+        $('#approvalSubmitBtn').click();
+    }
+
+    function approvalAttachmentTab(flag, docID) {
+        var url = "/Approval/ApprovalComment";
+        switch (flag) {
+            case "0":
+                url = "/Approval/ApprovalComment";
+                break;
+            case "1":
+                url = "/Approval/ApprovalAttachmentDoc";
+                break;
+            case "2":
+                url = "/Approval/ApprovalAttachmentFile";
+                break;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: url,
+            data: {docID: docID},
+            success: function (str) {
+                $('#approvalAttachmentTabView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function approvalChangeApprovalLineTabRead(flag, docID) {
+        //flag : 0 그룹권한, 1 메뉴권한
+        var url = "/Approval/ApprovalLineView";
+        switch (flag) {
+            case "0":
+                url = "/Approval/ApprovalLineView";
+                break;
+            case "1":
+                url = "/Approval/ApprovalLineFormat";
+                break;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: url,
+            data: {docID: docID},
+            success: function (str) {
+                $('#approvalCreateApprovalLineTabView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function approvalDownloadAttachment(fileID) {
+        $('#approvalAttachmentID').val(fileID);
+        $('#approvalDownloadSubmitBtn').click();
+    }
+
+       //첨부된문서 삭제함수
+    @*function approvalDeleteRefferenceDocument(refID,docID) {
+        if (!confirm("@_Language.Get("첨부된 문서를 삭제하시겠습니까?")")) {
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { refID: refID},
+            url: "/Approval/DeleteApprovalRefferenceDocument",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }*@
+
+    function approvedAllSelectApprovalDocument(docID) {
+        $('#isContentView').val("1");//내용을 보고 있는경우 페이지로딩 불가시 필요함
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { docID: docID,callType: "total" },
+            url: "/Approval/ApprovedDocumentView",
+            success: function (str) {
+                $('#approvalDocumentBoxView').html(str);
+                $('#loading').hide();
+                $('html, body').animate({ scrollTop: '0px' }, 150);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function approvalSelectApprovalDocument(docID) {
+        $('#isContentView').val("1");//내용을 보고 있는경우 페이지로딩 불가시 필요함
+
+        //ApprovalDocumentView, ApprovedDocumentView
+
+        var boxType = $('#approvalBoxName').val();
+        switch (boxType) {
+            case "end":
+            case "end2":
+                $('#loading').show();
+                $.ajax({
+                    type: "GET",
+                    cache: false,
+                    data: { docID: docID,callType: "approved" },
+                    url: "/Approval/ApprovedDocumentView",
+                    success: function (str) {
+                        $('#approvalDocumentBoxView').html(str);
+                        $('#loading').hide();
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                        $('#loading').hide();
+                    }
+                });
+                break;
+            default:
+                $('#loading').show();
+                $.ajax({
+                    type: "GET",
+                    cache: false,
+                    data: { docID: docID ,boxType: boxType},
+                    url: "/Approval/ApprovalDocumentView",
+                    success: function (str) {
+                        $('#approvalDocumentBoxView').html(str);
+                        $('#loading').hide();
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                        $('#loading').hide();
+                    }
+                });
+                break;
+        }
+
+        $('html, body').animate({ scrollTop: '0px' }, 150);
+    }
+
+    //문서 삭제
+    function approvalDeleteDocument(docID) {
+        if (!confirm("@_Language.Get("문서를 삭제하시겠습니까?")")) {
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { docID: docID},
+            url: "/Approval/DeleteApprovalDocument",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    callApprovalDocumentList();
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+
+    //결재처리 : 합의,반려,결재,결재완료
+    //문서별 금액에 따른 필수 결재자 처리 입구 (회수, 반려문서 View Edit)
+    function approvalActiveApproval(alID, flag, appType) {
+        var message = "@_Language.Get("결재 하시겠습니까?")";
+        if (appType == "1") {
+            message = "@_Language.Get("상신 하시겠습니까?")";
+        }
+
+        if (flag == "back") {
+            if (!confirm("@_Language.Get("반려처리 하시겠습니까?")")) {
+                return false;
+            }
+        } else {
+            if (!confirm(message)) {
+                return false;
+            }
+        }
+
+        var corporationID = $('#approvalCorporationID').val();
+        if (appType == "1") {
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { docID: 0, alID: alID, docType: null, corporationID: corporationID },
+                url: "/Approval/CheckLimitAmount",
+                success: function (chkStr) {
+                    if (chkStr != "success") {
+                        $('#approvalSendSubmitBtn1').attr('disabled', false);
+                        $('#approvalSendSubmitBtn2').attr('disabled', false);
+                        $('#approvalTempSubmitBtn1').attr('disabled', false);
+                        $('#approvalTempSubmitBtn2').attr('disabled', false);
+                        alert(chkStr);
+                        return false;
+                    } else {
+                        var comment = $('#contorlApprovalComment').val();
+
+                        $('#approvalSendSubmitBtn1').attr('disabled', true);
+                        $('#approvalSendSubmitBtn2').attr('disabled', true);
+                        $('#approvalrefundBtn1').attr('disabled', true);
+                        $('#approvalrefundBtn2').attr('disabled', true);
+
+                        $('#loading').show();
+                        $.ajax({
+                            type: "POST",
+                            cache: false,
+                            data: { alID: alID, flag: flag, comment: comment },
+                            url: "/Approval/ActiveApproval",
+                            success: function (str) {
+                                $('#loading').hide();
+                                if (str == "success") {
+                                    var docID = $('#approvalSelectDocumentID').val();
+                                    $("#pushDocumentID").val(docID);
+                                    $("#pushDocumentFlag").val("approval");
+                                    $("#pushDocumentSubmitBtn").click();
+                                    callApprovalDocumentList();
+                                } else {
+                                    $('#approvalSendSubmitBtn1').attr('disabled', false);
+                                    $('#approvalSendSubmitBtn2').attr('disabled', false);
+                                    $('#approvalrefundBtn1').attr('disabled', false);
+                                    $('#approvalrefundBtn2').attr('disabled', false);
+                                    alert(str);
+                                }
+                            },
+                            error: function (jqXHR, textStatus, errorThrown) {
+                                $('#approvalSendSubmitBtn1').attr('disabled', false);
+                                $('#approvalSendSubmitBtn2').attr('disabled', false);
+                                $('#approvalrefundBtn1').attr('disabled', false);
+                                $('#approvalrefundBtn2').attr('disabled', false);
+                                alert("@_Language.Get("에러가 발생하였습니다")");
+                                $('#loading').hide();
+                            }
+                        });
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    $('#approvalSendSubmitBtn1').attr('disabled', false);
+                    $('#approvalSendSubmitBtn2').attr('disabled', false);
+                    $('#approvalTempSubmitBtn1').attr('disabled', false);
+                    $('#approvalTempSubmitBtn2').attr('disabled', false);
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            });
+        } else {
+             var comment = $('#contorlApprovalComment').val();
+
+             $('#approvalSendSubmitBtn1').attr('disabled', true);
+             $('#approvalSendSubmitBtn2').attr('disabled', true);
+             $('#approvalrefundBtn1').attr('disabled', true);
+             $('#approvalrefundBtn2').attr('disabled', true);
+
+             $('#loading').show();
+             $.ajax({
+                 type: "POST",
+                 cache: false,
+                 data: { alID: alID, flag: flag, comment: comment },
+                 url: "/Approval/ActiveApproval",
+                 success: function (str) {
+                     $('#loading').hide();
+                     if (str == "success") {
+                         var docID = $('#approvalSelectDocumentID').val();
+                         $("#pushDocumentID").val(docID);
+                         $("#pushDocumentFlag").val("approval");
+                         $("#pushDocumentSubmitBtn").click();
+                         callApprovalDocumentList();
+                     } else {
+                         $('#approvalSendSubmitBtn1').attr('disabled', false);
+                         $('#approvalSendSubmitBtn2').attr('disabled', false);
+                         $('#approvalrefundBtn1').attr('disabled', false);
+                         $('#approvalrefundBtn2').attr('disabled', false);
+                         alert(str);
+                     }
+                 },
+                 error: function (jqXHR, textStatus, errorThrown) {
+                     $('#approvalSendSubmitBtn1').attr('disabled', false);
+                     $('#approvalSendSubmitBtn2').attr('disabled', false);
+                     $('#approvalrefundBtn1').attr('disabled', false);
+                     $('#approvalrefundBtn2').attr('disabled', false);
+                     alert("@_Language.Get("에러가 발생하였습니다")");
+                     $('#loading').hide();
+                 }
+             });
+        }
+    }
+
+    //결재문서회수
+    function approvalReturnApprovalDocument(alID) {
+        if (!confirm("@_Language.Get("결재문서를 회수하시겠습니까?")")) {
+        //if (!confirm("@_Language.Get("문서 회수 시 작성하신 커멘트는 삭제됩니다. 진행하시겠습니까?")")){
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { alID: alID},
+            url: "/Approval/ReturnApprovalDocument",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    callApprovalDocumentList();
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function approvalBoxListSelect(approvalBoxName, viewIdentity) {
+        $("#approvalBoxName").val(approvalBoxName);
+        $("[name=approvalBoxListSelect]").removeClass("SubMenuListSelect");
+        $("#classWrap_" + viewIdentity).addClass("SubMenuListSelect");
+
+        //문서 리스트 정렬값 초기화 변경
+        $('#approvalSorting').val("");
+        controllSubMenu();//선택후 서브메뉴 접기
+        callApprovalDocumentList();
+    }
+
+
+    //결재시 전달사항 관련 함수
+    function checkApprovalCommentContentsSize() {
+    var maxByte = 200; //최대 입력 바이트 수
+    var str = $('#contorlApprovalComment').val();
+    var str_len = str.length;
+
+    var rbyte = 0;
+    var rlen = 0;
+    var str2 = "";
+
+    for (var comi = 0; comi < str_len; comi++) {
+        var oneChar = escape(str.charAt(comi));
+
+        if (oneChar.length == 1) {
+            rbyte++;
+        } else if (oneChar.indexOf("%u") != -1) {
+            rbyte += 2;
+        } else if (oneChar.indexOf("%") != -1) {
+            rbyte++;
+        }
+
+        if (rbyte <= maxByte) {
+            rlen = comi + 1; //return할 문자열 갯수
+        }
+    }
+
+    if (rbyte > maxByte) {
+        alert("@_Language.Get("최대입력값은 200 byte 입니다")");
+        str2 = str.substr(0, rlen); //문자열 자르기
+        $('#contorlApprovalComment').val(str2);
+        checkApprovalCommentContentsSize();
+    } else {
+        $('#contorlApprovalCommentSize').text(rbyte);
+    }
+}
+
+
+
+    $(function () {
+		var isCurScrollPos = $(this).scrollTop();
+        if (isCurScrollPos == 0) {
+            $('#TopToBtnDivWrap').css('display', 'none');
+        } else {
+            $('#TopToBtnDivWrap').css('display', 'block');
+		}
+
+		$(window).scroll(function () {
+			var iCurScrollPos = $(this).scrollTop();
+			if (iCurScrollPos == 0) {
+				$('#TopToBtnDivWrap').css('display', 'none');
+			} else {
+                $('#TopToBtnDivWrap').css('display', 'block');
+
+                var isContentView = $('#isContentView').val();
+                if (isContentView != "1") {
+                    var maxPage = $('#maxPage').val();
+				    var page = $('#page').val();
+
+                    var viewCheck = $('#viewCheck').val();
+                    if (parseInt(viewCheck) == 0) {
+                        chkView = true;
+                    }
+
+                    if (parseInt(maxPage) > parseInt(page)) {
+					    var scrollHeight = $(document).height();
+                        //var scrollHeight = $('#approvalDocumentBoxView').height();
+					    var scrollPosition = $(window).height() + $(window).scrollTop() + 10;//추후 재계산 해야함
+					    console.log(scrollHeight + "//" + scrollPosition);
+
+					    if (scrollPosition > scrollHeight && chkView) {
+						    //alert("chkLoad");
+						    $('#viewCheck').val("1");
+						    $('#pageLoading').show();
+
+                            var boxType = $('#approvalBoxName').val();
+                            var startDateStr = $('#approvalStartDate').val();
+                            var endDateStr = $('#approvalEndDate').val();
+                            var searchStr = $('#approvalSearchStr').val();
+                            var sorting = $('#approvalSorting').val();
+                            var chkPage = parseInt(page) + 1;
+                            var dateCheck = $("input[name=dateCheck]:checked").val();
+                            //int? page, int? pageCount, int boardID, int boardCategoryID, int boardWaitingPost, string startDateStr, string endDateStr, string searchStr, string sorting
+						    $('#page').val(chkPage);
+						    $.ajax({
+							    type: "GET",
+							    cache: false,
+                                data: { page: chkPage, boxType: boxType, startDateStr: startDateStr, endDateStr: endDateStr, searchStr: searchStr, sorting: sorting, dateCheck: dateCheck },
+                                url: "/Approval/ApprovalDocumentList",
+							    success: function (str) {
+								    $('#pageLoading').hide();
+								    $('#viewCheck').val("0");
+                                    $('#approvalDocumentBoxView').append(str);
+							    },
+							    error: function (jqXHR, textStatus, errorThrown) {
+								    $('#pageLoading').hide();
+								    $('#viewCheck').val("0");
+								    alert("@_Language.Get("에러가 발생하였습니다")");
+							    }
+						    });
+
+                        }
+
+                    }else if (parseInt(maxPage) == parseInt(page)) {
+                        //var scrollHeight = $(document).height();
+                        //var scrollPosition = $(window).height() + $(window).scrollTop();
+                        //console.log(scrollHeight + "//" + scrollPosition);
+                        //if (scrollPosition == scrollHeight) {
+                            //alert("@_Language.Get("더이상 레코드가 존재하지 않습니다")");
+
+                        //}
+                    }
+                }
+			}
+		});
+
+		$('#scrollToTop').click(function (e) {
+			$('html, body').animate({ scrollTop: '0px' }, 150);
+        });
+
+        $("#approvalStartDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            maxDate: '@endDayStr',
+            date: '@startDayStr'
+        });
+
+        $("#approvalEndDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            minDate: '@startDayStr',
+            date: '@endDayStr'
+        });
+
+        $("#approvalStartDate").on("dp.change", function (e) {
+            $('#approvalEndDate').data("DateTimePicker").minDate(e.date);
+        });
+        $("#approvalEndDate").on("dp.change", function (e) {
+            $('#approvalStartDate').data("DateTimePicker").maxDate(e.date);
+        });
+
+        $('#subMenuWrap').css('display', 'block');
+    });
+</script>

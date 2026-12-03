@@ -1,0 +1,300 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.ExpTaxList>
+@using PagedList.Mvc;
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    string searchingStr = (string)ViewBag.SearchStr;
+    List<ExpCurrency> currencies = (List<ExpCurrency>)ViewBag.Currencies;
+    int i = 1;
+
+    int status = (int)ViewBag.Status;
+}
+
+    <div class="yScroll100 pTRBL10">
+
+        <div class="TbListInfo clearfix">
+            <div class="TbListInfoSearch">
+                @if (!string.IsNullOrEmpty(searchingStr))
+                {
+                    <span class="">
+                        <span class="glyphicon glyphicon-search"></span>
+                    </span>
+                    <span class="">
+                        @_Language.Get("조회 결과"):
+                        <span> @ViewBag.totalCount </span>
+                        @_Language.Get("개")
+                    </span>
+                    <span>
+                        @_Language.Get("조회 단어"):
+                        <span class="SearchList">
+                            @searchingStr
+                        </span>
+                    </span>
+                }
+            </div>
+            <div class="TbListInfoPage">
+                <span>
+                    Total :
+                    <span> @ViewBag.totalCount </span>
+                </span>
+                <span>
+                    [
+                    <span>@ViewBag.page</span>
+                    page /
+                    <span>@ViewBag.MaxPage</span>
+                    page ]
+                </span>
+            </div>
+        </div>
+
+        <div class="TbListBox">
+            <table class="TblDefault">
+                <colgroup>
+                    <col width="5%" />
+                    <col width="*" />
+                </colgroup>
+                <thead>
+                    <tr class="bBottomE">
+                        <th class="tCenter">
+                            @if (status == 10 || status == 30)
+                            {
+                                <div class="DefaultHeadChk">
+                                    <input type="checkbox" id="expTaxManagerSelectAll" onclick="expTaxManagerSelectAllOrNot()" />
+                                    <label for="expTaxManagerSelectAll" class="NS">
+                                        @_Language.Get("전체")
+                                    </label>
+                                </div>
+                            }
+                        </th>
+                        <th class="bLeftE">
+                            <table class="TblDefault">
+                                <colgroup>
+                                    <col width="10%" />
+                                    <col width="10%" />
+                                    <col width="12%" />
+                                    <col width="4%" />
+                                    <col width="*" />
+                                    <col width="6%" />
+                                    <col width="10%" />
+                                    <col width="8%" />
+                                    <col width="10%" />
+                                    <col width="8%" />
+                                </colgroup>
+                                <tr class="TbListBoxTHeadTRNoLine">
+                                    <th rowspan="2" class="bLeftE bRightE ">
+                                        @_Language.Get("문서번호")
+                                    </th>
+                                    <th class="bBottomE">
+                                        @_Language.Get("사업자등록번호")
+                                    </th>
+                                    <th class="bBottomE">
+                                        @_Language.Get("발행번호")
+                                    </th>
+                                    <th class="bBottomE">
+                                        @_Language.Get("통화")
+                                    </th>
+                                    <th class="bBottomE">
+                                        @_Language.Get("품목")
+                                    </th>
+                                    <th rowspan="2" class="bLeftE bRightE ">
+                                        @_Language.Get("상태")
+                                    </th>
+                                    <th class="bBottomE">
+                                        @_Language.Get("공급가액")
+                                    </th>
+                                    <th class="bBottomE">
+                                        @_Language.Get("부가세")
+                                    </th>
+                                    <th class="bBottomE">
+                                        @_Language.Get("총금액")
+                                    </th>
+                                    <th rowspan="2" class="bLeftE bRightE ">
+                                        @_Language.Get("CostCenter")
+                                    </th>
+                                </tr>
+                                <tr class="TbListBoxTHeadTRNoLine">
+                                    <th>
+                                        @_Language.Get("대표자")
+                                    </th>
+                                    <th>
+                                        @_Language.Get("작성일")
+                                    </th>
+                                    <th>
+                                        @_Language.Get("환율")
+                                    </th>
+                                    <th>
+                                        @_Language.Get("구매처")
+                                    </th>
+                                    <th colspan="3">
+                                        E-Mail
+                                    </th>
+                                </tr>
+                            </table>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var docNo = "";
+                        var CostCenter = "";
+                        if(item.ExpTaxBill.Where(m => m.ExpTaxListID == item.ID).Any())
+                        {
+                            docNo=item.ExpTaxBill.Where(m => m.ExpTaxListID == item.ID).Select(m => m.ApprovalDocument.DocumentNo).FirstOrDefault();
+                            CostCenter = item.ExpTaxBill.Where(m => m.ExpTaxListID == item.ID).FirstOrDefault().ExpCostCenter.Name;
+                        }
+                        if(item.ExpETaxBill.Where(m => m.ExpTaxListID == item.ID).Any())
+                        {
+                            docNo = item.ExpETaxBill.Where(m => m.ExpTaxListID == item.ID).Select(m => m.ApprovalDocument.DocumentNo).FirstOrDefault();
+                            CostCenter = item.ExpETaxBill.Where(m => m.ExpTaxListID == item.ID).FirstOrDefault().ExpCostCenter.Name;
+                        }
+
+
+                        string curCode = "KRW";
+                        if (item.ExpCurrencyID != 0 && item.ExpCurrencyID != null)
+                        {
+                            var cur = currencies.Where(m => m.ID == (int)item.ExpCurrencyID).FirstOrDefault();
+                            curCode = cur.Code;
+                        }
+
+                        <tr class="bBottomE tHover">
+                            <td class="tCenter">
+                                @if (status == 10 || status == 30)
+                                {
+                                    <div class="DefaultBodyChk">
+                                        <input type="checkbox" id="expTaxManagerExpTax_@item.ID" value="@item.ID" name="expTaxManagerExpTaxChk" onchange="expTaxManagerExpTaxListAllOrNot()" />
+                                        <label for="expTaxManagerExpTax_@item.ID"></label>
+                                    </div>
+                                }
+                            </td>
+                            <td class="bLeftE">
+                                <table class="TblDefault">
+                                    <colgroup>
+                                        <col width="10%" />
+                                        <col width="10%" />
+                                        <col width="12%" />
+                                        <col width="4%" />
+                                        <col width="*" />
+                                        <col width="6%" />
+                                        <col width="10%" />
+                                        <col width="8%" />
+                                        <col width="10%" />
+                                        <col width="8%" />
+                                    </colgroup>
+                                    <tr class="TbListBoxTBodyTRNoLine">
+                                        <td rowspan="2" class="bLeftE bRightE">
+                                            @docNo
+                                        </td>
+                                        <td class="bBottomE">
+                                            @if (!string.IsNullOrEmpty(searchingStr))
+                                            {
+                                                <span>@Html.Raw(item.InvoicerCorpNum.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+                                            }
+                                            else
+                                            {
+                                                <span>@item.InvoicerCorpNum</span>
+                                            }
+                                        </td>
+                                        <td class="bBottomE">
+                                            @item.NTSSendKey
+                                        </td>
+                                        <td class="bBottomE">
+                                            @curCode
+                                        </td>
+                                        <td class="bBottomE">
+                                            @item.ItemName
+                                        </td>
+                                        <td rowspan="2" class="bLeftE bRightE">
+                                            @item.TaxStatusStr
+                                        </td>
+                                        <td class="tRight bBottomE">
+                                            @item.SupplyAmt.ToString("#,##0.00")
+                                        </td>
+                                        <td class="tRight bBottomE">
+                                            @item.Vat.ToString("#,##0.00")
+                                        </td>
+                                        <td class="tRight bBottomE">
+                                            @item.TotalAmt.ToString("#,##0.00")
+                                        </td>
+                                        <td rowspan="2" class="bLeftE bRightE" >
+                                            @CostCenter
+                                        </td>
+                                    </tr>
+                                    <tr class="TbListBoxTBodyTRNoLine">
+                                        <td>
+                                            @item.InvoicerCEOName
+                                        </td>
+                                        <td>
+                                            @item.WriteDateTime.ToString("yyyy-MM-dd")
+                                        </td>
+                                        <td>
+                                            -
+                                        </td>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(searchingStr))
+                                            {
+                                                <span>@Html.Raw(item.InvoicerCorpName.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+                                            }
+                                            else
+                                            {
+                                                <span>@item.InvoicerCorpName</span>
+                                            }
+                                        </td>
+                                        <td colspan="3" class="tLeft">
+                                            @item.InvoicerEmail
+                                        </td>
+                                       
+                                    </tr>
+                                </table>
+                            </td>
+
+                        </tr>
+
+                        i = i + 1;
+
+                    }
+
+                    @if (Model.Count() == 0)
+                    {
+                        <tr class="TbListBoxTBodyTREmpty">
+                            <td colspan="2">
+                                <i class="fa fa-inbox DefaultIcon"></i> Empty List
+                            </td>
+                        </tr>
+                    }
+
+
+                </tbody>
+            </table>
+        </div>
+
+
+        <div class="pageRap" style="width:100%;text-align:center;margin-top:20px;">
+            @Html.PagedListPager(Model, page => Url.Action("TaxBillList", new { page, status = ViewBag.Status, startDateStr = ViewBag.StartDateStr, endDateStr = ViewBag.EndDateStr, searchStr = ViewBag.SearchStr }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "TaxBillListView", LoadingElementId = "loading" }))
+        </div>
+
+    </div>
+
+
+    <script>
+    var status = "@ViewBag.Status";
+        //카드의 상태값을 변경상태 ApvStatus 10: 미작성, 20: 진행중, 30: 완료, 40: 개인납부, 50: 상계처리
+        try {
+            switch (status) {
+                case "0":
+                case "20":
+                    document.getElementById('expTaxChangeStatus10').disabled = true;
+                    document.getElementById('expTaxChangeStatus30').disabled = true;
+                    break;
+                case "10":
+                    document.getElementById('expTaxChangeStatus10').disabled = true;
+                    document.getElementById('expTaxChangeStatus30').disabled = false;
+                    break;
+                case "30":
+                    document.getElementById('expTaxChangeStatus10').disabled = false;
+                    document.getElementById('expTaxChangeStatus30').disabled = true;
+                    break;
+            }
+        } catch
+        { }
+    </script>

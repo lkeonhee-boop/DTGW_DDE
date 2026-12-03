@@ -1,0 +1,94 @@
+﻿@model IEnumerable<NGI.Core.Models.ExpSeparation>
+@{
+    Layout = null;
+}
+
+	<div class="SharedUIWindowWrap">
+		<div class="SharedUIWindowTop">
+			<div class="SharedUIWindowTitleWrap">
+				<div class="SharedUIWindowTitle">
+					<i class="glyphicon glyphicon-ok SharedUIWindowTitleIcon"></i>
+					<span class="SharedUIWindowTitleText">@_Language.Get("분개유형 선택")</span>
+				</div>
+			</div>
+			<div class="SharedUIWindowBtnWrap">
+				<button type="button" class="SharedUIWindowCloseBtn" onclick="layerCloseMain()">
+					<span class="glyphicon glyphicon-remove"></span>
+				</button>
+			</div>
+		</div>
+		<div class="SharedUIWindowContentWrap clearfix">
+
+            <div class="ExpSharedUiListWrap">
+                <div class="TbListBox clearfix">
+                    <table class="TblDefault">
+                        <colgroup>
+                            <col width="13%" />
+                            <col width="*" />
+                        </colgroup>
+                        <thead>
+                            <tr class="TbListBoxTHeadTR">
+                                <th>
+                                    #
+                                </th>
+                                <th>
+                                    @_Language.Get("유형")
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr class="TbListBoxTBodyTR cursorP tHover" onclick="sharedUISelectSeparation('@item.ID','@item.Name')">
+                                    <td>
+                                        @item.ID
+                                    </td>
+                                    <td>
+                                        @item.Name
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+			<div class="ExpSharedUiBtn">
+				<button type="button" class="IndexDefaultBtn" onclick="layerCloseMain()">@_Language.Get("닫기")</button>
+			</div>
+		</div>
+	</div>
+
+
+    <script>
+    function sharedUISelectSeparation(sepID,name) {
+
+        //선택항목을 콜러(customDoc1)를 이용해서 Temp DB에 저장하고
+        //본 리스트를 다시 불러서(page 유지) 선택된 항목 disabled,
+        //또다른 페이지를 선택할 수 있다(자동 클로징 안됨)
+        var caller = "@ViewBag.Caller";
+
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { caller: caller, sepID: sepID},
+            url: "/ExpSharedUI/SelectSeparation",
+            success: function (str) {
+                $('#loading').hide();
+                $('#' + caller + "_SeparationName").text(name);
+                custom8DocCallCustom8ListView();
+                layerCloseMain();
+
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+
+    }
+
+    </script>

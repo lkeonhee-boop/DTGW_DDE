@@ -1,0 +1,842 @@
+﻿
+@{
+    ViewBag.Title = _Language.Get("설문조사관리");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+    AjaxOptions surveyManagerSurveyListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "surveyManagerSurveyList",
+        Url = "/SurveyManager/SurveyList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+<script>
+	var head = $('head').html();
+	$('head').append("<link href='/Content/SurveyManager/Index.css' rel='stylesheet' />");
+	$('head').append("<link href='/Content/SurveyManager/CreateSurvey.css' rel='stylesheet' />");
+	$('head').append("<link href='/Content/SurveyManager/QuestionManager.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/BoardManager/Index.css' rel='stylesheet' />");
+
+    /*$('#windowID_17').find('.ui-widget-content').css('padding-bottom','20px');*/// 동적 레이아웃시 필요함
+
+</script>
+
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">        
+        <div class="indexWrapSection1">
+            @if (UIWidth == "1400px")
+            {
+                //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+            <div class="windowTitle">
+                @_Language.Get("설문조사관리")
+            </div>
+            }
+            <div class="indexLeftAuthWrap" style="display:none;">
+                @if (menuAuth[0])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>write</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>write</button>
+                }
+
+                @if (menuAuth[1])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>update</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>update</button>
+                }
+
+                @if (menuAuth[2])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>delete</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>delete</button>
+                }
+            </div>
+            <input type="hidden" id="surveyManagerSurveyID" value="@ViewBag.FirstID" />
+            <input type="hidden" id="surveyManagerDetailFlag" value="0" />
+            @using (Ajax.BeginForm(null, null, surveyManagerSurveyListOpts, new { id = "surveyManagerSurveyListFrm" }))
+            {
+                <div class="indexLeftBtnWrap">
+                    <div class="IndexFilteringDIV">
+                        <input type="radio" id="surveyManagerStateFlagAll" name="stateFlag" checked value="0" onchange="surveyManagerCallSurveyList()" />
+                        <label for="surveyManagerStateFlagAll" class="IndexFilteringFirst NS">
+                            <span class="">@_Language.Get("전체")</span>
+                        </label>
+                        <input type="radio" id="surveyManagerStateFlagIng" name="stateFlag" value="1" onchange="surveyManagerCallSurveyList()">
+                        <label for="surveyManagerStateFlagIng" class="NS">
+                            <span class="fa fa-hourglass SurveyInfomationIcon2"></span>
+                            <span class="">@_Language.Get("설문 중")</span>
+                        </label>
+                        <input type="radio" id="surveyManagerStateFlagEnd" name="stateFlag" value="2" onchange="surveyManagerCallSurveyList()">
+                        <label for="surveyManagerStateFlagEnd" class="IndexFilteringlast NS">
+                            <span class="fa fa-hourglass-end SurveyInfomationIcon4"></span>
+                            <span class="">@_Language.Get("설문 종료")</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="indexRightBtnWrap">
+                    @if (menuAuth[0])
+                    {
+                    <button type="button" class="IndexDefaultBtn" onclick="surveyManagerCreateSurvey()">@_Language.Get("설문지 등록")</button>
+                    }
+                    @if (menuAuth[1])
+                    {
+                <button type="button" class="IndexDefaultBtn" onclick="surveyManagerEditSurvey()">@_Language.Get("설문지 수정")</button>
+                    }
+                    @if (menuAuth[2])
+                    {
+                <button type="button" class="IndexDefaultBtn" onclick="surveyManagerDeleteSurvey()">@_Language.Get("설문지 삭제")</button>
+                    }
+                </div>
+                <div class="indexRightBtnWrap">
+                    <div class="indexSearchBtnWrap">
+                        <div class="indexSearchBoxWrap">
+                            <input class="form-control" placeholder="@_Language.Get("설문지 검색")" name="searchStr" type="text">
+                        </div>
+                        <div class="indexSearchIconWrap">
+                            <button class="btn btn-default" type="submit" id="surveyManagerSubmitBtn">
+                                <span class="glyphicon glyphicon-search"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="indexWrapSection2">
+            <div class="indexWrapSection2Menu">
+                <div id="surveyManagerSurveyList" class="indexListWrapYAutoSlider" style="padding:10px 6px;">
+                    @Html.Action("SurveyList", "SurveyManager")
+                </div>
+            </div>
+            <div class="indexWrapSection2Contents">
+                <div class="indexListWrapYAutoSlider">
+                    <div id="surveyManagerSurveyInfomation" style=" height:100%;">
+                        @Html.Action("SurveyInfomation", "SurveyManager", new { surveyID = ViewBag.FirstID, viewFlag = 0 })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var surveyManagerUpdateAuth = false;
+    @if (menuAuth[1]){
+    <Text>
+    surveyManagerUpdateAuth = true;
+    </Text>
+    }
+
+    function surveyManagerCallSurveyList() {
+        $('#surveyManagerSubmitBtn').click();
+    }
+
+    function surveyManagerCallSurveyInfomation() {
+        var surveyID = $('#surveyManagerSurveyID').val();
+        var viewFlag = $('#surveyManagerDetailFlag').val();
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { surveyID: surveyID,viewFlag:viewFlag },
+            url: "/SurveyManager/SurveyInfomation",
+            success: function (str) {
+                $('#surveyManagerSurveyInfomation').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function surveyManagerCallSurveyInfomationDetail(flag) {
+        //다시 인포뷰를 호출하는 로직 추가해야함
+        var url = "";
+        if (flag == 0) {
+            url = "/SurveyManager/SurveyInfomationDetail";
+            $('#openQuestionManagerBtn').css('display', 'block');
+            $('#closeQuestionManagerBtn').css('display','none');
+        } else {
+            url = "/SurveyManager/QuestionManager";
+            $('#openQuestionManagerBtn').css('display', 'none');
+            $('#closeQuestionManagerBtn').css('display','block');
+        }
+        $('#surveyManagerDetailFlag').val(flag);
+
+        var surveyID = $('#surveyManagerSurveyID').val();
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { surveyID: surveyID },
+            url: url,
+            success: function (str) {
+                $('#surveyManagerQuestionManager').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function afterCreateEditSurvey(surveyID) {
+        $('#surveyManagerSurveyID').val(surveyID);
+        $('#surveyManagerDetailFlag').val(0);
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { surveyID: surveyID,viewFlag:0 },
+            url: "/SurveyManager/SurveyInfomation",
+            success: function (str) {
+                $('#surveyManagerSurveyInfomation').html(str);
+                $('#loading').hide();
+                surveyManagerCallSurveyList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+
+    //QuestionManager 이하 호출 함수들
+    function surveyDeleteSurveyQuestion(surveyQuestionID) {
+        if (confirm("@_Language.Get("선택한 설문을 삭제 하시겠습니까?")")) {
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { surveyQuestionID: surveyQuestionID },
+                url: "/SurveyManager/DeleteSurveyQuestion",
+                success: function (str) {
+                    $('#loading').hide();
+                    if (str == "success") {
+                        var surveyID = $('#surveyManagerSurveyID').val();
+                        $('#loading').show();
+                            $.ajax({
+                                type: "GET",
+                                cache: false,
+                                data: { surveyID: surveyID },
+                                url: "/SurveyManager/QuestionList",
+                                success: function (str) {
+                                    $('#surveyQuestionList').html(str);
+                                    $('#loading').hide();
+                                    afterCreateEditQuestion();//좌측의 설문지리스트에서 설문리스트 리로딩(안전장치있음)
+                                },
+                                error: function (jqXHR, textStatus, errorThrown) {
+                                   alert("@_Language.Get("에러가 발생하였습니다")");
+                                    $('#loading').hide();
+                                }
+                            });
+                    } else {
+                       alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+    }
+
+    function surveyCallSurveyQuestionList() {
+        var surveyID = $('#surveyManagerSurveyID').val();
+        $('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                data: { surveyID: surveyID },
+                url: "/SurveyManager/QuestionList",
+                success: function (str) {
+                    $('#surveyQuestionList').html(str);
+                    $('#loading').hide();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+    }
+
+    function afterCreateEditQuestion() {
+        //트리의 화살표가 펼쳐져있을때만 호출
+        if ($("#imgOpen_" + viewIdentity).css("display") == "none") {
+            var surveyID = $('#surveyManagerSurveyID').val();
+            var idkey = "surveyManagerSurveyList_" + surveyID;
+            $('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                data: { surveyID: surveyID },
+                url: "/SurveyManager/SurveyQuestionList",
+                success: function (str) {
+                    $('#'+idkey).html(str);
+                    $('#loading').hide();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+    }
+
+    function surveyManagerCreateSurvey() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/SurveyManager/CreateSurvey",
+            success: function (str) {
+                $('#surveyManagerSurveyInfomation').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+
+    function surveyManagerEditSurvey() {
+        var surveyID = $('#surveyManagerSurveyID').val();
+        if (surveyID == 0 || surveyID == null || surveyID == "") {
+             alert("@_Language.Get("수정할 설문지를 좌측에서 선택해 주세요")");
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { surveyID: surveyID },
+            url: "/SurveyManager/EditSurvey",
+            success: function (str) {
+                $('#surveyManagerSurveyInfomation').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+               alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function surveyManagerDeleteSurvey() {
+        var surveyID = $('#surveyManagerSurveyID').val();
+        if (surveyID == 0 || surveyID == null || surveyID == "") {
+            alert("@_Language.Get("삭제할 설문지를 좌측에서 선택해 주세요")");
+            return false;
+        }
+
+       if (confirm("@_Language.Get("선택하신 설문지를 삭제하시겠습니까?") \n @_Language.Get("삭제시에는 설문에 참여한 정보들도 모두 삭제됩니다")")) {
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { surveyID: surveyID },
+                url: "/SurveyManager/DeleteSurvey",
+                success: function (str) {
+                    $('#loading').hide();
+                    afterCreateEditSurvey(str);
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    ("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+    }
+
+    function surveyManagerGetSurveyInfoView(surveyID, viewIdentity) {
+        $("#surveyManagerSurveyID").val(surveyID);
+        $("[name=surveyManagerTreeSelect]").removeClass();
+        $("[name=surveyManagerTreeSelect]").addClass("OrganizationTreeFolder OrganizationTreeFolder1");
+        $("#classWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+        surveyManagerCallSurveyInfomation();
+    }
+
+    function changeSurveyTreeSurveyAllow(viewIdentity, flag) {
+        switch (parseInt(flag)) {
+            case 0:
+                $("#imgOpen_" + viewIdentity).css("display", "none");
+                $("#imgClose_" + viewIdentity).css("display", "block");
+                break;
+            case 1:
+                $("#imgOpen_" + viewIdentity).css("display", "block");
+                $("#imgClose_" + viewIdentity).css("display", "none");
+                break;
+        }
+    }
+
+    function surveyManagerCallSurveyQuestionList(surveyID,target) {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { surveyID: surveyID },
+            url: "/SurveyManager/SurveyQuestionList",
+            success: function (str) {
+                $('#'+target).html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                ("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    //옵션변경에 따른 뷰 리로딩
+    function callSurveyInformationUseAccountView() {
+        var surveyID = $('#surveyManagerSurveyID').val();
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { surveyID: surveyID },
+            url: "/SurveyManager/SurveyUseAccountView",
+            success: function (str) {
+                $('#surveyManagerSurveyUseAccountView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+               ("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    function callSurveyInformationReadingAccountView() {
+        var surveyID = $('#surveyManagerSurveyID').val();
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { surveyID: surveyID },
+            url: "/SurveyManager/SurveyReadingAccountView",
+            success: function (str) {
+                $('#surveyManagerSurveyReadingAccountView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                ("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    //설문결과 열람자 대상
+    //설문결과에 대한 일부직원만 열람 SharedUI 연동
+    //receive function
+    function surveyManagerReadingAccount_receiveWindow(flag, accountIDs) {
+        //flag : 0:조직도 , 1:개인주소록, 2:공유주소록
+        //직원리스트를 받아서 사용하는 곳에서 DB정보 갱신
+
+        var array = eval("[" + accountIDs + "]");
+
+        var surveyID = $('#surveyManagerSurveyID').val();
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { surveyID: surveyID,idKey:array },
+            url: "/SurveyManager/ChangeSurveyReadingAccounts",
+            success: function (str) {
+                $('#loading').hide();
+                callSurveyInformationReadingAccountView();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                ("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    function surveyManagerReadingAddAccount() {
+        if (!surveyManagerUpdateAuth) {
+            alert("@_Language.Get("설문조사관리 수정권한이 없습니다")");
+            return false;
+        }
+
+        if ($('#surveyManagerReadingAllAccount').prop('checked')) {
+            alert("@_Language.Get("선택직원만 설문결과를 열람할때 이용할 수 있습니다")");
+            return false;
+        }
+
+        @*@Html.Action("SelectAccountWindow", "SharedUI", new { viewTypeSharedUI = "true,false,false", returnWindow = "boardManagerUseAccount" , returnManuName = "게시판 사용자선택" })*@
+        @*viewTypeSharedUI[true/false,true/false,true/false] : 텝(임직원,개인,공유)을 보이는 방법*@
+        @*returnWindow + "_receiveWindow(flag, accountIDs[배열-전체선택시 필요])"*@
+        //이미 열려있는 경우, 다른 사용으로 열려 있는 경우, 닫혀있는 경우
+        //창 열기/닫기 함수 site.js openSelectMemberWindow(viewTypeSharedUI,returnWindow,returnManuName), closeSelectMemberWindow()
+
+        var viewTypeSharedUI = "true,false,false";//직원 사용,개인주소록 사용안함, 공유주소록 사용안함
+        var returnWindow = "surveyManagerReadingAccount";
+        var returnManuName = "@_Language.Get("설문결과 열람자 선택")";
+        openSelectMemberWindow(viewTypeSharedUI, returnWindow, returnManuName);
+    }
+    function surveyManagerDeleteReadingAccount(surveyViewAccountID) {
+        if (!surveyManagerUpdateAuth) {
+            alert("@_Language.Get("설문조사관리 수정권한이 없습니다")");
+            return false;
+        }
+
+        if ($('#surveyManagerReadingAllAccount').prop('checked')) {
+            alert("@_Language.Get("전체직원이 선택된 경우 직원을 삭제처리 할 수 없습니다")");
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { surveyViewAccountID: surveyViewAccountID },
+            url: "/SurveyManager/DeleteReadingAccount",
+            success: function (str) {
+                $('#loading').hide();
+
+                //직원선택 창 오픈인지, 본인건지 확인
+                var chkHeight = $('#selectMemberWindow').height();
+                var chkOpen = false;
+                if (chkHeight == 0) {
+                    chkOpen = false;
+                } else {
+                    var useReturnName = $('#callReturnWindow').val();
+                    if (useReturnName == "surveyManagerReadingAccount") {
+                        chkOpen = true;
+                    }
+                }
+
+                if (chkOpen) {
+                    var surveyID = $('#surveyManagerSurveyID').val();
+                    $('#loading').show();
+                    $.ajax({
+                        type: "POST",
+                        cache: false,
+                        data: { surveyID: surveyID },
+                        url: "/SurveyManager/SurveyReadingAccountView",
+                        success: function (str) {
+                            $('#surveyManagerSurveyReadingAccountView').html(str);
+                            $('#loading').hide();
+                            callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+                        },
+                        error: function (jqXHR, textStatus, errorThrown) {
+                            alert("@_Language.Get("에러가 발생하였습니다")");
+                            $('#loading').hide();
+                        }
+                    });
+                } else {
+                    callSurveyInformationReadingAccountView();
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+               alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    function surveyManagerChangeReadingAccount() {
+        if (!surveyManagerUpdateAuth) {
+             alert("@_Language.Get("설문조사관리 수정권한이 없습니다")");
+            if ($('#surveyManagerReadingAllAccount').prop('checked')) {
+                $('#surveyManagerReadingAccountPart').prop('checked', true);
+            } else {
+                $('#surveyManagerReadingAllAccount').prop('checked', true);
+            }
+            return false;
+        }
+
+        if (confirm("@_Language.Get("설문결과를 열람하는 직원정보를 수정하시겠습니까?")")) {
+            var isOpenView = false;
+            if ($('#surveyManagerReadingAllAccount').prop('checked')) {
+                isOpenView = true;
+                closeSelectMemberWindowAfterCheck("surveyManagerReadingAccount");//전체직원 사용 선택인 경우 직원선택창이 열려 있는 경우 닫기
+            }
+
+            if ($('#surveyManagerReadingAllAccount').prop('checked')) {
+                isOpenView = true;
+            }
+
+            var surveyID = $('#surveyManagerSurveyID').val();
+
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { surveyID: surveyID, isOpenView:isOpenView },
+                url: "/SurveyManager/ChangeSurveyViewOpen",
+                success: function (str) {
+                    $('#loading').hide();
+                    if (str == "success") {
+                        if (isOpenView) {
+                           callSurveyInformationReadingAccountView();
+                        }
+                    } else {
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        } else {
+            if ($('#surveyManagerReadingAllAccount').prop('checked')) {
+                $('#surveyManagerReadingAccountPart').prop('checked', true);
+            } else {
+                $('#surveyManagerReadingAllAccount').prop('checked', true);
+            }
+            return false;
+        }
+    }
+
+    //설문대상
+    //일부직원 사용에 대한 SharedUI 연동
+    //receive function
+    function surveyManagerUseAccount_receiveWindow(flag, accountIDs) {
+        //flag : 0:조직도 , 1:개인주소록, 2:공유주소록
+        //직원리스트를 받아서 사용하는 곳에서 DB정보 갱신
+
+        var array = eval("[" + accountIDs + "]");
+        var surveyID = $('#surveyManagerSurveyID').val();
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { surveyID: surveyID,idKey:array },
+            url: "/SurveyManager/ChangeSurveyUseAccounts",
+            success: function (str) {
+                $('#loading').hide();
+                callSurveyInformationUseAccountView();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    function surveyManagerParticipateAddAccount() {
+        if (!surveyManagerUpdateAuth) {
+             alert("@_Language.Get("설문조사관리 수정권한이 없습니다")");
+            return false;
+        }
+
+        if ($('#surveyManagerAllAccount').prop('checked')) {
+           alert("@_Language.Get("선택직원만 설문조사에 참여할때 이용할 수 있습니다")");
+            return false;
+        }
+
+        @*@Html.Action("SelectAccountWindow", "SharedUI", new { viewTypeSharedUI = "true,false,false", returnWindow = "boardManagerUseAccount" , returnManuName = "게시판 사용자선택" })*@
+        @*viewTypeSharedUI[true/false,true/false,true/false] : 텝(임직원,개인,공유)을 보이는 방법*@
+        @*returnWindow + "_receiveWindow(flag, accountIDs[배열-전체선택시 필요])"*@
+        //이미 열려있는 경우, 다른 사용으로 열려 있는 경우, 닫혀있는 경우
+        //창 열기/닫기 함수 site.js openSelectMemberWindow(viewTypeSharedUI,returnWindow,returnManuName), closeSelectMemberWindow()
+
+        var viewTypeSharedUI = "true,false,false";//직원 사용,개인주소록 사용안함, 공유주소록 사용안함
+        var returnWindow = "surveyManagerUseAccount";
+        var returnManuName =  "@_Language.Get("설문대상자 선택")";
+        openSelectMemberWindow(viewTypeSharedUI, returnWindow, returnManuName);
+    }
+    function surveyManagerParticipateDeleteAllAccount() {
+        if (!surveyManagerUpdateAuth) {
+           alert("@_Language.Get("설문조사관리 수정권한이 없습니다")");
+            return false;
+        }
+
+        if ($('#surveyManagerAllAccount').prop('checked')) {
+            alert("@_Language.Get("전체직원이 선택된 경우 직원을 삭제처리 할 수 없습니다")");
+            return false;
+        }
+
+        if (confirm("@_Language.Get("설문대상직원을 삭제하시겠습니까?") \n @_Language.Get("이미 직원이 설문에 참여한 경우 답변도 모두 삭제됩니다")")) {
+            var surveyID = $('#surveyManagerSurveyID').val();
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { surveyID: surveyID },
+                url: "/SurveyManager/DeleteUserAccountAll",
+                success: function (str) {
+                    $('#loading').hide();
+
+                    //직원선택 창 오픈인지, 본인건지 확인
+                    var chkHeight = $('#selectMemberWindow').height();
+                    var chkOpen = false;
+                    if (chkHeight == 0) {
+                        chkOpen = false;
+                    } else {
+                        var useReturnName = $('#callReturnWindow').val();
+                        if (useReturnName == "surveyManagerUseAccount") {
+                            chkOpen = true;
+                        }
+                    }
+
+                    if (chkOpen) {
+                        $('#loading').show();
+                        $.ajax({
+                            type: "POST",
+                            cache: false,
+                            data: { surveyID: surveyID },
+                            url: "/SurveyManager/SurveyUseAccountView",
+                            success: function (str) {
+                                $('#surveyManagerSurveyUseAccountView').html(str);
+                                $('#loading').hide();
+                                callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+                            },
+                            error: function (jqXHR, textStatus, errorThrown) {
+                                alert("@_Language.Get("에러가 발생하였습니다")");
+                                $('#loading').hide();
+                            }
+                        });
+                    } else {
+                        callSurveyInformationUseAccountView();
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+
+
+    }
+    function surveyManagerDeleteUserAccount(surveyAccountID) {
+        if (!surveyManagerUpdateAuth) {
+            alert("@_Language.Get("설문조사관리 수정권한이 없습니다")");
+            return false;
+        }
+
+        if ($('#surveyManagerAllAccount').prop('checked')) {
+           alert("@_Language.Get("전체직원이 선택된 경우 직원을 삭제처리 할 수 없습니다")");
+            return false;
+        }
+
+        if (confirm("@_Language.Get("설문대상직원을 삭제하시겠습니까?") \n @_Language.Get("이미 직원이 설문에 참여한 경우 답변도 모두 삭제됩니다")")) {
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { surveyAccountID: surveyAccountID },
+                url: "/SurveyManager/DeleteUserAccount",
+                success: function (str) {
+                    $('#loading').hide();
+
+                    //직원선택 창 오픈인지, 본인건지 확인
+                    var chkHeight = $('#selectMemberWindow').height();
+                    var chkOpen = false;
+                    if (chkHeight == 0) {
+                        chkOpen = false;
+                    } else {
+                        var useReturnName = $('#callReturnWindow').val();
+                        if (useReturnName == "surveyManagerUseAccount") {
+                            chkOpen = true;
+                        }
+                    }
+
+                    var surveyID = $('#surveyManagerSurveyID').val();
+                    if (chkOpen) {
+                        $('#loading').show();
+                        $.ajax({
+                            type: "POST",
+                            cache: false,
+                            data: { surveyID: surveyID },
+                            url: "/SurveyManager/SurveyUseAccountView",
+                            success: function (str) {
+                                $('#surveyManagerSurveyUseAccountView').html(str);
+                                $('#loading').hide();
+                                callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+                            },
+                            error: function (jqXHR, textStatus, errorThrown) {
+                                alert("@_Language.Get("에러가 발생하였습니다")");
+                                $('#loading').hide();
+                            }
+                        });
+                    } else {
+                        callSurveyInformationUseAccountView();
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                   alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+
+        }
+    }
+    function surveyManagerChangeParticipateAccount() {
+        if (!surveyManagerUpdateAuth) {
+             alert("@_Language.Get("설문조사관리 수정권한이 없습니다")");
+            if ($('#surveyManagerAllAccount').prop('checked')) {
+                $('#surveyManagerAccountPart').prop('checked', true);
+            } else {
+                $('#surveyManagerAllAccount').prop('checked', true);
+            }
+            return false;
+        }
+
+       if (confirm("@_Language.Get("설문대상정보를 수정하시겠습니까?")")) {
+            var isParticipateAll = false;
+            if ($('#surveyManagerAllAccount').prop('checked')) {
+                isParticipateAll = true;
+                closeSelectMemberWindowAfterCheck("surveyManagerUseAccount");//전체직원 사용 선택인 경우 직원선택창이 열려 있는 경우 닫기
+            }
+
+            if ($('#surveyManagerAllAccount').prop('checked')) {
+                isParticipateAll = true;
+            }
+
+            var surveyID = $('#surveyManagerSurveyID').val();
+
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { surveyID: surveyID, isParticipateAll:isParticipateAll },
+                url: "/SurveyManager/ChangeParticipateAccount",
+                success: function (str) {
+                    $('#loading').hide();
+                    if (str == "success") {
+                        if (isParticipateAll) {
+                           callSurveyInformationUseAccountView();
+                        }
+                    } else {
+                       alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                   alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        } else {
+            if ($('#surveyManagerAllAccount').prop('checked')) {
+                $('#surveyManagerAccountPart').prop('checked', true);
+            } else {
+                $('#surveyManagerAllAccount').prop('checked', true);
+            }
+            return false;
+        }
+    }
+
+
+</script>

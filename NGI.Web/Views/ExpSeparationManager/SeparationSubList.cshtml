@@ -1,0 +1,87 @@
+﻿@model IEnumerable<NGI.Core.Models.ExpSeparateStandRemark>
+@{
+    Layout = null;
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+
+}
+<div class="TbListBox">
+    <table class="TblDefault">
+        <colgroup>
+            <col width="29%" />
+            <col width="29%" />
+            <col width="14%" />
+            <col width="14%" />
+            <col width="14%" />
+        </colgroup>
+		<tr class="TbListBoxTHeadTR">
+			<th>
+				@_Language.Get("적요")
+			</th>
+			<th>
+				@_Language.Get("계정과목명")
+			</th>
+			<th>
+				@_Language.Get("업체필수")
+			</th>
+			<th>
+				@_Language.Get("코스트센터필수")
+			</th>
+			<th>
+				Type
+			</th>
+		</tr>
+        @foreach (var item in Model)
+        {
+            string idKey = "expSeparateStandRemarkList_" + item.ID;
+
+            //TbListBoxTBodyTRSelect
+            <tr class="TbListBoxTBodyTR tHover cursorP" name="expSeparateStandRemarkSelect" id="classWrap_@idKey" onclick="expSeparateStandRemarkListSelect('@item.ID','@idKey')">
+                <td>
+                    @item.StandRemark
+                </td>
+                <td>
+                    @if (lang == "ko-KR")
+                    {
+                        <span>@item.ExpAccount.Name</span>
+                    }
+                    else
+                    {
+                        <span>@item.ExpAccount.NameEng</span>
+                    }
+                </td>
+                <td>
+                    @item.CorporationNecessaryStr
+                </td>
+                <td>
+                    @item.CostCenterNecessaryStr
+                </td>
+                 <td>
+                    @item.IsTypeStr
+                </td>
+            </tr>
+
+        }
+
+
+
+        @if (Model.Count() == 0)
+        {
+            <tr class="DefaultBodyTREmpty">
+                <td colspan="4">
+                    <span class="DefaultBodyTREmptyIcon">Empty List</span>
+                </td>
+            </tr>
+        }
+    </table>
+</div>
+
+
+<script>
+    var separationID = $("#separationSeparateStandRemarkID").val();
+    if (separationID != "" && separationID != "0") {
+        var viewIdentity = "expSeparateStandRemarkList_" + separationID;
+        $("[name=expSeparateStandRemarkSelect]").removeClass("TbListBoxTBodyTRSelect");
+        $("#classWrap_" + viewIdentity).addClass("TbListBoxTBodyTRSelect");
+    }
+</script>
+

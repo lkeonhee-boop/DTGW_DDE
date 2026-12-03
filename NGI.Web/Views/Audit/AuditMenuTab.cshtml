@@ -1,0 +1,379 @@
+﻿@{
+    Layout = null;
+    AjaxOptions ajaxAuditMenuListViewOpts = new AjaxOptions
+    {
+        UpdateTargetId = "AuditMenuList",
+        Url = "/Audit/MenuList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+
+    AjaxOptions ajaxAuditAuditListViewOpts = new AjaxOptions
+    {
+        UpdateTargetId = "AuditList",
+        Url = "/Audit/AuditList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+    var toDay = DateTime.Now;
+    string startDayStr = toDay.AddMonths(-1).ToString("yyyy-MM-dd");
+    string endDayStr = toDay.ToString("yyyy-MM-dd");
+
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+}
+<link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+<script src="~/Scripts/jquery.fileDownload.js"></script>
+
+<div class="AuditMenuTabWrap">
+    <div class="AuditMenuTabWrapTop">
+        @using (Ajax.BeginForm(null, null, ajaxAuditMenuListViewOpts, new { id = "auditMenuListFrm" }))
+        {
+
+            <div class="indexLeftBtnWrap">
+                <div class="AuditMenuTabFilteringDIV">
+                    <input type="radio" id="auditUseAll" name="useFlag" value="0" checked onchange="auditCallMenuList()" />
+                    <label for="auditUseAll" class="AuditMenuTabFilteringFirst">
+                        <span>전체</span>
+                    </label>
+                    <input type="radio" id="auditUse" name="useFlag" value="1" onchange="auditCallMenuList()">
+                    <label for="auditUse">
+                        <img src="~/Content/Images/tree/icon_license_use.png" />
+                        사용중
+                    </label>
+                    <input type="radio" id="auditNotUse" name="useFlag" value="2" onchange="auditCallMenuList()">
+                    <label for="auditNotUse" class="AuditMenuTabFilteringlast">
+                        <img src="~/Content/Images/tree/icon_license_notUse.png" />
+                        사용중지
+                    </label>
+                </div>
+                <input type="submit" style="display:none;" id="auditSubmitBtn" />
+            </div>
+
+        }
+
+        @using (Ajax.BeginForm(null, null, ajaxAuditAuditListViewOpts, new { id = "auditAuditListFrm" }))
+        {
+            <input type="hidden" id="auditEmployeeID" name="empID" value="0" />
+            <input type="hidden" id="auditMenuID" name="menuID" value="0" />
+            <input type="hidden" name="sorting" id="auditSort" value="" />
+
+            <div class="indexRightBtnWrap">
+                <div class="AuditMenuTabFilteringDIV2">
+                    @Html.DropDownList("act", ViewBag.Acts as SelectList, "All", new { @class = "form-control", @style = "height:30px;padding-top:3px;font-size:12px;", @onchange = "auditCallAuditList()" })
+                </div>
+                <div class="indexSearchBtnWrap AuditMenuTabSearch">
+                    <div class="indexSearchBoxWrap">
+                        <input class="form-control" placeholder="직원,어디서,IP" name="searchStr" id="searchStr" type="text">
+                    </div>
+                    <div class="indexSearchIconWrap">
+                        <button class="btn btn-default" type="submit" id="auditListSubmitBtn">
+                            <span class="glyphicon glyphicon-search"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="indexRightBtnWrap AuditMenuTabDateWrap">
+                <div class="AuditMenuTabDateText">
+                    검색기간
+                </div>
+                <div class="AuditMenuTabDate">
+                    <input type="text" name="startDateStr" id="auditStartDate" onkeypress="if(event.keyCode==13){return false;}" class="form-control" autocomplete="off" />
+                </div>
+                <div class="AuditMenuTabDateText2">
+                    ~
+                </div>
+                <div class="AuditMenuTabDate">
+                    <input type="text" name="endDateStr" id="auditEndDate" onkeypress="if(event.keyCode==13){return false;}" class="form-control" autocomplete="off" />
+                </div>
+            </div>
+            <div class="indexRightBtnWrap">
+                <div class="IndexFilteringDIV">
+                    <button type="button" class="IndexDefaultBtn" onclick="fnDownloadExcel()"><i class="fa fa-download"></i>Excel</button>
+                </div>
+            </div>
+            <div class="indexRightBtnWrap">
+                <div class="IndexFilteringDIV">
+                    <button type="button" class="IndexDefaultBtn" onclick="fnDownloadPDF()"><i class="fa fa-download"></i>PDF</button>
+                </div>
+            </div>
+        }
+
+    </div>
+    <div class="indexWrapSection2" style="border-width:1px 0px 0px 0px;">
+        <div class="indexWrapSection2Menu">
+            <div id="AuditMenuList" class="indexListWrapAutoSlider">
+                @Html.Action("MenuList", "Audit")
+            </div>
+        </div>
+        <div class="indexWrapSection2Contents">
+            <div id="AuditList" class="indexListWrapYAutoSlider">
+                @Html.Action("AuditList", "Audit")
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+
+<script>
+
+    function fnDownloadExcel() {
+        var act = $('#act').val();
+        var accountID = $('#auditEmployeeID').val();
+        var menuID = $('#auditMenuID').val();
+        var searchStr = $('#searchStr').val();
+        var startDateStr = $('#auditStartDate').val();
+        var endDateStr = $('#auditEndDate').val();
+        var sorting = $('#auditSort').val();
+
+      //  window.location.href = "/Audit/ConvertorExcelAccount?act=" + act + "&accountID=" + accountID + "&menuID=" + menuID + "&startDateStr=" + startDateStr + "&endDateStr=" + endDateStr + "&searchStr=" + searchStr + "&sorting=" + sorting;
+        $('#loading').show();
+
+        $.fileDownload("/Audit/ConvertorExcelAccount?act=" + act + "&accountID=" + accountID + "&menuID=" + menuID + "&startDateStr=" + startDateStr + "&endDateStr=" + endDateStr + "&searchStr=" + searchStr + "&sorting=" + sorting, {
+            successCallback: function (url) {
+                // 로딩 화면 숨기기 처리
+                //alert('dddd');
+                $('#loading').hide();
+            },
+            failCallback: function (html, url) {
+                // 실패했을 때의 처리
+                alert('다운로드 실패');
+            }
+        });
+
+    }
+
+    function fnDownloadPDF() {
+        var act = $('#act').val();
+        var accountID = $('#auditEmployeeID').val();
+        var menuID = $('#auditMenuID').val();
+        var searchStr = $('#searchStr').val();
+        var startDateStr = $('#auditStartDate').val();
+        var endDateStr = $('#auditEndDate').val();
+        var sorting = $('#auditSort').val();
+        
+        $('#loading').show();
+           
+        $.fileDownload("/Audit/ConvertorPDF?act=" + act + "&accountID=" + accountID + "&menuID=" + menuID + "&startDateStr=" + startDateStr + "&endDateStr=" + endDateStr + "&searchStr=" + searchStr + "&sorting=" + sorting, {
+            successCallback: function (url) {
+                // 로딩 화면 숨기기 처리
+                //alert('dddd');
+                $('#loading').hide();
+            },
+            failCallback: function (html, url) {
+                // 실패했을 때의 처리
+                alert('다운로드 실패');
+            }
+        });
+        // window.location.href = '/webmail/WebMailBackupZip?boxtype=' + boxName;
+           
+    }
+
+    function auditCallMenuList() {
+        $('#auditSubmitBtn').click();
+    }
+
+    function auditCallAuditList() {
+        $('#auditListSubmitBtn').click();
+    }
+
+    //감사로그 상세보기
+    function callAuditDetail(auditID) {
+        layOutView();
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { auditID: auditID },
+            url: "/Audit/AuditDetailView",
+            success: function (str) {
+                $('#popUpLayer2').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("에러가 발생하였습니다.\n관리자에게 문의바랍니다.");
+            }
+        });
+    }
+
+
+
+    //sorting
+    function sortAuditListChangeClass() {
+        var sortString = $('#auditSort').val();
+        $('[name=auditSort]').removeClass();
+        $('[name=auditSort]').addClass('AuditSorting');
+
+        switch (sortString) {
+            case "accountName":
+                $('#auditAccountName').removeClass('AuditSorting');
+                $('#auditAccountName').addClass('AuditSortingUp');
+                break;
+            case "empName_desc":
+                $('#auditAccountName').removeClass('AuditSorting');
+                $('#auditAccountName').addClass('AuditSortingDown');
+                break;
+            case "whenDate":
+                $('#auditWhenDate').removeClass('AuditSorting');
+                $('#auditWhenDate').addClass('AuditSortingUp');
+                break;
+            case "whenDate_desc":
+                $('#auditWhenDate').removeClass('AuditSorting');
+                $('#auditWhenDate').addClass('AuditSortingDown');
+                break;
+            case "whereString":
+                $('#auditWhereString').removeClass('AuditSorting');
+                $('#auditWhereString').addClass('AuditSortingUp');
+                break;
+            case "whereString_desc":
+                $('#auditWhereString').removeClass('AuditSorting');
+                $('#auditWhereString').addClass('AuditSortingDown');
+                break;
+            case "directObject":
+                $('#auditDirectObject').removeClass('AuditSorting');
+                $('#auditDirectObject').addClass('AuditSortingUp');
+                break;
+            case "directObject_desc":
+                $('#auditDirectObject').removeClass('AuditSorting');
+                $('#auditDirectObject').addClass('AuditSortingDown');
+                break;
+            case "act":
+                $('#auditAct').removeClass('AuditSorting');
+                $('#auditAct').addClass('AuditSortingUp');
+                break;
+            case "act_desc":
+                $('#auditAct').removeClass('AuditSorting');
+                $('#auditAct').addClass('AuditSortingDown');
+                break;
+            case "logLevel":
+                $('#auditLogLevel').removeClass('AuditSorting');
+                $('#auditLogLevel').addClass('AuditSortingUp');
+                break;
+            case "logLevel_desc":
+                $('#auditLogLevel').removeClass('AuditSorting');
+                $('#auditLogLevel').addClass('AuditSortingDown');
+                break;
+            case "ipAddress":
+                $('#auditIPAddress').removeClass('AuditSorting');
+                $('#auditIPAddress').addClass('AuditSortingUp');
+                break;
+            case "ipAddress_desc":
+                $('#auditIPAddress').removeClass('AuditSorting');
+                $('#auditIPAddress').addClass('AuditSortingDown');
+                break;
+            case "":
+                $('[name=auditSort]').addClass('AuditSorting');
+                break;
+        }
+    }
+
+    function auditListSort(sort) {
+        var chkClass = $('#' + sort).attr('class');
+        switch (sort) {
+            case "auditAccountName":
+                if (typeof (chkClass) == "undefined" || chkClass == "AuditSorting") {
+                    $('#auditSort').val("accountName");
+                } else if (chkClass == "AuditSortingUp") {
+                    $('#auditSort').val("accountName_desc");
+                } else if (chkClass == "AuditSortingDown") {
+                    $('#auditSort').val("");
+                }
+                break;
+            case "auditWhenDate":
+                if (typeof (chkClass) == "undefined" || chkClass == "AuditSorting") {
+                    $('#auditSort').val("whenDate");
+                } else if (chkClass == "AuditSortingUp") {
+                    $('#auditSort').val("whenDate_desc");
+                } else if (chkClass == "AuditSortingDown") {
+                    $('#auditSort').val("");
+                }
+                break;
+            case "auditWhereString":
+                if (typeof (chkClass) == "undefined" || chkClass == "AuditSorting") {
+                    $('#auditSort').val("whereString");
+                } else if (chkClass == "AuditSortingUp") {
+                    $('#auditSort').val("whereString_desc");
+                } else if (chkClass == "AuditSortingDown") {
+                    $('#auditSort').val("");
+                }
+                break;
+            case "auditDirectObject":
+                if (typeof (chkClass) == "undefined" || chkClass == "AuditSorting") {
+                    $('#auditSort').val("directObject");
+                } else if (chkClass == "AuditSortingUp") {
+                    $('#auditSort').val("directObject_desc");
+                } else if (chkClass == "AuditSortingDown") {
+                    $('#auditSort').val("");
+                }
+                break;
+            case "auditAct":
+                if (typeof (chkClass) == "undefined" || chkClass == "AuditSorting") {
+                    $('#auditSort').val("act");
+                } else if (chkClass == "AuditSortingUp") {
+                    $('#auditSort').val("act_desc");
+                } else if (chkClass == "AuditSortingDown") {
+                    $('#auditSort').val("");
+                }
+                break;
+            case "auditLogLevel":
+                if (typeof (chkClass) == "undefined" || chkClass == "AuditSorting") {
+                    $('#auditSort').val("logLevel");
+                } else if (chkClass == "AuditSortingUp") {
+                    $('#auditSort').val("logLevel_desc");
+                } else if (chkClass == "AuditSortingDown") {
+                    $('#auditSort').val("");
+                }
+                break;
+            case "auditIPAddress":
+                if (typeof (chkClass) == "undefined" || chkClass == "AuditSorting") {
+                    $('#auditSort').val("ipAddress");
+                } else if (chkClass == "AuditSortingUp") {
+                    $('#auditSort').val("ipAddress_desc");
+                } else if (chkClass == "AuditSortingDown") {
+                    $('#auditSort').val("");
+                }
+                break;
+        }
+        auditCallAuditList();
+    }
+
+
+    function auditMenuListSelect(menuID, viewIdentity) {
+        $("#auditMenuID").val(menuID);
+        $("[name=auditMenuListSelect]").removeClass();
+        $("[name=auditMenuListSelect]").addClass("OrganizationTreeFolder OrganizationTreeFolder1");
+        $("#classWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+        auditCallAuditList();
+    }
+
+    $(function () {
+        $("#auditStartDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            maxDate: '@endDayStr',
+            date: '@startDayStr'
+        });
+
+        $("#auditEndDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            minDate: '@startDayStr',
+            date: '@endDayStr'
+        });
+
+        $("#auditStartDate").on("dp.change", function (e) {
+            $('#auditEndDate').data("DateTimePicker").minDate(e.date);
+        });
+        $("#auditEndDate").on("dp.change", function (e) {
+            $('#auditStartDate').data("DateTimePicker").maxDate(e.date);
+        });
+    });
+
+</script>

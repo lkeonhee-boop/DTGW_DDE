@@ -1,0 +1,306 @@
+﻿@model IEnumerable<NGI.Core.ViewModels.PullInfomationVM>
+@{
+    Layout = null;
+    HttpCookie mdioptionCookie = System.Web.HttpContext.Current.Request.Cookies["_mdioption"];
+    var mdioption = "0";
+    if (mdioptionCookie != null)
+    {
+        mdioption = mdioptionCookie.Value;
+    }
+
+    //권한을 체크해야함 : 웹메일[8],스케쥴[10],전자결재[7], 게시판[9], 쪽지[14], 설문조사[15]
+    //MDI <=> SDI 에 따라 이동 메뉴구성해야함
+    var avm = Model.Where(m => m.MenuID == 7).FirstOrDefault();
+    var wvm = Model.Where(m => m.MenuID == 8).FirstOrDefault();
+    var svm = Model.Where(m => m.MenuID == 10).FirstOrDefault();
+    var bvm = Model.Where(m => m.MenuID == 9).FirstOrDefault();
+    var mvm = Model.Where(m => m.MenuID == 14).FirstOrDefault();
+    var suvm = Model.Where(m => m.MenuID == 15).FirstOrDefault();
+}
+
+<script>
+    toastr.options = {
+        "closeButton": true,
+        "debug": false,
+        "newestOnTop": true,
+        "progressBar": true,
+        "positionClass": "toast-top-right",
+        "preventDuplicates": true,
+        "onclick": null,
+        "showDuration": "300",
+        "hideDuration": "1000",
+        "timeOut": "10000",
+        "extendedTimeOut": "10000",
+        "showEasing": "swing",
+        "hideEasing": "linear",
+        "showMethod": "fadeIn",
+        "hideMethod": "fadeOut"
+    };
+
+</script>
+
+@if (avm.CheckAuth)
+{
+    string countStr3 = avm.Counter.ToString();
+    var awms = avm.PushVM;
+    if (avm.Counter > 99)
+    {
+        countStr3 = "99+";
+    }
+
+    string avmClass = "WindowMenuLeftMenuBadge";
+    if (avm.Counter == 0)
+    {
+        avmClass = "WindowMenuLeftMenuBadge2";
+    }
+
+    if (mdioption == "1")
+    {
+        <div class="WindowMenuLeftMenu" title="@_Language.Get("전자결재")" onclick="createWindow('@avm.MenuID','@avm.MenuLink', '@avm.MenuName')">
+            <span class="WindowMenuLeftMenu3"></span>
+            <span class="@avmClass">@countStr3</span>
+        </div>
+    }
+    else
+    {
+        <div class="WindowMenuLeftMenu" title="@_Language.Get("전자결재")" onclick="window.location='@avm.MenuLink'">
+            <span class="WindowMenuLeftMenu3"></span>
+            <span class="@avmClass">@countStr3</span>
+        </div>
+    }
+
+    <script>
+        if ($('#approvalBoxListView').length > 0) {
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                url: "/Approval/ApprovalBoxList",
+                success: function (str) {
+                    $('#loading').hide();
+                    $('#approvalBoxListView').html(str);
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+    </script>
+
+}
+
+@if (wvm.CheckAuth)
+{
+    string countStr3 = wvm.Counter.ToString();
+    var pwms = wvm.PushVM;
+    if (wvm.Counter > 99)
+    {
+        countStr3 = "99+";
+    }
+
+    string wvmClass = "WindowMenuLeftMenuBadge";
+    if (wvm.Counter == 0)
+    {
+        wvmClass = "WindowMenuLeftMenuBadge2";
+    }
+
+    if (mdioption == "1")
+    {
+        <div class="WindowMenuLeftMenu" title="@_Language.Get("웹메일")" onclick="createWindow('@wvm.MenuID','@wvm.MenuLink', '@wvm.MenuName')">
+            <span class="WindowMenuLeftMenu1"></span>
+            <span class="@wvmClass">@countStr3</span>
+        </div>
+    }
+    else
+    {
+        <div class="WindowMenuLeftMenu" title="@_Language.Get("웹메일")" onclick="window.location='@wvm.MenuLink'">
+            <span class="WindowMenuLeftMenu1"></span>
+            <span class="@wvmClass">@countStr3</span>
+        </div>
+    }
+
+    <script>
+
+        //MailListAllchkbox <<<< 메일리스트/서치리스트에만 존재하는 전체 버튼 ID
+        //if ($('#MailListAllchkbox').length > 0) {
+            //callMailBoxListWithMailList();//메일 리스트가 존재하면 자동 리로딩
+        //}
+        @if (pwms != null) {
+            foreach (var sItem in pwms) {
+            <text>
+            toastr.options.onclick = function () {
+            @if (mdioption == "1")
+            {
+                <text>
+                createWindow('@wvm.MenuID', '@wvm.MenuLink', '@wvm.MenuName');
+                </text>
+            }
+            else
+            {
+                <text>
+                window.location = '@wvm.MenuLink';
+                </text>
+            }
+            };
+
+            toastr.success("@Html.Raw(sItem.Content)", "@sItem.Title");
+
+            </text>
+        }
+        }
+
+
+    </script>
+}
+
+
+@if (svm.CheckAuth)
+{
+    var pvms = svm.PushVM;
+    string countStr1 = svm.Counter.ToString();
+    if (svm.Counter > 99)
+    {
+        countStr1 = "99+";
+    }
+
+    string svmClass = "WindowMenuLeftMenuBadge";
+    if (svm.Counter == 0)
+    {
+        svmClass = "WindowMenuLeftMenuBadge2";
+    }
+
+    if (mdioption == "1")
+    {
+        <div class="WindowMenuLeftMenu" title="@_Language.Get("스케쥴")" onclick="createWindow('@svm.MenuID','@svm.MenuLink', '@svm.MenuName')">
+            <span class="WindowMenuLeftMenu2"></span>
+            <span class="@svmClass">@countStr1</span>
+        </div>
+
+    }
+    else
+    {
+        <div class="WindowMenuLeftMenu" title="@_Language.Get("스케쥴")" onclick="window.location='@svm.MenuLink'">
+            <span class="WindowMenuLeftMenu2"></span>
+            <span class="@svmClass">@countStr1</span>
+        </div>
+
+    }
+
+
+    <script>
+        @foreach (var sItem in pvms) {
+            <text>
+        toastr.options.onclick = function () {
+            @if (mdioption == "1")
+            {
+                <text>
+                createWindow('@svm.MenuID', '@svm.MenuLink', '@svm.MenuName');
+                </text>
+            }
+            else
+            {
+                <text>
+                window.location = '@svm.MenuLink';
+                </text>
+            }
+            };
+
+                toastr.success("@sItem.Content", "@sItem.Title");
+            </text>
+        }
+    </script>
+}
+
+
+@if (bvm.CheckAuth)
+{
+    string countStr3 = bvm.Counter.ToString();
+    if (bvm.Counter > 99)
+    {
+        countStr3 = "99+";
+    }
+
+    string bvmClass = "WindowMenuLeftMenuBadge";
+    if (bvm.Counter == 0)
+    {
+        bvmClass = "WindowMenuLeftMenuBadge2";
+    }
+
+    if (mdioption == "1")
+    {
+        <div class="WindowMenuLeftMenu" title="@_Language.Get("게시판")" onclick="createWindow('@bvm.MenuID','@bvm.MenuLink', '@bvm.MenuName')">
+            <span class="WindowMenuLeftMenu4"></span>
+            <span class="@bvmClass">@countStr3</span>
+        </div>
+    }
+    else
+    {
+        <div class="WindowMenuLeftMenu" title="@_Language.Get("게시판")" onclick="window.location='@bvm.MenuLink'">
+            <span class="WindowMenuLeftMenu4"></span>
+            <span class="@bvmClass">@countStr3</span>
+        </div>
+
+    }
+}
+
+@if (mvm.CheckAuth)
+{
+    string countStr4 = mvm.Counter.ToString();
+    if (mvm.Counter > 99)
+    {
+        countStr4 = "99+";
+    }
+
+    string mvmClass = "WindowMenuLeftMenuBadge";
+    if (mvm.Counter == 0)
+    {
+        mvmClass = "WindowMenuLeftMenuBadge2";
+    }
+
+    if (mdioption == "1")
+    {
+        <div class="WindowMenuLeftMenu" title="@_Language.Get("쪽지")" onclick="createWindow('@mvm.MenuID','@mvm.MenuLink', '@mvm.MenuName')">
+            <span class="WindowMenuLeftMenu5"></span>
+            <span class="@mvmClass">@countStr4</span>
+        </div>
+    }
+    else
+    {
+        <div class="WindowMenuLeftMenu" title="@_Language.Get("쪽지")" onclick="window.location='@mvm.MenuLink'">
+            <span class="WindowMenuLeftMenu5"></span>
+            <span class="@mvmClass">@countStr4</span>
+        </div>
+    }
+}
+
+@if (suvm.CheckAuth)
+{
+    string countStr5 = suvm.Counter.ToString();
+    if (suvm.Counter > 99)
+    {
+        countStr5 = "99+";
+    }
+
+    string suvmClass = "WindowMenuLeftMenuBadge";
+    if (suvm.Counter == 0)
+    {
+        suvmClass = "WindowMenuLeftMenuBadge2";
+    }
+
+    if (mdioption == "1")
+    {
+        <div class="WindowMenuLeftMenu" title="@_Language.Get("설문조사")" onclick="createWindow('@suvm.MenuID','@suvm.MenuLink', '@suvm.MenuName')">
+            <span class="WindowMenuLeftMenu6"></span>
+            <span class="@suvmClass">@countStr5</span>
+        </div>
+    }
+    else
+    {
+        <div class="WindowMenuLeftMenu" title="@_Language.Get("설문조사")" onclick="window.location='@suvm.MenuLink'">
+            <span class="WindowMenuLeftMenu6"></span>
+            <span class="@suvmClass">@countStr5</span>
+        </div>
+    }
+}
+

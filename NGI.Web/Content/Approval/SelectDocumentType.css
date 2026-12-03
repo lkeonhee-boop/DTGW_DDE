@@ -1,0 +1,490 @@
+﻿.SelectDocumentTypeWarp {
+	width: 100%;
+	height: 100%;
+}
+
+.SelectDocumentType form {
+	height: 100%;
+}
+
+.SelectDocumentType .indexWrapSection2Menu {
+	width: 280px;
+}
+
+.SelectDocumentType .indexWrapSection2Contents {
+	width: calc(100% - 280px);
+}
+
+.SelectDocumentTypeWarp .CreateTop {
+	height: 50px;
+}
+
+.SelectDocumentTypeWarp .CreateTitle {
+	margin-top: 14px;
+}
+
+.SelectDocumentTypeWarp .CreateCloseBtn {
+	margin-top: 10px;
+}
+
+.SelectDocumentTypeBtnWrap {
+	height: 40px;
+	padding-top: 10px;
+	text-align: right;
+}
+
+	.SelectDocumentTypeBtnWrap button {
+		padding: 0 20px;
+	}
+
+.SelectDocumentType {
+	height: calc(100% - 100px);
+	margin-top: 10px;
+}
+
+.SelectDocumentTypeMenuTitle {
+	height: 50px;
+	padding-left: 10px;
+	padding-bottom: 5px;
+}
+.SelectDocumentTypeMenuTopSelect {
+	height: 40px;
+	background: #f9f9f9
+}
+.SelectDocumentTypeMenuTopSelect select{
+	width:100%;
+	height:100%;
+	outline:none;
+	border: solid #eee;
+	border-width: 1px 0px 1px 0px;	
+	padding: 5px 0 5px 16px;
+}
+.SelectDocumentTypeMenuWrap {
+	height: calc(100% - 50px);
+	padding: 10px;
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+
+.SelectDocumentTypeMenu {
+	border:1px solid #dadada;
+	width: 100%;
+	height: 50px;
+	margin-bottom: 10px;
+}
+
+	.SelectDocumentTypeMenu:hover {
+		background: #e5e5e5;
+	}
+
+.SelectDocumentTypeMenuSelect {
+	border: 1px solid #5bc3b9;
+}
+
+	.SelectDocumentTypeMenuSelect:hover {
+		background: #f8fdfd;
+	}
+
+	.SelectDocumentTypeMenuSelect .SelectDocumentMenuText {
+		color: #121733;
+		font-weight: bold;
+	}
+
+	.SelectDocumentTypeMenuSelect i {
+		color: #5bc3b9;
+	}
+
+.SelectDocumentMenuText {
+	line-height: 48px;
+	width: calc(100% - 36px);
+	float: left;
+	cursor: pointer;
+	padding-left: 10px;
+}
+
+.SelectDocumentMenuBtn {
+	float: right;
+	padding: 9px 4px 0 0;
+}
+
+	.SelectDocumentMenuBtn button {
+		width: 30px;
+		height: 30px;
+		border: 1px solid transparent;
+		border-radius: 3px;
+		background: url('../Images/Icon/icon_expand.png') center center no-repeat;
+	}
+
+		.SelectDocumentMenuBtn button:hover {
+			border:1px solid #dadada;
+			background-color: #fff;
+		}
+
+.MakeApprovalLineWrap {
+	width: 100%;
+	height: 100%;
+}
+
+
+.MakeApprovalLineTitle {
+	float: left;
+	line-height: 30px;
+	padding: 0 0 0 2px;
+}
+
+	.MakeApprovalLineTitle span {
+		font-weight: bold;
+		border-left: 2px solid #5f5f61;
+		padding-left: 10px
+	}
+
+.MakeApprovalLineSelect {
+	background: url('../Images/tree/icon_organization.png') left center no-repeat;
+	padding-left: 20px;
+	float: right;
+}
+
+	.MakeApprovalLineSelect select {
+		outline: none;
+	}
+.MakeApprovalLineAlert {
+	width: 100%;
+	margin:10px 0;
+	padding:5px 12px;
+	line-height:1.6;
+	border: 1px solid #dc3545;
+	border-radius: 3px;
+	color: #dc3545;
+}
+.MakeApprovalLineAlert span{padding-left:14px;}
+.MakeApprovalLineWrap .CreateMessageUserListGrid {
+	height: 80px;
+}
+
+.MakeApprovalLineSave {
+	height: 50px;
+	border: 1px solid #ddd;
+	background: #e5e5e5;
+	padding: 0 10px;
+	margin-top: 10px;
+}
+
+.MakeApprovalLineSaveText {
+	line-height: 48px;
+	width: 25%;
+	float: left;
+}
+
+.MakeApprovalLineSaveInput {
+	float: right;
+	width: 75%;
+	text-align: right;
+	padding-top: 9px;
+}
+
+	.MakeApprovalLineSaveInput input {
+		width: 80%;
+		height: 30px;
+		padding-left: 8px;
+		border:1px solid #dadada;
+	}
+
+.MakeApprovalLineUserListGrid {
+	height: calc(100% - 404px);
+	padding: 5px;
+	overflow-x: hidden;
+	overflow-y: auto;
+	border:1px solid #dadada;
+	border-top: 0px;
+}
+.ChangeApprovalLineUserListGrid {
+	max-height:445px;
+	padding: 5px;
+	overflow-x: hidden;
+	overflow-y: auto;
+	border:1px solid #dadada;
+	border-top: 0px;
+}
+.MakeApprovalLineMark {
+	margin-right: 6px;
+}
+
+.MakeApprovalLineMarkIcon {
+	color: #dc3545;
+	line-height: 30px;
+}
+
+.MakeApprovalLineMarkIcon2 {
+	color: #dc3545;
+	margin: 4px 6px 0 0;
+}
+
+.CreateApprovalLineUserListDiv div.MakeApprovalLineNotMove {
+	border:1px solid #dadada;
+	cursor: no-drop;
+}
+
+div.MakeApprovalLineNotMove div {
+	background-color: #d1d1d1;
+}
+
+/*결재 작성 - 문서 작성*/
+
+.CreateDocumentBtnIcon {
+	display: inline-block;
+	padding-left: 24px;
+	background: url('../Images/tree/icon_organization.png') left center no-repeat;
+	background-size: 14px;
+}
+
+.CreateDocumentTitle {
+	text-align: center;
+	font-size: 24px;
+	font-weight: bold;
+}
+/*결재선*/
+.CreateDocumentLineTabWrap {
+	border-bottom:1px solid #dadada;
+}
+
+	.CreateDocumentLineTabWrap .MailConfigTab {
+		float: right;
+	}
+
+.CreateDocumentLineContents {
+	padding: 5px;
+}
+
+
+/*결재선형식1*/
+.CreateApprovalLineWrap {
+	float: right;
+}
+
+.CreateApprovalLineForm table {
+	border: 1px solid #dadada;
+}
+
+.CreateApprovalLineForm th, .CreateApprovalLineForm td {
+	text-align: center;
+	vertical-align: middle;
+}
+
+.CreateApprovalLineForm tr {
+	border-bottom: 1px solid #dadada;
+}
+
+	.CreateApprovalLineForm tr:last-child {
+		border-bottom: 0px;
+	}
+
+.CreateApprovalLineForm th {
+	background: #ddd;
+	width: 100px;
+}
+
+.CreateApprovalLineForm td {
+	border-left: 1px solid #dadada;
+	min-width: 100px;
+}
+
+.ApprovalLineFormTd1 {
+	height: 34px;
+	background: #ddd;
+}
+
+.ApprovalLineFormTd2 {
+	height: 70px;
+}
+
+.ApprovalLineFormTd3 {
+	height: 34px;
+	padding: 0 4px;
+}
+
+.ApprovalLineFormName {
+	float: left;
+	padding: 0 6px;
+	height: 26px;
+	line-height: 24px;
+	margin: 4px;
+	border-radius: 3px;
+}
+
+	.ApprovalLineFormName span:first-child {
+		padding-right: 8px;
+		margin-right: 3px;
+	}
+
+.ApprovalLineFormNameConfirm {
+	border: 1px solid #5bc3b9;
+}
+
+.ApprovalLineFormNameDefualt {
+	border:1px solid #dadada;
+}
+
+.ApprovalLineFormNameConfirm span, .ApprovalLineFormConfirmTd {
+	color: #09a999;
+}
+
+	.ApprovalLineFormNameConfirm span:first-child {
+		background: url('../Images/Icon/icon_bar2.png') right 3px no-repeat;
+	}
+
+.ApprovalLineFormNameDefualt span:first-child {
+	background: url('../Images/Icon/icon_bar.png') right 3px no-repeat;
+}
+
+.ApprovalLineFormTd2 img {
+	max-width: 50px;
+	max-height: 50px;
+}
+
+/*결재선 형식2*/
+
+
+.CreateApprovalLineForm2 th, .CreateApprovalLineForm2 td {
+	text-align: center;
+	vertical-align: middle;
+	border: 1px solid #dadada;
+}
+
+.CreateApprovalLineForm2 th {
+	background: #ddd;
+	width: 34px;
+}
+
+.CreateApprovalLineForm2 td {
+	/*border-left: 1px solid #eee;*/
+	min-width: 100px;
+}
+
+.CreateApprovalLine2Div {
+	float: right;
+	margin-left: 10px;
+	margin-bottom: 10px;
+}
+
+	.CreateApprovalLine2Div table {
+		/*float: left;
+		*/
+	}
+
+/*결재선 수정*/
+.ChangeApprovalLineWrap {
+	width: 80%;
+	margin: 0 auto;
+	max-height: 800px;
+}
+
+.ChangeApprovalLineBtnWrap {
+	width: 80%;
+	margin: 16px auto 0 auto;
+	text-align: right;
+	padding: 16px 0;
+	border-top: 1px solid #d1d1d1;
+}
+/*문서 정보*/
+.CreateDocumentInfoIcon {
+	display: inline-block;
+	padding-left: 20px;
+	background: url('../Images/Icon/icon_userGroup_b.png') left center no-repeat;
+}
+
+.CreateDocumentInfo {
+	padding: 0 5px;
+}
+
+.CreateDocumentInfoBox {
+	border:1px solid #dadada;
+	padding: 5px 4px;
+	background: #fefefe;
+}
+
+.CreateDocumentInfo td {
+	height: 30px;
+	vertical-align: middle;
+	padding-left:10px;
+}
+
+.CreateDocumentInfo tr:nth-child(3) td:nth-child(2) {
+	color: #c700c1;
+	font-weight: bold;
+	font-size: 14px;
+
+}
+
+.CreateDocumentInfoTitleBar {
+	background: url('../Images/Icon/icon_bar.png') 0 center no-repeat;
+}
+
+.CreateDocumentInfoBoxSelect select {
+	margin-left: -6px;
+
+}
+
+.CreateDocumentInfoBoxRadio .RadioHead input:checked ~ .Radiochkmark {
+	background-color: #5bc3b9;
+	border: 1px solid #5bc3b9;
+}
+
+/*제목*/
+.SelectDocumentTypeWarp .CreatePostTitleWrite {
+	width: 100%;
+}
+/*기결재첨부*/
+.CreateDocumentDocAttatch {
+	padding: 5px;
+}
+
+.CreateDocumentDocAttatchDiv {
+	width: 416px;
+	float: left;
+	margin: 5px;
+	padding: 8px 4px 8px 8px;
+	border:1px solid #ccc
+}
+
+.FileListListDivText2 {
+	max-width:;
+	float: left;
+	padding-right: 10px;
+}
+
+.FileListListDivText3 {
+	max-width:;
+	float: left;
+	padding: 0 10px;
+}
+
+td.CreateDocumentDocAttatchImg img {
+	width: 36px;
+	height: 36px;
+	margin-left: -6px;
+}
+/*기결재첨부 창*/
+.ApprovalDocumentBoxesViewWrap {
+	height: 680px;
+	padding: 10px;
+}
+
+	.ApprovalDocumentBoxesViewWrap .PostInfomationBodyTR {
+		cursor: default
+	}
+
+	.ApprovalDocumentBoxesViewWrap .indexWrapSection2Contents {
+		padding: 0 10px 0 20px;
+	}
+
+	.ApprovalDocumentBoxesViewWrap .indexWrapSection2Menu {
+		border: 0px;
+	}
+
+.ApprovalLeftBtnWrap {
+	float: left;
+}
+
+.ApprovalRightBtnWrap {
+	float: right;
+}

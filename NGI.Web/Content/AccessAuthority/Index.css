@@ -1,0 +1,151 @@
+﻿.AccountListSearch{padding:10px;border-bottom:1px solid #d1d1d1;height:51px;}
+.AccountListSearch .indexSearchBoxWrap{width:calc(100% - 35px);}
+
+.AccountList{height:calc(100% - 51px);overflow-y:auto;overflow-x:hidden;padding:10px;}
+
+.AccountListBox{border:1px solid #dadada;margin-bottom:10px;padding:4px 10px 4px 8px;cursor:pointer;}
+
+.AccountListBox:hover {
+	background: #e5e5e5;
+}
+.AccountListBoxSelect{background: #f3fbfa;border-color:#5bc3b9}
+.AccountListBox td{vertical-align:middle;}
+.AccountListBoxImg {
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+}
+.AccountListBoxImg img {
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+}
+.AccountListBoxUseInfo div{width:100%;padding:1px 8px;}
+
+.AccessAuthorityTop{height:50px;padding:10px;}
+.AccessAuthorityTopUser{float:left;width:50%;}
+
+.AccessAuthorityUserName{float:left; width:calc(100% - 32px);padding:0 8px;line-height:32px;}
+.AccessAuthorityTopSelect{float:right;width:50%;text-align:right;}
+.AccessAuthorityTopSelect select {height:30px;margin-left:6px; padding-left:5px;border-radius:5px;border:1px solid #dbdbdb;}
+#accessAuthorityBaseLevel{width:50px;}
+#accountManagerAccessLevel{width:126px;}
+.AccessTree{padding:10px 10px 0 10px;height:calc(100% - 190px) }
+.AccessTreeBox{height:100%;padding:10px;overflow:auto;border:1px solid #dadada;}
+
+
+.TreeWrap ul, .TreeWrap li{margin:0; padding:0;}
+.TreeWrap li{list-style:none}
+.TreeWrap li a{color:#000;}
+.TreeTitle {
+	height: 26px;
+	padding: 0 0 5px 0;
+	background: url(../Images/tree/bg_tree_default.gif) 9px 12px no-repeat;
+}
+
+.TreeWrap ul {
+	background: url(../Images/tree/bg_tree_line.gif) repeat-y 9px 0;
+}
+.TreeWrap li {
+	padding-left: 20px;
+	background: url(../Images/tree/bg_tree_branch.gif) no-repeat 9px -18px;
+}
+	.TreeWrap li.tree_last_node { /*margin-bottom:4px;*/
+		background: url(../Images/tree/bg_tree_branch_last.gif) no-repeat 9px -18px
+	}
+
+
+.TreeMenu{white-space:nowrap;}
+.TreeMenu:after{content:"";display:inline-block;width:10px;height:1px;background:#fff;}
+.TreeMenu > span{display:inline-block;font-size:0;vertical-align:middle; margin-top:2px;margin-bottom:2px;}
+.TreeMenuName span{}
+.TreeWrap .tree_ico {
+	width: 16px;
+	height: 16px;
+	display: inline-block;
+	margin-left: -18px;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	-khtml-user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+}
+.TreeWrap .tree_ico img{vertical-align:middle;}
+.TreeWrap .tree_label {
+	display: inline-block;
+	text-decoration: none;
+	height: 20px;
+	padding: 0 5px;
+	color: #000;
+	vertical-align: middle;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	-khtml-user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+}
+/*체크박스*/
+
+.tree_chk{font-size:0;}
+.tree_chk input{display:none;vertical-align:middle;}
+.tree_chk label{cursor: pointer;font-size:0;margin:0;width:20px;height:20px;vertical-align:top;}
+.tree_chk label span{display:inline-block;position:relative; font-size:13px;vertical-align:top;}
+.tree_chk .TitleChkBox:before {
+	content: "";
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background-color: #fff;
+	border: 1px solid #dbdbdb;
+	position: absolute;
+	top: 1px;
+	left: 0;
+}
+.tree_chk .TitleChkBox:after {
+	content: "";
+	width: 10px;
+	height: 6px;
+	border: solid #dbdbdb;
+	border-width: 0px 0px 2px 2px;
+	transform: rotate(-45deg);
+	position: absolute;
+	top: 6px;
+	left: 4px;
+}
+.tree_chk input:checked + label .TitleChkBox:before {
+	background-color: #83d1e8;
+	border: none;
+}
+.tree_chk input:checked + label .TitleChkBox:after {
+	border-color: #fff;
+}
+
+.TreeMenuName{padding:2px 5px;margin-left:-5px;}
+/*.TreeMenuName:hover a{color:#09a999}*/
+.TreeMenuSelect .TreeMenuName {
+	background: #ddefed
+}
+.TreeMenuName:hover{background:#e5e5e5;}
+
+.AccessTreeSelectView {
+	height: 140px;
+	padding: 0 10px 10px 10px;
+}
+.AccessTreeSelectViewTop {
+	height: 40px;
+	padding: 12px 0 0 4px;
+}
+.AccessTreeSelectList {
+	height: calc(100% - 40px);
+	padding: 5px;
+	overflow-y: auto;
+	border-width: 1px 1px 1px 1px;
+	border-style: solid;
+	border-color: #d1d1d1;
+}
+.AccessTreeSelectListBox{float:left;height:30px;border:1px solid #dadada;margin:5px;padding-left:8px;}
+.AccessTreeSelectListBox img{    vertical-align: top;
+    margin-top: 6px;}
+.AccessTreeSelectListBox button{border-width:0 0 0 1px;border-color:#d1d1d1;border-style:solid;height:30px;width:30px;background:none;color:#b5b7c3;}
+.AccessTreeSelectListBox button:hover{background:#e5e5e5; color:#aaa;}
+.AccessTreeSelectListBox span{padding:0 5px;line-height:28px;}

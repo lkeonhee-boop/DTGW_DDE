@@ -1,0 +1,62 @@
+﻿@model NGI.Core.Models.ExpSeparation
+
+@{
+    Layout = null;
+    AjaxOptions ajaxCreateSeparationOpts = new AjaxOptions
+    {
+        UpdateTargetId = "SeparationView",
+        Url = "/ExpSeparationManager/EditSeparation",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+@using (Ajax.BeginForm(ajaxCreateSeparationOpts))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.ID)
+
+    <div class="CreateSeparationWrap">
+        <div class="dCreateTop clearfix">
+            <div class="dCreateTitle">
+                <span>@_Language.Get("분개유형 수정")</span>
+            </div>
+            <div class="dCreateClose">
+                <button type="button" class="dCreateCloseBtn" onclick="separationManagerCallSeparationView()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="CreateSeparationArea">
+            <table class="TblDefault">
+                <tr class="MyScheduleTblTr">
+                    <th>
+                        <i class="fa fa-info-circle"></i>@_Language.Get("분개유형")
+                        <span class="asterisk-danger">*</span>
+                    </th>
+                </tr>
+                <tr class="MyScheduleTblTr">
+                    <td>
+                        <div class="MyScheduleInputFull">
+                            @Html.EditorFor(model => model.Name, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                        </div>
+                        <div class="MyScheduleInputErrText">
+                            @Html.ValidationMessageFor(model => model.Name, "", new { @class = "text-danger" })
+                        </div>
+                    </td>
+                </tr>
+            </table>
+
+            <div class="CreateSeparationBtnWrap">
+                <button class="IndexDefaultBtn" type="submit">
+                    @_Language.Get("수정")
+                </button>
+                <button class="IndexDefaultBtn" type="button" onclick="separationManagerCallSeparationView()">
+                    @_Language.Get("취소")
+                </button>
+            </div>
+        </div>
+    </div>
+
+}
+

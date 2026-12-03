@@ -1,0 +1,19 @@
+﻿@{
+    Layout = null;
+    string caller = (string)ViewBag.Caller;
+    string updateTargetID = caller + "SharedUIUploadedFileList";
+}
+<script>
+    var head = $('head').html();
+    $('head').append("<link href='/Content/SharedUI/SharedComponent.css' rel='stylesheet' />");
+</script>
+
+<div class="AttachTitle clearfix">
+    <div class="AttachTitleLeft">
+        <span class="AttachTitleC"><i class="glyphicon glyphicon-paperclip"></i>@_Language.Get("첨부파일") (<span id="sharedUIFileCount_@ViewBag.Caller">0</span>)</span>
+    </div>
+</div>
+
+<div class="AttachGrid clearfix" id="@updateTargetID">
+    @Html.Action("SharedUploadedFileList", "SharedUI", new { caller = ViewBag.Caller, intID = ViewBag.IntID, longID = ViewBag.LongID, noPermission = ViewBag.NoPermission })
+</div>

@@ -1,0 +1,1290 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.ApprovalDocument>
+@using PagedList.Mvc;
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    string searchingStr = (string)ViewBag.SearchStr;
+    decimal totalSumAmo = 0;
+    List<ExpBankGroup> banks = (List<ExpBankGroup>)ViewBag.Banks;
+    List<ExpCustomer> expCustomers = (List<ExpCustomer>)ViewBag.ExpCustomers;
+}
+<div class="fundExeManagerApprovalListWrap" style="border:1px solid #fff;">
+    @if (!string.IsNullOrEmpty(searchingStr))
+    {
+        <div class="PostInfomationTopSearch">
+            <span class="PostInfomationTopSearcIcon">
+                <span class="glyphicon glyphicon-search"></span>
+            </span>
+            <span class="">
+                @_Language.Get("조회 결과"):
+                <span> @Model.Count()</span>
+                @_Language.Get("개")
+            </span>
+            <span>
+                @_Language.Get("조회단어"):
+                <span class="SearchList">
+                    @searchingStr
+                </span>
+            </span>
+        </div>
+    }
+
+    <div class="PostInfomationTopPage">
+        <span>
+            Total :
+            <span>@ViewBag.totalCount</span>
+        </span>
+    </div>
+</div>
+
+<div class="fundExeManagerControlHeadLeft" style="width:255px;">
+    <table class="budgetManagerTb">
+        <thead>
+            <tr class="budgetManagerHeadTR">
+                <th scope="col" width="65px">
+                    <div class="DefaultHeadChk">
+                        <input type="checkbox" id="fundExeLookupDocSelectAll" onclick="fundExeLookupSelectDocAll()">
+                        <label for="fundExeLookupDocSelectAll" class="NS">
+                            @_Language.Get("전체")
+                        </label>
+                    </div>
+                </th>
+                <th scope="col" width="150px">
+                    <span class="Sorting" name="fundExeLookupApprovalList" id="fundExeLookupSortDocNum" onclick="fundExeLookupApprovalSort('fundExeLookupSortDocNum')">
+                        @_Language.Get("문서번호")
+                    </span>
+                </th>
+                <th scope="col" width="50px">
+                    @_Language.Get("첨부")
+                </th>
+                @*<th scope="col" width="65px">
+                        <div class="DefaultHeadChk">
+                            <input type="checkbox" id="fundExeLookupDetailSelectAll" onclick="fundExeLookupSelectDetailAll()">
+                            <label for="fundExeLookupDetailSelectAll" class="NS">
+                                @_Language.Get("전체")
+                            </label>
+                        </div>
+                    </th>*@
+
+            </tr>
+        </thead>
+    </table>
+</div>
+
+<div id="fundExeLookupRightTopWrap" class="fundExeManagerControlHeadRight">
+    <table style="width:2515px;">
+        @*길이조정*@
+        <tr class="budgetManagerHeadTR">
+            <th scope="col" width="200px" style="border-left:1px solid #d1d1d1;">
+                @_Language.Get("문서제목")
+                @*<span class="Sorting" name="fundExeLookupApprovalList" id="fundExeLookupSortTitle" onclick="fundExeLookupApprovalSort('fundExeLookupSortTitle')">
+                        @_Language.Get("문서제목")
+                    </span>*@
+            </th>
+            <th scope="col" width="130px">
+                @_Language.Get("지급금액")
+            </th>
+            <th scope="col" width="100px">
+                @_Language.Get("거래처코드")
+            </th>
+            <th scope="col" width="350px">
+                @_Language.Get("거래처")
+            </th>
+            <th scope="col" width="100px">
+                @_Language.Get("은행명")
+            </th>
+            <th scope="col" width="200px">
+                @_Language.Get("계좌번호")
+            </th>
+            <th scope="col" width="100px">
+                @_Language.Get("지급요청일")
+            </th>
+            <th scope="col" width="100px">
+                @_Language.Get("작성자")
+            </th>
+            <th scope="col" width="200px">
+                @_Language.Get("사업부")
+            </th>
+            <th scope="col" width="200px">
+                @_Language.Get("코스트센터")
+            </th>
+            <th scope="col" width="200px">
+                @_Language.Get("지급상태")
+            </th>
+            <th scope="col" width="150px">
+                @_Language.Get("지급상태변경")
+            </th>
+            <th scope="col" width="150px">
+                @_Language.Get("지급상태변경일시")
+            </th>
+            <th scope="col" width="*">
+                @_Language.Get("비고")
+            </th>
+            <th scope="col" width="8px" style="border-left:1px solid #d1d1d1;">
+            </th>
+        </tr>
+    </table>
+</div>
+
+<div id="fundExeLookupLeftBottomWrap" class="fundExeManagerControlBodyLeft" style="width:255px;">
+    <table class="budgetManagerTb">
+        <tbody>
+            @foreach (var item in Model)
+            {
+                string idKey = "fundExeLookup_" + item.ID;
+
+                int detailCount = 0;
+                switch (item.ApprovalDocumentType.CustomType)
+                {
+                    case 1:
+                    case 2:
+                        var chk1Count = item.ExpGeneralCard.Count();
+                        var chk2Count = item.ExpGeneral.Count();
+                        detailCount = chk1Count + chk2Count;
+                        break;
+                    case 5:
+                        var chk51Count = item.ExpTaxBill.Count();
+                        var chk52Count = item.ExpCustomerTaxBill.Count();
+                        detailCount = chk51Count + chk52Count;
+                        break;
+                    case 6:
+                        detailCount = item.ExpETaxBill.Count();
+                        break;
+                    case 7:
+                        detailCount = item.ExpPrepayment.Count();
+                        break;
+                }
+
+                <tr class="fundExeManagerBodyTR tHover">
+                    <td width="65px">
+                        <div class="DefaultBodyChk">
+                            <input type="checkbox" id="fundExeLookupSelectDoc_@item.ID" value="@item.ID" name="fundExeLookupSelectDoc" onclick="fundExeLookupSelectDocAllOrNot()">
+                            <label for="fundExeLookupSelectDoc_@item.ID"></label>
+                        </div>
+                    </td>
+                    <td width="150px" onclick="fundExeLookupCallPDF(@item.ID)" style="cursor:pointer;">
+                        @if (!string.IsNullOrEmpty(searchingStr))
+                        {
+                            @Html.Raw(item.DocumentNo.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                        }
+                        else
+                        {
+                            @item.DocumentNo
+                        }
+                    </td>
+                    <td scope="col" class="tCenter" width="50px">
+                        @if (item.ApprovalAttachment.Count() > 0)
+                        {
+                            <span class="glyphicon glyphicon-paperclip MailListAttachIcon"></span>
+                        }
+                    </td>
+                    <td width="0px" style="padding: 0px; ">
+                        <table style="width:100%;">
+                            @{
+                                List<string> chkIDs = new List<string>();
+
+                                switch (item.ApprovalDocumentType.CustomType)
+                                {
+                                    case 1:
+                                    case 2:
+                                        var egcIDs = item.ExpGeneralCard.OrderBy(m => m.ID).Select(m => m.ID).ToList();
+                                        var egIDs = item.ExpGeneral.Select(m => m.ID).ToList();
+                                        foreach (var egcID in egcIDs)
+                                        {
+                                            var strID1 = "egc_" + egcID;
+                                            chkIDs.Add(strID1);
+                                        }
+
+                                        foreach (var egID in egIDs)
+                                        {
+                                            var strID1 = "eg_" + egID;
+                                            chkIDs.Add(strID1);
+                                        }
+
+                                        break;
+                                    case 5:
+                                        var etbIDs = item.ExpTaxBill.OrderBy(m => m.ID).Select(m => m.ID).ToList();
+                                        var ectbIDs = item.ExpCustomerTaxBill.OrderBy(m => m.ID).Select(m => m.ID).ToList();
+
+                                        foreach (var etbID in etbIDs)
+                                        {
+                                            var strID1 = "etb_" + etbID;
+                                            chkIDs.Add(strID1);
+                                        }
+
+                                        foreach (var ectbID in ectbIDs)
+                                        {
+                                            var strID1 = "ectb_" + ectbID;
+                                            chkIDs.Add(strID1);
+                                        }
+
+                                        break;
+                                    case 6:
+                                        var eetbIDs = item.ExpETaxBill.OrderBy(m => m.ID).Select(m => m.ID).ToList();
+                                        foreach (var eetbID in eetbIDs)
+                                        {
+                                            var strID1 = "eetb_" + eetbID;
+                                            chkIDs.Add(strID1);
+                                        }
+                                        break;
+                                    case 7:
+                                        var epIDs = item.ExpPrepayment.OrderBy(m => m.ID).Select(m => m.ID).ToList();
+                                        foreach (var epID in epIDs)
+                                        {
+                                            var strID1 = "ep_" + epID;
+                                            chkIDs.Add(strID1);
+                                        }
+                                        break;
+                                }
+
+                            }
+
+                            @foreach (var chkID in chkIDs)
+                            {
+                                var chkStyle = "";
+                                if (chkID == chkIDs.Last())
+                                {
+                                    chkStyle = "border-bottom: 0px;";
+                                }
+
+                                <tr class="fundExeManagerBodyTR" style="border-bottom: 0px;">
+                                    @*<td style="width: 100%;">
+                                            <div class="DefaultBodyChk">
+                                                <input type="checkbox" id="fundExeLookupSelectDetail_@chkID" value="@chkID" name="fundExeLookupSelectDetail" onclick="fundExeLookupSelectDetailAllOrNot()">
+                                                <label for="fundExeLookupSelectDetail_@chkID"></label>
+                                            </div>
+                                        </td>*@
+                                </tr>
+                            }
+                        </table>
+                    </td>
+                </tr>
+
+            }
+
+            <tr style="height:17px;">
+                <td colspan="4">
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div id="fundExeLookupRightBottomWrap" class="fundExeManagerControlBodyRight">
+    <table style="width:2500px;">
+        @*fundExeLookupRightTopWrap 보다 15px 작게    *@
+        <tbody id="budgetManagerTBody">
+            @foreach (var item in Model)
+            {
+
+                <tr class="fundExeManagerBodyTR tHover">
+                    <td width="100%" style="padding:0px;">
+                        <table style="width:100%;">
+                            @{
+
+                                var chkStyle = "";
+
+                                switch (item.ApprovalDocumentType.CustomType)
+                                {
+                                    case 1:
+                                    case 2:
+                                        var egcs = item.ExpGeneralCard.OrderBy(m => m.ID).ToList();
+                                        var egs = item.ExpGeneral.OrderBy(m => m.ID).ToList();
+
+
+                                        foreach (var iter in egcs)
+                                        {
+                                            var costCenterName = iter.ExpGeneralCardDetail.FirstOrDefault().ExpCostCenter.Name;
+                                            chkStyle = "";
+                                            if (iter.ID == egcs.Last().ID && egs.Count() == 0)
+                                            {
+                                                chkStyle = "border-bottom: 0px;";
+                                            }
+
+                                            var cardInfo = iter.ExpCardApvList.ExpCard;
+                                            var cardNumber = cardInfo.CardNo;
+
+                                            string cardNum = cardNumber;
+
+                                            //2020-05-15 개인형일 경우 카드번호 / 소유주명
+                                            if (cardInfo.CardDiv != "A")
+                                            {
+                                                cardNum = cardNum + " / " + cardInfo.Name;
+                                            }
+
+                                            //거래처코드 / 거래처 / 은행명 / 계좌번호
+
+                                            string custCode = "";//지급처코드
+                                            var custName = "";//지급처명
+                                            string custAccountNo = "";//계좌번호
+
+                                            string paymentName = _Language.Get("미등록");
+                                            string paymentNumber = _Language.Get("미등록");
+
+                                            string bankName = "";
+                                            var cust = cardInfo.ExpCardCustomer.FirstOrDefault();
+                                            if (cust != null)
+                                            {
+                                                //custAccountNo = cust.ExpCustomer.BankAccountNum;
+                                                try
+                                                {
+                                                    custAccountNo = @Encrypts.DecryptByAES256(cust.ExpCustomer.BankAccountNum);
+                                                }
+                                                catch
+                                                {
+                                                    custAccountNo = cust.ExpCustomer.BankAccountNum;
+                                                }
+
+
+                                                custCode = cust.ExpCustomer.AccountNum;
+
+                                                paymentName = cust.ExpCustomer.VendName;
+                                                paymentNumber = cust.ExpCustomer.BankAccountNum;
+
+                                                var bank = banks.Where(m => m.BankGroupID == cust.ExpCustomer.BankGroupID).FirstOrDefault();
+                                                if (bank != null)
+                                                {
+                                                    bankName = bank.Name;
+                                                }
+                                            }
+
+                                            string userName = _Language.Get("미등록");
+                                            string userNumber = _Language.Get("미등록");
+                                            //0: 소유자, 1: 사용자, 2: 작성자
+                                            var user = cardInfo.ExpCardUser.Where(m => m.UserType == 0).FirstOrDefault();
+                                            if (user != null)
+                                            {
+                                                userName = user.Account.AccountName;
+                                                userNumber = user.Account.EmpCd;
+                                            }
+
+                                            string cardComName = cardInfo.ExpComCode.ComName;
+                                            string ownerName = cardInfo.Name;
+
+
+                                            totalSumAmo = totalSumAmo + iter.TotalAmt;
+
+                                            <tr class="fundExeManagerBodyTR" style="@chkStyle">
+                                                <td class=" tLeft" width="200px" style="cursor:pointer;" onclick="CallSharedUIViewer('approval',0,'@item.ID')" title="@item.Title">
+                                                    <div style="width: 186px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                                        @if (!string.IsNullOrEmpty(searchingStr))
+                                                        {
+                                                            @Html.Raw(item.Title.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                                                        }
+                                                        else
+                                                        {
+                                                            @item.Title
+                                                        }
+                                                    </div>
+                                                </td>
+                                                <td width="130px" class="tRight">
+                                                    @iter.TotalAmt.ToString("#,##0")
+                                                </td>
+                                                <td width="100px" class="tCenter">
+                                                    @custCode
+                                                </td>
+                                                <td width="350px" class="tLeft">
+                                                    @paymentName
+                                                </td>
+                                                <td width="100px" class="tCenter">
+                                                    @bankName
+                                                </td>
+                                                <td width="200px" class="tCenter">
+                                                    @custAccountNo
+                                                </td>
+                                                <td width="100px" class="tCenter">
+                                                    @if (iter.DueDate != null)
+                                                    {
+                                                        <span>@iter.DueDate.Value.ToString("yyyy-MM-dd")</span>
+                                                    }
+                                                </td>
+                                                <td width="100px" class="tCenter">
+                                                    <div style="width: 86px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                                        @if (!string.IsNullOrEmpty(searchingStr))
+                                                        {
+                                                            @Html.Raw(item.Account.AccountName.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                                                        }
+                                                        else
+                                                        {
+                                                            @item.Account.AccountName
+                                                        }
+                                                    </div>
+                                                </td>
+                                                <td width="200px" class="tCenter">
+                                                    @item.ApprovalCorporation.Name
+                                                </td>
+                                                <td width="200px" class="tCenter">
+                                                    @costCenterName
+                                                </td>
+                                                <td width="200px" class="tCenter WorkTblSelect">
+                                                    @{
+                                                        //0 : 미지급, 1: 지급완료, 2:지급취소
+                                                        string idKey = "egc_" + iter.ID;
+                                                        string egcSelectStr = _Language.Get("미지급");
+                                                       
+                                                        if (iter.PayStatus == 1)
+                                                        {
+                                                            egcSelectStr = _Language.Get("지급완료");
+                                                        }
+                                                        else if (iter.PayStatus == 2)
+                                                        {
+                                                            egcSelectStr = _Language.Get("지급취소");
+                                                        }
+                                                    }
+                                                    @egcSelectStr
+                                                </td>
+                                                    @{
+                                                        var last = iter.ApprovalCardPayInfoHistory.OrderByDescending(m => m.RegDate).FirstOrDefault();
+                                                        string changeName = "";
+                                                        string changeDate = "";
+                                                        if (last != null)
+                                                        {
+                                                            changeName = last.Account.AccountName;
+                                                            changeDate = last.RegDate.ToString("yyyy-MM-dd HH:mm");
+                                                        }
+                                                    }
+                                                @if (last != null)
+                                                {
+                                                    <td width="150px" class="tCenter" style="cursor:pointer;" onclick="fundExeLookupHistoryView('@idKey')">
+                                                      <div style="width: 136px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                                          <span id="fundExeLookupChangeName_@idKey">@changeName</span>
+                                                      </div>
+                                                    </td>
+                                                    <td width="150px" class="tCenter" style="cursor:pointer;" onclick="fundExeLookupHistoryView('@idKey')">
+                                                        <span id="fundExeLookupChangeDate_@idKey">@changeDate</span>
+                                                    </td>
+                                                }
+                                                else
+                                                {
+                                                    <td width="150px" class="tCenter" >
+                                                      <div style="width: 136px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                                          <span id="fundExeLookupChangeName_@idKey">@changeName</span>
+                                                      </div>
+                                                    </td>
+                                                    <td width="150px" class="tCenter" >
+                                                        <span id="fundExeLookupChangeDate_@idKey">@changeDate</span>
+                                                    </td>
+                                                }
+                                              
+                                                <td width="*" class="tLeft">
+                                                    <input type="text" id="fundExeLookupPayRemark_@idKey" value="@iter.PayRemark" onkeypress="if(event.keyCode==13){this.blur(); return false;}" class="form-control workDiaryControlWorkDeseInput" refID="@idKey" style="display:none;" />
+                                                    <span id="spanWorkDese_@idKey">@iter.PayRemark</span>
+                                                </td>
+                                            </tr>
+                                        }
+
+                                        foreach (var iter in egs)
+                                        {
+                                            chkStyle = "";
+                                            if (iter.ID == egs.Last().ID)
+                                            {
+                                                chkStyle = "border-bottom: 0px;";
+                                            }
+
+                                            string custCode = "";
+                                            string custName = "";
+                                            var cust = expCustomers.Where(m => m.YOURACCOUNTNUM == iter.Account.EmpCd).FirstOrDefault();
+                                            if (cust != null)
+                                            {
+                                                custCode = cust.AccountNum;
+                                                custName = cust.VendName;
+                                            }
+
+                                            totalSumAmo = totalSumAmo + iter.TotalAmt;
+
+                                            <tr class="fundExeManagerBodyTR" style="@chkStyle">
+                                                <td class=" tLeft" width="200px" style="cursor:pointer;" onclick="CallSharedUIViewer('approval',0,'@item.ID')" title="@item.Title">
+                                                    <div style="width: 186px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                                        @if (!string.IsNullOrEmpty(searchingStr))
+                                                        {
+                                                            @Html.Raw(item.Title.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                                                        }
+                                                        else
+                                                        {
+                                                            @item.Title
+                                                        }
+                                                    </div>
+                                                </td>
+                                                <td width="130px" class="tRight">
+                                                    @iter.TotalAmt.ToString("#,##0")
+                                                </td>
+                                                <td width="100px" class="tCenter">
+                                                    @custCode
+                                                </td>
+                                                <td width="350px" class="tLeft">
+                                                    @custName
+                                                </td>
+                                                <td width="100px" class="tCenter">
+                                                    @iter.BankName
+                                                </td>
+                                                <td width="200px" class="tCenter">
+                                                    @try
+                                                    {
+                                                        @Encrypts.DecryptByAES256(iter.BankAccount)
+                                                    }
+                                                    catch
+                                                    {
+                                                        @iter.BankAccount
+                                                    }                                                    
+                                                </td>
+                                                <td width="100px" class="tCenter">
+                                                    @if (iter.DueDate != null)
+                                                    {
+                                                        <span>@iter.DueDate.Value.ToString("yyyy-MM-dd")</span>
+                                                    }
+                                                </td>
+                                                <td width="100px" class="tCenter">
+                                                    <div style="width: 86px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                                        @if (!string.IsNullOrEmpty(searchingStr))
+                                                        {
+                                                            @Html.Raw(item.Account.AccountName.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                                                        }
+                                                        else
+                                                        {
+                                                            @item.Account.AccountName
+                                                        }
+                                                    </div>
+                                                </td>
+                                                <td width="200px" class="tCenter">
+                                                    @item.ApprovalCorporation.Name
+                                                </td>
+                                                <td width="200px" class="tCenter">
+                                                    @iter.ExpCostCenter.Name
+                                                </td>
+                                                <td width="200px" class="tCenter WorkTblSelect">
+                                                    @{
+                                                        //0 : 미지급, 1: 지급완료, 2:지급취소
+                                                        string idKey = "eg_" + iter.ID;
+                                                        string egcSelectStr = _Language.Get("미지급");
+
+                                                        if (iter.PayStatus == 1)
+                                                        {
+                                                            egcSelectStr = _Language.Get("지급완료");
+                                                        }
+                                                        else if (iter.PayStatus == 2)
+                                                        {
+                                                            egcSelectStr = _Language.Get("지급취소");
+                                                        }
+                                                    }
+                                                    @egcSelectStr
+                                                </td>
+                                                  @{
+                                                        var last = iter.ApprovalGeneralPayInfoHistory.OrderByDescending(m => m.RegDate).FirstOrDefault();
+                                                        string changeName = "";
+                                                        string changeDate = "";
+                                                        if (last != null)
+                                                        {
+                                                            changeName = last.Account.AccountName;
+                                                            changeDate = last.RegDate.ToString("yyyy-MM-dd HH:mm");
+                                                        }
+                                                    }
+                                                @if (last != null)
+                                                {
+                                                    <td width="150px" class="tCenter" style="cursor:pointer;" onclick="fundExeLookupHistoryView('@idKey')">
+                                                      <div style="width: 136px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                                          <span id="fundExeLookupChangeName_@idKey">@changeName</span>
+                                                      </div>
+                                                    </td>
+                                                    <td width="150px" class="tCenter" style="cursor:pointer;" onclick="fundExeLookupHistoryView('@idKey')">
+                                                        <span id="fundExeLookupChangeDate_@idKey">@changeDate</span>
+                                                    </td>
+                                                }
+                                                else
+                                                {
+                                                    <td width="150px" class="tCenter" >
+                                                      <div style="width: 136px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                                          <span id="fundExeLookupChangeName_@idKey">@changeName</span>
+                                                      </div>
+                                                    </td>
+                                                    <td width="150px" class="tCenter" >
+                                                        <span id="fundExeLookupChangeDate_@idKey">@changeDate</span>
+                                                    </td>
+                                                }
+                                               
+                                                <td width="*" class="tLeft" >
+                                                    <input type="text" id="fundExeLookupPayRemark_@idKey" value="@iter.PayRemark" onkeypress="if(event.keyCode==13){this.blur(); return false;}" class="form-control workDiaryControlWorkDeseInput" refID="@idKey" style="display:none;" />
+                                                    <span id="spanWorkDese_@idKey">@iter.PayRemark</span>
+                                                </td>
+                                            </tr>
+
+                                                          }
+
+                                                          break;
+                                                      case 5:
+                                                          var etbs = item.ExpTaxBill.OrderBy(m => m.ID).ToList();
+                                                          var ectbs = item.ExpCustomerTaxBill.OrderBy(m => m.ID).ToList();
+
+                                                          foreach (var iter in etbs)
+                                                          {
+                                                              chkStyle = "";
+                                                              if (iter.ID == etbs.Last().ID && ectbs.Count() == 0)
+                                                              {
+                                                                  chkStyle = "border-bottom: 0px;";
+                                                              }
+
+                                                              var cust = iter.ExpCustomer;
+                                                              string custAccountNum = "";
+                                                              string custVendName = "";
+                                                              string custBankAccountNum = "";
+                                                              string bankName = "";
+                                                              if (cust != null)
+                                                              {
+                                                                  custAccountNum = cust.AccountNum;
+
+                                                                  custVendName = cust.VendName;
+                                                                  //custBankAccountNum = cust.BankAccountNum;
+                                                                  try
+                                                                  {
+                                                                      custBankAccountNum = @Encrypts.DecryptByAES256(cust.BankAccountNum);
+                                                                  }
+                                                                  catch
+                                                                  {
+                                                                      custBankAccountNum = cust.BankAccountNum;
+                                                                  }
+
+                                                                  var bank = banks.Where(m => m.BankGroupID == cust.BankGroupID).FirstOrDefault();
+                                                                  if (bank != null)
+                                                                  {
+                                                                      bankName = bank.Name;
+                                                                  }
+                                                              }
+
+                                                              totalSumAmo = totalSumAmo + iter.TotalAmt;
+
+                                            <tr class="fundExeManagerBodyTR" style="@chkStyle">
+                                                <td class=" tLeft" width="200px" style="cursor:pointer;" onclick="CallSharedUIViewer('approval',0,'@item.ID')" title="@item.Title">
+                                                    <div style="width: 186px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                                        @if (!string.IsNullOrEmpty(searchingStr))
+                                                        {
+                                                            @Html.Raw(item.Title.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                                                        }
+                                                        else
+                                                        {
+                                                            @item.Title
+                                                        }
+                                                    </div>
+                                                </td>
+                                                <td width="130px" class="tRight">
+                                                    @iter.TotalAmt.ToString("#,##0")
+                                                </td>
+                                                <td width="100px" class="tCenter">
+                                                    @custAccountNum
+                                                </td>
+                                                <td width="350px" class="tLeft">
+                                                    @custVendName
+                                                </td>
+                                                <td width="100px" class="tCenter">
+                                                    <span>@bankName</span>
+                                                </td>
+                                                <td width="200px" class="tCenter">
+                                                    @custBankAccountNum
+                                                </td>
+                                                <td width="100px" class="tCenter">
+                                                    @if (iter.DueDate != null)
+                                                    {
+                                                        <span>@iter.DueDate.Value.ToString("yyyy-MM-dd")</span>
+                                                    }
+                                                </td>
+                                                <td width="100px" class="tCenter">
+                                                    <div style="width: 86px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                                        @if (!string.IsNullOrEmpty(searchingStr))
+                                                        {
+                                                            @Html.Raw(item.Account.AccountName.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                                                        }
+                                                        else
+                                                        {
+                                                            @item.Account.AccountName
+                                                        }
+                                                    </div>
+
+                                                </td>
+                                                <td width="200px" class="tCenter">
+                                                    @item.ApprovalCorporation.Name
+                                                </td>
+                                                <td width="200px" class="tCenter">
+                                                    @iter.ExpCostCenter.Name
+                                                </td>
+                                                <td width="200px" class="tCenter WorkTblSelect">
+                                                    @{
+                                                        //0 : 미지급, 1: 지급완료, 2:지급취소
+                                                        string idKey = "etb_" + iter.ID;
+                                                        string egcSelectStr = _Language.Get("미지급");
+
+                                                        if (iter.PayStatus == 1)
+                                                        {
+                                                            egcSelectStr = _Language.Get("지급완료");
+                                                        }
+                                                        else if (iter.PayStatus == 2)
+                                                        {
+                                                            egcSelectStr = _Language.Get("지급취소");
+                                                        }
+                                                    }
+                                                    @egcSelectStr
+                                                </td>
+                                                @{
+                                                        var last = iter.ApprovalTaxPayInfoHistory.OrderByDescending(m => m.RegDate).FirstOrDefault();
+                                                        string changeName = "";
+                                                        string changeDate = "";
+                                                        if (last != null)
+                                                        {
+                                                            changeName = last.Account.AccountName;
+                                                            changeDate = last.RegDate.ToString("yyyy-MM-dd HH:mm");
+                                                        }
+                                                    }
+                                                 @if (last != null)
+                                                    {
+                                                        <td width="150px" class="tCenter" style="cursor:pointer;" onclick="fundExeLookupHistoryView('@idKey')">
+                                                          <div style="width: 136px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                                              <span id="fundExeLookupChangeName_@idKey">@changeName</span>
+                                                          </div>
+                                                        </td>
+                                                        <td width="150px" class="tCenter" style="cursor:pointer;" onclick="fundExeLookupHistoryView('@idKey')">
+                                                            <span id="fundExeLookupChangeDate_@idKey">@changeDate</span>
+                                                        </td>
+                                                    }
+                                                    else
+                                                    {
+                                                        <td width="150px" class="tCenter" >
+                                                          <div style="width: 136px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                                              <span id="fundExeLookupChangeName_@idKey">@changeName</span>
+                                                          </div>
+                                                        </td>
+                                                        <td width="150px" class="tCenter" >
+                                                            <span id="fundExeLookupChangeDate_@idKey">@changeDate</span>
+                                                        </td>
+                                                    }
+                                                <td width="*" class="tLeft">
+                                                    <input type="text" id="fundExeLookupPayRemark_@idKey" value="@iter.PayRemark" onkeypress="if(event.keyCode==13){this.blur(); return false;}" class="form-control workDiaryControlWorkDeseInput" refID="@idKey" style="display:none;" />
+                                                    <span id="spanWorkDese_@idKey">@iter.PayRemark</span>
+                                                </td>
+                                            </tr>
+                                                    }
+
+                                                    foreach (var iter in ectbs)
+                                                    {
+                                                        chkStyle = "";
+                                                        if (iter.ID == ectbs.Last().ID)
+                                                        {
+                                                            chkStyle = "border-bottom: 0px;";
+                                                        }
+
+                                                        var cust = iter.ExpCustomer;
+                                                        string custAccountNum = "";
+                                                        string custVendName = "";
+                                                        string custBankAccountNum = "";
+                                                        string bankName = "";
+                                                        if (cust != null)
+                                                        {
+                                                            custAccountNum = cust.AccountNum;
+                                                            custVendName = cust.VendName;
+                                                           // custBankAccountNum = cust.BankAccountNum;
+                                                            try
+                                                            {
+                                                                custBankAccountNum = @Encrypts.DecryptByAES256(cust.BankAccountNum);
+                                                            }
+                                                            catch
+                                                            {
+                                                                custBankAccountNum = cust.BankAccountNum;
+                                                            }
+                                                            var bank = banks.Where(m => m.BankGroupID == cust.BankGroupID).FirstOrDefault();
+                                                            if (bank != null)
+                                                            {
+                                                                bankName = bank.Name;
+                                                            }
+                                                        }
+
+                                                        totalSumAmo = totalSumAmo + iter.TotalAmt;
+
+                                            <tr class="fundExeManagerBodyTR" style="@chkStyle">
+                                                <td class=" tLeft" width="200px" style="cursor:pointer;" onclick="CallSharedUIViewer('approval',0,'@item.ID')" title="@item.Title">
+                                                    <div style="width: 186px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                                        @if (!string.IsNullOrEmpty(searchingStr))
+                                                        {
+                                                            @Html.Raw(item.Title.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                                                        }
+                                                        else
+                                                        {
+                                                            @item.Title
+                                                        }
+                                                    </div>
+                                                </td>
+                                                <td width="130px" class="tRight">
+                                                    @iter.TotalAmt.ToString("#,##0")
+                                                </td>
+                                                <td width="100px" class="tCenter">
+                                                    @custAccountNum
+                                                </td>
+                                                <td width="350px" class="tLeft">
+                                                    @custVendName
+                                                </td>
+                                                <td width="100px" class="tCenter">
+                                                    @bankName
+                                                </td>
+                                                <td width="200px" class="tCenter">
+                                                    @custBankAccountNum
+                                                </td>
+                                                <td width="100px" class="tCenter">
+                                                    @if (iter.DueDate != null)
+                                                    {
+                                                        <span>@iter.DueDate.Value.ToString("yyyy-MM-dd")</span>
+                                                    }
+                                                </td>
+                                                <td width="100px" class="tCenter">
+                                                    <div style="width: 86px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                                        @if (!string.IsNullOrEmpty(searchingStr))
+                                                        {
+                                                            @Html.Raw(item.Account.AccountName.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                                                        }
+                                                        else
+                                                        {
+                                                            @item.Account.AccountName
+                                                        }
+                                                    </div>
+                                                </td>
+                                                <td width="200px" class="tCenter">
+                                                    @item.ApprovalCorporation.Name
+                                                </td>
+                                                <td width="200px" class="tCenter">
+                                                    @iter.ExpCostCenter.Name
+                                                </td>
+                                                <td width="200px" class="tCenter WorkTblSelect">
+                                                    @{
+                                                        //0 : 미지급, 1: 지급완료, 2:지급취소
+                                                        string idKey = "ectb_" + iter.ID;
+                                                        string egcSelectStr = _Language.Get("미지급");
+
+                                                        if (iter.PayStatus == 1)
+                                                        {
+                                                            egcSelectStr = _Language.Get("지급완료");
+                                                        }
+                                                        else if (iter.PayStatus == 2)
+                                                        {
+                                                            egcSelectStr = _Language.Get("지급취소");
+                                                        }
+                                                    }
+                                                    @egcSelectStr
+                                                </td>
+                                                 @{
+                                                        var last = iter.ApprovalCustomerTaxPayInfoHistory.OrderByDescending(m => m.RegDate).FirstOrDefault();
+                                                        string changeName = "";
+                                                        string changeDate = "";
+                                                        if (last != null)
+                                                        {
+                                                            changeName = last.Account.AccountName;
+                                                            changeDate = last.RegDate.ToString("yyyy-MM-dd HH:mm");
+                                                        }
+                                                    }
+                                                 @if (last != null)
+                                                {
+                                                    <td width="150px" class="tCenter" style="cursor:pointer;" onclick="fundExeLookupHistoryView('@idKey')">
+                                                      <div style="width: 136px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                                          <span id="fundExeLookupChangeName_@idKey">@changeName</span>
+                                                      </div>
+                                                    </td>
+                                                    <td width="150px" class="tCenter" style="cursor:pointer;" onclick="fundExeLookupHistoryView('@idKey')">
+                                                        <span id="fundExeLookupChangeDate_@idKey">@changeDate</span>
+                                                    </td>
+                                                }
+                                                else
+                                                {
+                                                    <td width="150px" class="tCenter" >
+                                                      <div style="width: 136px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                                          <span id="fundExeLookupChangeName_@idKey">@changeName</span>
+                                                      </div>
+                                                    </td>
+                                                    <td width="150px" class="tCenter" >
+                                                        <span id="fundExeLookupChangeDate_@idKey">@changeDate</span>
+                                                    </td>
+                                                }
+                                                <td width="*" class="tLeft">
+                                                    <input type="text" id="fundExeLookupPayRemark_@idKey" value="@iter.PayRemark" onkeypress="if(event.keyCode==13){this.blur(); return false;}" class="form-control workDiaryControlWorkDeseInput" refID="@idKey" style="display:none;" />
+                                                    <span id="spanWorkDese_@idKey">@iter.PayRemark</span>
+                                                </td>
+                                            </tr>
+
+                                                         }
+
+                                                         break;
+                                                     case 6:
+                                                         var eetbs = item.ExpETaxBill.OrderBy(m => m.ID).ToList();
+
+                                                         foreach (var iter in eetbs)
+                                                         {
+                                                             chkStyle = "";
+                                                             if (iter.ID == eetbs.Last().ID)
+                                                             {
+                                                                 chkStyle = "border-bottom: 0px;";
+                                                             }
+
+                                                             //사용자의 ExpCustomer 정보
+                                                             var account = iter.Account;
+                                                             string custName = "";
+                                                             string accountNum = "";
+                                                             string bankName = "";
+                                                             string bankAccountNum = "";
+                                                             var cust = expCustomers.Where(m => m.YOURACCOUNTNUM == account.EmpCd).FirstOrDefault();
+                                                             if (cust != null)
+                                                             {
+                                                                 custName = cust.VendName;
+                                                                 accountNum = cust.AccountNum;
+                                                                // bankAccountNum = cust.BankAccountNum;
+                                                                 try
+                                                                 {
+                                                                     bankAccountNum = @Encrypts.DecryptByAES256(cust.BankAccountNum);
+                                                                 }
+                                                                 catch
+                                                                 {
+                                                                     bankAccountNum = cust.BankAccountNum;
+                                                                 }
+
+                                                                 var bank = banks.Where(m => m.BankGroupID == cust.BankGroupID).FirstOrDefault();
+                                                                 if (bank != null)
+                                                                 {
+                                                                     bankName = bank.Name;
+                                                                 }
+                                                             }
+
+                                                             totalSumAmo = totalSumAmo + iter.TotalAmt;
+
+                                            <tr class="fundExeManagerBodyTR" style="@chkStyle">
+                                                <td class=" tLeft" width="200px" style="cursor:pointer;" onclick="CallSharedUIViewer('approval',0,'@item.ID')" title="@item.Title">
+                                                    <div style="width: 186px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                                        @if (!string.IsNullOrEmpty(searchingStr))
+                                                        {
+                                                            @Html.Raw(item.Title.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                                                        }
+                                                        else
+                                                        {
+                                                            @item.Title
+                                                        }
+                                                    </div>
+                                                </td>
+                                                <td width="130px" class="tRight">
+                                                    @iter.TotalAmt.ToString("#,##0")
+                                                </td>
+                                                <td width="100px" class="tCenter">
+                                                    @accountNum
+                                                </td>
+                                                <td width="350px" class="tLeft">
+                                                    @custName
+                                                </td>
+                                                <td width="100px" class="tCenter">
+                                                    @bankName
+                                                </td>
+                                                <td width="200px" class="tCenter">
+                                                    @bankAccountNum
+                                                </td>
+                                                <td width="100px" class="tCenter">
+                                                    @if (iter.DueDate != null)
+                                                    {
+                                                        <span>@iter.DueDate.Value.ToString("yyyy-MM-dd")</span>
+                                                    }
+                                                </td>
+                                                <td width="100px" class="tCenter">
+                                                    <div style="width: 86px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                                        @if (!string.IsNullOrEmpty(searchingStr))
+                                                        {
+                                                            @Html.Raw(item.Account.AccountName.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                                                        }
+                                                        else
+                                                        {
+                                                            @item.Account.AccountName
+                                                        }
+                                                    </div>
+                                                </td>
+                                                <td width="200px" class="tCenter">
+                                                    @item.ApprovalCorporation.Name
+                                                </td>
+                                                <td width="200px" class="tCenter">
+                                                    @iter.ExpCostCenter.Name
+                                                </td>
+                                                <td width="200px" class="tCenter WorkTblSelect">
+                                                    @{
+                                                        //0 : 미지급, 1: 지급완료, 2:지급취소
+                                                        string idKey = "eetb_" + iter.ID;
+                                                        string egcSelectStr = _Language.Get("미지급");
+
+                                                        if (iter.PayStatus == 1)
+                                                        {
+                                                            egcSelectStr = _Language.Get("지급완료");
+                                                        }
+                                                        else if (iter.PayStatus == 2)
+                                                        {
+                                                            egcSelectStr = _Language.Get("지급취소");
+                                                        }
+                                                    }
+                                                    @egcSelectStr
+                                                </td>
+                                                @{
+                                                        var last = iter.ApprovalETaxPayInfoHistory.OrderByDescending(m => m.RegDate).FirstOrDefault();
+                                                        string changeName = "";
+                                                        string changeDate = "";
+                                                        if (last != null)
+                                                        {
+                                                            changeName = last.Account.AccountName;
+                                                            changeDate = last.RegDate.ToString("yyyy-MM-dd HH:mm");
+                                                        }
+                                                    }
+                                                @if (last != null)
+                                                {
+                                                    <td width="150px" class="tCenter" style="cursor:pointer;" onclick="fundExeLookupHistoryView('@idKey')">
+                                                      <div style="width: 136px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                                          <span id="fundExeLookupChangeName_@idKey">@changeName</span>
+                                                      </div>
+                                                    </td>
+                                                    <td width="150px" class="tCenter" style="cursor:pointer;" onclick="fundExeLookupHistoryView('@idKey')">
+                                                        <span id="fundExeLookupChangeDate_@idKey">@changeDate</span>
+                                                    </td>
+                                                }
+                                                else
+                                                {
+                                                    <td width="150px" class="tCenter" >
+                                                      <div style="width: 136px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                                          <span id="fundExeLookupChangeName_@idKey">@changeName</span>
+                                                      </div>
+                                                    </td>
+                                                    <td width="150px" class="tCenter" >
+                                                        <span id="fundExeLookupChangeDate_@idKey">@changeDate</span>
+                                                    </td>
+                                                }
+                                                <td width="*" class="tLeft" >
+                                                    <input type="text" id="fundExeLookupPayRemark_@idKey" value="@iter.PayRemark" onkeypress="if(event.keyCode==13){this.blur(); return false;}" class="form-control workDiaryControlWorkDeseInput" refID="@idKey" style="display:none;" />
+                                                    <span id="spanWorkDese_@idKey">@iter.PayRemark</span>
+                                                </td>
+                                            </tr>
+
+                                                        }
+
+
+                                                        break;
+                                                    case 7:
+                                                        var eps = item.ExpPrepayment.OrderBy(m => m.ID).ToList();
+
+                                                        foreach (var iter in eps)
+                                                        {
+                                                            chkStyle = "";
+                                                            if (iter.ID == eps.Last().ID)
+                                                            {
+                                                                chkStyle = "border-bottom: 0px;";
+                                                            }
+
+                                                            //사용자의 ExpCustomer 정보
+                                                            var account = iter.Account;
+                                                            string custName = "";
+                                                            string accountNum = "";
+                                                            string bankName = "";
+                                                            string bankAccountNum = "";
+                                                            var cust = expCustomers.Where(m => m.YOURACCOUNTNUM == account.EmpCd).FirstOrDefault();
+                                                            if (cust != null)
+                                                            {
+                                                                custName = cust.VendName;
+                                                                accountNum = cust.AccountNum;
+                                                               // bankAccountNum = cust.BankAccountNum;
+                                                                try
+                                                                {
+                                                                    bankAccountNum = @Encrypts.DecryptByAES256(cust.BankAccountNum);
+                                                                }
+                                                                catch
+                                                                {
+                                                                    bankAccountNum = cust.BankAccountNum;
+                                                                }
+
+                                                                var bank = banks.Where(m => m.BankGroupID == cust.BankGroupID).FirstOrDefault();
+                                                                if (bank != null)
+                                                                {
+                                                                    bankName = bank.Name;
+                                                                }
+                                                            }
+
+                                                            totalSumAmo = totalSumAmo + iter.Amount;
+
+                                            <tr class="fundExeManagerBodyTR" style="@chkStyle">
+                                                <td class=" tLeft" width="200px" style="cursor:pointer;" onclick="CallSharedUIViewer('approval',0,'@item.ID')" title="@item.Title">
+                                                    <div style="width: 186px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                                        @if (!string.IsNullOrEmpty(searchingStr))
+                                                        {
+                                                            @Html.Raw(item.Title.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                                                        }
+                                                        else
+                                                        {
+                                                            @item.Title
+                                                        }
+                                                    </div>
+                                                </td>
+                                                <td width="130px" class="tRight">
+                                                    @iter.Amount.ToString("#,##0")
+                                                </td>
+                                                <td width="100px" class="tCenter">
+                                                    @accountNum
+                                                </td>
+                                                <td width="350px" class="tLeft">
+                                                    @custName
+                                                </td>
+                                                <td width="100px" class="tCenter">
+                                                    @bankName
+                                                </td>
+                                                <td width="200px" class="tCenter">
+                                                    @bankAccountNum
+                                                </td>
+                                                <td width="100px" class="tCenter">
+                                                    @if (iter.DueDate != null)
+                                                    {
+                                                        <span>@iter.DueDate.Value.ToString("yyyy-MM-dd")</span>
+                                                    }
+                                                </td>
+                                                <td width="100px" class="tCenter">
+                                                    <div style="width: 86px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                                        @if (!string.IsNullOrEmpty(searchingStr))
+                                                        {
+                                                            @Html.Raw(item.Account.AccountName.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                                                        }
+                                                        else
+                                                        {
+                                                            @item.Account.AccountName
+                                                        }
+                                                    </div>
+                                                </td>
+                                                <td width="200px" class="tCenter">
+                                                    @item.ApprovalCorporation.Name
+                                                </td>
+                                                <td width="200px" class="tCenter">
+                                                    @iter.ExpCostCenter.Name
+                                                </td>
+                                                <td width="200px" class="tCenter WorkTblSelect">
+                                                    @{
+                                                        //0 : 미지급, 1: 지급완료, 2:지급취소
+                                                        string idKey = "ep_" + iter.ID;
+                                                        string egcSelectStr = _Language.Get("미지급");
+
+                                                        if (iter.PayStatus == 1)
+                                                        {
+                                                            egcSelectStr = _Language.Get("지급완료");
+                                                        }
+                                                        else if (iter.PayStatus == 2)
+                                                        {
+                                                            egcSelectStr = _Language.Get("지급취소");
+                                                        }
+                                                    }
+                                                    @egcSelectStr
+                                                </td>
+                                                  @{
+                                                        var last = iter.ApprovalPrePayInfoHistory.OrderByDescending(m => m.RegDate).FirstOrDefault();
+                                                        string changeName = "";
+                                                        string changeDate = "";
+                                                        if (last != null)
+                                                        {
+                                                            changeName = last.Account.AccountName;
+                                                            changeDate = last.RegDate.ToString("yyyy-MM-dd HH:mm");
+                                                        }
+                                                    }
+                                               @if (last != null)
+                                                {
+                                                    <td width="150px" class="tCenter" style="cursor:pointer;" onclick="fundExeLookupHistoryView('@idKey')">
+                                                      <div style="width: 136px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                                          <span id="fundExeLookupChangeName_@idKey">@changeName</span>
+                                                      </div>
+                                                    </td>
+                                                    <td width="150px" class="tCenter" style="cursor:pointer;" onclick="fundExeLookupHistoryView('@idKey')">
+                                                        <span id="fundExeLookupChangeDate_@idKey">@changeDate</span>
+                                                    </td>
+                                                }
+                                                else
+                                                {
+                                                    <td width="150px" class="tCenter" >
+                                                      <div style="width: 136px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                                          <span id="fundExeLookupChangeName_@idKey">@changeName</span>
+                                                      </div>
+                                                    </td>
+                                                    <td width="150px" class="tCenter" >
+                                                        <span id="fundExeLookupChangeDate_@idKey">@changeDate</span>
+                                                    </td>
+                                                }
+                                                <td width="*" class="tLeft" >
+                                                    <input type="text" id="fundExeLookupPayRemark_@idKey" value="@iter.PayRemark" onkeypress="if(event.keyCode==13){this.blur(); return false;}" class="form-control workDiaryControlWorkDeseInput" refID="@idKey" style="display:none;" />
+                                                    <span id="spanWorkDese_@idKey">@iter.PayRemark</span>
+                                                </td>
+                                            </tr>
+
+                                        }
+
+
+                                        break;
+                                }
+                            }
+
+
+                        </table>
+                    </td>
+                </tr>
+
+            }
+
+        </tbody>
+    </table>
+</div>
+
+<div class="pageRap" style="width:100%;text-align:center;margin:20px 0px 0px 0px;padding:0px;">
+    @Html.PagedListPager(Model, page => Url.Action("ApprovalList", new { page, fundExeManagerDocumentID = ViewBag.FundExeManagerDocumentID, fundExeManagerCorporationID = ViewBag.FundExeManagerCorporationID, searchStr = ViewBag.SearchStr, isApproval = ViewBag.IsApproval, payment = ViewBag.Payment, startDateStr = ViewBag.StartDateStr, endDateStr = ViewBag.EndDateStr, sorting = ViewBag.Sorting }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "fundExeLookupApprovalListView", LoadingElementId = "loading" }))
+</div>
+<script>
+    $("#fundExeLookupRightBottomWrap").on('scroll', function () {
+        var sl = $(this).scrollLeft();
+        var st = $(this).scrollTop();
+        $("#fundExeLookupRightTopWrap").scrollLeft(sl);
+        $("#fundExeLookupLeftBottomWrap").scrollTop(st);
+    });
+
+    if (typeof this["sortFundExeLookupChangeClass"] != "undefined") {
+        sortFundExeLookupChangeClass();
+    }
+
+
+
+    //자급집행비고 수정함수들 시작
+    function fundExeLookupPayRemark(idKey) {
+        $('#spanWorkDese_' + idKey).css('display', 'none');
+        $('#fundExeLookupPayRemark_' + idKey).css('display', 'block');
+        $('#fundExeLookupPayRemark_' + idKey).select();
+    }
+
+    $(".workDiaryControlWorkDeseInput").change(function () {
+        var idKey = $(this).attr("refID");
+        var payRemark = $(this).val();
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { idKey: idKey, payRemark: payRemark },
+            url: "/FundExeLookup/ChangePayRemark",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "fail") {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    fundExeLookupCallApprovalList();
+                } else {
+                    $('#spanWorkDese_' + idKey).text(payRemark);
+                    var chks = str.split('_');
+                    $('#fundExeLookupChangeName_' + idKey).text(chks[0]);
+                    $('#fundExeLookupChangeDate_' + idKey).text(chks[1]);
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+                $('#spanWorkDese_' + idKey).css('display', 'block');
+                $('#fundExeLookupPayRemark_' + idKey).css('display', 'none');
+            }
+        });
+
+    });
+
+    $(".workDiaryControlWorkDeseInput").blur(function () {
+        var idKey = $(this).attr("refID");
+        //alert(idKey);
+        $('#spanWorkDese_' + idKey).css('display', 'block');
+        $('#fundExeLookupPayRemark_' + idKey).css('display', 'none');
+    });
+
+    //자급집행비고 수정함수들 끝
+</script>

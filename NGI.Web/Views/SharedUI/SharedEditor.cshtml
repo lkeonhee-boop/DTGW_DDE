@@ -1,0 +1,42 @@
+﻿@using NGI.Core.Models;
+@{
+    Layout = null;
+    string widthStr = (string)ViewBag.WidthStr;
+    string heightStr = (string)ViewBag.HeightStr;
+    string placeHolder = (string)ViewBag.PlaceHolder;
+    string filePath = (string)ViewBag.FilePath;
+    string idName = (string)ViewBag.IdName;
+    string tagName = (string)ViewBag.TagName;
+}
+
+<script src="~/Scripts/ckeditor/ckeditor.js"></script>
+
+<div style="width:@widthStr;height:@heightStr;">
+    @if (ViewBag.PostContent != null)
+    {
+        <textarea name="@tagName" id="@idName" style="width:@widthStr;height:@heightStr;">@Html.Raw(ViewBag.PostContent)</textarea>
+    }
+    else
+    {
+        <textarea name="@tagName" id="@idName" style="width:@widthStr;height:@heightStr;">@placeHolder</textarea>
+    }
+</div>
+
+
+<script>
+    $(function () {
+        CKEDITOR.replace('@idName', {
+            language: 'ko',
+            height:'@heightStr',
+         //   filebrowserUploadUrl : "/UploadResource/@filePath",
+            filebrowserImageUploadUrl: "/SharedUI/ImageFileUpload?savePath=@filePath",
+            //baseFloatZIndex : 999981 //popup 은 +1 됨
+        });
+
+        CKEDITOR.on( 'instanceReady', function( ev ) {
+            ev.editor.dataProcessor.writer.selfClosingEnd = '/>';
+        });
+        
+        $('#cke_48').remove();
+    });
+</script>

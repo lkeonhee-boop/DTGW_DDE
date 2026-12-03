@@ -1,0 +1,202 @@
+﻿@model IEnumerable<NGI.Core.Models.BoardPost>
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    var board = (Board)ViewBag.Board;
+    var option = board.BoardOption.FirstOrDefault();
+
+    var topPosts = (List<BoardPost>)ViewBag.topPosts;
+
+    bool useCategory = option.UseCategory;
+    bool managerApproval = option.ManagerApproval;
+    bool useReply = option.UseReply;
+    bool useComment = option.UseComment;
+    bool useAttachments = option.UseAttachments;
+    string searchingStr = (string)ViewBag.SearchStr;
+    string titleWidthStr = "width:60%;";
+    int page = (int)ViewBag.page;
+
+    if (useCategory)
+    {
+        titleWidthStr = "width:50%;";
+    }
+
+    if (useAttachments)
+    {
+        if (titleWidthStr == "width:50%;")
+        {
+            titleWidthStr = "width:40%;";
+        }
+        else
+        {
+            titleWidthStr = "width:50%;";
+        }
+    }
+
+}
+
+<div class="PostListWrap">
+    @if (topPosts.Count() > 0 || Model.Count() > 0)
+    {
+        <div class="PostListTb">
+            @if (page == 1)
+            {
+                <div class="PostListThead clearfix">
+                    @if (useCategory)
+                    {
+                        <div class="ThType DivEllipsis">@_Language.Get("분류")</div>
+                    }
+                    <div class="ThTitle DivEllipsis" style="@titleWidthStr">@_Language.Get("제목")</div>
+                    <div class="ThName DivEllipsis">@_Language.Get("작성자")</div>
+                    @if (useAttachments)
+                    {
+                        <div class="ThAttach DivEllipsis">@_Language.Get("첨부파일")</div>
+                    }
+                    <div class="ThDate DivEllipsis">@_Language.Get("등록일자")</div>
+                    <div class="ThView DivEllipsis">@_Language.Get("조회수")</div>
+                </div>
+            }
+
+            @if (string.IsNullOrEmpty(searchingStr) && page == 1)
+            {
+                foreach (var item in topPosts)
+                {
+                    var account = item.Account;
+
+                    <div class="PostListTbody clearfix">
+                        @if (useCategory)
+                        {
+                            <!--style="height:0;padding:0;"-->
+                            <div class="ThType DivEllipsis" style="height:0;padding:0;">
+                            </div>
+                        }
+                        <div class="ThTitle tLeft ThTitleNotice" style="@titleWidthStr" onclick="boardCallBoardPostView('0','@item.ID','@searchingStr')">
+                            <div class="DivEllipsis ">
+                                <i class="glyphicon glyphicon-bullhorn ThTitleNoticeIcon"></i>
+                                @if (!string.IsNullOrEmpty(searchingStr))
+                                {
+                                    @Html.Raw(item.Title.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                                }
+                                else
+                                {
+                                    @item.Title
+                                }
+                            </div>
+                            @if (useComment)
+                            {
+                                <div class="PostListText DivEllipsis">[@item.BoardComment.Count()]</div>
+                            }
+                        </div>
+
+                        <div class="ThName DivEllipsis">
+                            @if (!string.IsNullOrEmpty(searchingStr))
+                            {
+                                @Html.Raw(account.AccountName.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                            }
+                            else
+                            {
+                                @account.AccountName
+                            }
+                        </div>
+                        @if (useAttachments)
+                        {
+                            <div class="ThAttach">
+                                @if (item.BoardAttachment.Count() > 0)
+                                {
+                                    <i class="glyphicon glyphicon-paperclip DefaultIcon"></i>
+                                }
+                            </div>
+                        }
+                        <div class="ThDate DivEllipsis">@item.RegDate.ToShortDateString()</div>
+                        <div class="ThView DivEllipsis">
+                            <i class="fa fa-eye DefaultIcon"></i>@item.BoardPostAccount.Count()
+                        </div>
+                    </div>
+                }
+            }
+
+            <!-- table list body -->
+            @foreach (var item in Model)
+            {
+                var account = item.Account;
+                string parentCategoryName = "";
+
+                <div class="PostListTbody clearfix">
+                    @if (useCategory)
+                    {
+
+                        <!--style="height:0;padding:0;" 공지일때만-->
+                        <div class="ThType DivEllipsis">
+                            @if (useCategory)
+                            {
+                                if (item.BoardPostCategory.FirstOrDefault() != null)
+                                {
+                                    parentCategoryName = item.BoardPostCategory.Select(m => m.BoardCategory.BoardCategoryName).FirstOrDefault();
+                                }
+                                <span class="PostListText">@parentCategoryName</span>
+                            }
+
+                        </div>
+                    }
+
+                    <!--분류 display:none 할 경우 ThTitle width값 40% -> 50%로 변경-->
+                    <div class="ThTitle tLeft" style="@titleWidthStr">
+                        <div class="DivEllipsis" onclick="boardCallBoardPostView('0','@item.ID','@searchingStr')">
+                            @if (!string.IsNullOrEmpty(searchingStr))
+                            {
+                                @Html.Raw(item.Title.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                            }
+                            else
+                            {
+                                @item.Title
+                            }
+                        </div>
+                        @if (useComment)
+                        {
+                            <div class="PostListText DivEllipsis">[@item.BoardComment.Count()]</div>
+                        }
+
+                    </div>
+                    <div class="ThName DivEllipsis">
+                        @if (!string.IsNullOrEmpty(searchingStr))
+                        {
+                            @Html.Raw(account.AccountName.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                        }
+                        else
+                        {
+                            @account.AccountName
+                        }
+                    </div>
+                    @if (useAttachments)
+                    {
+                        <div class="ThAttach">
+                            @if (item.BoardAttachment.Count() > 0)
+                            {
+                                <i class="glyphicon glyphicon-paperclip DefaultIcon"></i>
+                            }
+                        </div>
+                    }
+                    <div class="ThDate DivEllipsis">@item.RegDate.ToShortDateString()</div>
+                    <div class="ThView DivEllipsis">
+                        <i class="fa fa-eye DefaultIcon"></i>@item.BoardPostAccount.Count()
+                    </div>
+                </div>
+                if (useReply)
+                {//답글 사용시 표시, 승인대기글 보기에서는 표현안됨
+                    @Html.Action("PostChildList", "Board", new { parentPostID = item.ID, UseCategory = useCategory, UseAttachments = useAttachments, UseComment = useComment, ParentCategoryName = parentCategoryName, SearchingStr = searchingStr })
+                }
+            }
+
+        </div>
+    }
+    else
+    {
+        <div class="ListTbodyEmpty">
+            <i class="fa fa-inbox DefaultIcon"></i>Empty List
+        </div>
+    }
+</div>
+
+<script>
+    $('#maxPage').val('@ViewBag.MaxPage');
+</script>

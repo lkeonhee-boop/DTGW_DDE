@@ -1,0 +1,38 @@
+﻿@model IEnumerable<NGI.Core.Models.ApprovalCorporation>
+@{
+    Layout = null;
+}
+<div class="BoardListWrap">
+    @foreach (var item in Model)
+    {
+        string idKey = "corporation_" + item.ID;
+        string titleStr = item.Name + " " + "[" + item.StateFlagStr + "]";
+        <div class="BoardListMenu" title="@titleStr" name="approvalManagerCorporationList" id="classWrap_@idKey" onclick="approvalManagerSelectCorporation('@item.ID','@idKey')">
+            <i class="fa fa-building BoardListMenuIcon" style="margin:0 8px 0 18px;"></i><span>
+                @item.Name @if (!item.StateFlag)
+                {<span>[@item.StateFlagStr]</span>}
+            </span>
+        </div>
+    }
+
+    @if (Model.Count() == 0)
+    {
+        <div class="EmptyListList">
+            <div class="EmptyListListIcon">
+            </div>
+            <div class="EmptyListListTitle">
+                <span>@_Language.Get("등록된 법인이 없습니다")</span>
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+        var CorporationID = $("#approvalMangerCorporationID").val();
+        if (CorporationID != "" && CorporationID != "0") {
+            var viewIdentity = "corporation_" + CorporationID;
+            $("[name=approvalManagerCorporationList]").removeClass();
+            $("[name=approvalManagerCorporationList]").addClass("BoardListMenu");
+            $("#classWrap_" + viewIdentity).addClass("BoardListMenu BoardListMenuSelect");
+        }
+</script>

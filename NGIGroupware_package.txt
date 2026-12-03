@@ -1,0 +1,48 @@
+//NGI.Common
+
+
+//NGI.Core
+Install-Package EntityFramework -ProjectName NGI.Core
+Install-Package Newtonsoft.Json -ProjectName NGI.Core
+Install-Package System.Configuration.ConfigurationManager -ProjectName NGI.Core
+
+
+//NGI.Web
+Install-Package jQuery -ProjectName NGI.Web
+install-package jquery.form -ProjectName NGI.Web
+Install-Package jQuery.Validation -ProjectName NGI.Web
+install-package bootstrap -ProjectName NGI.Web
+install-package Microsoft.jQuery.Unobtrusive.Ajax -ProjectName NGI.Web
+Install-Package Modernizr -ProjectName NGI.Web
+Install-Package PagedList.Mvc -ProjectName NGI.Web
+Install-Package WebGrease -ProjectName NGI.Web
+Install-Package Unity -ProjectName NGI.Web
+Install-Package Unity.WebAPI -ProjectName NGI.Web
+Install-Package Unity.Mvc5 -ProjectName NGI.Web
+Install-Package EntityFramework -ProjectName NGI.Web
+Install-Package Microsoft.AspNet.SignalR -ProjectName NGI.Web
+Install-Package Newtonsoft.Json -ProjectName NGI.Web
+Install-Package SharpZipLib -ProjectName NGI.Web
+Install-Package OpenPop.NET -ProjectName NGI.Web
+Install-Package EPPlus -Version 4.5.3.2 -ProjectName NGI.Web
+
+//NGI.Mobile
+Install-Package jQuery -Version 3.4.1 -ProjectName NGI.Mobile
+install-package jquery.form -Version 4.2.2 -ProjectName NGI.Mobile
+Install-Package jQuery.Validation -Version 1.17.0 -ProjectName NGI.Mobile
+install-package bootstrap -Version 4.3.1 -ProjectName NGI.Mobile
+install-package Microsoft.jQuery.Unobtrusive.Ajax -Version 3.2.6 -ProjectName NGI.Mobile
+Install-Package Modernizr -Version 2.8.3 -ProjectName NGI.Mobile
+Install-Package PagedList.Mvc -Version 4.5.0.0 -ProjectName NGI.Mobile
+Install-Package WebGrease -Version 1.6.0 -ProjectName NGI.Mobile
+Install-Package Unity -Version 5.11.4 -ProjectName NGI.Mobile
+Install-Package Unity.WebAPI -Version 5.4.0  -ProjectName NGI.Mobile
+Install-Package Unity.Mvc5 -Version 1.4.0 -ProjectName NGI.Mobile
+Install-Package EntityFramework -Version 6.4.0 -ProjectName NGI.Mobile
+Install-Package Microsoft.AspNet.SignalR -Version 2.4.1 -ProjectName NGI.Mobile
+Install-Package Newtonsoft.Json -Version 12.0.3 -ProjectName NGI.Mobile
+Install-Package SharpZipLib -Version 1.2.0 -ProjectName NGI.Mobile
+Install-Package OpenPop.NET -Version 2.0.6.1120 -ProjectName NGI.Mobile
+Install-Package Microsoft.IdentityModel.Clients.ActiveDirectory -Version 5.2.6 -ProjectName NGI.Mobile
+Install-Package Select.HtmlToPdf -Version 19.2.0 -ProjectName NGI.Mobile
+

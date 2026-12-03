@@ -1,0 +1,61 @@
+﻿@model IEnumerable<NGI.Core.Models.AccountGroup>
+@{
+    Layout = null;
+    string idKey = "";
+    string searchingStr = (string)ViewBag.SearchStr;
+
+}
+
+@foreach (var item in Model)
+{
+    idKey = "authManageAccountGroupList_" + item.ID;
+    string imgLink = "icon_userGroup_notUse.png";
+    if (item.StateFlag)
+    {
+        imgLink = "icon_userGroup.png";
+    }
+
+    int empCount = item.Account.Count();
+
+    string fixedGroup = "";
+    if (item.FixedAuthority)
+    {
+        fixedGroup = _Language.Get("고정그룹")+"["+_Language.Get("수정불가")+"]";
+    }
+
+    <table>
+        <tr class="OrganizationTreeFolder OrganizationTreeFolder1" name="authManageAccountGroupListSelect" id="classWrap_@idKey" onclick="authManageAccountGroupListSelect('@item.ID','@idKey')">
+            <td style="padding-left:5px;">
+                <img src="~/Content/Images/tree/@imgLink" />
+            </td>
+            <td style="padding-left:7px;padding-top:2px;padding-right:5px;">
+                <div style="width:100%;-o-text-overflow: ellipsis;text-overflow: ellipsis;overflow: hidden;white-space: nowrap;word-wrap: normal !important;">
+                    @if (!string.IsNullOrEmpty(searchingStr))
+                    {
+                        <span>@Html.Raw(item.AccountGroupName.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+                        <span style="margin-left:5px;">
+                            [ @empCount ]
+                        </span>
+                    }
+                    else
+                    {
+                        <span>@item.AccountGroupName</span><span style="margin-left:5px;">[ @empCount ]</span><span style="margin-left:5px;" class="text-danger">@fixedGroup</span>
+                    }
+
+                </div>
+            </td>
+        </tr>
+    </table>
+
+}
+
+
+<script>
+    var groupID = $('#authManageAccountGroupID').val();
+    if (groupID != null && groupID != "0") {
+        var viewIdentity = "authManageAccountGroupList_" + groupID;
+        $("[name=authManageAccountGroupListSelect]").removeClass();
+        $("[name=authManageAccountGroupListSelect]").addClass("OrganizationTreeFolder OrganizationTreeFolder1");
+        $("#classWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+    }
+</script>

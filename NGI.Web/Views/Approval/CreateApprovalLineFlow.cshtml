@@ -1,0 +1,215 @@
+﻿@model IEnumerable<NGI.Core.Models.ApprovalLineSet>
+@using NGI.Core.Models;
+@{
+    Layout = null;
+}
+
+@if (Model != null)
+{
+    var apps = Model.Where(m => m.ApprovalType != 1).OrderBy(m => m.OrderNo).ToList();
+    List<Account> accounts = (List<Account>)ViewBag.Accounts;
+
+    // 1- 2- 3- 4- 5-
+    //-6 -7- 8- 9- 10-
+    //-11-12-13-14-15-
+
+
+    double a = apps.Count();
+    double b = 5;
+    double c = a / b;
+    int totalRowCount = (int)System.Math.Truncate(c); // 몫
+    double remainder = a % b;  // 나머지
+    if (remainder > 0)
+    {
+        totalRowCount = totalRowCount + 1;
+    }
+
+    <div class="ApprovalLineViewWrap">
+
+        @for (var i = 0; i < totalRowCount; i++)
+        {
+            int z = 1;//순서 클래스 컨트롤
+
+            double remainder2 = i % 2;  // 나머지
+
+            var cols = apps.Where(m => m.OrderNo < (5 * (i + 1) + 1) && m.OrderNo > (i * 5)).OrderBy(m => m.OrderNo).ToList();
+            if (remainder2 != 0)
+            {
+                z = 5;
+            }
+
+            string preApprovalTypeName = "";
+
+            <div class="ApprovalLineViewBox" style="height: 100px;">
+                @foreach (var item in cols)
+                {
+                    string imgStr = "/Content/Images/Icon/profile.png";
+                    var account = accounts.Where(m => m.ID == item.AccountID).FirstOrDefault();
+                    var accountName = item.OrderNo + " [" + item.ApprovalTypeName + "]" + " : " + account.Department.DepartmentName + " " + account.AccountName;
+
+                    if (account.AccountDetail.Count() > 0)
+                    {
+                        var accoutDetail = account.AccountDetail.FirstOrDefault();
+                        if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                        {
+                            imgStr = accoutDetail.ImagePath;
+                        }
+                    }
+
+                    string classImage = "ApprovalLineViewBoxImg" + z;
+                    string classLine = "ApprovalLineViewBoxLine" + z;
+
+                    string imgClass = "ApprovalLineViewProfileImgColor1";
+                    string appLineClass = "ApprovalLineViewLine1";
+                    string bottomLineColor = "ApprovalLineViewLine1";
+                    if (item.ApprovalType == 2)
+                    {
+                        imgClass = "ApprovalLineViewProfileImgColor2";
+                        appLineClass = "ApprovalLineViewLine2";
+                        bottomLineColor = "ApprovalLineViewLine2";
+                    }
+
+
+                    <div class="@classImage">
+                        <div class="ApprovalLineViewProfile " title="@accountName">
+                            <div class="ApprovalLineViewProfileImg @imgClass">
+                                <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                            </div>
+
+                            @if (z == 5 && remainder2 == 0 && item.OrderNo != apps.Count())
+                            {
+                                //홀수라인일때 아래선
+                                <div class="ApprovalLineViewLineBottom @bottomLineColor">
+                                    <div class="ApprovalLineViewLineBottomTextRight" style="left:-50px;">
+                                        @item.ApprovalTypeName
+                                    </div>
+                                </div>
+                            }
+
+                            @if (z == 1 && remainder2 != 0 && item.OrderNo != apps.Count())
+                            {
+                                //짝수라인일때 아래선
+                                <div class="ApprovalLineViewLineBottom @bottomLineColor">
+                                    <div class="ApprovalLineViewLineBottomTextLeft" style="left:0px;">
+                                        @item.ApprovalTypeName
+                                    </div>
+                                </div>
+                            }
+
+
+                        </div>
+                    </div>
+
+                    if (z != 5 && item.OrderNo != apps.Count() && remainder2 == 0)
+                    {
+                        //홀수라인일때 우측선
+                        <div class="@classLine">
+                            <div class="ApprovalLineViewLine @appLineClass">
+                                <div class="ApprovalLineViewLineText" style="top:-5px;">
+                                    @item.ApprovalTypeName
+                                </div>
+                            </div>
+                        </div>
+
+                    }
+                    else if (z != 5 && remainder2 != 0)
+                    {
+                        //짝수 라인일때 우측선
+                        //짝수 라인일때는 이전 사람의 결재정보를 표시해야함
+                        var preApp = cols.Where(m => m.OrderNo < item.OrderNo).LastOrDefault();
+                        preApprovalTypeName = preApp.ApprovalTypeName;
+                        if (preApp.ApprovalType == 2)
+                        {
+                            appLineClass = "ApprovalLineViewLine2";
+                        }
+
+                        <div class="@classLine">
+                            <div class="ApprovalLineViewLine @appLineClass">
+                                <div class="ApprovalLineViewLineText" style="top:-5px;">
+                                    @preApprovalTypeName
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    if (remainder2 != 0)
+                    {
+                        z = z - 1;
+                    }
+                    else
+                    {
+                        z = z + 1;
+                    }
+
+                }
+            </div>
+        }
+
+        <div class="ApprovalLineViewReferenceBox">
+            <div class="CreateMessageUserTop clearfix">
+                <div class="CreateMessageUserLeft">
+                    <i class="glyphicon glyphicon-user"></i>@_Language.Get("참조자")
+                </div>
+            </div>
+            <div class=" clearfix">
+                @{
+                    var reffers = Model.Where(m => m.ApprovalType == 1).ToList();
+                    var ids = reffers.Select(m => m.AccountID).ToList();
+                    var refAccounts = accounts.Where(m => ids.Contains(m.ID)).OrderBy(m => m.Position.OrderNo).ToList();
+                }
+
+                @foreach (var account in refAccounts)
+                {
+                    string accountName = account.AccountName + " " + account.Department.DepartmentName;
+                    string imgStr = "/Content/Images/Icon/profile.png";
+                    if (account.AccountDetail.Count() > 0)
+                    {
+                        var accoutDetail = account.AccountDetail.FirstOrDefault();
+                        if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                        {
+                            imgStr = accoutDetail.ImagePath;
+                        }
+                    }
+
+                    <div class="ApprovalLineViewUserListDiv ApprovalLineViewUserListDivB">
+                        @*ApprovalLineViewUserListDivC*@
+                    <table class="DefaultTbl TblFixed ApprovalLineViewUserListDivTb2">
+                        <tbody>
+                            <tr>
+                                <td scope="col" width="50px">
+                                    <div class="PostInfomationBodyImg" title="@accountName">
+                                        <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                    </div>
+                                </td>
+                                <td scope="col" width="*">
+                                    <div class="ApprovalLineViewReferenceName2 DivEllipsis">
+                                        @account.AccountName
+                                    </div>
+                                    <div class="ApprovalLineViewReferenceName2 DivEllipsis">
+                                        @account.Department.DepartmentName
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+
+
+            </div>
+        </div>
+    </div>
+
+}
+else
+{
+    <div class="EmptyListPage">
+        <div class="EmptyListPageIcon"></div>
+        <div class="EmptyListPageTitle">
+            @_Language.Get("등록된 결재선이 없습니다")
+        </div>
+    </div>
+}
+
+

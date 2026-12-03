@@ -1,0 +1,366 @@
+﻿
+@{
+    ViewBag.Title = _Language.Get("카드사용내역(관리자)");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+    string lang = (string)ViewBag.LCookie;
+
+    var toDay = DateTime.Now;
+    string startDayStr = toDay.AddMonths(-1).ToString("yyyy-MM-dd");
+    string endDayStr = toDay.ToString("yyyy-MM-dd");
+
+    AjaxOptions expExpenseCardManagerExpExpenseCardListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "ExpExpenseCardListView",
+        Url = "/ExpExpenseCardManager/ExpExpenseCardList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+
+}
+
+<link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">
+        <div class="IndexSection1_1">
+            <div class="clearfix">
+                @if (UIWidth == "1400px")
+                {
+                    //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+
+                    string fontSize = "";
+                    if (lang != "ko-KR")
+                    {
+                        fontSize = "font-size:12px;";
+                    }
+                    <div class="windowTitle" style="@fontSize">
+                        @_Language.Get("카드사용내역관리자")
+                    </div>
+                }
+
+                @using (Ajax.BeginForm(null, null, expExpenseCardManagerExpExpenseCardListOpts, new { id = "expExpenseCardManagerExpExpenseCardListFrm" }))
+                {
+                    <div class="indexLeftBtnWrap">
+                        <div class="IndexFilteringDIV">
+                            <input type="radio" id="expCardManagerUseAll" name="useType" value="all" checked onchange="expExpenseCardManagerCallExpExpenseCardList()" />
+                            <label for="expCardManagerUseAll" class="IndexFilteringFirst">
+                                <span>@_Language.Get("전체")</span>
+                            </label>
+                            <input type="radio" id="expCardManagerUseYes" name="useType" value="yes" onchange="expExpenseCardManagerCallExpExpenseCardList()" />
+                            <label for="expCardManagerUseYes">
+                                <span>@_Language.Get("사용")</span>
+
+                            </label>
+                            <input type="radio" id="expCardManagerUseNo" name="useType" value="no" onchange="expExpenseCardManagerCallExpExpenseCardList()" />
+                            <label for="expCardManagerUseNo" class="IndexFilteringlast">
+                                <span>@_Language.Get("미사용")</span>
+
+                            </label>
+                        </div>
+                    </div>
+                    <input type="hidden" name="sorting" id="expExpenseCardManagerSorting" value="" />
+                    <div class="indexLeftBtnWrap">
+                        <select class="NoLineSelect" onchange="expExpenseCardManagerCallExpExpenseCardList()" id="expExpenseCardManagerStatus" name="status">
+                            <option value="0">@_Language.Get("전체")</option>
+                            <option value="10">@_Language.Get("미작성")</option>
+                            <option value="20">@_Language.Get("진행중")</option>
+                            <option value="30">@_Language.Get("완료")</option>
+                            <option value="40">@_Language.Get("개인납부")</option>
+                            <option value="50">@_Language.Get("상계처리")</option>
+                        </select>
+                    </div>
+
+                    <div class="indexRightBtnWrap">
+                        <div class="indexSearchBtnWrap2">
+                            <div class="indexSearchBoxWrap">
+                                <input class="form-control" placeholder="@_Language.Get("카드번호"), @_Language.Get("가맹점")" name="searchStr" id="expExpenseCardManagerSearchStr" type="text">
+                            </div>
+                            <div class="indexSearchIconWrap">
+                                <button class="btn btn-default" type="submit" id="expExpenseCardManagerSubmitBtn">
+                                    <span class="glyphicon glyphicon-search"></span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="indexRightBtnWrap">
+                        <div class="IndexControllCalendar" style="position: relative;">
+                            <input id="expCardManagerStartDate" name="startDateStr" value="" type="text" class="date-picker" style="text-align:center;" onkeypress="if(event.keyCode==13){return false;}" autocomplete="off">
+                            <label for="expCardManagerStartDate">
+                                <span class="glyphicon glyphicon-calendar"></span>
+                            </label>
+                        </div>
+                        <div class="IndexControllCalendarText">
+                            ~
+                        </div>
+                        <div class="IndexControllCalendar" style="position: relative;">
+                            <input id="expCardManagerEndDate" name="endDateStr" value="" type="text" class="date-picker" style="text-align:center;" onkeypress="if(event.keyCode==13){return false;}" autocomplete="off">
+                            <label for="expCardManagerEndDate">
+                                <span class="glyphicon glyphicon-calendar"></span>
+                            </label>
+                        </div>
+                        <div class="IndexControllCalendarBtn">
+                            <button type="button" class="IndexDefaultBtn" onclick="expExpenseCardManagerCallExpExpenseCardList()">
+                                <i class="glyphicon glyphicon-refresh"></i>@_Language.Get("조회")
+                            </button>
+                        </div>
+                    </div>
+                }
+
+
+            </div>
+            <div class="clearfix">
+                <div class="fRight mTop10">
+                    <button type="button" class="IndexDefaultBtn" onclick="expenseCardListDownloadExcel()"><i class="fa fa-download"></i>Excel</button>
+                    @if (menuAuth[0] || menuAuth[1] || menuAuth[2])
+                    {
+                    <button type="button" class="IndexDefaultBtn" name="expExpenseChangeStatusBtns" onclick="expExpenseChangeStatus(10)" id="expExpenseChangeStatus10"><i class="glyphicon glyphicon-ban-circle"></i>@_Language.Get("미작성")</button>
+                    <button type="button" class="IndexDefaultBtn" name="expExpenseChangeStatusBtns" onclick="expExpenseChangeStatus(30)" id="expExpenseChangeStatus30">
+                        <i class="glyphicon glyphicon-ok"></i>@_Language.Get("완료")
+                    </button>
+                    <button type="button" class="IndexDefaultBtn" name="expExpenseChangeStatusBtns" onclick="expExpenseChangeStatus(40)" id="expExpenseChangeStatus40"><i class="fa fa-user"></i>@_Language.Get("개인납부")</button>
+                    <button type="button" class="IndexDefaultBtn" name="expExpenseChangeStatusBtns" onclick="expExpenseChangeStatus(50)" id="expExpenseChangeStatus50"><i class="fa fa-calculator"></i>@_Language.Get("상계처리")</button>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="IndexSection2_1 bTBRL" id="ExpExpenseCardListView">
+            @Html.Action("ExpExpenseCardList", "ExpExpenseCardManager")
+        </div>
+    </div>
+</div>
+
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+
+<script>
+
+    function expenseCardListDownloadExcel() {
+        var status = $('#expExpenseCardManagerStatus').val();
+        var startDateStr = $('#expCardManagerStartDate').val();
+        var endDateStr = $('#expCardManagerEndDate').val(); 
+        var searchStr = $('#expExpenseCardManagerSearchStr').val();
+        var sorting = $('#expExpenseCardManagerSorting').val();
+        var useType = $("input[name='useType']:checked").val();
+
+        //alert(status + "&startDateStr=" + startDateStr + "&endDateStr=" + endDateStr + "&searchStr=" + searchStr + "&useType=" + useType + "&sorting=" + sorting);
+        window.location.href = "/ExpExpenseCardManager/ConvertorExcel?status=" + status + "&startDateStr=" + startDateStr + "&endDateStr=" + endDateStr + "&searchStr=" + searchStr + "&useType=" + useType+ "&sorting=" + sorting;
+    }
+
+    function expExpenseCardManagerCallExpExpenseCardList() {
+        $('#expExpenseCardManagerPage').val("");
+        $('#expExpenseCardManagerSubmitBtn').click();
+    }
+
+    function expExpenseChangeStatus(status) {
+        var message = "";
+
+        var totalCheckboxes = $('input[name="expExpCardManagerExpCardApvChk"]:checked').length;
+        if (totalCheckboxes == 0) {
+            alert("@_Language.Get("상태값을 변경할 항목을 선택하세요")");
+            return false;
+        }
+
+        switch (status) {
+            case 10:
+                message = "@_Language.Get("선택한 항목을 미작성 처리하시겠습니까?")";
+                break;
+            case 30:
+                message = "@_Language.Get("선택한 항목을 완료 처리하시겠습니까?")";
+                break;
+            case 40:
+                message = "@_Language.Get("선택한 항목을 개인납부 처리하시겠습니까?")";
+                break;
+            case 50:
+                message = "@_Language.Get("선택한 항목을 상계처리 하시겠습니까?")";
+                break;
+        }
+
+
+        if (confirm(message)) {
+            var idKey = [];
+            $('input[name="expExpCardManagerExpCardApvChk"]:checked').each(function () {
+                idKey.push($(this).attr("value"));
+            });
+
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { status: status, ecalIDs: idKey },
+                url: "/ExpExpenseCardManager/ChangeStatus",
+                success: function (str) {
+                    $('#loading').hide();
+                    if (str == "success") {
+                        alert("@_Language.Get("변경처리 되었습니다")");
+                        expExpenseCardManagerCallExpExpenseCardList();
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    $('#loading').hide();
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            });
+
+        }
+    }
+
+    function expExpCardManagerSelectAllOrNot() {
+        if ($('#expExpCardManagerSelectAll').prop('checked')) {
+            $('input[name="expExpCardManagerExpCardApvChk"]').prop('checked', true);
+        } else {
+            $('input[name="expExpCardManagerExpCardApvChk"]').prop('checked', false);
+        }
+    }
+
+    function expExpCardManagerExpCardApvListAllOrNot() {
+        var allCount = $('input[name="expExpCardManagerExpCardApvChk"]').length;
+        var checkCount = $('input[name="expExpCardManagerExpCardApvChk"]:checked').length;
+        if (allCount == checkCount) {
+            $('#expExpCardManagerSelectAll').prop('checked', true);
+        } else {
+            $('#expExpCardManagerSelectAll').prop('checked', false);
+        }
+    }
+
+    function expExpCardManagerExpCardApvListChangeClass() {
+        var sort = $('#expExpenseCardManagerSorting').val();
+        $('[name=expExpenseCardManagerCardListSort]').removeClass();
+        $('[name=expExpenseCardManagerCardListSort]').addClass('Sorting');
+        switch (sort) {
+            case "cardNo":
+                $('#expExpenseCardManagerCardNo').removeClass('Sorting');
+                $('#expExpenseCardManagerCardNo').addClass('SortingUp');
+                break;
+            case "cardNo_desc":
+                $('#expExpenseCardManagerCardNo').removeClass('Sorting');
+                $('#expExpenseCardManagerCardNo').addClass('SortingDown');
+                break;
+            case "appNo":
+                $('#expExpenseCardManagerAppNo').removeClass('Sorting');
+                $('#expExpenseCardManagerAppNo').addClass('SortingUp');
+                break;
+            case "appNo_desc":
+                $('#expExpenseCardManagerAppNo').removeClass('Sorting');
+                $('#expExpenseCardManagerAppNo').addClass('SortingDown');
+                break;
+            case "appDate":
+                $('#expExpenseCardManagerAppDate').removeClass('Sorting');
+                $('#expExpenseCardManagerAppDate').addClass('SortingUp');
+                break;
+            case "appDate_desc":
+                $('#expExpenseCardManagerAppDate').removeClass('Sorting');
+                $('#expExpenseCardManagerAppDate').addClass('SortingDown');
+                break;
+            case "status":
+                $('#expExpenseCardManagerStatus').removeClass('Sorting');
+                $('#expExpenseCardManagerStatus').addClass('SortingUp');
+                break;
+            case "status_desc":
+                $('#expExpenseCardManagerStatus').removeClass('Sorting');
+                $('#expExpenseCardManagerStatus').addClass('SortingDown');
+                break;
+        }
+    }
+
+    function expExpCardManagerExpCardApvListSort(sort) {
+        var chkClass = $('#' + sort).attr('class');
+        switch (sort) {
+            case "expExpenseCardManagerCardNo":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#expExpenseCardManagerSorting').val("cardNo");
+                } else if (chkClass == "SortingUp") {
+                    $('#expExpenseCardManagerSorting').val("cardNo_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#expExpenseCardManagerSorting').val("");
+                }
+                break;
+            case "expExpenseCardManagerAppNo":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#expExpenseCardManagerSorting').val("appNo");
+                } else if (chkClass == "SortingUp") {
+                    $('#expExpenseCardManagerSorting').val("appNo_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#expExpenseCardManagerSorting').val("");
+                }
+                break;
+            case "expExpenseCardManagerAppDate":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#expExpenseCardManagerSorting').val("appDate");
+                } else if (chkClass == "SortingUp") {
+                    $('#expExpenseCardManagerSorting').val("appDate_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#expExpenseCardManagerSorting').val("");
+                }
+                break;
+            case "expExpenseCardManagerStatus":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#expExpenseCardManagerSorting').val("status");
+                } else if (chkClass == "SortingUp") {
+                    $('#expExpenseCardManagerSorting').val("status_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#expExpenseCardManagerSorting').val("");
+                }
+                break;
+        }
+        expExpenseCardManagerCallExpExpenseCardList();
+    }
+
+    function expExpenseCardManagerChangeRemark(id) {
+        var remark = $('#expExpenseCardRemark_' + id).val();
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { ecalID: id, remark: remark },
+            url: "/ExpExpenseCardManager/ChangeRemark",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    alert("@_Language.Get("사유가 변경되었습니다")");
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+
+
+    }
+
+
+    $(function () {
+        $("#expCardManagerStartDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            maxDate: '@endDayStr',
+            date: '@startDayStr'
+        });
+
+        $("#expCardManagerEndDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            minDate: '@startDayStr',
+            date: '@endDayStr'
+        });
+
+        $("#expCardManagerStartDate").on("dp.change", function (e) {
+            $('#expCardManagerEndDate').data("DateTimePicker").minDate(e.date);
+            expExpenseCardManagerCallExpExpenseCardList();
+        });
+        $("#expCardManagerEndDate").on("dp.change", function (e) {
+            $('#expCardManagerStartDate').data("DateTimePicker").maxDate(e.date);
+            expExpenseCardManagerCallExpExpenseCardList();
+        });
+    });
+</script>

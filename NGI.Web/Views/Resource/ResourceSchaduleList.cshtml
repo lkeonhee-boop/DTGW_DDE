@@ -1,0 +1,217 @@
+﻿@using NGI.Core.Models;
+@{
+    Layout = null;
+    ResourceTarget rt = (ResourceTarget)ViewBag.Resource;
+
+    var toDay = DateTime.Now.ToString("yyyy-MM-dd");
+
+    //MDI <=> SDI 에 따라서 달력크기 재조정
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    int resourceID = 0;
+
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    if (langF.ToLower() == "zh")
+    {
+        langF = "zh-cn";
+    }
+    List<ScheduleHoliday> holidays = (List<ScheduleHoliday>)ViewBag.Holidays;
+
+}
+
+
+<table style="width:100%;height:100%;">
+    <tr>
+        <td style="width:100%;height:34px;">
+            <div class="ResourceSchaduleListTitle">
+                @if (rt != null)
+                {
+                    resourceID = rt.ID;
+                    string iconClass = rt.ResourceType.IconClass;
+                    <div style="float:left;padding-top:2px;">
+                        <i class="fa @iconClass" style="color:#000;"></i>
+                    </div>
+                    <div style="float:left;margin-left:5px;">
+                        <span>@rt.ResourceType.Name [ @rt.Name ]</span>
+                    </div>
+                }
+            </div>
+        </td>
+    </tr>
+    <tr>
+        <td style="width:100%;height:Calc(100% - 50px);" valign="top">
+            @if (UIWidth == "1400px")
+            {
+                <div id="resourceCalendarDiary" style="width:100%;height:100%;"></div>
+            }
+            else
+            {
+                <div id="resourceCalendarDiary" style="width:100%;height:609px;"></div>
+            }
+        </td>
+    </tr>
+</table>
+
+
+
+
+<script>
+    var callScheduleHeight = $('#resourceSchaduleList').height() - 30;
+
+    var holidayArray = [];
+
+    @foreach (var holiday in holidays)
+    {
+        var pushStr = holiday.StartDate.ToString("yyyy-MM-dd")+"//" + holiday.HolidayName+"//"+holiday.HolidayType;
+
+        @:holidayArray.push("@pushStr");
+    }
+
+$(function () {
+    $('#resourceCalendarDiary').fullCalendar({
+        header: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'month,agendaWeek,agendaDay'
+        },
+        defaultDate: '@toDay',//오늘날짜
+        defaultView: 'month',
+        lang: '@langF',//ko/ja/en=> ""
+        selectable: true,
+        selectHelper: true,
+        timeFormat: 'HH:mm',
+        @if (UIWidth != "1400px"){
+            <text>  height: 565 ,  </text>
+        }else{
+            <text>  height: callScheduleHeight ,  </text>
+        }
+        //contentHeight: 'auto',
+        dayRender: function (date, cell) {
+                var chkYM = moment(date).format('YYYY-MM');
+              var chkDate = moment(date).format('YYYY-MM-DD');
+            var chkDate2 = chkYM + "-15";
+
+            var chkHoliday = false;
+            for (var i = 0; i < holidayArray.length; i++) {
+                var arrayVal = holidayArray[i];
+                var valArray = arrayVal.split("//");
+                var dateVal = valArray[0];
+                var holidayType = valArray[2];
+                if (moment(chkDate).format('YYYY/MM/DD') == moment(dateVal).format('YYYY/MM/DD')) {
+                    var str = "";
+                    if (holidayType == "0" || holidayType == "1") {
+                        str = "<span style='margin-left:5px;color:red;font-size:11px;'>" + valArray[1] + "</span>";
+                    } else {
+                        str = "<span style='margin-left:5px;color:blue;font-size:11px;'>" + valArray[1] + "</span>";
+                    }
+                    cell.html(str);
+                    chkHoliday = true;
+                }
+            }
+
+            if (!chkHoliday && (moment(date).format('YYYY/MM/DD') == moment(chkDate2).format('YYYY/MM/DD') || moment(date).format('YYYY-MM-DD') == '@toDay')) {
+                 $.ajax({
+                    type: "POST",
+                    cache: false,
+                    url: "/Schedule/ConvertLunnar",
+                    data: { solarDate: moment(date).format('YYYY/MM/DD') },
+                    success: function (str) {
+                        cell.html(str);
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                });
+            }
+        },
+        select: function (start, end) {
+            //alert("날짜클릭시 예약일정 입력창 띄우기"+"start :"+start+", endDate:"+end);
+            start=moment(start).format('YYYY-MM-DD HH:mm');
+            end = moment(end).format('YYYY-MM-DD HH:mm');
+            resourceCallMyScheduleCreate(start, end);
+        },
+        eventClick: function (calEvent, jsEvent, view) {
+            //alert('Event: ' + calEvent.title);
+            resourceCallMyScheduleEdit(calEvent.id,'','');
+        },
+        eventRender: function (event, element) {
+            //console.log(element[0].innerText);
+            element.find('.fc-content').attr('title', element[0].innerText);
+            //element.find('.fc-event-inner').append("<p>" + event.description + "</p>");
+            //if (event.done == 1) {
+            //    element.find('.fc-title').addClass('done');
+            //}
+            //if (event.titleBoldType == 1) {
+            //    element.find('.fc-title').addClass('titleBold');;
+            //}
+            //element.find('.fc-resizer').append("<label class='myCheckbox'><input type='checkbox' name='test'/><span></span></label>");
+        },
+        eventOrder: "start",
+        eventDrop: function (event, delta, revertFunc, jsEvent, ui, view) {
+            start = moment(event.start).format('YYYY-MM-DD HH:mm');
+            end = moment(event.end).format('YYYY-MM-DD HH:mm');
+            resourceCalculatorDate(start,end,event.allDay,event.id);
+        },
+        eventResize: function (event, delta, revertFunc, jsEvent, ui, view) {
+            start = moment(event.start).format('YYYY-MM-DD HH:mm');
+            end = moment(event.end).format('YYYY-MM-DD HH:mm');
+            resourceCalculatorDate(start,end,event.allDay,event.id);
+        },
+        viewRender: function (view, element) {
+            $('#resourceCalendarDiary').fullCalendar('refetchEvents');
+            $('#resourceCalendarDiary').fullCalendar('unselect');
+            //console.log(view.type);//month
+        },
+        loading: function (isLoading, view) {
+            if (isLoading) {
+                $('.fc-prev-button').addClass('fc-state-disabled');
+                $('.fc-next-button').addClass('fc-state-disabled');
+                $('.fc-month-button').addClass('fc-state-disabled');
+                $('.fc-agendaWeek-button').addClass('fc-state-disabled');
+                $('.fc-agendaDay-button').addClass('fc-state-disabled');
+                $('#loading').show();
+            } else {
+                $('.fc-prev-button').removeClass('fc-state-disabled');
+                $('.fc-next-button').removeClass('fc-state-disabled');
+                $('.fc-month-button').removeClass('fc-state-disabled');
+                $('.fc-agendaWeek-button').removeClass('fc-state-disabled');
+                $('.fc-agendaDay-button').removeClass('fc-state-disabled');
+                $('#loading').hide();
+            }
+            //alert(isLoading-true/false, view.name = month);
+        },
+        editable: true,
+        eventLimit: true, // allow "more" link when too many events
+        events: "/Resource/GetEventList?resourceID=@resourceID" // +@*@businessType.ToString()*@ +"&searchString=" + encodeURI($('#searchEle').val())
+    });
+
+        @if (UIWidth != "1400px"){
+            <text>
+            resourceResizeWindow();
+            $('#windowID_11').resize(function() {
+                var calHeight = $('#windowID_11').height() - 180;
+                if (calHeight > 609) {
+                    $('#resourceCalendarDiary').fullCalendar('option', 'height', calHeight);
+                }
+            });
+
+            </text>
+        }
+
+        $(window).resize(function() {
+            var chkHeight = $(window).height() - 180;
+            if (chkHeight > 620) {
+                $('#resourceCalendarDiary').fullCalendar('option', 'height', chkHeight);
+            }
+        });
+
+    });
+
+
+    function resourceResizeWindow() {
+        var calHeight = $('#windowID_11').height() - 180;
+        $('#resourceCalendarDiary').fullCalendar('option', 'height', calHeight);
+    }
+
+</script>

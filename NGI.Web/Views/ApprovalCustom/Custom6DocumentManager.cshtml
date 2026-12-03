@@ -1,0 +1,431 @@
+﻿
+@{
+    Layout = null;
+}
+
+
+<div class="CustomDocManagerWrap">
+    <div class="clearfix">
+        <div class="fLeft lHeight30">
+            <i class="fa fa-list DefaultIcon"></i>@_Language.Get("지출내역")
+        </div>
+        <div class="fLeft lHeight30 DefaultHeadChk" style="margin-top:-1px;margin-left:15px;">
+            <input type="checkbox" id="custom6SelectStandRemarkAll" onchange="custom6SelectStandRemarkListAll()">
+            <label for="custom6SelectStandRemarkAll">
+                @_Language.Get("전체선택")
+            </label>
+        </div>
+        <div class="fLeft lHeight30 DefaultHeadChk">
+            <button type="button" class="IndexDefaultBtn" onclick="approvalCustom6SelectAllStandRemark()"><i class="fa fa-search DefaultIcon"></i>@_Language.Get("적요") @_Language.Get("선택")</button>
+        </div>
+        <div class="fRight">
+            <div class="fLeft">
+                <button type="button" onclick="approvalCustom6SelectTaxBill()" class="IndexDefaultBtn"><i class="fa fa-plus DefaultIcon"></i>@_Language.Get("전자세금계산서")</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="Custom1ListWrap" id="Custom6ListView">
+        @Html.Action("Custom6List", "ApprovalCustom")
+    </div>
+    <div class="Custom1SubListWrap" id="Custom6SubListView">
+        @Html.Action("Custom6SubList", "ApprovalCustom")
+    </div>
+</div>
+<input type="hidden" id="custom6DocOldCorpID" value="0" />
+<input type="hidden" id="custom6DocDefaultCorpID" value="0" />
+
+<script>
+    var docID = @ViewBag.DocID;
+    if (docID != 0) { //docID == 0 create
+        var corpID = $('#approvalCorporationID').val();
+        $('#custom6DocDefaultCorpID').val(corpID);
+        $('#custom6DocOldCorpID').val(corpID);
+    }
+
+    //2021-10-19 : 일괄 적요 선택 적용 시작
+    function custom6SelectStandRemarkListAll() {
+        if ($('#custom6SelectStandRemarkAll').prop('checked')) {
+            var cardCount = $('input[name="custom6StandRemarkSelect"]').length;
+            if (cardCount == 0) {
+                alert("@_Language.Get("선택할 적요가 존재하지 않습니다")");
+                $('#custom6SelectStandRemarkAll').prop('checked', false);
+                return false;
+            }
+            $('input[name="custom6StandRemarkSelect"]').prop('checked', true);
+        } else {
+            $('input[name="custom6StandRemarkSelect"]').prop('checked', false);
+        }
+    }
+
+    function custom6SelectedStandRemarkListAllOrNot() {
+        var allCount = $('input[name="custom6StandRemarkSelect"]').length;
+        var checkCount = $('input[name="custom6StandRemarkSelect"]:checked').length;
+        if (allCount == checkCount) {
+            $('#custom6SelectStandRemarkAll').prop('checked', true);
+        } else {
+            $('#custom6SelectStandRemarkAll').prop('checked', false);
+        }
+    }
+
+    function approvalCustom6SelectAllStandRemark() {
+        var checkCount1 = $('input[name="custom6StandRemarkSelect"]:checked').length;
+        if (checkCount1 == 0) {
+            alert("@_Language.Get("선택항목이 없으면 적요를 선택하실수 없습니다")");
+            return false;
+        }
+
+        layOutView();
+        var corpID = $('#approvalCorporationID').val();
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { caller: "custom6DocStandRemark", corpID: corpID},
+            url: "/ExpSharedUI/SelectExpStandRemarkAll",
+            success: function (str) {
+                $('#popUpLayer1').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+
+    }
+    //2021-10-19 : 일괄 적요 선택 적용 끝
+
+    function approvalCustomChangeCorporation() {
+        //2021-05-04 : 추가개발건 = 전자결재문서의 법인[사업부]가 변경된 경우 => 카드정보는 모두 삭제처리하고, 일반은 코스트센터를 선택[1]으로 모두 변경 처리한다.
+
+        var corpID = $('#approvalCorporationID').val();
+        var oldCorpID = $('#custom6DocOldCorpID').val();
+
+        if (oldCorpID != "0") {
+            if (!confirm("@_Language.Get("사업부 변경 시 입력 된 세부내역은 모두 삭제됩니다. 계속 진행하시겠습니까?")")) {
+                $('#approvalCorporationID').val(oldCorpID);
+                return false;
+            }
+        }
+
+        $('#custom6DocOldCorpID').val(corpID);
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            url: "/ApprovalCustom/Custom6DocChangeCorporation",
+            success: function (str) {
+                $('#loading').hide();
+                approvalCustomCallCustom6ListWithCustom6SubList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+
+    }
+
+    function approvalEditCustomChangeCorporation() {
+        //2021-05-04 : 추가개발건 = 전자결재문서의 법인[사업부]가 변경된 경우 => 카드정보는 모두 삭제처리하고, 일반은 코스트센터를 선택[1]으로 모두 변경 처리한다.
+
+        var corpID = $('#approvalCorporationID').val();
+        var oldCorpID = $('#custom6DocOldCorpID').val();
+        if (oldCorpID != corpID) {
+            if (!confirm("@_Language.Get("사업부 변경 시 입력 된 세부내역은 모두 삭제됩니다. 계속 진행하시겠습니까?")")) {
+                $('#approvalCorporationID').val(oldCorpID);
+                return false;
+            }
+         }
+        var defaultCorpID = $('#custom6DocDefaultCorpID').val();
+        var docIDVal = docID;
+         if (corpID != defaultCorpID) {
+             docIDVal = null;
+         }
+          $('#custom6DocOldCorpID').val(corpID);
+             $('#loading').show();
+             $.ajax({
+                 type: "POST",
+                 cache: false,
+                 data: { docID: docIDVal },
+                 url: "/ApprovalCustom/Custom6DocChangeCorporation",
+                 success: function (str) {
+                     $('#loading').hide();
+                     approvalCustomCallCustom6ListWithCustom6SubList();
+                 },
+                 error: function (jqXHR, textStatus, errorThrown) {
+                     $('#loading').hide();
+                     alert("@_Language.Get("에러가 발생하였습니다")");
+                 }
+             });
+    }
+
+    function custom6DocSelectAccount(id) {
+
+        var corpID = $('#approvalCorporationID').val();
+        if (corpID == "" || corpID == "0") {
+            alert("@_Language.Get("사업부를 먼저 입력해 주십시오")");
+            return false;
+        }
+
+        layOutView();
+
+        //2020-12-11 : 유저 선택시 이미 선택한 세금계산서의 사업자등록번호에 접근가능[해당 법인에 소속 ApprovalCoporationAccount]한 직원만 리스트업
+        var expTaxListID = $('#expSharedUI_custom6Doc_expTaxListID_' + id).val();
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { caller: "custom6Doc_" + id, corpID: corpID, id: id, expTaxListID: expTaxListID},
+            url: "/ExpSharedUI/SelectUser",
+            success: function (str) {
+                $('#popUpLayer1').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom6DocSelectCostCenter(id) {
+        var corpID = $('#approvalCorporationID').val();
+        if (corpID == "" || corpID == "0") {
+            alert("@_Language.Get("사업부를 먼저 입력해 주십시오")");
+            return false;
+        }
+
+        layOutView();
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { caller: "custom6DocCostCenter_" + id, id: id, corpID: corpID},
+            url: "/ExpSharedUI/SelectCostCenter",
+            success: function (str) {
+                $('#popUpLayer1').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom6DocChangeMemo(memoKey, tempID) {
+        var memo = $("#" + memoKey).val();
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID : tempID, memo:memo},
+            url: "/ApprovalCustom/Custom6DocChangeMemo",
+            success: function (str) {
+                $('#loading').hide();
+                custom6DocCallCustom6List();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom6DocChangeAccountingDate(accountingDate, tempID) {
+        //alert(accountingDate+"//"+tempID);
+
+        if (accountingDate == "") {
+            accountingDate = "@DateTime.Now.ToString("yyyy-MM-dd")";
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID, accountingDate: accountingDate},
+            url: "/ApprovalCustom/Custom6DocChangeAccountingDate",
+            success: function (str) {
+                $('#loading').hide();
+                custom6DocCallCustom6List();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function custom6DocSelectExpAccount(tempID) {
+        var caller = "custom6DocExpAccount_" + tempID;
+
+            layOutView();
+
+            $('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                url: "/ApprovalCustom/GetCorporationInfo",
+                success: function (str) {
+                    var arr = str.split("_");
+
+                    $.ajax({
+                        type: "POST",
+                        cache: false,
+                        data: { useType: false, caller: caller, corID: arr[0], corName: arr[1], id: tempID},
+                        url: "/ExpSharedUI/SelectExpAccountView",
+                        success: function (str) {
+                            $('#popUpLayer1').html(str);
+                            $('#loading').hide();
+                        },
+                        error: function (jqXHR, textStatus, errorThrown) {
+                            $('#loading').hide();
+                            alert("@_Language.Get("에러가 발생하였습니다")");
+                        }
+                    });
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    $('#loading').hide();
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            });
+    }
+
+    function custom6DocSelectExpStandRemark(id) {
+        layOutView();
+        var corpID = $('#approvalCorporationID').val();
+            $('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                data: { caller: "custom6DocStandRemark_" + id, id: id, corpID: corpID},
+                url: "/ExpSharedUI/SelectExpStandRemark",
+                success: function (str) {
+                    $('#popUpLayer1').html(str);
+                    $('#loading').hide();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    $('#loading').hide();
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            });
+    }
+
+    function custom6DocDeleteExpTaxBillTemp(tempID) {
+        $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { tempID: tempID},
+                url: "/ApprovalCustom/Custom6DocDeleteExpTaxBillTemp",
+                success: function (str) {
+                    $('#loading').hide();
+                    approvalCustomCallCustom6ListWithCustom6SubList();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+    }
+
+    function approvalCustom6SelectTaxBill() {
+
+        var corpID = $('#approvalCorporationID').val();
+        if (corpID == "" || corpID == "0") {
+            alert("@_Language.Get("사업부를 먼저 입력해 주십시오")");
+            return false;
+        }
+
+		layOutView();
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { caller: "customDoc6", corpID: corpID},
+            url: "/ExpSharedUI/SelectTaxBill",
+            success: function (str) {
+                $('#popUpLayer2').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+	}
+
+	function custom6DocCallCustom6List() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/ApprovalCustom/Custom6List",
+            success: function (str) {
+                $('#loading').hide();
+                $('#Custom6ListView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function approvalCustomCallCustom6ListWithCustom6SubList() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/ApprovalCustom/Custom6List",
+            success: function (str) {
+                $('#Custom6ListView').html(str);
+
+                $.ajax({
+                    type: "GET",
+                    cache: false,
+                    url: "/ApprovalCustom/Custom6SubList",
+                    success: function (str) {
+                        $('#Custom6SubListView').html(str);
+                        $('#loading').hide();
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        $('#loading').hide();
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                });
+
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function ChangeDueDateDate(tempID, idKey) {
+        var duedate = $("#DueDate_" + idKey).val();
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID, duedate: duedate },
+            url: "/ApprovalCustom/Custom6DocChangeDueDate",
+            success: function (str) {
+                $('#loading').hide();
+                custom6DocCallCustom6List();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+</script>

@@ -1,0 +1,389 @@
+﻿@model IEnumerable<NGI.Core.Models.ResourceType>
+@{
+    ViewBag.Title = _Language.Get("자원예약 관리");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+    AjaxOptions resourceManagerResourceTypeListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "resourceManagerResourceTypeList",
+        Url = "/ResourceManager/ResourceTypeList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+<script>
+    var head = $('head').html();
+    $('head').append("<link href='/Content/ResourceManager/Index.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/ResourceManager/CreateResourceType.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/SurveyManager/Index.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/Board/Index.css' rel='stylesheet' />");
+</script>
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">      
+        <div class="indexWrapSection1">
+            @if (UIWidth == "1400px")
+            {
+                //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+            <div class="windowTitle">
+                @_Language.Get("자원예약 관리")
+            </div>
+            }
+            <div class="indexLeftAuthWrap" style="display:none;">
+                @if (menuAuth[0])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>write</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>write</button>
+                }
+
+                @if (menuAuth[1])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>update</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>update</button>
+                }
+
+                @if (menuAuth[2])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>delete</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>delete</button>
+                }
+            </div>
+            <input type="hidden" id="resourceManagerResourceTypeID" value="@ViewBag.FirstID" />
+            <input type="hidden" id="resourceManagerResourceID" value="0" />
+            @using (Ajax.BeginForm(null, null, resourceManagerResourceTypeListOpts, new { id = "resourceManagerResourceTypeListFrm" }))
+            {
+                <div class="indexLeftBtnWrap">
+                    <select name="resourceTypeID" id="resourceManagerResourceType" class="IndexDefaultSelectBox" onchange="resourceManagerCallResourceTypeList()">
+                        <option value="0" selected>@_Language.Get("전체")</option>
+                        @foreach (var item in Model)
+                        {
+                            <option value="@item.ID">@item.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="indexRightBtnWrap">
+                    <button type="submit" class="IndexDefaultBtn" id="resourceManagerSubmitBtn">@_Language.Get("조회")</button>
+                    @if (menuAuth[0])
+                    {
+                <button type="button" class="IndexDefaultBtn" onclick="resourceManagerCreateResourceType()">@_Language.Get("자원 분류 등록")</button>
+                    }
+                    @if (menuAuth[1])
+                    {
+                <button type="button" class="IndexDefaultBtn" onclick="resourceManagerEditResourceType()">@_Language.Get("자원 분류 수정")</button>
+                    }
+                    @if (menuAuth[2])
+                    {
+                <button type="button" class="IndexDefaultBtn" onclick="resourceManagerDeleteResourceType()">@_Language.Get("자원 분류 삭제")</button>
+                    }
+                </div>
+            }
+        </div>
+        <div class="indexWrapSection2 clearfix">
+            <div class="indexWrapSection2Menu">
+                <div id="resourceManagerResourceTypeList" class="indexListWrapYAutoSlider" style="padding:10px 6px;">
+                    @Html.Action("ResourceTypeList", "ResourceManager")
+                </div>
+            </div>
+            <div class="indexWrapSection2Contents">
+                <div class="indexListWrapYAutoSlider">
+                    <div id="resourceManagerResourceInfomation" style=" height:100%;">
+                        @Html.Action("ResourcesInfomation", "ResourceManager", new { resourceTypeID = ViewBag.FirstID })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function resourceManagerCallResourceTypeList() {
+        $('#resourceManagerSubmitBtn').click();
+    }
+
+    function resourceManagerCallResourceTypeInfomation() {
+        var resourceTypeID = $('#resourceManagerResourceTypeID').val();
+        var resourceID = $('#resourceManagerResourceID').val();
+        if (resourceID == "" || resourceID == "0" || resourceID == null) {
+            $('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                data: { resourceTypeID: resourceTypeID },
+                url: "/ResourceManager/ResourcesInfomation",//복수형 => 자원타입을 선택했을때
+                success: function (str) {
+                    $('#resourceManagerResourceInfomation').html(str);
+                    $('#loading').hide();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        } else {
+            $('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                data: { resourceID: resourceID },
+                url: "/ResourceManager/ResourceInfomation",//단수형 => 자원을 선택했을때
+                success: function (str) {
+                    $('#resourceManagerResourceInfomation').html(str);
+                    $('#loading').hide();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                     alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+
+    }
+
+    function resourceManagerCreateResource() {
+        var resourceTypeID = $('#resourceManagerResourceTypeID').val();
+        if (resourceTypeID == "" || resourceTypeID == "0" || resourceTypeID == null) {
+            alert("@_Language.Get("자원을 등록할 자원분류를 선택하세요")");
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { resourceTypeID: resourceTypeID },
+            url: "/ResourceManager/CreateResource",
+            success: function (str) {
+                $('#resourceManagerResourceInfomation').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function resourceManagerDeleteResource() {
+         if (confirm("@_Language.Get("삭제하려는 자원으로 등록된 자원예약일정이 모두 삭제됩니다") \n @_Language.Get("그래도 삭제하시겠습니까?")")) {
+            //삭제후 부모ID로 리스트 선택을 재구성함
+            var resourceTypeID = $('#resourceManagerResourceTypeID').val();
+            var resourceID = $('#resourceManagerResourceID').val();
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { resourceID: resourceID },
+                url: "/ResourceManager/DeleteResourceTarget",
+                success: function (str) {
+                    $('#loading').hide();
+                    resourceManagerAfterCreateEditResourceType(resourceTypeID, '','2');//삭제후 부모ID로 리스트 선택을 재구성함
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+    }
+
+    function resourceManagerEditResource() {
+        var resourceID = $('#resourceManagerResourceID').val();
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { resourceID: resourceID },
+            url: "/ResourceManager/EditResource",
+            success: function (str) {
+                $('#resourceManagerResourceInfomation').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function resourceManagerAfterCreateEditResourceTarget(resourceTypeID,resourceID) {
+        $('#resourceManagerResourceTypeID').val(resourceTypeID);
+        $('#resourceManagerResourceID').val(resourceID);
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/ResourceManager/ResourceTypeList",
+            success: function (str) {
+                $('#resourceManagerResourceTypeList').html(str);
+                $('#loading').hide();
+                resourceManagerCallResourceTypeInfomation();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function resourceManagerAfterCreateEditResourceType(resourceTypeID,resourceTypeName,flag) {
+        $('#resourceManagerResourceTypeID').val(resourceTypeID);
+        $('#resourceManagerResourceID').val(0);
+
+        switch (flag) {
+            case "0":
+                //자원분류 추가인 경우에는
+                var o = new Option(resourceTypeName, resourceTypeID);
+                $(o).html(resourceTypeName);
+                $("#resourceManagerResourceType").append(o);
+                break;
+            case "1":
+                 //자원분류 수정인 경우에는
+                $("#resourceManagerResourceType option[value='" + resourceTypeID + "']").remove();
+                var o = new Option(resourceTypeName, resourceTypeID);
+                $(o).html(resourceTypeName);
+                $("#resourceManagerResourceType").append(o);
+                break;
+        }
+
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/ResourceManager/ResourceTypeList",
+            success: function (str) {
+                $('#resourceManagerResourceTypeList').html(str);
+                $('#loading').hide();
+                resourceManagerCallResourceTypeInfomation();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+
+    function resourceManagerCreateResourceType() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/ResourceManager/CreateResourceType",
+            success: function (str) {
+                $('#resourceManagerResourceInfomation').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function resourceManagerEditResourceType() {
+        var resourceTypeID = $('#resourceManagerResourceTypeID').val();
+        if (resourceTypeID == "" || resourceTypeID == "0" || resourceTypeID == null) {
+            alert("@_Language.Get("수정할 자원분류를 선택하세요")");
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { resourceTypeID: resourceTypeID },
+            url: "/ResourceManager/EditResourceType",
+            success: function (str) {
+                $('#resourceManagerResourceInfomation').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function resourceManagerDeleteResourceType() {
+        var resourceTypeID = $('#resourceManagerResourceTypeID').val();
+        if (resourceTypeID == "" || resourceTypeID == "0" || resourceTypeID == null) {
+            alert("@_Language.Get("삭제할 자원분류를 선택하세요")");
+            return false;
+        }
+
+        if (confirm("@_Language.Get("하위 등록된 자원정보와 자원예약일정이 모두 삭제됩니다") \n @_Language.Get("그래도 삭제하시겠습니까?")")) {
+            //삭제후 삭제ID로 셀렉트 remove 시키고, 그다음 첫번째 ID 로 전체화면 재구성
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { resourceTypeID: resourceTypeID },
+                url: "/ResourceManager/DeleteResourceType",
+                success: function (str) {
+                    $('#loading').hide();
+                    $("#resourceManagerResourceType option[value='" + resourceTypeID + "']").remove();
+                    resourceManagerAfterCreateEditResourceType(str, '','2');//삭제시 파라미터값 주의
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+    }
+
+    function changeResourceManagerTreeResourceTypeAllow(viewIdentity, flag) {
+        switch (parseInt(flag)) {
+            case 0:
+                $("#imgOpen_" + viewIdentity).css("display", "none");
+                $("#imgClose_" + viewIdentity).css("display", "block");
+                break;
+            case 1:
+                $("#imgOpen_" + viewIdentity).css("display", "block");
+                $("#imgClose_" + viewIdentity).css("display", "none");
+                break;
+        }
+    }
+
+    function resourceManagerGetResourceTypeInfoView(resourceTypeID,resourceID, viewIdentity) {
+        $("#resourceManagerResourceTypeID").val(resourceTypeID);
+        $("#resourceManagerResourceID").val(resourceID);
+        $("[name=resourceManagerTreeSelect]").removeClass();
+        $("[name=resourceManagerTreeSelect]").addClass("OrganizationTreeFolder OrganizationTreeFolder1");
+        $("#classWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+        resourceManagerCallResourceTypeInfomation();
+    }
+
+    function resourceManagerCallResourceList(resourceTypeID,target) {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { resourceTypeID: resourceTypeID },
+            url: "/ResourceManager/ResourceList",
+            success: function (str) {
+                $('#'+target).html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+</script>

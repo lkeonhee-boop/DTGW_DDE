@@ -1,0 +1,169 @@
+﻿@model NGI.Core.Models.Survey
+@{
+    Layout = null;
+    int chkSurvey = 0;
+    var toDay = DateTime.Now;
+}
+
+<div class="SurveyInfomationWrap clearfix">
+    @if (Model != null)
+    {
+        if (Model.StartDate < toDay && Model.EndDate > toDay) {
+            chkSurvey = 1;
+        }
+
+        if (Model.EndDate < toDay) {
+            chkSurvey = 2;
+        }
+
+        if (!Model.StateFlag) { 
+            chkSurvey = 2;
+        }
+        int viewFlag = (Int32)ViewBag.ViewFlag;
+
+
+        <div class="SurveyInfomationTitle clearfix">
+            <table class="SurveyInfomationTbl">
+                <tr>
+                    <td scope="col" width="70%" class="tdEllipsis tLeft">
+                        <i class="glyphicon glyphicon-edit SurveyInfomationIcon"></i>
+                        @Model.Subject
+                    </td>
+                    <td class="tRight">
+                        <div class="SurveyInfomationTitleRight">
+                            <div class="SurveyInfomationTitleText">
+                                @if (Model.IsAnonymous)
+                                {
+                                    <span><span class="SurveyInfomationIcon3">@_Language.Get("익명 설문")</span></span>
+                                }
+                                else
+                                {
+                            <span><i class="glyphicon glyphicon-user SurveyInfomationIcon2"></i>@_Language.Get("실명 설문")</span>
+                                }
+                            </div>
+                            <div class="SurveyInfomationTitleBtn">
+                                @{
+                                    string display0 = "display:none;";
+                                    string display1 = "display:block;";
+                                    if (viewFlag == 0)
+                                    {
+                                        display0 = "display:block;";
+                                        display1 = "display:none;";
+                                    }
+                                }
+
+                                <button type="button" class="IndexDefaultBtn" id="openQuestionManagerBtn" onclick="surveyManagerCallSurveyInfomationDetail(1)" style="@display0">@_Language.Get("설문 보기")</button>
+                                <button type="button" class="IndexDefaultBtn" id="closeQuestionManagerBtn" onclick="surveyManagerCallSurveyInfomationDetail(0)" style="@display1">@_Language.Get("설문 보기 창 닫기")</button>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div class="SurveyInfomationTerm">
+            <table class="SurveyInfomationTbl">
+                <tr>
+                    <td scope="col" width="10%" class="tLeft">
+                        <i class="glyphicon glyphicon-time SurveyInfomationIcon"></i>
+                        @_Language.Get("설문 기간")
+                    </td>
+                    <td scope="col" width="10%" class="tLeft">
+                        @switch (chkSurvey)
+                        {
+                            case 0:
+                                <i class="fa fa-hourglass-o SurveyInfomationIcon6"></i><span>@_Language.Get("설문 전")</span>
+                                break;
+                            case 1:
+                                <i class="fa fa-hourglass SurveyInfomationIcon2"></i><span>@_Language.Get("설문 중")</span>
+                                break;
+                            case 2:
+                                <i class="fa fa-hourglass-end SurveyInfomationIcon4"></i><span>@_Language.Get("설문 종료")</span>
+                                break;
+                        }
+                    </td>
+                    <td scope="col" width="*" class="tLeft">
+                        <span class="SurveyInfomationTermDate">@Model.StartDate.ToString("yyyy-MM-dd HH:mm:ss")</span>
+                        <span class="SurveyInfomationTermDate">~</span>
+                        <span class="">@Model.EndDate.ToString("yyyy-MM-dd HH:mm:ss")</span>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div id="surveyManagerQuestionManager" class="SurveyInfomationDetailWrap">
+            @if (viewFlag == 0)
+            {
+                @Html.Action("SurveyInfomationDetail", "SurveyManager", new { surveyID = Model.ID })
+            }
+            else
+            {
+                @Html.Action("QuestionManager", "SurveyManager", new { surveyID = Model.ID })
+            }
+        </div>
+    }
+    else
+    {
+        <div class="EmptyListPage">
+            <div class="EmptyListPageIcon">
+            </div>
+            <div class="EmptyListPageTitle">
+                Empty List
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+    var surveyExampleCount = 0;
+
+    function surveyQuestionChangeQuestionType() {
+        if ($('#yesSubjectiveQuestion').prop('checked'))
+        {
+                if (confirm("@_Language.Get("주관식 설문을 선택하였습니다") \n @_Language.Get("이전에 작성된 객관식 문항들은 삭제됩니다 진행하시겠습니까?")")) {
+                    $('#surveyExampleCount').attr('disabled', true);
+                    $('#surveyAddExampleBtn').attr('disabled', true);
+                    $('#surveyAddSubjectiveExampleBtn').attr('disabled', true);
+                    $('#surveyExampleListView').html("");
+                } else {
+                    if ($('#yesSubjectiveQuestion').prop('checked')) {
+                        $('#notSubjectiveQuestion').prop('checked', true);
+                    } else {
+                        $('#yesSubjectiveQuestion').prop('checked', true);
+                    }
+                }
+        } else {
+            $('#surveyExampleCount').attr('disabled', false);
+            $('#surveyAddExampleBtn').attr('disabled', false);
+            $('#surveyAddSubjectiveExampleBtn').attr('disabled', false);
+        }
+    }
+
+    function surveyAddExample() {
+        var addCount = $('#surveyExampleCount').val();
+        if ((surveyExampleCount + parseInt(addCount)) > 8) {
+            alert("@_Language.Get("설문의 문항수는 최대 8개입니다")");
+            return false;
+        }
+        surveyExampleCount = surveyExampleCount + parseInt(addCount);
+        var tc = surveyExampleCount;
+        for (i = 0; i < addCount; i++) {
+            $('#surveyExampleListView').append('<div class="QuestionListDiv QuestionListSettingDiv" id="' + (tc - 1) + '_DivWrap"><table class="DefaultTbl"><tr><td scope="col" width="30px" class="tLeft tMiddle"><span class="QuestionListNum">No</span></td><td class="tLeft tMiddle"><div class="QuestionListSettingInput"><input type="text" onkeypress="if(event.keyCode==13){return false;}" class="surveyExampleclass" name="Example" maxlength="40" placeholder="@_Language.Get("문항을 입력해 주세요[20자 이내]")" /><input type="hidden" name="IsSubjectiveExample" value="false" /></div><div class="QuestionListSettingBtn"><button type="button" onclick="surveyDeleteExample('+(tc - 1)+')"><i class="glyphicon glyphicon-remove"></i></button></div></td></tr></table></div>');
+        }
+    }
+
+    function surveyAddSubjectiveExample() {
+        if (surveyExampleCount > 7) {
+            alert("@_Language.Get("설문의 문항수는 최대 8개입니다")");
+            return false;
+        }
+        surveyExampleCount = surveyExampleCount + 1;
+        var tc = surveyExampleCount;
+        $('#surveyExampleListView').append('<div class="QuestionListDiv QuestionListSettingDiv" id="' + (tc - 1) + '_DivWrap"><table class="DefaultTbl"><tr><td scope="col" width="30px" class="tLeft tMiddle"><span class="QuestionListNum">No</span></td><td class="tLeft tMiddle"><div class="QuestionListSettingInput"><input type="text" class="surveyExampleclass" name="Example"  maxlength="20" placeholder="@_Language.Get("주관식 문항의 표시[10자 이내]") : ex) etc, another" /><input type="hidden" name="IsSubjectiveExample" value="true" /></div><div class="QuestionListSettingBtn"><button type="button" onclick="surveyDeleteExample('+(tc - 1)+')"><i class="glyphicon glyphicon-remove"></i></button></div></td></tr></table></div>');
+    }
+
+    function surveyDeleteExample(id) {
+        $('#' + id + '_DivWrap').remove();
+        surveyExampleCount = surveyExampleCount - 1;
+    }
+
+
+</script>

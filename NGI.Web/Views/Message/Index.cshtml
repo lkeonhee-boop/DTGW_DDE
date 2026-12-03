@@ -1,0 +1,563 @@
+﻿
+@{
+    ViewBag.Title = _Language.Get("쪽지");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+    var toDay = DateTime.Now;
+    string startDayStr = toDay.AddMonths(-1).ToString("yyyy-MM-dd");
+    string endDayStr = toDay.ToString("yyyy-MM-dd");
+
+    AjaxOptions MessageBoxOpts = new AjaxOptions
+    {
+        UpdateTargetId = "messageBoxView",
+        Url = "/Message/MessageBoxAll",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+}
+
+<link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+<script>
+    var head = $('head').html();
+    $('head').append("<link href='/Content/Message/Index.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/Board/Index.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/Message/CreateMessage.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/Board/CreateEditPost.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/Board/PostView.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/SharedUI/SharedComponent.css' rel='stylesheet' />");
+</script>
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">
+
+        <div class="indexWrapSection1">
+            @if (UIWidth == "1400px")
+            {
+                //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+            <div class="windowTitle">
+                @_Language.Get("쪽지")
+            </div>
+            }
+        <div class="indexLeftAuthWrap" style="display:none;">
+            @if (menuAuth[0])
+            {
+                <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>write</button>
+            }
+            else
+            {
+                <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>write</button>
+            }
+
+            @if (menuAuth[1])
+            {
+                <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>update</button>
+            }
+            else
+            {
+                <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>update</button>
+            }
+
+            @if (menuAuth[2])
+            {
+                <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>delete</button>
+            }
+            else
+            {
+                <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>delete</button>
+            }
+        </div>
+
+            <input type="hidden" name="messageBoxType" id="messageBoxType" value="0" />
+            @using (Ajax.BeginForm(null, null, MessageBoxOpts, new { id = "MessageBoxOptsFrm" }))
+            {
+                <input type="hidden" name="sorting" id="messageSorting" value="" />
+                <div class="indexLeftBtnWrap">
+                    <div class="IndexFilteringDIV">
+                        <input type="radio" id="messageCount10" name="pageCount" value="10" checked onchange="messageCallMessageBox()" />
+                        <label for="messageCount10" class="IndexFilteringFirst NS">
+                            <span>10</span>
+                        </label>
+                        <input type="radio" id="messageCount20" name="pageCount" value="20" onchange="messageCallMessageBox()" />
+                        <label for="messageCount20" class="NS">
+                            <span>20</span>
+                        </label>
+                        <input type="radio" id="messageCount50" name="pageCount" value="50" onchange="messageCallMessageBox()" />
+                        <label for="messageCount50" class="NS">
+                            <span>50</span>
+                        </label>
+                        <input type="radio" id="messageCount100" name="pageCount" value="100" onchange="messageCallMessageBox()" />
+                        <label for="messageCount100" class="IndexFilteringlast NS">
+                            <span>100</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="indexRightBtnWrap">
+                    <div class="indexSearchBtnWrap2">
+                        <div class="indexSearchBoxWrap">
+                            <input class="form-control" placeholder="@_Language.Get("내용"), @_Language.Get("보낸사람")"  name="searchStr" type="text">
+                        </div>
+                        <div class="indexSearchIconWrap">
+                            <button class="btn btn-default" type="button" onclick="messageCallMessageBox()">
+                                <span class="glyphicon glyphicon-search"></span>
+                            </button>
+                            <button type="submit" style="display:none;" id="messageBoxSubmitBtn"></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="indexRightBtnWrap">
+                    <div class="IndexControllCalendar" style="position: relative;">
+                        <input id="messageStartDate" name="startDateStr" value="" type="text" class="date-picker" style="text-align:center;" onkeypress="if(event.keyCode==13){return false;}" autocomplete="off" />
+                        <label for="messageStartDate">
+                            <span class="glyphicon glyphicon-calendar"></span>
+                        </label>
+                    </div>
+                    <div class="IndexControllCalendarText">
+                        ~
+                    </div>
+                    <div class="IndexControllCalendar" style="position: relative;">
+                        <input id="messageEndDate" name="endDateStr" value="" type="text" class="date-picker" style="text-align:center;" onkeypress="if(event.keyCode==13){return false;}" autocomplete="off" />
+                        <label for="messageEndDate">
+                            <span class="glyphicon glyphicon-calendar"></span>
+                        </label>
+                    </div>
+                    <div class="IndexControllCalendarBtn">
+                        <button type="button" onclick="messageCallMessageBox()" class="IndexDefaultBtn"><i class="glyphicon glyphicon-refresh"></i>@_Language.Get("조회")</button>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="indexWrapSection2 clearfix" style="border-width:1px 0px 0px 0px">
+            <div class="indexWrapSection2Menu" style="border:0px">
+                <div id="messageBoxList" class="indexContentWrapFixed" style="padding-left:8px;">
+                    @Html.Action("MessageBoxList", "Message")
+                </div>
+            </div>
+            <div class="indexWrapSection2Contents">
+                <div id="messageBoxView" class="indexListWrapYAutoSlider" style="padding-left:18px;">
+                    @Html.Action("MessageBoxAll", "Message")
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+
+<script>
+    function messageCallMessageBox() {
+
+        var viewType = $('#messageBoxType').val();
+        switch (viewType) {
+            case "0"://전체쪽지함
+                $('#MessageBoxOptsFrm').attr('data-ajax-url', '/Message/MessageBoxAll');
+                break;
+            case "1"://보낸쪽지함
+                $('#MessageBoxOptsFrm').attr('data-ajax-url', '/Message/MessageBoxSend');
+                break;
+            case "2"://받은쪽지함
+                $('#MessageBoxOptsFrm').attr('data-ajax-url', '/Message/MessageBoxReceive');
+                break;
+        }
+
+        $('#messageBoxSubmitBtn').click();
+    }
+
+    //Push function
+    function messageCallPush(messageID) {
+        CopySharedUIReferenceRoomFileList("Message", messageID);
+
+        $("#pushDocumentID").val(messageID);
+        $("#pushDocumentFlag").val("message");
+        $("#pushDocumentSubmitBtn").click();
+        messageCallMessageBox();
+    }
+
+    function createMessage() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/Message/CreateMessage",
+            success: function (str) {
+                $('#messageBoxView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function selectMessageBox(boxType) {
+        $('#messageBoxType').val(boxType);
+        //선택 모양 바꾸기
+        $("[name=messageLeftMenu]").removeClass();
+        $("[name=messageLeftMenu]").addClass("BoardListMenu");
+        $("#messageLeftMenu_" + boxType).addClass("BoardListMenuSelect");
+
+        messageCallMessageBox();
+    }
+
+    function messageCallMessageView(messageID) {
+        //alert(messageID);
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: {messageID:messageID},
+            url: "/Message/MessageView",
+            success: function (str) {
+                $('#messageBoxView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function messageDeleteMessage2(messageID, flag) {
+        if (!confirm("@_Language.Get("선택한 쪽지를 삭제하시겠습니까?")")) {
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: {messageID: messageID,flag: flag},
+            url: "/Message/DeleteMessage",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    alert("@_Language.Get("쪽지를 삭제하였습니다")");
+                    messageCallMessageBox();
+                } else {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+
+    }
+
+    function messageDeleteMessage(messageID) {
+
+        if (!confirm("@_Language.Get("선택한 쪽지를 삭제하시겠습니까?")")) {
+            return false;
+        }
+
+        var viewType = $('#messageBoxType').val();//0:전체쪽지함 1:보낸쪽지함, 2:받은쪽지함
+        //전제쪽지함에는 받은쪽지-보낸쪽지가 공존하므로 삭제는 따로 처리 한다.
+        var flag = "send";
+        if (viewType == "2") {
+            flag = "receive";
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: {messageID: messageID,flag: flag},
+            url: "/Message/DeleteMessage",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    alert("@_Language.Get("쪽지를 삭제하였습니다")");
+                    messageCallMessageBox();
+                } else {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+
+    function messageDeleteMessages(flag) {
+
+        if (!confirm("@_Language.Get("선택한 쪽지를 삭제하시겠습니까?")")) {
+            return false;
+        }
+
+        //flag : send , receive
+        var idKey = [];
+        switch (flag) {
+            case "send":
+                var totalCheckboxes = $('input[name="messageSendSelect"]:checked').length;
+                if (totalCheckboxes == 0 || totalCheckboxes == "") {
+                    alert("@_Language.Get("선택된 값이 존재하지 않습니다")");
+                    return false;
+                }
+
+                $('input[name="messageSendSelect"]:checked').each(function () {
+                    idKey.push($(this).attr("value"));
+                });
+
+                break;
+            case "receive":
+                var totalCheckboxes = $('input[name="messageReceiveSelect"]:checked').length;
+                if (totalCheckboxes == 0 || totalCheckboxes == "") {
+                    alert("@_Language.Get("선택된 값이 존재하지 않습니다")");
+                    return false;
+                }
+
+                $('input[name="messageReceiveSelect"]:checked').each(function () {
+                    idKey.push($(this).attr("value"));
+                });
+                break;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { idKey: idKey, flag: flag},
+            url: "/Message/DeleteMessages",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    alert("@_Language.Get("쪽지를 삭제하였습니다")");
+                    messageCallMessageBox();
+                } else {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+
+    }
+
+
+    function checkSelectedMessageSendAll() {
+        if ($('#messageSendDeleteAll').prop('checked')) {
+            $('input[name="messageSendSelect"]').prop('checked', true);
+        } else {
+            $('input[name="messageSendSelect"]').prop('checked', false);
+        }
+    }
+
+    function checkSelectedMessageSendAllOrNot() {
+        var allCount = $('input[name="messageSendSelect"]').length;
+        var checkCount = $('input[name="messageSendSelect"]:checked').length;
+        if (allCount == checkCount) {
+            $('#messageSendDeleteAll').prop('checked', true);
+        } else {
+            $('#messageSendDeleteAll').prop('checked', false);
+        }
+    }
+
+    function checkSelectedMessageReceiveAll() {
+        if ($('#messageReceiveDeleteAll').prop('checked')) {
+            $('input[name="messageReceiveSelect"]').prop('checked', true);
+        } else {
+            $('input[name="messageReceiveSelect"]').prop('checked', false);
+        }
+    }
+
+    function checkSelectedMessageReceiveAllOrNot() {
+        var allCount = $('input[name="messageReceiveSelect"]').length;
+        var checkCount = $('input[name="messageReceiveSelect"]:checked').length;
+        if (allCount == checkCount) {
+            $('#messageReceiveDeleteAll').prop('checked', true);
+        } else {
+            $('#messageReceiveDeleteAll').prop('checked', false);
+        }
+    }
+
+    //Create Message
+    function messageDeleteSendAccountAll() {
+        var array = [];
+        messageReceiveAccountsView(array, false);
+    }
+
+    function messageSelectAllAccount() {
+        var array = [];
+        messageReceiveAccountsView(array, true);
+    }
+
+    function messageDeleteSendAccount(accountID) {
+        //alert("delete account "+accountID);
+
+        var array = [];
+        $('input[name="messageSendAccountID"]:checked').each(function () {
+            var value = $(this).attr("value");
+            if (value != accountID) {
+                array.push(value);
+            }
+        });
+
+        messageReceiveAccountsView(array, false);
+
+
+    }
+
+    function messageReceiveAccountsView(array, allAccount) {
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { messageSendAccountID: array, allAccount: allAccount },
+            url: "/Message/ReceiveAccountsView",
+            success: function (str) {
+                $('#messageReceiveAccountsView').html(str);
+                $('#loading').hide();
+
+                //직원선택 창 오픈인지, 본인건지 확인
+                var chkHeight = $('#selectMemberWindow').height();
+                var chkOpen = false;
+                if (chkHeight == 0) {
+                    chkOpen = false;
+                } else {
+                    var useReturnName = $('#callReturnWindow').val();
+                    if (useReturnName == "messageSendAccount") {
+                        chkOpen = true;
+                    }
+                }
+
+                if (chkOpen) {
+                    callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+                }
+
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("에러입니다");
+                $('#loading').hide();
+            }
+        });
+    }
+
+
+    //receive function
+    function messageSendAccount_receiveWindow(flag, accountIDs) {
+        //flag : 0:조직도 , 1:개인주소록, 2:공유주소록
+        //직원리스트를 받아서 사용하는 곳에서 DB정보 갱신
+        var array = eval("[" + accountIDs + "]");
+        messageReceiveAccountsView(array,false);
+    }
+
+    function messageAddSendAccount() {
+        @*@Html.Action("SelectAccountWindow", "SharedUI", new { viewTypeSharedUI = "true,false,false", returnWindow = "boardManagerUseAccount" , returnManuName = "게시판 사용자선택" })*@
+        @*viewTypeSharedUI[true/false,true/false,true/false] : 텝(임직원,개인,공유)을 보이는 방법*@
+        @*returnWindow + "_receiveWindow(flag, accountIDs[배열-전체선택시 필요])"*@
+        //이미 열려있는 경우, 다른 사용으로 열려 있는 경우, 닫혀있는 경우
+        //창 열기/닫기 함수 site.js openSelectMemberWindow(viewTypeSharedUI,returnWindow,returnManuName), closeSelectMemberWindow()
+
+        var viewTypeSharedUI = "true,false,false";//직원 사용,개인주소록 사용안함, 공유주소록 사용안함
+        var returnWindow = "messageSendAccount";
+        var returnManuName = "@_Language.Get("쪽지 받는사람 선택")";
+        openSelectMemberWindow(viewTypeSharedUI, returnWindow, returnManuName);
+    }
+
+    function messageUseDocument_receiveWindow() {
+        if ($('#messageCreateMessageContent').length) {
+            var html = $('#sharedUIDocumentHtml').html();
+            CKEDITOR.instances['messageCreateMessageContent'].setData(html);
+        }
+    }
+
+    //양식선택 재사용UI 호출
+    function messageCallSaveDocumentSharedUI() {
+        @*@Html.Action("SelectDocumentWindow", "SharedUI", new { returnWindow = "boardUseDocument" , returnManuName = "게시글 양식선택" })*@
+        @*returnWindow + "_receiveWindow(flag, long id) 0:게시판글, 1:웹메일, 2:전자결재 "*@
+        //이미 열려있는 경우, 다른 사용으로 열려 있는 경우, 닫혀있는 경우
+        //창 열기/닫기 함수 site.js openSelectDocumentWindow(returnWindow,returnManuName), closeSelectDocumentWindow()
+
+        var returnWindow = "messageUseDocument";
+        var returnManuName = "@_Language.Get("쪽지 양식선택")";
+        openSelectDocumentWindow(returnWindow, returnManuName);
+    }
+
+    //sorting
+    function sortMessageListChangeClass() {
+        var sort = $('#messageSorting').val();
+        $('[name=messageSort]').removeClass();
+        $('[name=messageSort]').addClass('Sorting');
+        switch (sort) {
+            case "sendDate":
+                $('#messageSendDate').removeClass('Sorting');
+                $('#messageSendDate').addClass('SortingUp');
+                break;
+            case "sendDate_desc":
+                $('#messageSendDate').removeClass('Sorting');
+                $('#messageSendDate').addClass('SortingDown');
+                break;
+            case "name":
+                $('#messageName').removeClass('Sorting');
+                $('#messageName').addClass('SortingUp');
+                break;
+            case "name_desc":
+                $('#messageName').removeClass('Sorting');
+                $('#messageName').addClass('SortingDown');
+                break;
+        }
+    }
+    function messageSort(sort) {
+        var chkClass = $('#' + sort).attr('class');
+        switch (sort) {
+            case "messageSendDate":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#messageSorting').val("sendDate");
+                } else if (chkClass == "SortingUp") {
+                    $('#messageSorting').val("sendDate_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#messageSorting').val("");
+                }
+                break;
+            case "messageName":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#messageSorting').val("name");
+                } else if (chkClass == "SortingUp") {
+                    $('#messageSorting').val("name_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#messageSorting').val("");
+                }
+                break;
+        }
+        messageCallMessageBox();
+    }
+
+    $(function () {
+        $("#messageStartDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            maxDate: '@endDayStr',
+            date: '@startDayStr'
+        });
+
+        $("#messageEndDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            minDate: '@startDayStr',
+            date: '@endDayStr'
+        });
+
+        $("#messageStartDate").on("dp.change", function (e) {
+            $('#messageEndDate').data("DateTimePicker").minDate(e.date);
+        });
+        $("#messageEndDate").on("dp.change", function (e) {
+            $('#messageStartDate').data("DateTimePicker").maxDate(e.date);
+        });
+    });
+</script>

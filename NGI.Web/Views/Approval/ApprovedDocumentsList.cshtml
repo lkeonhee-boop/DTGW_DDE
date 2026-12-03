@@ -1,0 +1,250 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.ApprovalDocument>
+@using PagedList.Mvc;
+@using NGI.Core.Models;
+
+@{
+    Layout = null;
+    string searchingStr = (string)ViewBag.SearchStr;
+    string boxType = (string)ViewBag.BoxType;
+    string boxName = (string)ViewBag.BoxName;
+}
+<div class="PostInfomationTop">
+    <div class="PostInfomationTopTitle">
+        <span>
+            @switch (boxType)
+            {
+                case "myBox":
+                    boxName = _Language.Get("승인/반려하기");
+                    <i class="fa fa-clipboard"></i>
+                    break;
+                case "temp":
+                    boxName = _Language.Get("임시저장문서");
+                    <i class="fa fa-history"></i>
+                    break;
+                case "ing":
+                    boxName = _Language.Get("진행중인문서");
+                    <i class="fa fa-hourglass-half"></i>
+                    break;
+                case "refference":
+                    boxName = _Language.Get("참조 문서");
+                    <i class="glyphicon glyphicon-share"></i>
+                    break;
+                case "end":
+                    boxName = _Language.Get("결재완료문서");
+                    <i class="glyphicon glyphicon-ok"></i>
+                    break;
+                case "accountBox":
+                case "partBox":
+                case "comBox":
+                    <i class="fa fa-file-text"></i>
+                    break;
+            }
+        </span>
+        <span class="">@boxName</span>
+    </div>
+    @if (!string.IsNullOrEmpty(searchingStr))
+    {
+        <div class="PostInfomationTopSearch">
+            <span class="PostInfomationTopSearcIcon">
+                <span class="glyphicon glyphicon-search"></span>
+            </span>
+            <span class="">
+                @_Language.Get("조회 결과"):
+                <span> @ViewBag.totalCount</span>
+                @_Language.Get("개")
+            </span>
+            <span>
+                @_Language.Get("조회단어"):
+                <span class="SearchList">
+                    @searchingStr
+                </span>
+            </span>
+        </div>
+    }
+    <div class="PostInfomationTopPage">
+        <span>
+            Total :
+            <span> @ViewBag.totalCount</span>
+        </span>
+        <span>
+            [
+            <span>@ViewBag.page</span>
+            page /
+            <span>@ViewBag.MaxPage</span>
+            page ]
+        </span>
+    </div>
+</div>
+<div class="AddressBookListContent">
+    <table class="PostInfomationTb">
+        <thead>
+            <tr class="PostInfomationHeadTR">
+
+                <th scope="col" width="5%">
+                    <div class="DefaultHeadChk">
+                        <input type="checkbox" id="approvedSelectAll" onclick="approvedSelectDocumentAll()" />
+                        <label for="approvedSelectAll" class="NS">
+                            @_Language.Get("전체")
+                        </label>
+                    </div>
+                </th>
+                <th scope="col" width="24%">
+                    <span class="Sorting" name="refApprovalAllSort" id="approvedBoxSortDocNo" onclick="approvedBoxSort('approvedBoxSortDocNo')">
+                        @_Language.Get("문서번호")
+                    </span>
+                </th>
+                <th scope="col" width="*">
+                    <span class="Sorting" name="refApprovalAllSort" id="approvedBoxSortTitle" onclick="approvedBoxSort('approvedBoxSortTitle')">
+                        @_Language.Get("제목")
+                    </span>
+                </th>
+                <th scope="col" width="15%">
+                    <span class="Sorting" name="refApprovalAllSort" id="approvedBoxSortAccount" onclick="approvedBoxSort('approvedBoxSortAccount')">
+                        @_Language.Get("작성자")
+                    </span>
+                </th>
+                <th scope="col" width="13%">
+                    <span>
+                        @_Language.Get("작성부서")
+                    </span>
+                </th>
+                <th scope="col" width="10%">
+                    <span class="">
+                        @_Language.Get("문서작성일")
+                    </span>
+                </th>
+                <th scope="col" width="10%">
+                    <span class="">
+                        @_Language.Get("결재완료일")
+                    </span>
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                string docNo = (string)ViewBag.DocNo;
+                string idKey = "approvedApprovalEndDocument_" + item.ID;
+
+                <tr class="PostInfomationBodyTR">
+                    <td>
+                        <div class="DefaultBodyChk">
+                            <input type="checkbox" id="@idKey" value="@item.ID" name="approvedApprovalEndDocument" onclick="approvedChangeSelectAllOrNot()" />
+                            <label for="@idKey"></label>
+                        </div>
+                    </td>
+                    <td class="PostInfomationBodyTdTextOver">
+                        @if (!string.IsNullOrEmpty(docNo))
+                        {
+                            @Html.Raw(item.DocumentNo.Trim().Replace(docNo, "<span class='text-danger'>" + docNo + "</span>"))
+                        }
+                        else
+                        {
+                            @item.DocumentNo
+                        }
+                    </td>
+                    <td class="tLeft PostInfomationBodyTdTextOver ApprovalDocumentTdSelect" title="@item.Title" onclick="approvedSelectApprovalDocument(@item.ID)">
+                        @if (!string.IsNullOrEmpty(searchingStr))
+                        {
+                            @Html.Raw(item.Title.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                        }
+                        else
+                        {
+                            @item.Title
+                        }
+                    </td>
+                    <td>
+                        @{
+                            Account account = null;
+                            account = item.Account;
+
+                            string accountName = account.AccountName + " " + account.Position.PositionName;
+                            string imgStr = "/Content/Images/Icon/profile.png";
+                            if (account.AccountDetail.Count() > 0)
+                            {
+                                var accoutDetail = account.AccountDetail.FirstOrDefault();
+                                if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                                {
+                                    imgStr = accoutDetail.ImagePath;
+                                }
+                            }
+
+                            string dept = item.ApprovalCorporation.Name + "-" + account.Department.DepartmentName;
+
+                            string accountNameSearchStr = (string)ViewBag.AccountName;
+                        }
+                        <table class="PostInfomationBodyImgTb">
+                            <tr class="">
+                                <td rowspan="2" scope="col" width="48px">
+                                    <div class="PostInfomationBodyImg">
+                                        <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                    </div>
+                                </td>
+                                <td scope="col" width="*" class="tLeft">
+                                    <div class="PostInfomationBodyImgTdText">
+                                        @if (!string.IsNullOrEmpty(accountNameSearchStr))
+                                        {
+                                            @Html.Raw(account.AccountName.Trim().Replace(accountNameSearchStr, "<span class='text-danger'>" + accountNameSearchStr + "</span>"))
+                                        }
+                                        else
+                                        {
+                                            @account.AccountName
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td class="PostInfomationBodyTdTextOver" title="@dept">
+                        @account.Department.DepartmentName
+                    </td>
+                    <td>
+                        <span>@item.RegDate.ToString("yyyy/MM/dd")</span>
+                    </td>
+                    <td>
+                        @{
+                            var endAppHistory = item.ApprovalLine.Where(m => m.ApprovalType == 5).Select(p => p.ApprovalLineHistory.Where(w => w.ApprovalType.IsApprovalEnd).FirstOrDefault()).FirstOrDefault();
+                            string requestAppDateStr = endAppHistory.RegDate.ToString("yyyy/MM/dd");
+                        }
+                        <span>@requestAppDateStr</span>
+                    </td>
+                </tr>
+            }
+
+            @if (Model.Count() == 0)
+            {
+                <tr class="AddressBookBodyTREmpty">
+                    <td colspan="7" style="height:60px;">
+                        <span class="AddressBookBodyTREmptyIcon">@_Language.Get("결재문서가 없습니다")</span>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+
+<div class="pageRap" style="width:100%;text-align:center;margin-bottom:10px;margin-top:20px;">
+    @Html.PagedListPager(Model, page => Url.Action("ApprovedDocumentsList", new { page, pageCount = ViewBag.PageCount, startDateStr = ViewBag.StartDateStr, endDateStr = ViewBag.EndDateStr, searchStr = ViewBag.SearchStr, sorting = ViewBag.Sorting, approvalAllCorporationID = ViewBag.ApprovalAllCorporationID, approvalAllDepartmentID = ViewBag.ApprovalAllDepartmentID, approvalAllDocumentID = ViewBag.ApprovalAllDocumentID }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "ApprovalDocumentsListView", LoadingElementId = "loading" }))
+</div>
+
+<script>
+    if (typeof this["sortRefApprovedAllDocumentListChangeClass"] != "undefined") {
+        sortRefApprovedAllDocumentListChangeClass();
+    }
+    var vals;
+    if ($('#approvedDocumentIDs').length) {
+        var vals = $('#approvedDocumentIDs').val();//CreateDocument 에서 기결재문서 첨부할때 중복체크 값 들어있는곳
+    } else {
+        var vals = $('#approvalDocumentIDs').val();//ApprovalDocumentView 에서 기결재문서 첨부할때 중복체크 값 들어있는곳
+    }
+
+    var array = eval("[" + vals + "]");
+
+    for (var i = 0; i < array.length; i++) {
+        var docID = array[i];
+        $('#approvedApprovalEndDocument_' + docID).remove();
+    }
+
+    $('#refApprovalDocumentAllTempPage').val("@ViewBag.page");
+</script>

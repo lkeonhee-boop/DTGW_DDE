@@ -1,0 +1,12 @@
+﻿
+@{
+    ViewBag.Title = "SDIIndex";
+    string UIWidth = (string)ViewBag.UIWIDTH;
+
+}
+
+<div style="width:100%;height:100%;overflow-x:hidden; overflow-y:auto; background: #f7f8f9;">
+    <div class="mdiMainWrap" style="min-width:@UIWidth;">
+        @Html.Action("DashBoard", "Main")
+    </div>
+</div>

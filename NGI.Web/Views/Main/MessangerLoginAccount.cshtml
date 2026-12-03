@@ -1,0 +1,98 @@
+﻿@model IEnumerable<NGI.Core.Models.LoginAccount>
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    var toDay = DateTime.Now;
+    int accountID = (Int32)ViewBag.USERID;
+    List<Account> accounts = (List<Account>)ViewBag.Accounts;
+
+    string searchingStr = (string)ViewBag.SearchStr;
+}
+
+<div class="LoginAccountsListScroll">
+    @foreach (var item in Model)
+    {
+        bool chkMe = false;
+        if (item.AccountID == accountID)
+        {
+            chkMe = true;
+        }
+
+        var account = accounts.Where(m => m.ID == item.AccountID).FirstOrDefault();
+        var detail = account.AccountDetail.FirstOrDefault();
+
+        string imgStr = "/Content/Images/Icon/profile2.png";
+        if (!string.IsNullOrEmpty(detail.ImagePath))
+        {
+            imgStr = detail.ImagePath + "?m=" + toDay.ToString("yyyyMMddHHmmss");
+        }
+
+	<div class="LoginAccountsListDiv">
+		@if (chkMe)
+		{
+			<div class="LoginAccountsListDivChkNone">
+				<span class="LoginAccountsListDivImg NS">
+					<img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile2.png';" />
+				</span>
+			</div>
+		}
+		else
+		{
+			<div class="LoginAccountsListDivChk">
+				<input type="checkbox" name="loginUserChatRoom" id="loginUserChatRoom_@item.AccountID" value="@item.AccountID" />
+				<label for="loginUserChatRoom_@item.AccountID" class="NS">
+					<span class="LoginAccountsListDivChkBox"></span>
+					<span class="LoginAccountsListDivImg">
+						<img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile2.png';" />
+					</span>
+				</label>
+			</div>
+		}
+		<div class="LoginAccountsListDivText">
+			<table class="DefaultTbl TblFixed">
+				<tr>
+					<td scope="col" width="*" class="tMiddle">
+						<div class="DivEllipsis LoginAccountsListDivText1">
+							@if (item.IsMobile)
+							{
+								<i class="glyphicon glyphicon-phone"></i>
+							}
+							else
+							{
+								<i class="fa fa-desktop"></i>
+							}
+
+							@account.Department.DepartmentName
+						</div>
+						
+					</td>
+					@if (!chkMe)
+					{
+						<td scope="col" width="30px" rowspan="2" class="tMiddle">
+							<button class="LoginAccountsListDivTextBtn" style="" onclick="inviteUserChatRoom('@item.AccountID')">
+							</button>
+						</td>
+					}
+				</tr>
+				<tr>
+					<td scope="col" width="*" class="tMiddle">
+						<div class="DivEllipsis LoginAccountsListDivText2">
+							<span>
+								
+								@if (!string.IsNullOrEmpty(searchingStr))
+								{
+									<span>@Html.Raw(@item.Account.AccountName.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+								}
+								else
+								{
+									<span>@item.Account.AccountName</span>
+								}
+							</span>
+						</div>
+					</td>
+				</tr>
+			</table>
+		</div>
+	</div>
+    }
+</div>

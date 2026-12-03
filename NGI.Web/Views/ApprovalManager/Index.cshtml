@@ -1,0 +1,129 @@
+﻿
+@{
+    ViewBag.Title = _Language.Get("전자결재관리");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+}
+<script>
+    var head = $('head').html();
+    $('head').append("<link href='/Content/ApprovalManager/Index.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/WebMail/MailConfig.css' rel='stylesheet' />"); //탭
+	$('head').append("<link href='/Content/Board/Index.css' rel='stylesheet' />");//메뉴
+	$('head').append("<link href='/Content/Message/CreateMessage.css' rel='stylesheet' />");//유저 리스트
+	$('head').append("<link href='/Content/ApprovalManager/CreateCoporation.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/Schedule/Index.css' rel='stylesheet' />");//등록
+      @if (UIWidth == "1400px") {
+    <text>
+    $('head').append("<link href='/Content/WebMail/SDIAddCss.css' rel='stylesheet' />");
+
+    </text>
+    }
+</script>
+
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">
+        <div class="indexWrapSection1 clearfix">
+            <div class="indexLeftAuthWrap" style="display:none;">
+                @if (menuAuth[0])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>write</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>write</button>
+                }
+
+                @if (menuAuth[1])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>update</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>update</button>
+                }
+
+                @if (menuAuth[2])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>delete</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>delete</button>
+                }
+            </div>
+
+
+            <div class="ApprovalManagerTab">
+                <ul class="nav nav-tabs" role="tablist" style="border-bottom:0px;">
+                    <li class="nav-item">
+                        <a onclick="approvalManagerChangeTabView(0)" class="nav-link active show" style="cursor:pointer;" data-toggle="tab">@_Language.Get("사업부 및 소속 직원 관리")</a>
+                    </li>
+                    <li class="nav-item">
+                        <a onclick="approvalManagerChangeTabView(1)" class="nav-link" style="cursor:pointer;" data-toggle="tab">@_Language.Get("서식 관리")</a>
+                    </li>
+                    <li class="nav-item">
+                        <a onclick="approvalManagerChangeTabView(2)" class="nav-link" style="cursor:pointer;" data-toggle="tab">@_Language.Get("첨부화일용량제한")</a>
+                    </li>
+                    @*<li class="nav-item">
+            <a onclick="" class="nav-link" style="cursor:pointer;" data-toggle="tab">C</a>
+        </li>
+        <li class="nav-item">
+            <a onclick="" class="nav-link" style="cursor:pointer;" data-toggle="tab">D</a>
+        </li>*@
+                </ul>
+            </div>
+            @if (UIWidth == "1400px")
+            {
+                //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+        <div class="windowTitleRight">
+            @_Language.Get("전자결재관리")
+        </div>
+            }
+        </div>
+        <div class="indexWrapSection2 indexWrapSection2Sdi" style="border-width:1px 0px 0px 0px;" id="approvalManagerTabView">
+            @Html.Action("CorporationTab", "ApprovalManager")
+        </div>
+    </div>
+</div>
+
+
+
+<script>
+
+    function approvalManagerChangeTabView(flag) {
+        //flag : 0 그룹권한, 1 메뉴권한
+        var url = "/ApprovalManager/CorporationTab";
+        switch (flag) {
+            case 0:
+                url = "/ApprovalManager/CorporationTab";
+                break;
+            case 1:
+                url = "/ApprovalManager/DocumentTab";
+                break;
+            case 2:
+                url = "/ApprovalManager/AttachFileLimit";
+                break;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: url,
+            success: function (str) {
+                $('#loading').hide();
+                
+                $('#approvalManagerTabView').html(str);
+
+                
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+</script>

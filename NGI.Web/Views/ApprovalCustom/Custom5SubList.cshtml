@@ -1,0 +1,97 @@
+﻿@using NGI.Core.Models;
+
+@{
+    Layout = null;
+    //사용자 그룹핑
+    List<ExpTaxBillTemp> etbts = (List<ExpTaxBillTemp>)ViewBag.Etbts;
+    List<ExpCustomerTaxBillTemp> ectbts = (List<ExpCustomerTaxBillTemp>)ViewBag.Ectbts;
+    List<int> custIDs = new List<int>();
+
+    var cIDs = etbts.GroupBy(m => m.ExpCustomerID).Select(m => m.Key).ToList();
+    var cIDs2 = ectbts.GroupBy(m => m.ExpCustomerID).Select(m => m.Key).ToList();
+    if (cIDs.Count() > 0) {
+        custIDs.AddRange(cIDs);
+    }
+
+    foreach (var id in cIDs2) {
+        var chk = custIDs.Where(m => m == id).Any();
+        if (!chk) {
+            custIDs.Add(id);
+        }
+    }
+
+    int i = 1;
+    decimal totalSumAmo = 0;
+}
+
+<div class="TbListInfoTitle">
+    <i class="fa fa-info-circle DefaultIcon"></i> @_Language.Get("지급정보")
+</div>
+<div class="CustomDocTbListBox">
+    <table class="TblDefault">
+        <colgroup>
+            <col width="6%" />
+            <col width="55%" />
+            <col width="*" />
+        </colgroup>
+        <tr class="CustomTHeadTR">
+            <th>
+                #
+            </th>
+            <th class="bLeftC">
+                @_Language.Get("지급처")
+            </th>
+            <th class="bLeftC">
+                @_Language.Get("지급금액")
+            </th>
+        </tr>
+        @foreach (var cID in custIDs) {
+            string custName = "";
+            decimal totalAmo = 0;
+            var chk1 = etbts.Where(m => m.ExpCustomerID == cID).Any();
+            if (chk1)
+            {
+                var cust = etbts.Where(m => m.ExpCustomerID == cID).Select(m => m.ExpCustomer).FirstOrDefault();
+                if (cust != null) {
+                    custName = cust.VendName;
+                }
+            }
+            else {
+                var cust = ectbts.Where(m => m.ExpCustomerID == cID).Select(m => m.ExpCustomer).FirstOrDefault();
+                if (cust != null)
+                {
+                    custName = cust.VendName;
+                }
+            }
+
+            totalAmo = etbts.Where(m => m.ExpCustomerID == cID).Sum(m => m.TotalAmt);
+            totalAmo = totalAmo + ectbts.Where(m => m.ExpCustomerID == cID).Sum(m => m.TotalAmt);
+            totalSumAmo = totalSumAmo + totalAmo;
+
+            <tr class="CustomTBodyTR tHover">
+                <td>
+                    @i.ToString()
+                </td>
+                <td class="bLeftC">
+                    @custName
+                </td>
+                <td class="tRight bLeftC">
+                    @totalAmo.ToString("#,##0.00")
+                </td>
+            </tr>
+            i = i + 1;
+        }
+        
+        <tr class="TbListBoxTFootTR CustomListTdTextTrBg3">
+            <td>
+                -
+            </td>
+            <td class="bLeftC">
+                @_Language.Get("지급총액")
+            </td>
+            <td class="tRight bLeftC">
+                @totalSumAmo.ToString("#,##0.00")
+            </td>
+        </tr>
+    </table>
+</div>

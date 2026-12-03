@@ -1,0 +1,150 @@
+﻿@using NGI.Core.Models;
+@{
+    Layout = null;
+    string caller = (string)ViewBag.Caller;
+    string filePath = "";
+    string contentHtml = "";
+    string fileName = "";
+    bool isMp4 = false;
+    switch (caller)
+    {
+        case "projectFile":
+            var file = (ProjectAttachment)ViewBag.File;
+            if (file != null)
+            {
+                fileName = file.FileName;
+                filePath = file.FilePath;
+                string[] chk = fileName.Split('.');
+                if (chk[1] != null)
+                {
+                    if (chk[1].ToLower() == "mp4")
+                    {
+                        isMp4 = true;
+                    }
+                }
+            }
+            break;
+        case "projectContent":
+            var content = (ProjectContent)ViewBag.Content;
+            if (content != null)
+            {
+                contentHtml = content.Content;
+            }
+            break;
+        case "board":
+            var postContent = (BoardPost)ViewBag.Content;
+            if (postContent != null)
+            {
+                contentHtml = postContent.PostContent;
+            }
+            break;
+        case "message":
+            var messageContent = (Message)ViewBag.Content;
+            if (messageContent != null)
+            {
+                contentHtml = messageContent.Content;
+            }
+            break;
+        case "approvalManager":
+            var documentType = (ApprovalDocumentType)ViewBag.Content;
+            if (documentType != null)
+            {
+                contentHtml = documentType.DocumentContent;
+            }
+            break;
+        case "approvalAttachment":
+            var file2 = (ApprovalAttachment)ViewBag.File;
+            if (file2 != null)
+            {
+                fileName = file2.FileName;
+                filePath = file2.FilePath;
+                string[] chk = fileName.Split('.');
+                if (chk[1] != null)
+                {
+                    if (chk[1].ToLower() == "mp4")
+                    {
+                        isMp4 = true;
+                    }
+                }
+            }
+            break;
+
+    }
+}
+<script>
+
+</script>
+
+
+<div class="SharedUIWindowWrap">
+    <div class="SharedUIWindowTop">
+        <div class="SharedUIWindowTitleWrap">
+            <div class="SharedUIWindowTitle">
+                <i class="glyphicon glyphicon-eye-open SharedUIWindowTitleIcon"></i>
+                <span class="SharedUIWindowTitleText">@_Language.Get("뷰어")</span>
+            </div>
+        </div>
+        <div class="SharedUIWindowBtnWrap">
+            <button type="button" class="SharedUIWindowCloseBtn" onclick="layerCloseMain()">
+                <span class="glyphicon glyphicon-remove"></span>
+            </button>
+        </div>
+    </div>
+    <div class="SharedUIViewerContentWrap">
+        @switch (caller)
+        {
+            case "projectFile":
+            case "approvalAttachment":
+                if (isMp4)
+                {
+                    <div class="SharedUIViewerImgScroll">
+                        <div class="SharedUIViewerImg">
+                            <div id="groupWareViewer" style="clear:both;margin:20px auto;text-align:center;"></div>
+                        </div>
+                    </div>
+                    <script>
+                            $(function () {
+                                jwplayer('groupWareViewer').setup({
+                                    file: '@filePath',
+                                    title: '@fileName',
+                                    width: '980px',
+                                    height: '580px',
+                                    autostart: false,
+                                    logo: {
+                                        file: '/Content/Images/logo.png'
+                                    },
+                                    mute: false,
+                                    repeat: false,
+                                    skin: {
+                                        name: "six"
+                                    }
+                                });
+                            });
+                    </script>
+                    <div class="SharedUIViewerContentTitle DivEllipsis">
+                        @fileName
+                    </div>
+                }
+                else
+                {
+                    <div class="SharedUIViewerImgScroll">                        
+                        <div class="SharedUIViewerImg">
+                            <img src="@filePath" onerror="this.onerror=null;this.src='/Content/Images/Icon/Board/board_noImage2.png';" />
+                        </div>
+                    </div>
+                    <div class="SharedUIViewerContentTitle DivEllipsis">
+                        @fileName
+                    </div>
+                }
+                break;
+            case "projectContent":
+            case "approvalManager":
+            case "board":
+            case "message":
+                <div class="SharedUIViewerText">
+                    @Html.Raw(contentHtml)
+                </div>
+                break;
+        }
+    </div>
+</div>

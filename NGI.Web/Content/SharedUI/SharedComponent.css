@@ -1,0 +1,428 @@
+﻿/*첨부파일*/
+
+.PostViewContent {
+	width: 100%;
+	border-top: 1px solid #d1d1d1;
+	padding: 20px 0 90px 0;
+}
+
+.PostViewAttach {
+	padding-bottom: 18px;
+	border-bottom:1px solid #dadada;
+}
+
+.PostViewLargeAttach {
+	padding-top: 14px;
+}
+
+.AttachTitle {
+	padding: 0 5px 0 5px;
+}
+
+.AttachTitleLeft {
+	float: left;
+	height: 30px;
+	line-height: 30px;
+}
+
+.AttachTitleIcon {
+	color: #b5b7c3;
+	margin-right: 6px;
+	font-size: 14px;
+	top: 3px;
+}
+
+.AttachTitleRight {
+	float: right;
+}
+
+	.AttachTitleRight .fa {
+		margin-right: 4px;
+		color: #bdbec3;
+		font-size: 14px;
+		position: relative;
+		top: 1px;
+	}
+
+.AttachGrid {
+	padding-top: 8px;
+}
+
+.AttachDiv table {
+	width: 100%;
+}
+
+.AttachDiv {
+	width: 207px;
+	height: 62px;
+	border:1px solid #dadada;
+	padding: 8px 6px 8px 8px;
+	float: left;
+	margin: 5px;
+	background: #fff;
+}
+
+	.AttachDiv td {
+		height: 23px;
+	}
+
+.AttachDivImg img {
+	width: 45px;
+	height: 45px;
+}
+
+.AttachBtn {
+	width: 30px;
+	height: 30px;
+	border: 1px solid transparent;
+	color: #bdbec3;
+	font-size: 16px;
+	background: transparent;
+}
+
+	.AttachBtn:hover {
+		background: #e5e5e5;
+		color: #5f5f61;
+	}
+
+	.AttachBtn .glyphicon-remove {
+		color: #dc3545;
+	}
+/*댓글*/
+.Comment {
+	padding-bottom: 22px;
+}
+
+.CommentWrite {
+	width: 100%;
+	margin-top: 20px;
+	border:1px solid #dadada;
+}
+
+.CommentForm {
+	width: 100%;
+	padding: 10px;
+	height: 100px;
+}
+
+	.CommentForm textarea {
+		width: 100%;
+		height: 100%;
+		padding: 6px 8px 0px 8px;
+		border: none;
+	}
+
+.CommentTool {
+	height: 40px;
+	border-top: 1px solid #eee;
+}
+
+.CommentToolLeft {
+	height: 100%;
+	float: left;
+	line-height: 40px;
+	padding-left: 10px;
+}
+
+.CommentToolRight {
+	height: 100%;
+	float: right;
+}
+
+.CommentBtn {
+	height: 100%;
+	border: none;
+	border-left: 1px solid #eee;
+	padding: 0 36px;
+	background: none;
+}
+
+	.CommentBtn .fa {
+		margin-right: 6px;
+		color: #b5b7c3;
+		font-size: 14px;
+	}
+
+	.CommentBtn:hover, .CommentListBtn:hover {
+		background: #e5e5e5;
+	}
+
+.CommentList {
+	padding: 5px 0 5px 0;
+}
+
+.CommentListDiv {
+	padding: 33px 0;
+	border-bottom:1px solid #dadada;
+}
+
+.CommentListDivLast {
+	padding: 33px 0 11px 0;
+	border: 0px;
+}
+
+.CommentListDiv table, .CommentListDivLast table {
+	width: 100%;
+}
+
+.CommentListDiv td {
+	height: 26px;
+	word-break: break-all;
+}
+
+.CommentListInfo span {
+	display: inline-block;
+	max-width: 25%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.CommentListPosition {
+	padding-right: 8px;
+}
+
+.CommentListName {
+	padding-left: 9px;
+	background: url('../Images/Icon/icon_bar.png') 0 3px no-repeat;
+}
+
+.CommentListdate {
+	padding-left: 20px;
+	line-height: 17px;
+}
+
+
+.CommentListBtnWrap {
+	height: 26px;
+}
+
+.CommentListBtn {
+	height: 100%;
+	border: none;
+	padding: 0 16px;
+	background: none;
+}
+
+	.CommentListBtn .glyphicon {
+		color: #b5b7c3;
+		font-size: 14px;
+		top: 3px;
+		margin-right: 6px;
+	}
+
+.CommentListBtnBar {
+	display: inline-block;
+	width: 3px;
+	height: 16px;
+	background: url('../Images/Icon/icon_bar.png') 0 6px no-repeat;
+}
+
+/*답글*/
+.PostViewReply .PostInfomationBodyTR {
+	border-top: 1px solid #eee;
+}
+
+/*열람자 리스트*/
+.ReadingUser {
+	margin-top: 12px;
+}
+
+.ReadingUserTitle {
+	padding-bottom: 10px;
+}
+
+.ReadingUserGrid {
+	border:1px solid #dadada;
+	margin-top: 10px;
+	padding: 5px;
+	min-height: 200px;
+	/*overflow-x: hidden;
+	overflow-y: auto;*/
+}
+
+	.ReadingUserGrid table {
+		width: 100%;
+	}
+
+.ReadingUserDiv {
+	width: 276px;
+	height: 50px;
+	float: left;
+	border:1px solid #dadada;
+	margin: 5px;
+	padding-right: 8px;
+}
+
+	.ReadingUserDiv td {
+		height: 25px;
+		padding: 1px 0;
+	}
+
+
+/*공통*/
+.PostViewTextC, .AttachDateC {
+	font-size: 11px;
+	color: #808080;
+}
+
+.PostViewTextC2, .AttachTitleC, .CommentTitleC {
+	font-weight: bold;
+	color: #121733;
+}
+
+	.PostViewTextC2 .glyphicon, .AttachTitleC .glyphicon {
+		font-size: 14px;
+		top: 3px;
+		margin-right: 6px;
+	}
+
+	.CommentTitleC .fa {
+		font-size: 14px;
+		margin-right: 6px;
+	}
+
+.PostViewBtn:hover {
+	color: #5f5f61;
+}
+
+
+
+/*파일업로드*/
+.CreateAttach {
+	padding: 0 5px;
+}
+
+.EditAttach {
+	margin-top: 20px;
+}
+
+.CreateAttachTitleLeft {
+	float: left;
+	height: 30px;
+	line-height: 30px;
+}
+
+.CreateAttachRight {
+	float: right;
+}
+
+.CreateAttachSize {
+	display: inline-block;
+	margin-right: 10px;
+}
+
+.CreateAttachSize2 {
+	padding-left: 9px;
+	background: url('../Images/Icon/icon_bar.png') 0 3px no-repeat;
+}
+
+.CreateAttachTitle {
+	margin-bottom: 6px;
+}
+
+.CreateAttachGrid {
+	margin: 0 0 12px 0;
+	padding: 5px;
+	border:1px solid #dadada;
+}
+
+	.CreateAttachGrid table {
+		width: 100%;
+	}
+
+.CreateAttachDiv {
+	width: 202px;
+	float: left;
+	margin: 5px;
+	border:1px solid #dadada;
+}
+
+.CreateAttach table, .CreateAttachDivTitleTb, .CreateAttachDivTitleTb {
+	width: 100%;
+}
+
+	.CreateAttachDivTitleTb td {
+		height: 26px;
+		border-bottom:1px solid #dadada;
+	}
+
+.CreateAttachhBtn {
+	border: 0px;
+	background: none;
+	height: 100%;
+	width: 26px;
+	height: 26px;
+	color: #dc3545;
+}
+
+	.CreateAttachhBtn:hover {
+		background: #e5e5e5;
+	}
+
+.CreateAttachChkDiv input {
+	display: none;
+}
+
+.CreateAttachChkDiv label {
+	padding: 0 6px;
+	height: 26px;
+	/*width: 100%;*/
+	cursor: pointer;
+	background: #fff;
+	border-right: 1px solid #eee;
+	margin-bottom: 0;
+	font-weight: normal;
+	line-height: 26px;
+}
+
+	.CreateAttachChkDiv label .glyphicon {
+		color: #5f5f61;
+		margin-right: 6px;
+	}
+
+	.CreateAttachChkDiv label:hover {
+		background: #e5e5e5;
+	}
+
+.CreateAttachChkDiv input:checked + label {
+	background: #fff;
+	color: #dc3545;
+	border-right: 1px solid #eee;
+	background: #f8eceb;
+}
+
+	.CreateAttachChkDiv input:checked + label .glyphicon {
+		color: #dc3545;
+	}
+
+.CreateAttachDivContent {
+	padding: 8px;
+}
+
+.CreateAttachDivContentTb td {
+	height: 23px;
+	vertical-align: middle;
+}
+
+.CreateAttachDivContentTb img {
+	width: 46px;
+	height: 46px;
+}
+
+/*자료실 첨부 파일*/
+
+.ReferenceRoomAttachWrap {
+	padding: 0 5px;
+	padding-bottom: 10px;
+}
+
+.ReferenceRoomAttachTitle {
+	margin-bottom: 20px
+}
+
+	.ReferenceRoomAttachTitle .fa {
+		position: relative;
+		top: 1px;
+		font-size: 14px;
+	}

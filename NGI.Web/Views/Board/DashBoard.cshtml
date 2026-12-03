@@ -1,0 +1,71 @@
+﻿@model IEnumerable<NGI.Core.Models.Board>
+@{
+    Layout = null;
+    HttpCookie mdioptionCookie = System.Web.HttpContext.Current.Request.Cookies["_mdioption"];
+    var mdioption = "0";
+    if (mdioptionCookie != null)
+    {
+        mdioption = mdioptionCookie.Value;
+    }
+    string menuLink = "/Board/Index";
+    int i = 0;
+    int boardID = 0;
+}
+<div class="clearfix DashBoardContentTop">
+    <div class="DefaultTabTitle">
+        @_Language.Get("게시판")
+    </div>
+    <div class="DefaultTab DivisionLine">
+        <ul class="nav nav-tabs" role="tablist">
+            @foreach (var item in Model)
+            {
+                string firstClass = "";
+                if (i == 0)
+                {
+                    firstClass = "active show";
+                    boardID = item.ID;
+                }
+
+                <li class="nav-item">
+                    <a class="nav-link @firstClass" style="cursor:pointer;" data-toggle="tab" onclick="dashBoardBoardTab('@item.ID')">@item.BoardName</a>
+                </li>
+                i = i + 1;
+            }
+        </ul>
+    </div>
+    @if (mdioption == "1")
+    {
+        <div class="DefaultTabMore" onclick="createWindow('9','@menuLink', '@_Language.Get("게시판")')">
+            Move<i class="fa fa-angle-right"></i>
+        </div>
+    }
+    else
+    {
+        <div class="DefaultTabMore" onclick="window.location='@menuLink'">
+            Move<i class="fa fa-angle-right"></i>
+        </div>
+    }
+</div>
+<div class="DashBoardContentList" id="DashBoardPostListView">
+    @Html.Action("DashBoardPostList", "Board", new { boardID = boardID })
+</div>
+
+<script>
+    function dashBoardBoardTab(boardID) {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { boardID: boardID},
+            url: "/Board/DashBoardPostList",
+            success: function (str) {
+                $('#loading').hide();
+                $('#DashBoardPostListView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+</script>

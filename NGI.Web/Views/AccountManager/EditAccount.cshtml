@@ -1,0 +1,716 @@
+﻿@model NGI.Core.ViewModels.AccountVM
+@using NGI.Core.Models;
+@{
+    Layout = null;
+
+    //마스터계정은 부서/그룹/직급 변환불가
+    bool isFixed = Model.IsSuperAdmin;
+    string birthDayStr = Model.Birthday.ToString("yyyy-MM-dd");
+
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    
+    
+}
+
+<link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+
+<script>
+    $("#fileFrm").submit(function (event) {
+        event.preventDefault();
+        var fd = new FormData($(this)[0]);
+        $.ajax({
+            url: "/AccountManager/EditAccount",
+            type: "POST",
+            data: fd,
+            async: false,
+            cache: false,
+            contentType: false,
+            processData: false,
+            success: function (data) {
+                $("#accountManagerAccountInfomation").html(data);
+            }
+        });
+        return false;
+    });
+</script>
+
+@using (Ajax.BeginForm("EditAccount", "AccountManager", null, new AjaxOptions()
+{
+    LoadingElementId = "loading",
+    HttpMethod = "POST"
+}, new { enctype = "multipart/form-data", id = "fileFrm", name = "fileFrom" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.ID)
+    @Html.HiddenFor(m => m.IsSuperAdmin)
+    @Html.HiddenFor(m => m.ImagePath)
+    @Html.HiddenFor(m => m.SignPath)
+    @Html.HiddenFor(m => m.SecurityIP)
+    @Html.HiddenFor(m => m.SecurityWord)
+
+    <div class="CreateAccountWrap">
+        <div class="CreateAccountTop">
+            <div class="CreateAccountTitle">
+                <span>@_Language.Get("직원 수정")</span>
+            </div>
+            <div class="CreateAccountClose">
+                <button type="button" onclick="accountManagerCallAccountInfomation()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="CreateAccountArea">
+            <table class="CreateAccountTbl1 CreateAccountTblBasic">
+                <tbody>
+                    <tr>
+                        <th scope="col" width="25%">
+                            @_Language.Get("부서")
+                        </th>
+                        <th scope="col" width="25%">
+                            @_Language.Get("그룹명")
+                        </th>
+                        <th scope="col" width="25%">
+                            @_Language.Get("직급명")
+                        </th>
+                        <th scope="col" width="25%">
+                            @_Language.Get("보안등급")
+                        </th>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="CreateAccountAreaSelect">
+                                @if (isFixed)
+                                {
+                                    <input type="hidden" name="DepartmentID" value="@Model.DepartmentID" />
+                                    <input type="text" value="@_Language.Get("고정부서 변경불가")" readonly class="form-control" />
+                                }
+                                else
+                                {
+
+                                    @Html.DropDownList("DepartmentID", (IEnumerable<SelectListItem>)ViewBag.DepartmentList, new { onchange = "accountManagerChangeDepartment(" + Model.ID + ")" })
+                                }
+
+                            </div>
+                        </td>
+                        <td>
+                            <div class="CreateAccountAreaSelect">
+                                @if (isFixed)
+                                {
+                                    <input type="hidden" name="AccountGroupID" value="@Model.AccountGroupID" />
+                                    <input type="text" value="@_Language.Get("고정그룹 변경불가")" readonly class="form-control" />
+                                }
+                                else
+                                {
+                                    @Html.DropDownList("AccountGroupID", (IEnumerable<SelectListItem>)ViewBag.AccountGroupList)
+                                }
+
+                            </div>
+                        </td>
+                        <td>
+                            <div class="CreateAccountAreaSelect">
+                                @if (isFixed)
+                                {
+                                    <input type="hidden" name="PositionID" value="@Model.PositionID" />
+                                    <input type="text" value="@_Language.Get("고정직급 변경불가")" readonly class="form-control" />
+                                }
+                                else
+                                {
+                                    @Html.DropDownList("PositionID", (IEnumerable<SelectListItem>)ViewBag.PositionList)
+                                }
+                            </div>
+                        </td>
+                        <td>
+                            <div class="CreateAccountAreaSelect">
+                                @{
+                                    string securityLevel = ViewBag.SecurityLevel;
+                                    string securitySelected1 = "";
+                                    string securitySelected2 = "";
+                                    string securitySelected3 = "";
+                                    string securitySelected4 = "";
+                                    string securitySelected5 = "selected";
+                                    switch (securityLevel)
+                                    {
+                                        case "SS":
+                                            securitySelected1 = "selected";
+                                            securitySelected5 = "";
+                                            break;
+                                        case "SC":
+                                            securitySelected2 = "selected";
+                                            securitySelected5 = "";
+                                            break;
+                                        case "AS":
+                                            securitySelected3 = "selected";
+                                            securitySelected5 = "";
+                                            break;
+                                        case "AC":
+                                            securitySelected4 = "selected";
+                                            securitySelected5 = "";
+                                            break;
+                                    }
+                                }
+                                <select name="securityLevel">
+                                    @*<option value="SS" @securitySelected1>SS</option>
+                                        <option value="SC" @securitySelected2>SC</option>*@
+                                    <option value="AS" @securitySelected3>AS</option>
+                                    <option value="AC" @securitySelected4>AC</option>
+                                    <option value="D" @securitySelected5>D</option>
+                                </select>
+                            </div>
+                        </td>
+
+                    </tr>
+                </tbody>
+            </table>
+
+            <table class="CreateAccountTbl2">
+                <tbody>
+                    <tr>
+                        <td scope="col" width="50%">
+                            <table class="CreateAccountTbl2Tb1">
+                                <tr>
+                                    <td scope="col" width="50%">
+                                        @{
+                                            string imgStr = "/Content/Images/Icon/no_profile.png";
+                                            string signStr = "/Content/Images/Icon/no_sign.png";
+                                            if (!string.IsNullOrEmpty(Model.ImagePath))
+                                            {
+                                                imgStr = Model.ImagePath;
+                                            }
+
+                                            if (!string.IsNullOrEmpty(Model.SignPath))
+                                            {
+                                                signStr = Model.SignPath;
+                                            }
+                                        }
+                                        <input type="file" name="file1" id="fu1" style="display:none;" onclick="initMemberImage()" />
+                                        <div id="uploadMemberImage" class="CreateAccountTbl2Tb1Img">
+                                            <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/no_profile.png';" />
+                                        </div>
+                                        <div class="CreateAccountTbl2Tb1Btn">
+                                            <button class="CreateAccountBtn CreateAccountBtn2" type="button" onclick="clickMemberImageFileButton()">
+                                                @_Language.Get("수정")
+                                            </button>
+                                            <button class="CreateAccountBtn CreateAccountBtn2" type="button" onclick="memberImageCancel()">
+                                                @_Language.Get("삭제")
+                                            </button>
+                                        </div>
+                                    </td>
+                                    <td scope="col" width="50%">
+                                        <input type="file" name="file2" id="fu2" style="display:none;" onclick="initMemberSignImage()" />
+                                        <div id="uploadMemberSignImage" class="CreateAccountTbl2Tb1Img">
+                                            <img src="@signStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/no_profile.png';" />
+                                        </div>
+                                        <div class="CreateAccountTbl2Tb1Btn">
+                                            <button class="CreateAccountBtn CreateAccountBtn2" type="button" onclick="clickMemberSignImageFileButton()">
+                                                @_Language.Get("수정")
+                                            </button>
+                                            <button class="CreateAccountBtn CreateAccountBtn2" type="button" onclick="signImageCancel()">
+                                                @_Language.Get("삭제")
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                        <td scope="col" width="50%">
+                            <table class="CreateAccountTbl2Tb2 CreateAccountTblBasic">
+                                <tr>
+                                    <th scope="col" width="25%">
+                                        <span class="CreateAccountC">*</span>@Html.DisplayNameFor(m => m.AccountName)
+                                    </th>
+                                    <th scope="col" width="25%">
+                                        Access Level
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <td scope="col" width="25%" class="CreateAccountAreaTbTd">
+                                        <div class="CreateAccountAreaInput">
+                                            @Html.EditorFor(model => model.AccountName, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                                        </div>
+                                        <div class="CreateAccountAreaErrText">
+                                            @Html.ValidationMessageFor(model => model.AccountName, "", new { @class = "text-danger" })
+                                        </div>
+                                    </td>
+                                    <td scope="col" width="25%" class="CreateAccountAreaTbTd">
+                                        <div class="CreateAccountAreaSelect" id="accountManagerAccessLevelView">
+                                            @Html.Action("AccessLevelView", "AccountManager", new { deptID = Model.DepartmentID, accountID = Model.ID })
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th colspan="2">
+                                        <span class="CreateAccountC">*</span>@Html.DisplayNameFor(m => m.Email)
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" class="CreateAccountAreaTbTd">
+                                        <div class="CreateAccountAreaInput">
+                                            @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "100" } })
+                                        </div>
+                                        <div class="CreateAccountAreaErrText">
+                                            @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th colspan="2">
+                                        @_Language.Get("사업부 문서 조회권한")
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <td colspan="2">
+                                        <div style="border:solid 1px #dadada; height:35px;">
+                                            <label class="CheckHead" style="margin-left:10px; margin-top:8px;">
+                                                @Html.CheckBoxFor(m => m.IsJDT)
+                                                Jeju Dream Tower
+                                            </label>
+                                            <label class="CheckHead" style="margin-left:15px; margin-top:8px;">
+                                                @Html.CheckBoxFor(m => m.IsLTE)
+                                                LT Entertainment
+                                            </label>
+                                            <label class="CheckHead" style="margin-left:15px; margin-top:8px;">
+                                                @Html.CheckBoxFor(m => m.IsHCS)
+                                                Han Collection Seoul
+                                            </label>
+
+                                        </div>
+                                    </td>
+                                </tr>
+
+                            </table>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <table class="CreateAccountTbl3 CreateAccountTblBasic">
+                <tr>
+                    <th scope="col" width="50%" colspan="2">
+                        @_Language.Get("음력")/@_Language.Get("양력")
+                    </th>
+                    <th scope="col" width="50%" colspan="2">
+                        @_Language.Get("사용")
+                    </th>
+                </tr>
+                <tr>
+                    <td colspan="2">
+                        <div class="CreateAccountChkBox">
+                            @{
+                                string birthdayTypeStr1 = "checked";
+                                string birthdayTypeStr2 = "";
+                                if (Model.BirthdayType)
+                                {
+                                    birthdayTypeStr1 = "";
+                                    birthdayTypeStr2 = "checked";
+                                }
+
+                                string stateFlagStr1 = "";
+                                string stateFlagStr2 = "checked";
+                                if (Model.StateFlag)
+                                {
+                                    stateFlagStr1 = "checked";
+                                    stateFlagStr2 = "";
+                                }
+
+                                string genderStr1 = "";
+                                string genderStr2 = "checked";
+                                if (Model.Gender)
+                                {
+                                    genderStr1 = "checked";
+                                    genderStr2 = "";
+                                }
+                            }
+                            <label>
+                                <input type="radio" value="false" name="BirthdayType" @birthdayTypeStr1 />
+                                <span class="CreateAccountGroupchk">@_Language.Get("음력")</span>
+                            </label>
+                            <label>
+                                <input type="radio" value="true" name="BirthdayType" @birthdayTypeStr2 />
+                                <span class="CreateAccountGroupchk">@_Language.Get("양력")</span>
+                            </label>
+                        </div>
+                    </td>
+                    <td colspan="2">
+                        <div class="CreateAccountChkBox">
+                            <label>
+                                <input type="radio" value="true" name="StateFlag" @stateFlagStr1 />
+                                <span class="CreateAccountGroupchk">@_Language.Get("예")</span>
+                            </label>
+                            <label>
+                                <input type="radio" value="false" name="StateFlag" @stateFlagStr2 />
+                                <span class="CreateAccountGroupchk">@_Language.Get("아니오")</span>
+                            </label>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <th colspan="2">
+                        @_Language.Get("생년월일")
+                    </th>
+                    <th colspan="2">
+                        @_Language.Get("우편번호")
+                    </th>
+                </tr>
+                <tr>
+                    <td colspan="2">
+                        <div class="CreateAccountAreaInput" style="position:relative">
+                            @Html.EditorFor(model => model.Birthday, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @autocomplete = "off" } })
+                        </div>
+                    </td>
+                    <td colspan="2">
+                        <div class="CreateAccountAreaInput CreateAccountAreaCode">
+                            @Html.EditorFor(model => model.ZipCode, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "10", @autocomplete = "off" } })
+                        </div>
+                        <div class="CreateAccountAreaCodeBtn">
+                            <button type="button" onclick="accountManagerDaumPostCode()"><span class="glyphicon glyphicon-search"></span></button>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <th colspan="2">
+                        @_Language.Get("성별")
+                    </th>
+                    <th colspan="2">
+                        @_Language.Get("주소")
+                    </th>
+                </tr>
+                <tr>
+                    <td colspan="2">
+                        <div class="CreateAccountChkBox">
+                            <label>
+                                <input type="radio" value="true" name="Gender" @genderStr1 />
+                                <span class="CreateAccountGroupchk">@_Language.Get("남")</span>
+                            </label>
+                            <label>
+                                <input type="radio" value="false" name="Gender" @genderStr2 />
+                                <span class="CreateAccountGroupchk">@_Language.Get("여성")</span>
+                            </label>
+                        </div>
+                    </td>
+                    <td colspan="2">
+                        <div class="CreateAccountAreaInput">
+                            @Html.EditorFor(model => model.Address1, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "100" } })
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <th colspan="2">
+                        @_Language.Get("휴대폰번호")
+                    </th>
+                    <th colspan="2">
+                        @_Language.Get("상세주소")
+                    </th>
+                </tr>
+                <tr>
+                    <td colspan="2">
+                        <div class="CreateAccountAreaInput">
+                            @Html.EditorFor(model => model.MobileNumber, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "20" } })
+                        </div>
+                    </td>
+                    <td colspan="2">
+                        <div class="CreateAccountAreaInput">
+                            @Html.EditorFor(model => model.Address2, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "100" } })
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <th>
+                        @_Language.Get("내선번호")
+                    </th>
+                    <th>
+                        @_Language.Get("사원번호")
+                    </th>
+                    <th>
+                        @_Language.Get("비밀번호")
+                    </th>
+                    <th>
+                        @_Language.Get("대리결재사번")
+                    </th>
+                </tr>
+                <tr>
+                    <td scope="col" width="25%">
+                        <div class="CreateAccountAreaInput">
+                            @Html.EditorFor(model => model.ExtentionNumber, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "20" } })
+                        </div>
+                    </td>
+                    <td scope="col" width="25%">
+                        <div class="CreateAccountAreaInput">
+                            @Html.EditorFor(model => model.EmpCd, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "45" } })
+                        </div>
+                    </td>
+                    <td>
+
+                        <div class="EditAccountTbl2Tb2Pw">
+                            <button type="button" class="CreateAccountBtn2" onclick="resetPassword(@Model.ID)"><span>@_Language.Get("비밀번호 초기화")</span></button>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="CreateAccountAreaInput CreateAccountAreaCode" style="width:calc(100% - 84px);">
+
+                            <input type="text" value="@ViewBag.DelegatorName" name="DelegatorName" id="DelegatorName" readonly />
+                            @Html.HiddenFor(m => m.DelegatorID)
+                        </div>
+                        <div class="CreateAccountAreaCodeBtn" style="width:42px;">
+                            <button type="button" onclick="delegatorSelectAccount('account')">@_Language.Get("등록")</button>
+                        </div>
+                        <div class="CreateAccountAreaCodeBtn" style="width:42px;">
+                            <button type="button" onclick="delegatorDeleteAccount()">@_Language.Get("삭제")</button>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div class="CreateAccountBtnWrap">
+            <button class="CreateAccountBtn CreateAccountBtn1" type="submit">
+                @_Language.Get("수정")
+            </button>
+            <button class="CreateAccountBtn CreateAccountBtn2" type="button" onclick="accountManagerCallAccountInfomation()">
+                @_Language.Get("취소")
+            </button>
+        </div>
+    </div>
+
+}
+
+
+@{
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+}
+
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+
+
+<script>
+
+    function accountManagerChangeDepartment(accountID) {
+        var newDeptID = $('#DepartmentID').val();
+
+        $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { deptID: newDeptID, accountID: accountID },
+                url: "/AccountManager/AccessLevelView",
+                success: function (str) {
+                    $('#loading').hide();
+                    $('#accountManagerAccessLevelView').html(str);
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+
+    }
+
+    function resetPassword(accountID) {
+        if (confirm("@_Language.Get("비밀번호를 초기화 하시겠습니까?") \n @_Language.Get("이메일값으로 비밀번호를 초기화 합니다")")) {
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: {accountID: accountID },
+                url: "/AccountManager/ResetPassword",
+                success: function (str) {
+                    if (str == "success") {
+                        alert("@_Language.Get("이메일값으로 비밀번호를 초기화 하였습니다")");
+                    } else {
+                         alert("@_Language.Get("비밀번호 초기화에 실패하였습니다")");
+                    }
+                    $('#loading').hide();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+    }
+
+    function clickMemberImageFileButton() {
+        document.getElementById("fu1").click();
+    }
+
+    function initMemberImage() {
+        document.querySelector('#fu1').addEventListener('change', handleMemberImageFileSelect, false);
+    }
+
+    function memberImageCancel() {
+        document.getElementById("fu1").value = "";
+        $('#uploadMemberImage img').remove();
+        var selDiv = document.querySelector("#uploadMemberImage");
+        var html = "<img src='/Content/Images/Icon/no_profile.png'>";
+        @if (!string.IsNullOrEmpty(Model.ImagePath)) {
+            <Text>
+            html = "<img src='@Model.ImagePath'>";
+            </Text>
+        }
+        selDiv.innerHTML = html;
+    }
+
+    function handleMemberImageFileSelect(e) {
+        //alert(e.target.files);
+        var selDiv = document.querySelector("#uploadMemberImage");
+
+        if (!e.target.files || !window.FileReader) return;
+
+        selDiv.innerHTML = "";
+
+        var files = e.target.files;
+        var filesArr = Array.prototype.slice.call(files);
+        var i = 0;
+
+        filesArr.forEach(function (f) {
+            var f = files[i];
+
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                var html = null;
+                if (!f.type.match("image.*")) {
+                    alert("no-image");
+                } else {
+                    html = "<img src=\"" + e.target.result + "\" style='width:136px;height:158px;'>";
+                    $('#uploadMemberImage img').remove();
+                }
+                selDiv.innerHTML = html;
+            }
+            reader.readAsDataURL(f);
+        });
+    }
+
+
+    function clickMemberSignImageFileButton() {
+        document.getElementById("fu2").click();
+    }
+
+    function initMemberSignImage() {
+        document.querySelector('#fu2').addEventListener('change', handleMemberSignImageFileSelect, false);
+
+    }
+
+    function signImageCancel() {
+        document.getElementById("fu2").value = "";
+        $('#uploadMemberSignImage img').remove();
+        var selDiv = document.querySelector("#uploadMemberSignImage");
+        var html = "<img src='/Content/Images/Icon/no_sign.png'>";
+        @if (!string.IsNullOrEmpty(Model.SignPath)) {
+            <Text>
+            html = "<img src='@Model.SignPath'>";
+            </Text>
+        }
+
+        selDiv.innerHTML = html;
+    }
+
+    function handleMemberSignImageFileSelect(e) {
+        //alert(e.target.files);
+        var selDiv = document.querySelector("#uploadMemberSignImage");
+
+        if (!e.target.files || !window.FileReader) return;
+
+        selDiv.innerHTML = "";
+
+        var files = e.target.files;
+        var filesArr = Array.prototype.slice.call(files);
+        var i = 0;
+
+        filesArr.forEach(function (f) {
+            var f = files[i];
+
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                var html = null;
+                if (!f.type.match("image.*")) {
+                    alert("no-image");
+                } else {
+                    html = "<img src=\"" + e.target.result + "\" style='width:136px;height:158px;'>";
+                    $('#uploadMemberSignImage img').remove();
+                }
+                selDiv.innerHTML = html;
+            }
+            reader.readAsDataURL(f);
+        });
+    }
+
+    $(function () {
+            $("#Birthday").datetimepicker({
+                locale: 'kr',
+                format: 'YYYY-MM-DD',
+                date: '@birthDayStr'
+            });
+    });
+
+        function accountManagerDaumPostCode() {
+        var element_wrap = document.getElementById('popUpLayer1');
+        layOutView();
+        $('#popUpLayer1').css('display', 'block');
+        new daum.Postcode({
+            oncomplete: function (data) {
+                // 검색결과 항목을 클릭했을때 실행할 코드를 작성하는 부분.
+
+                // 각 주소의 노출 규칙에 따라 주소를 조합한다.
+                // 내려오는 변수가 값이 없는 경우엔 공백('')값을 가지므로, 이를 참고하여 분기 한다.
+                var fullAddr = data.address; // 최종 주소 변수
+                var extraAddr = ''; // 조합형 주소 변수
+
+                // 기본 주소가 도로명 타입일때 조합한다.
+                if (data.addressType === 'R') {
+                    //법정동명이 있을 경우 추가한다.
+                    if (data.bname !== '') {
+                        extraAddr += data.bname;
+                    }
+                    // 건물명이 있을 경우 추가한다.
+                    if (data.buildingName !== '') {
+                        extraAddr += (extraAddr !== '' ? ', ' + data.buildingName : data.buildingName);
+                    }
+                    // 조합형주소의 유무에 따라 양쪽에 괄호를 추가하여 최종 주소를 만든다.
+                    fullAddr += (extraAddr !== '' ? ' (' + extraAddr + ')' : '');
+                }
+
+                $('#ZipCode').val(data.zonecode);
+                $('#Address1').val(fullAddr);
+                $('#Address2').focus();
+                layerCloseMain();
+            },
+            width: '100%',
+            height: '500px'
+        }).embed(element_wrap);
+    }
+
+    function delegatorSelectAccount(flag) {
+        layOutView();
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { caller: flag, corpID: 0 },//2021-05-19 추가개발시 직원변경선택에서 로직이 수정되어 corpID가 반드시 필요함
+            url: "/ExpSharedUI/SelectUser",
+            success: function (str) {
+                $('#popUpLayer1').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function account_receiveWindow(id, name) {
+        $('#DelegatorName').val(name);
+        $('#DelegatorID').val(id);
+        layerCloseMain();
+    }
+
+    function delegatorDeleteAccount() {
+        $('#DelegatorName').val("");
+        $('#DelegatorID').val(0);
+    }
+
+
+</script>

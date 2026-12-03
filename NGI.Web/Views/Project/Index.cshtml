@@ -1,0 +1,632 @@
+﻿
+@{
+    ViewBag.Title = _Language.Get("프로젝트");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+    AjaxOptions projectListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "projectProjectList",
+        Url = "/Project/ProjectList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST",
+        OnComplete = "projectCallProjectView()"
+    };
+
+
+    AjaxOptions projectViewOpts = new AjaxOptions
+    {
+        UpdateTargetId = "projectProjectView",
+        Url = "/Project/ProjectView",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+<script>
+		var head = $('head').html();
+        //$('head').append("<link href='/Content/Project/Index.css' rel='stylesheet' />"); 헤더에 직접 넣었음
+        $('head').append("<link href='/Content/Project/CreateProject.css' rel='stylesheet' />");
+        $('head').append("<link href='/Content/Schedule/Index.css' rel='stylesheet' />");
+		$('head').append("<link href='/Content/Board/Index.css' rel='stylesheet' />");
+         @if (UIWidth == "1400px") {
+        <text>
+        $('head').append("<link href='/Content/WebMail/SDIAddCss.css' rel='stylesheet' />");
+
+        </text>
+        }
+</script>
+
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">
+        <div class="indexWrapSection1">
+            @if (UIWidth == "1400px")
+            {
+                //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+            <div class="windowTitle">
+                @_Language.Get("프로젝트")
+            </div>
+            }
+        <div class="indexLeftAuthWrap" style="display:none;">
+            @if (menuAuth[0])
+            {
+                <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>write</button>
+            }
+            else
+            {
+                <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>write</button>
+            }
+
+            @if (menuAuth[1])
+            {
+                <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>update</button>
+            }
+            else
+            {
+                <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>update</button>
+            }
+
+            @if (menuAuth[2])
+            {
+                <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>delete</button>
+            }
+            else
+            {
+                <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>delete</button>
+            }
+        </div>
+            <div class="ProjectTab">
+                <ul class="nav nav-tabs" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active show" style="cursor:pointer;" data-toggle="tab" onclick="projectStatusChangeTabView(0)">@_Language.Get("진행중")</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" style="cursor:pointer;" data-toggle="tab" onclick="projectStatusChangeTabView(1)">@_Language.Get("보류중")</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" style="cursor:pointer;" data-toggle="tab" onclick="projectStatusChangeTabView(2)">@_Language.Get("완료")</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="indexRightBtnWrap">
+                @if (menuAuth[0])
+                {
+                    <button type="button" class="IndexDefaultBtn" onclick="projectCreateProject()"><i class="glyphicon glyphicon-plus"></i>@_Language.Get("프로젝트 등록")</button>
+                }
+                @if (menuAuth[1])
+                {
+                    <button type="button" class="IndexDefaultBtn" onclick="projectEditProject()"><i class="glyphicon glyphicon-pencil"></i>@_Language.Get("프로젝트 수정")</button>
+                }
+                @if (menuAuth[2])
+                {
+                    <button type="button" class="IndexDefaultBtn" onclick="projectDeleteProject()"><i class="glyphicon glyphicon-trash"></i>@_Language.Get("프로젝트 삭제")</button>
+                }
+            </div>
+
+            @using (Ajax.BeginForm(null, null, projectListOpts, new { id = "projectListFrm" }))
+            {
+                <input type="hidden" name="projectStatus" id="projectProjectStatus" value="0" />
+                <div class="indexRightBtnWrap">
+                    <div class="indexSearchBtnWrap">
+                        <div class="indexSearchBoxWrap">
+                            <input class="form-control" placeholder="@_Language.Get("프로젝트명")" name="searchStr" type="text">
+                        </div>
+                        <div class="indexSearchIconWrap">
+                            <button class="btn btn-default" type="submit" id="projectProjectListSubmitBtn">
+                                <span class="glyphicon glyphicon-search"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @using (Ajax.BeginForm(null, null, projectViewOpts, new { id = "projectViewFrm" }))
+            {
+                <input type="hidden" name="projectID" id="projectProjectID" value="@ViewBag.FirstProjectID" />
+                <input type="submit" style="display:none;" id="projectProjectViewSubmitBtn" />
+            }
+
+        </div>
+        <div class="indexWrapSection2 clearfix indexWrapSection2Sdi2" style="border-width:1px 0px 0px 0px;">
+            <div class="indexWrapSection2Menu" style="width:230px;border:0px;">
+                <div class="indexListWrapYAutoSlider" id="projectProjectList" style="padding:10px 0 0 0px;">
+                    @*//0:진행중, 1:보류중, 2:완료*@
+                    @Html.Action("ProjectList", "Project", new { projectStatus = 0 })
+                </div>
+            </div>
+            <div class="indexWrapSection2Contents" id="projectProjectView" style="width:Calc(100% - 230px);">
+                @Html.Action("ProjectView", "Project", new { projectID = ViewBag.FirstProjectID })
+            </div>
+        </div>
+    </div>
+</div>
+
+<form id="projectDownloadZipFile" action="/Project/DownloadZipFile" method="POST">
+    <input type="hidden" name="projectID" id="projectZipUseID" value="" />
+    <input type="submit" id="projectDownloadZipSubmitBtn" style="display:none;" />
+</form>
+
+<form id="projectDownloadFile" action="/Project/Download" method="POST">
+    <input type="hidden" name="fileID" id="projectAttachmentID" value="" />
+    <input type="submit" id="projectDownloadSubmitBtn" style="display:none;" />
+</form>
+
+<script>
+    function projectStatusChangeTabView(flag) {
+        $('#projectProjectStatus').val(flag);
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { projectStatus: flag},
+            url: "/Project/GetFirstProjectID",
+            success: function (str) {
+                $('#loading').hide();
+                $('#projectProjectID').val(str);
+                projectCallProjectList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function projectCallProjectList() {
+        $('#projectProjectListSubmitBtn').click();
+        //리스트 호출뒤에 아래 뷰호출 함수가 자동호출됨
+    }
+
+    function projectCallProjectView() {
+        $('#projectProjectViewSubmitBtn').click();
+    }
+
+    //Event group Move / sorting
+    function projectMoveSortingEvent(newStatus, eventID, newOrder) {
+        //alert(newStatus+"//"+eventID+"//"+newOrder);
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { newStatus: newStatus, eventID: eventID,newOrder: newOrder },
+            url: "/Project/MoveSortingEvent",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    projectCallEventListView();
+                } else {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    //Project View에서 필터링하는 함수들
+    function projectCallEventListView() {
+        var projectID = $("#projectProjectID").val();
+        var eventFilter = $('input[name="ProjectViewName"]:checked').val();
+        var members = $('#projectMemberIDs').val();
+        var array = eval("[" + members + "]");
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { projectID: projectID, eventFilter: eventFilter,accounts: array },
+            url: "/Project/EventView",
+            success: function (str) {
+                $('#loading').hide();
+                $('#projectEventListView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+               alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function projectCallEventViewByAccounts() {
+        var accountIDs = [];
+        $('input[name="projectMembers"]:checked').each(function () {
+            accountIDs.push($(this).attr("value"));
+        });
+
+        $('#projectMemberIDs').val(accountIDs);
+        projectCallEventListView();
+    }
+
+    //Content Event C
+    function projectCreateEventEditor() {
+        var projectID = $("#projectProjectID").val();
+        if (projectID == "0" || projectID == "") {
+            alert("@_Language.Get("글을 등록할 프로젝트를 선택하세요")");
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { projectID: projectID},
+            url: "/Project/CreateProjectContent",
+            success: function (str) {
+                $('#loading').hide();
+                $('#projectEventListView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    //Schedule Event C
+    function projectCreateEventSchedule() {
+        var projectID = $("#projectProjectID").val();
+        if (projectID == "0" || projectID == "") {
+            alert("@_Language.Get("스케쥴을 등록할 프로젝트를 선택하세요")");
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { projectID: projectID},
+            url: "/Project/CreateProjectSchedule",
+            success: function (str) {
+                $('#loading').hide();
+                $('#projectEventListView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+               alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    //All event U/D
+    function projectEditEvent(chkID) {
+        var idArr = chkID.split('_');//0_ID, 1_ID
+        var url = "/Project/EditProjectContent";
+        if (idArr[0] == "1") {
+            url = "/Project/EditProjectSchedule";
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { eventID: idArr[1]},
+            url: url,
+            success: function (str) {
+                $('#loading').hide();
+                $('#projectEventListView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function projectDeleteEvent(chkID) {
+
+        if (!confirm("@_Language.Get("해당 이벤트를 삭제하시겠습니까?")")) {
+            return false;
+        }
+
+        var idArr = chkID.split('_');//0_ID, 1_ID
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { eventType: idArr[0], id: idArr[1]},
+            url: "/Project/DeleteEvent",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    projectCallEventListView();
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+
+    function projectChangeAllDay() {
+        if ($('#projectScheduleAllDay').prop('checked')) {
+            var chkSDate = new Date($('#projectStartDate').val());
+            var chkEDate = new Date($('#projectEndDate').val());
+            chkSDate.setHours(0);
+            chkSDate.setMinutes(0);
+            chkSDate.setSeconds(1);
+            chkEDate.setDate(chkSDate.getDate());
+            chkEDate.setHours(23);
+            chkEDate.setMinutes(59);
+            chkEDate.setSeconds(59);
+            $('#projectStartDate').val(moment(chkSDate).format('YYYY-MM-DD HH:mm'));
+            $('#projectEndDate').val(moment(chkEDate).format('YYYY-MM-DD HH:mm'));
+        }
+    }
+
+    //프로젝트 파일관련 함수들
+    function projectFileUploader() {
+        var projectID = $("#projectProjectID").val();
+        if (projectID == "0" || projectID == "") {
+            alert("@_Language.Get("파일을 업로드할 프로젝트를 선택하세요")");
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { projectID: projectID},
+            url: "/Project/FileUploader",
+            success: function (str) {
+                $('#loading').hide();
+                $('#projectEventListView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function projectDownloadZip() {
+        var projectID = $("#projectProjectID").val();
+        if (projectID == "0" || projectID == "") {
+            alert("@_Language.Get("전체파일을 다운로드할 프로젝트를 선택하세요")");
+            return false;
+        }
+
+        var count = $('#projectAttachmentFileCount').val();
+        if (parseInt(count) == 0) {
+            alert("@_Language.Get("다운로드할 파일이 존재하지 않습니다")");
+            return false;
+        }
+
+        $('#projectZipUseID').val(projectID);
+        $('#projectDownloadZipSubmitBtn').click();
+    }
+
+    function projectDownloadAttachment(fileID) {
+        $('#projectAttachmentID').val(fileID);
+        $('#projectDownloadSubmitBtn').click();
+    }
+
+    function projectDeleteProjectAttachment(fileID) {
+        if (!confirm("@_Language.Get("파일을 삭제하시겠습니까?")")) {
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { fileID: fileID},
+            url: "/Project/DeleteProjectAttachment",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    alert("@_Language.Get("파일이 삭제되었습니다")");
+                } else {
+                   alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+                projectCallEventListView();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    //이미지/동영상/전자결재문서 공용뷰어 호출
+    function projectCallViewer(id) {
+        //CallSharedUIViewer(caller, id, longID); projectFile, 2, 0 <<<< 재사용 예시
+        CallSharedUIViewer("projectFile", id, 0);
+    }
+
+    //컨텐츠를 뷰어호출해서 보기
+    function projectCallContentViewer(id) {
+        CallSharedUIViewer("projectContent", id, 0);
+    }
+
+    //프로젝트 CUD
+    function projectCreateProject() {
+        var flag = $('#projectProjectStatus').val();
+        if (flag != "0") {
+            alert("@_Language.Get("진행중인 프로젝트 텝으로 이동하세요")");
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/Project/CreateProject",
+            success: function (str) {
+                $('#loading').hide();
+                $('#projectProjectView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+    function projectEditProject() {
+        var projectID = $("#projectProjectID").val();
+        if (projectID == "0" || projectID == "") {
+            alert("@_Language.Get("수정할 프로젝트를 선택하세요")");
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { projectID: projectID},
+            url: "/Project/EditProject",
+            success: function (str) {
+                $('#loading').hide();
+                $('#projectProjectView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+    function projectDeleteProject() {
+        var projectID = $("#projectProjectID").val();
+        if (projectID == "0" || projectID == "0") {
+            alert("@_Language.Get("삭제할 프로젝트를 선택하세요")");
+            return false;
+        }
+
+        if (!confirm("@_Language.Get("선택한 프로젝트를 삭제하시겠습니까?") \n @_Language.Get("삭제시에는 모든 자료를 복원할 수 없습니다")")) {
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { projectID: projectID},
+            url: "/Project/DeleteProject",
+            success: function (str) {
+                $('#loading').hide();
+                if (str == "success") {
+                    var flag = $('#projectProjectStatus').val();
+                    projectStatusChangeTabView(flag);
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+    function projectCreateEditAfterProject(projectID, status) {
+        var flag = $('#projectProjectStatus').val();
+        if (parseInt(flag) == parseInt(status)) {
+            $("#projectProjectID").val(projectID);
+            projectCallProjectList();
+        } else {
+            projectStatusChangeTabView(flag);
+        }
+    }
+
+    //직원선택 재사용함수
+    function projectAddMember_receiveWindow(flag, accountIDs) {
+        //flag : 0:조직도 , 1:개인주소록, 2:공유주소록
+        //직원리스트를 받아서 사용하는 곳에서 DB정보 갱신
+
+        var array = eval("[" + accountIDs + "]");
+        //alert(array);
+        var projectID = $('#projectProjectID').val();
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { projectID: projectID,idKey:array },
+            url: "/Project/AddMemberToProject",
+            success: function (str) {
+                $('#loading').hide();
+                projectCallProjectView();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+    function projectAddAccountSharedUI() {
+        @*@Html.Action("SelectAccountWindow", "SharedUI", new { viewTypeSharedUI = "true,false,false", returnWindow = "boardManagerUseAccount" , returnManuName = "게시판 사용자선택" })*@
+        @*viewTypeSharedUI[true/false,true/false,true/false] : 텝(임직원,개인,공유)을 보이는 방법*@
+        @*returnWindow + "_receiveWindow(flag, accountIDs[배열-전체선택시 필요])"*@
+        //이미 열려있는 경우, 다른 사용으로 열려 있는 경우, 닫혀있는 경우
+        //창 열기/닫기 함수 site.js openSelectMemberWindow(viewTypeSharedUI,returnWindow,returnManuName), closeSelectMemberWindow()
+
+        var viewTypeSharedUI = "true,false,false";//직원 사용,개인주소록 사용안함, 공유주소록 사용안함
+        var returnWindow = "projectAddMember";
+        var returnManuName = "@_Language.Get("프로젝트 멤버선택")";
+        openSelectMemberWindow(viewTypeSharedUI, returnWindow, returnManuName);
+    }
+
+    //선택된 직원 삭제
+    function projectDeleteMemberToProject() {
+
+        var deleteIDs = [];
+        $('input[name="projectMembers"]:checked').each(function () {
+            deleteIDs.push($(this).attr("value"));
+        });
+
+        if (deleteIDs.length == 0) {
+            alert("@_Language.Get("멤버에서 제외할 직원이 선택되지 않았습니다")");
+            return false;
+        }
+
+        if ($('input[name="projectMembers"]').length == deleteIDs.length) {
+            alert("@_Language.Get("프로젝트의 최소인원은 1명입니다") \n @_Language.Get("전체 멤버를 제외할 수 없습니다")");
+            return false;
+        }
+
+       if (!confirm("@_Language.Get("선택한 직원을 프로젝트에서 제외 하시겠습니까?") \n @_Language.Get("제외된 직원은 프로젝트에 접근할 수 없습니다")")) {
+            return false;
+        }
+
+        var projectID = $('#projectProjectID').val();
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { projectID: projectID,idKey:deleteIDs },
+            url: "/Project/DeleteMemberToProject",
+            success: function (str) {
+                $('#loading').hide();
+                var flag = $('#projectProjectStatus').val();
+                projectStatusChangeTabView(flag);//삭제된 직원이 본인인 경우 프로젝트 리스트에서도 제외해야 함
+                closeSelectMemberWindow();//선택직원창은 무조건 닫아야 함 : 열려있는 경우 하위의 바뀐 직원ID를 재구성 불가하기 때문
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function projectProjectListSelect(projectID, viewIdentity) {
+        $("#projectProjectID").val(projectID);
+        $("[name=projectProjectListSelect]").removeClass();
+        $("[name=projectProjectListSelect]").addClass("BoardListMenu");
+        $("#classWrap_" + viewIdentity).addClass("BoardListMenu BoardListMenuSelect");
+
+        projectCallProjectView();
+    }
+
+    function projectCheckMember(id) {
+        if ($('#' + id).prop('checked')) {
+            $('#' + id).prop('checked', false);
+        } else {
+            $('#' + id).prop('checked', true);
+        }
+    }
+</script>

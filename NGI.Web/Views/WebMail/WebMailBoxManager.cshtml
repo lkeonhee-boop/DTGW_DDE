@@ -1,0 +1,257 @@
+﻿@model IEnumerable<NGI.Core.Models.WebMailBox>
+@{
+    Layout = null;
+    var receiveBox = Model.Where(m => m.WebMailBoxType.IsCustom && m.ParentID == 0).FirstOrDefault();
+    var childBoxes = Model.Where(m => m.ParentID == receiveBox.ID).OrderBy(m => m.OrderNo).ToList();
+    var fixBoxes = Model.Where(m => m.ParentID == 0 && m.WebMailBoxType.IsCustom == false).OrderBy(m => m.OrderNo).ToList();
+    int receiveBoxCount = receiveBox.WebMail.Where(m => m.IsDelete == false && m.IsWaste == false && m.IsOpen == false).Count();
+    int receiveAllCount = receiveBox.WebMail.Where(m => m.IsDelete == false && m.IsWaste == false).Count();
+    long receiveBoxSize = receiveBox.WebMail.Where(m => m.IsDelete == false && m.IsWaste == false).Sum(m => m.MailSize);
+}
+
+<div class="WebMailBoxManagerWrap">
+    <div class="clearfix MailListTopBtn">
+        <div class="indexRightBtnWrap">
+            <button type="button" class="IndexDefaultBtn" onclick="webMailCreateMailBox()"><i class="fa fa-plus"></i>@_Language.Get("내 메일함 추가")</button>
+        </div>
+    </div>
+    <div class="MailBoxManagerListWrap">
+        <table class="DefaultTbl TblFixed">
+            <thead>
+                <tr>
+                    <th scope="col" width="14%">@_Language.Get("구분")</th>
+                    <th class="MailBoxManagerListTbBasic">
+                        <div class="">
+                            <table class="DefaultTbl TblFixed">
+                                <tr>
+                                    <th scope="col" width="*">@_Language.Get("메일함")</th>
+                                    <th scope="col" width="20%">@_Language.Get("읽지않음/총메일")</th>
+                                    <th scope="col" width="18%">@_Language.Get("용량")</th>
+                                    <th scope="col" width="30%">@_Language.Get("관리")</th>
+                                </tr>
+                            </table>
+                        </div>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+
+        <div class="MailBoxManagerList">
+            <table class="DefaultTbl TblFixed">
+                <thead>
+                    <tr>
+                        <td scope="col" width="14%" class="tTop MailBoxManagerListTbBasicTitle">@_Language.Get("기본 메일함")</td>
+                        <td class="MailBoxManagerListTbBasic">
+                            <div class="">
+                                <table class="DefaultTbl TblFixed">
+                                    <tr>
+                                        <td scope="col" width="*">
+                                            <span class="MailBoxListIcon">@receiveBox.Name</span>
+                                        </td>
+                                        <td scope="col" width="20%" class="tCenter">@receiveBoxCount / @receiveAllCount</td>
+                                        <td scope="col" width="18%" class="tCenter">
+                                            @{
+                                                int counter = 0;
+                                                decimal number = (decimal)receiveBoxSize;
+                                                while (Math.Round(number / 1024) >= 1)
+                                                {
+                                                    number = number / 1024;
+                                                    counter++;
+                                                }
+
+                                                string[] suffixes = { "Bytes", "KB", "MB", "GB", "TB", "PB" };
+                                                string mailSize = string.Format("{0:n1} {1}", number, suffixes[counter]);
+                                            }
+                                            @mailSize
+                                        </td>
+                                        <td scope="col" width="30%">
+                                            <div class="MailBoxManagerListBtn">
+                                                <button type="button" onclick="webMailAllMaillWaeste('@receiveBox.Name','@receiveBox.ID')">
+                                                    <i class="glyphicon glyphicon-trash"></i>@_Language.Get("비우기")
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    @foreach (var item in fixBoxes)
+                                    {
+                                        int noReadCount = item.WebMail.Where(m => m.IsSaveTemporary == false && m.IsDelete == false && m.IsWaste == false && m.IsOpen == false).Count();
+                                            int totalCount = item.WebMail.Where(m => m.IsSaveTemporary == false && m.IsDelete == false && m.IsWaste == false).Count();
+                                            long boxSize = item.WebMail.Where(m => m.IsSaveTemporary == false && m.IsDelete == false && m.IsWaste == false).Sum(m => m.MailSize);
+                                        <tr>
+                                            <td scope="col" width="*">
+                                                @switch (item.Name)
+                                                {
+                                                    case "임시보관함":
+                                                        <i class="fa fa-history MailBoxListMenuIcon"></i>@item.Name
+                                                        break;
+                                                    case "보낸메일함":
+                                                        <span class="MailBoxListIcon2">@item.Name</span>
+                                                        break;
+                                                    case "스팸메일함":
+                                                        <i class="glyphicon glyphicon-ban-circle MailBoxListMenuIcon"></i>@item.Name
+                                                        break;
+                                                    case "휴지통":
+                                                        noReadCount = item.WebMail.Where(m => m.IsSaveTemporary == false && m.IsDelete == false && m.IsWaste == true && m.IsOpen == false).Count();
+                                                            totalCount = item.WebMail.Where(m => m.IsSaveTemporary == false && m.IsDelete == false && m.IsWaste == true).Count();
+                                                            boxSize = item.WebMail.Where(m => m.IsSaveTemporary == false && m.IsDelete == false && m.IsWaste == true).Sum(m => m.MailSize);
+                                                        <i class="glyphicon glyphicon-trash MailBoxListMenuIcon"></i>@item.Name
+                                                        break;
+                                                }
+                                            </td>
+                                            <td scope="col" width="20%" class="tCenter">@noReadCount / @totalCount</td>
+                                            <td scope="col" width="18%" class="tCenter">
+                                                @{
+                                                    counter = 0;
+                                                    number = (decimal)boxSize;
+                                                    while (Math.Round(number / 1024) >= 1)
+                                                    {
+                                                        number = number / 1024;
+                                                        counter++;
+                                                    }
+
+                                                    mailSize = string.Format("{0:n1} {1}", number, suffixes[counter]);
+                                                }
+                                                @mailSize
+                                            </td>
+                                            <td scope="col" width="30%">
+                                                <div class="MailBoxManagerListBtn">
+                                                    <button type="button" onclick="webMailAllMaillWaeste('@item.Name','@item.ID')">
+                                                        <i class="glyphicon glyphicon-trash"></i>@_Language.Get("비우기")
+                                                        @switch (item.Name)
+                                                        {
+                                                            case "임시보관함":
+                                                                <span class="text-danger">(@_Language.Get("영구 삭제"))</span>
+                                                                break;
+                                                            case "보낸메일함":
+                                                                break;
+                                                            case "스팸메일함":
+                                                                <span class="text-danger">(@_Language.Get("영구 삭제"))</span>
+                                                                break;
+                                                            case "휴지통":
+                                                                <span class="text-danger">(@_Language.Get("영구 삭제"))</span>
+                                                                break;
+                                                        }
+
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+
+        <div class="MailBoxManagerList">
+            <div class="MailBoxManagerListTitle">
+                @_Language.Get("내 메일함")
+            </div>
+
+            <div class="MailBoxManagerListTbWrap" id="sortableWebMailBox">
+                @foreach (var childBox in childBoxes)
+                {
+                    int noReadCount = childBox.WebMail.Where(m => m.IsDelete == false && m.IsWaste == false && m.IsOpen == false).Count();
+                    int totalCount = childBox.WebMail.Where(m => m.IsDelete == false && m.IsWaste == false).Count();
+                    long boxSize = childBox.WebMail.Sum(m => m.MailSize);
+
+                    <div class="clearfix MailBoxManagerListDiv clearfix" boxID="@childBox.ID">
+                        <div class="portlet-header ui-sortable-handle" style="float:left;width:12px;cursor:move;height:38px;">
+                            <div style="float:left;width:5px;height:38px;background-color:#58b6d3;">
+                            </div>
+                            <div style="float:left;width:5px;height:38px;background-color:#58b6d3;margin-left:2px;">
+                            </div>
+                        </div>
+                        <div class="MailBoxManagerListTb">
+                            <table class="DefaultTbl TblFixed">
+                                <tr>
+                                    <td scope="col" width="*">@childBox.Name [ @childBox.StateFlagStr ]</td>
+                                    <td scope="col" width="20%" class="tCenter">@noReadCount / @totalCount</td>
+                                    <td scope="col" width="18%" class="tCenter">
+                                        @{
+                                            counter = 0;
+                                            number = (decimal)boxSize;
+                                            while (Math.Round(number / 1024) >= 1)
+                                            {
+                                                number = number / 1024;
+                                                counter++;
+                                            }
+
+                                            mailSize = string.Format("{0:n1} {1}", number, suffixes[counter]);
+                                        }
+                                        @mailSize
+                                    </td>
+                                    <td scope="col" width="30%">
+                                        <div class="MailBoxManagerListBtn">
+
+                                            <button type="button" onclick="webMailAllMaillWaeste('@childBox.Name','@childBox.ID')">
+                                                <i class="glyphicon glyphicon-trash"></i>@_Language.Get("비우기")
+                                            </button>
+
+                                            <span>
+                                                <button type="button" onclick="webMailEditMailBox(@childBox.ID)">
+                                                    <i class="glyphicon glyphicon-pencil"></i>@_Language.Get("수정")
+                                                </button>
+                                            </span>
+                                            <span>
+                                                <button type="button" onclick="webMailDeleteMailBox(@childBox.ID)">
+                                                    <i class="glyphicon glyphicon-remove"></i>@_Language.Get("삭제")
+                                                </button>
+                                            </span>
+                                        </div>
+
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                }
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    $(function () {
+        $("#sortableWebMailBox").sortable({
+            connectWith: ".MailBoxManagerList",
+            handle: ".portlet-header",
+            placeholder: "portlet-placeholder",
+            start: function (event, ui) {
+                $(ui.item[0]).show().css('width', '1000px');
+            },
+            stop: function (event, ui) {
+                $(ui.item[0]).css('width', '100%');
+            },
+            update: function (event, ui) {
+
+                var currentID = ui.item.attr("boxID");
+                var newOrderNo = ui.item.index() + 1;
+                console.log(currentID +"//"+newOrderNo);
+                $('#loading').show();
+                $.ajax({
+                    type: "POST",
+                    cache: false,
+                    data: { currentID: currentID, newOrderNo: newOrderNo },
+                    url: "/WebMail/ChangeSortingWebMailBox",
+                    success: function (str) {
+                        $('#loading').hide();
+                        callMailBoxListWithConfigChangeTab();
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                       alert("@_Language.Get("에러가 발생하였습니다")");
+                        $('#loading').hide();
+                    }
+                });
+            }
+        }).disableSelection();
+    });
+
+
+</script>

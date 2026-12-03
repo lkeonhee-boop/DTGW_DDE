@@ -1,0 +1,83 @@
+﻿@model NGI.Core.Models.Account
+
+@{
+    Layout = null;
+    var toDay = DateTime.Now;
+    string detpName = Model.Department.DepartmentName;
+    string imgPath = "/Content/Images/Icon/menu_profile2.png";
+    if (Model.AccountDetail.FirstOrDefault() != null) {
+        imgPath = Model.AccountDetail.FirstOrDefault().ImagePath;
+    }
+
+    imgPath = imgPath + "?mb=" + toDay.ToString("yyyyMMddHHmmss");
+}
+
+	<div class="WindowLeftMenuWrap">
+		<div class="WindowLeftMenuTreeWrap">
+			<div id="treeMenuView" class="WindowLeftMenuTree">
+				<div class="TopMenuListWrap">
+					@Html.Action("TopMenuList", "Menu")
+				</div>
+			</div>
+		</div>
+
+		<div class="WindowLeftMenuProfileWrap">
+			
+			<div class="WindowLeftMenuProfile">
+                <div class="WindowLeftMenuTopBtnWrap">
+                    @{
+                        string UIWidth = (string)ViewBag.UIWIDTH;
+                    }
+                    @if (UIWidth == "1400px")
+                    {
+                        <a href="/Main/SDIIndex">
+                            <div class="WindowLeftMenuProfileBtn">
+                                <span><i class="fa fa-bar-chart"></i>DashBoard</span>
+                            </div>
+                        </a>
+                    }
+                    else
+                    {
+                        <div onclick="createWindow('0','/Main/DashBoard', 'DashBoard')" class="WindowLeftMenuProfileBtn">
+                            <span><i class="fa fa-bar-chart"></i>Dashboard</span>
+                        </div>
+                    }
+                </div>
+				<div class="WindowLeftMenuProfileImg">
+					<img src="@imgPath" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile2.png';" />
+				</div>
+				<div class="WindowLeftMenuProfileDept">
+					<span>@detpName</span>
+				</div>
+				<div class="WindowLeftMenuProfileName">
+					<span>@Model.AccountName</span>
+				</div>
+				<div class="WindowLeftMenuProfileMail">
+					<span class="WindowLeftMenuProfileMailIcon DivEllipsis"><i class="glyphicon glyphicon-envelope"></i> @Model.Email</span>
+				</div>
+				@if (!Model.IsSuperAdmin)
+				{
+					<div class="WindowLeftMenuProfileBtnWrap">
+						<div id="mainDepthMenu_all" name="mainDepthMenuList" class="WindowLeftMenuProfileBtn" onclick="callProfile()">
+							<span class="WindowLeftMenuProfileBtnIcon"><i class="fa fa-user"></i>Profile</span>
+						</div>
+					</div>
+				}
+
+			</div>
+		</div>
+	</div>
+
+<script>function changeMenuTreeAllow(viewIdentity, flag) {
+        switch (parseInt(flag)) {
+            case 0:
+                $("#imgOpen_" + viewIdentity).css("display", "none");
+                $("#imgClose_" + viewIdentity).css("display", "block");
+                break;
+            case 1:
+                $("#imgOpen_" + viewIdentity).css("display", "block");
+                $("#imgClose_" + viewIdentity).css("display", "none");
+                break;
+        }
+    }</script>
+

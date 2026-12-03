@@ -1,0 +1,1243 @@
+﻿@model IEnumerable<NGI.Core.Models.ApprovalLine>
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    int approvalLineType = (Int32)ViewBag.ApprovalLineType;
+
+    var applines = Model.Where(m => m.ApprovalType != 1 && m.ApprovalType != 2).OrderBy(m => m.OrderNo).ToList();
+    var agreeapplines = Model.Where(m => m.ApprovalType == 2).OrderBy(m => m.OrderNo).ToList();
+    var refAppLines = Model.Where(m => m.ApprovalType == 1).ToList();
+    bool isSign = (bool)ViewBag.IsSign;
+
+    List<ApprovalParalleLine> approvalParalles = (List<ApprovalParalleLine>)ViewBag.ApprovalParalleLine;
+}
+<style>
+
+    /*문서 정보*/
+    .CreateDocumentInfoIcon {
+        display: inline-block;
+        padding-left: 20px;
+        background: url('../Images/Icon/icon_userGroup_b.png') left center no-repeat;
+    }
+
+    .CreateDocumentInfo {
+        padding: 0 5px;
+    }
+
+    .CreateDocumentInfoBox {
+        border: 1px solid #dadada;
+        padding: 5px 4px;
+        background: #fefefe;
+    }
+
+    .CreateDocumentInfo td {
+        height: 30px;
+        vertical-align: middle;
+        padding-left: 10px;
+    }
+
+    .CreateDocumentInfo tr:nth-child(3) td:nth-child(2) {
+        color: #c700c1;
+        font-weight: bold;
+        font-size: 14px;
+    }
+
+    .CreateDocumentInfoTitleBar {
+        background: url('../Images/Icon/icon_bar.png') 0 center no-repeat;
+    }
+
+    .CreateDocumentInfoBoxSelect select {
+        margin-left: -6px;
+    }
+
+    .CreateDocumentInfoBoxRadio .RadioHead input:checked ~ .Radiochkmark {
+        background-color: #5bc3b9;
+        border: 1px solid #5bc3b9;
+    }
+</style>
+@if (approvalLineType == 2)
+{
+    double a = applines.Count();
+    double b = 7;
+    double c = a / b;
+    int totalRowCount = (int)System.Math.Truncate(c); // 몫
+    double remainder = a % b;  // 나머지
+    if (remainder > 0)
+    {
+        totalRowCount = totalRowCount + 1;
+    }
+
+    int rowspan = 4 * totalRowCount;
+    int orderNo1 = 0;
+    int orderNo2 = 0;//재사용에서만 사용
+    int orderNo3 = 0;//재사용에서만 사용
+    int orderNo4 = 0;
+
+    double agreea = agreeapplines.Count();
+    double agreeb = 7;
+    double agreec = agreea / agreeb;
+    int agreetotalRowCount = (int)System.Math.Truncate(agreec); // 몫
+    double agreeremainder = a % b;  // 나머지
+    if (agreeremainder > 0)
+    {
+        agreetotalRowCount = agreetotalRowCount + 1;
+    }
+
+    int agreerowspan = 4 * agreetotalRowCount;
+    int agreeorderNo1 = 0;
+    int agreeorderNo2 = 0;//재사용에서만 사용
+    int agreeorderNo3 = 0;//재사용에서만 사용
+    int agreeorderNo4 = 0;
+
+    double refa = refAppLines.Count();
+    double refb = 7;
+    double refc = refa / refb;
+    int reftotalRowCount = (int)System.Math.Truncate(refc); // 몫
+    double refremainder = refa % refb;  // 나머지
+    if (refremainder > 0)
+    {
+        reftotalRowCount = reftotalRowCount + 1;
+    }
+
+    int refrowspan = 3 * reftotalRowCount;
+    int reforderNo1 = 0;
+    int reforderNo2 = 0;//재사용에서만 사용
+    int reforderNo3 = 0;//재사용에서만 사용
+    int reforderNo4 = 0;//재사용에서만 사용
+
+    <div class="CreateApprovalLineForm2">
+        <div class="clearfix">
+            <div class="CreateApprovalLine2Div" style="float:right; margin-left: 10px;margin-bottom: 10px;">
+                <table style="border-spacing:0px;border-collapse:collapse; font-size:12px;border:1px solid #dadada;">
+                    @for (int i = 0; i < totalRowCount; i++)
+                    {
+                        <tr>
+                            @if (i == 0)
+                            {
+                                <th rowspan="@rowspan" style="background: #f0f0f0;width: 34px;min-width:34px;border: 1px solid #dadada;">
+                                    결<br />재
+                                </th>
+                            }
+
+                            @for (int j = 0; j < 7; j++)
+                            {
+                                string positionName = "";
+                                if (applines.Count() > orderNo1)
+                                {
+                                    var al = applines[orderNo1];
+                                    if (al != null)
+                                    {
+                                        positionName = al.Account.Position.PositionName;
+
+                                        if (i == 0)
+                                        {
+                                            <td class="ApprovalLineFormTd1" style="text-align: center;vertical-align: middle;border: 1px solid #dadada;border-bottom:0px; min-width: 100px;width:100px; height: 34px;background: #f0f0f0;">
+                                                @positionName
+                                            </td>
+                                        }
+                                    }
+                                }
+
+                                if (i > 0)
+                                {
+                                    <td class="ApprovalLineFormTd1" style="text-align: center;vertical-align: middle;border: 1px solid #dadada;border-bottom:0px;min-width: 100px;width:100px; height: 34px;background: #f0f0f0;">
+                                        @positionName
+                                    </td>
+                                }
+
+                                orderNo1 = orderNo1 + 1;
+                            }
+                        </tr>
+                        <tr>
+                            @for (int j = 0; j < 7; j++)
+                            {
+                                if (applines.Count() > orderNo2)
+                                {
+                                    var al = applines[orderNo2];
+                                    if (al != null)
+                                    {
+
+                                        if (i == 0)
+                                        {
+                                            string signImage = "";
+                                            <td class="ApprovalLineFormTd2">
+                                                @if (al.IsApproval && !al.IsAlternative && al.ApprovalType != 5)
+                                                {
+                                                    signImage = "/Content/Images/Icon/icon_approval_sign1.png";
+                                                    if (isSign)
+                                                    {
+                                                        var ad = al.Account.AccountDetail.FirstOrDefault();
+                                                        if (ad.SignPath != null)
+                                                        {
+                                                            signImage = ad.SignPath;
+                                                        }
+                                                    }
+                                                    <img src="@signImage" onerror="this.onerror=null;this.src='/Content/Images/Icon/icon_approval_sign1.png';" />
+                                                }
+                                                else if (al.IsApproval && !al.IsAlternative && al.ApprovalType == 5)
+                                                {
+                                                    signImage = "/Content/Images/Icon/icon_approval_sign3.png";
+                                                    if (isSign)
+                                                    {
+                                                        var ad = al.Account.AccountDetail.FirstOrDefault();
+                                                        if (ad.SignPath != null)
+                                                        {
+                                                            signImage = ad.SignPath;
+                                                        }
+                                                    }
+                                                    <img src="@signImage" onerror="this.onerror=null;this.src='/Content/Images/Icon/icon_approval_sign3.png';" />
+                                                }
+                                                else if (al.IsApproval && al.IsAlternative)
+                                                {
+                                                    signImage = "/Content/Images/Icon/icon_approval_sign5.png";
+                                                    if (isSign)
+                                                    {
+                                                        var ad = al.Account.AccountDetail.FirstOrDefault();
+                                                        if (ad.SignPath != null)
+                                                        {
+                                                            signImage = ad.SignPath;
+                                                        }
+                                                    }
+                                                    <img src="@signImage" onerror="this.onerror=null;this.src='/Content/Images/Icon/icon_approval_sign5.png';" />
+                                                }
+                                            </td>
+                                        }
+                                    }
+
+                                }
+
+                                if (i > 0)
+                                {
+                                    <td class="ApprovalLineFormTd2">
+                                    </td>
+                                }
+                                orderNo2 = orderNo2 + 1;
+                            }
+                        </tr>
+                        <tr>
+                            @for (int j = 0; j < 7; j++)
+                            {
+                                if (applines.Count() > orderNo3)
+                                {
+                                    var al = applines[orderNo3];
+                                    if (al != null)
+                                    {
+
+                                        if (i == 0)
+                                        {
+                                            <td class="ApprovalLineFormTd3" style="text-align: center;vertical-align: middle;border: 1px solid #dadada;min-width: 100px;width:100px; height: 34px;padding: 0 4px;">
+                                                @if (al.IsApproval)
+                                                {
+                                                    var regDate = al.ApprovalLineHistory.Where(m => m.ApprovalTypeID == 4 || m.ApprovalTypeID == 5).OrderByDescending(m => m.RegDate).Select(m => m.RegDate).FirstOrDefault();
+                                                    <span title="@regDate.ToString("yyyy-MM-dd HH:mm")">@regDate.ToString("yyyy-MM-dd")</span>
+                                                }
+                                            </td>
+                                        }
+                                    }
+                                }
+
+                                if (i > 0)
+                                {
+                                    <td class="ApprovalLineFormTd3" style="text-align: center;vertical-align: middle;border: 1px solid #dadada;min-width: 100px;width:100px; height: 34px;padding: 0 4px;">
+                                    </td>
+                                }
+                                orderNo3 = orderNo3 + 1;
+                            }
+                        </tr>
+                        <tr>
+                            @for (int j = 0; j < 7; j++)
+                            {
+                                string accountName = "";
+                                if (applines.Count() > orderNo4)
+                                {
+                                    var al = applines[orderNo4];
+                                    if (al != null)
+                                    {
+                                        accountName = applines.Where(m => m.AccountID == al.AccountID).Select(m => m.Account.AccountName).FirstOrDefault();
+                                        if (i == 0)
+                                        {
+                                            <td class="ApprovalLineFormTd3" style="text-align: center;vertical-align: middle;border: 1px solid #dadada;min-width: 100px;width:100px; height: 34px;padding: 0 4px;">
+                                                @accountName
+                                            </td>
+                                        }
+                                    }
+                                }
+
+                                if (i > 0)
+                                {
+                                    <td class="ApprovalLineFormTd3" style="text-align: center;vertical-align: middle;border: 1px solid #dadada;min-width: 100px;width:100px; height: 34px;padding: 0 4px;">
+                                        @accountName
+                                    </td>
+                                }
+
+                                orderNo4 = orderNo4 + 1;
+                            }
+                        </tr>
+                    }
+
+                </table>
+            </div>
+            @if (agreeapplines.Count() > 0)
+            {
+                <div class="CreateApprovalLine2Div" style="float: right; margin-left: 10px; margin-bottom: 10px;">
+                    <table style="border-spacing:0px;border-collapse:collapse; font-size:12px;border:1px solid #dadada;">
+                        @for (int i = 0; i < agreetotalRowCount; i++)
+                        {
+                            <tr>
+                                @if (i == 0)
+                                {
+                                    <th rowspan="@agreerowspan" style="background: #f0f0f0;width: 34px;min-width:34px;border: 1px solid #dadada;">
+                                        합<br />의
+                                    </th>
+                                }
+
+                                @for (int j = 0; j < 7; j++)
+                                {
+                                    string positionName = "";
+                                    if (agreeapplines.Count() > agreeorderNo1)
+                                    {
+                                        var al = agreeapplines[agreeorderNo1];
+                                        if (al != null)
+                                        {
+                                            positionName = al.Account.Position.PositionName;
+
+                                            if (i == 0)
+                                            {
+                                                <td class="ApprovalLineFormTd1" style="text-align: center;vertical-align: middle;border: 1px solid #dadada;border-bottom:0px;min-width: 100px;width:100px; height: 34px;background: #f0f0f0;">
+                                                    @positionName
+                                                </td>
+                                            }
+                                        }
+                                    }
+
+                                    if (i > 0)
+                                    {
+                                        <td class="ApprovalLineFormTd1" style="text-align: center;vertical-align: middle;border: 1px solid #dadada;border-bottom:0px;min-width: 100px; width:100px;height: 34px;background: #f0f0f0;">
+                                            @positionName
+                                        </td>
+                                    }
+
+                                    agreeorderNo1 = agreeorderNo1 + 1;
+                                }
+                            </tr>
+                            <tr>
+                                @for (int j = 0; j < 7; j++)
+                                {
+                                    if (agreeapplines.Count() > agreeorderNo2)
+                                    {
+                                        var al = agreeapplines[agreeorderNo2];
+                                        if (al != null)
+                                        {
+
+                                            if (i == 0)
+                                            {
+
+                                                <td class="ApprovalLineFormTd2">
+                                                    @if (al.IsApproval && !al.IsAlternative)
+                                                    {
+                                                        string signImage = "/Content/Images/Icon/icon_approval_sign2.png";
+                                                        if (isSign)
+                                                        {
+                                                            var ad = al.Account.AccountDetail.FirstOrDefault();
+                                                            if (ad.SignPath != null)
+                                                            {
+                                                                signImage = ad.SignPath;
+                                                            }
+                                                        }
+                                                        <img src="@signImage" onerror="this.onerror=null;this.src='/Content/Images/Icon/icon_approval_sign2.png';" />
+                                                    }
+                                                    else if (al.IsApproval && al.IsAlternative)
+                                                    {
+                                                        string signImage = "/Content/Images/Icon/icon_approval_sign5.png";
+                                                        if (isSign)
+                                                        {
+                                                            var ad = al.Account.AccountDetail.FirstOrDefault();
+                                                            if (ad.SignPath != null)
+                                                            {
+                                                                signImage = ad.SignPath;
+                                                            }
+                                                        }
+                                                        <img src="@signImage" onerror="this.onerror=null;this.src='/Content/Images/Icon/icon_approval_sign5.png';" />
+                                                    }
+                                                </td>
+                                            }
+                                        }
+
+                                    }
+
+                                    if (i > 0)
+                                    {
+                                        <td class="ApprovalLineFormTd2">
+                                        </td>
+                                    }
+                                    agreeorderNo2 = agreeorderNo2 + 1;
+                                }
+                            </tr>
+                            <tr>
+                                @for (int j = 0; j < 7; j++)
+                                {
+                                    if (agreeapplines.Count() > agreeorderNo3)
+                                    {
+                                        var al = agreeapplines[agreeorderNo3];
+                                        if (al != null)
+                                        {
+
+                                            if (i == 0)
+                                            {
+                                                <td class="ApprovalLineFormTd3" style="text-align: center;vertical-align: middle;border: 1px solid #dadada;min-width: 100px;width:100px;height: 34px;padding: 0 4px;">
+                                                    @if (al.IsApproval)
+                                                    {
+                                                        var regDate = al.ApprovalLineHistory.Where(m => m.ApprovalTypeID == 2).OrderByDescending(m => m.RegDate).Select(m => m.RegDate).FirstOrDefault();
+                                                        <span title="@regDate.ToString("yyyy-MM-dd HH:mm")">@regDate.ToString("yyyy-MM-dd")</span>
+                                                    }
+                                                </td>
+                                            }
+                                        }
+                                    }
+
+                                    if (i > 0)
+                                    {
+                                        <td class="ApprovalLineFormTd3" style="text-align: center;vertical-align: middle;border: 1px solid #dadada;min-width: 100px;width:100px;height: 34px;padding: 0 4px;">
+                                        </td>
+                                    }
+                                    agreeorderNo3 = agreeorderNo3 + 1;
+                                }
+                            </tr>
+                            <tr>
+                                @for (int j = 0; j < 7; j++)
+                                {
+                                    string accountName = "";
+                                    if (agreeapplines.Count() > agreeorderNo4)
+                                    {
+                                        var al = agreeapplines[agreeorderNo4];
+                                        if (al != null)
+                                        {
+                                            accountName = al.Account.AccountName;
+                                            if (i == 0)
+                                            {
+                                                <td class="ApprovalLineFormTd3" style="text-align: center;vertical-align: middle;border: 1px solid #dadada;min-width: 100px;width:100px;height: 34px;padding: 0 4px;">
+                                                    @accountName
+                                                </td>
+                                            }
+                                        }
+                                    }
+
+                                    if (i > 0)
+                                    {
+                                        <td class="ApprovalLineFormTd3" style="text-align: center;vertical-align: middle;border: 1px solid #dadada;min-width: 100px;width:100px;height: 34px;padding: 0 4px;">
+                                            @accountName
+                                        </td>
+                                    }
+
+                                    agreeorderNo4 = agreeorderNo4 + 1;
+                                }
+                            </tr>
+                        }
+                    </table>
+                </div>
+            }
+        </div>
+        @if (refAppLines.Count() > 0)
+        {
+            <div class="clearfix" style="clear:both;">
+                <div class="CreateApprovalLine2Div" style="float: right; margin-left: 10px; margin-bottom: 10px;">
+                    <table style="border-spacing:0px;border-collapse:collapse; font-size:12px;">
+                        @for (int i = 0; i < reftotalRowCount; i++)
+                        {
+                            <tr>
+                                @if (i == 0)
+                                {
+                                    <th rowspan="@refrowspan" style="background: #f0f0f0;width: 34px;min-width:34px; border:1px solid #dadada;">
+                                        참<br />조
+                                    </th>
+                                }
+                                @for (int j = 0; j < 7; j++)
+                                {
+                                    string positionName = "";
+                                    if (refAppLines.Count() > reforderNo1)
+                                    {
+                                        var al = refAppLines[reforderNo1];
+                                        if (al != null)
+                                        {
+                                            positionName = al.Account.Position.PositionName;
+
+                                            if (i == 0)
+                                            {
+                                                <td class="ApprovalLineFormTd1" style="text-align: center;vertical-align: middle;border: 1px solid #dadada;min-width: 100px;width:100px;height: 34px;background: #f0f0f0;padding: 0 4px;">
+                                                    @positionName
+                                                </td>
+                                            }
+
+                                        }
+                                    }
+
+                                    if (i > 0)
+                                    {
+                                        <td class="ApprovalLineFormTd1" style="text-align: center;vertical-align: middle;border: 1px solid #dadada;min-width: 100px;width:100px;height: 34px;background: #f0f0f0;padding: 0 4px;">
+                                            @positionName
+                                        </td>
+                                    }
+
+                                    reforderNo1 = reforderNo1 + 1;
+                                }
+                            </tr>
+                            <tr>
+                                @for (int j = 0; j < 7; j++)
+                                {
+                                    string accountName = "";
+                                    if (refAppLines.Count() > reforderNo2)
+                                    {
+                                        var al = refAppLines[reforderNo2];
+                                        if (al != null)
+                                        {
+                                            accountName = al.Account.AccountName;
+
+                                            if (i == 0)
+                                            {
+                                                string chkClass = "";
+                                                //참조한 정보가 있는 경우
+                                                if (al.IsApproval)
+                                                {
+                                                    chkClass = "ApprovalLineFormConfirmTd";
+                                                }
+                                                <td class="ApprovalLineFormTd2 @chkClass" style="text-align: center;vertical-align: middle;border: 1px solid #dadada;min-width: 100px;width:100px;height: 70px;padding: 0 4px;">
+                                                    @accountName
+                                                </td>
+                                            }
+
+                                        }
+                                    }
+                                    if (i > 0)
+                                    {
+                                        <td class="ApprovalLineFormTd2" style="text-align: center;vertical-align: middle;border: 1px solid #dadada;min-width: 100px;width:100px;height: 70px;padding: 0 4px;">
+                                            @accountName
+                                        </td>
+                                    }
+                                    reforderNo2 = reforderNo2 + 1;
+                                }
+                            </tr>
+                        }
+
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+    <div style="clear:both;height:8px;"></div>
+}
+else if (approvalLineType == 1)
+{
+    double a = applines.Count();
+    double b = 5;
+    double c = a / b;
+    int totalRowCount = (int)System.Math.Truncate(c); // 몫
+    double remainder = a % b;  // 나머지
+    if (remainder > 0)
+    {
+        totalRowCount = totalRowCount + 1;
+    }
+    int rowspan = 4 * totalRowCount;
+    int orderNo1 = 0;
+    int orderNo2 = 0;//재사용에서만 사용
+    int orderNo3 = 0;//재사용에서만 사용
+    int orderNo4 = 0;
+
+
+    double agreea = agreeapplines.Count();
+    double agreeb = 5;
+    double agreec = agreea / agreeb;
+    int agreetotalRowCount = (int)System.Math.Truncate(agreec); // 몫
+    double agreeremainder = agreea % agreeb;  // 나머지
+    if (agreeremainder > 0)
+    {
+        agreetotalRowCount = agreetotalRowCount + 1;
+    }
+    int agreerowspan = 4 * agreetotalRowCount;
+    int agreeorderNo1 = 0;
+    int agreeorderNo2 = 0;//재사용에서만 사용
+    int agreeorderNo3 = 0;//재사용에서만 사용
+    int agreeorderNo4 = 0;
+
+    <div class="CreateApprovalLineForm" style=" ">
+        <table style="border: 1px solid #d1d1d1;border-spacing:0px;border-collapse:collapse;font-size:12px;table-layout:fixed">
+            @for (int i = 0; i < totalRowCount; i++)
+            {
+                <tr>
+                    @if (i == 0)
+                    {
+                        <th rowspan="@rowspan" style="text-align: center;vertical-align: middle;background: #f0f0f0;min-width: 60px; width:100px;">
+                            @_Language.Get("결재")
+                        </th>
+                    }
+
+                    @for (int j = 0; j < 5; j++)
+                    {
+                        string positionName = "";
+                        if (applines.Count() > orderNo1)
+                        {
+                            var al = applines[orderNo1];
+                            if (al != null)
+                            {
+                                positionName = al.Account.Position.PositionName;
+                            }
+                        }
+
+                        <td class="ApprovalLineFormTd1" style="text-align: center;vertical-align: middle;height: 34px;background: #f0f0f0; min-width: 100px;border-left: 1px solid #dadada;">
+                            @positionName
+                        </td>
+
+                        orderNo1 = orderNo1 + 1;
+                    }
+                </tr>
+                <tr style="border-bottom:1px solid #dadada;">
+                    @for (int j = 0; j < 5; j++)
+                    {
+                        string imageName = "";
+                        string signImage = "";
+                        if (applines.Count() > orderNo2)
+                        {
+                            var al = applines[orderNo2];
+                            if (al != null)
+                            {
+                                if (al.IsApproval && !al.IsAlternative && al.ApprovalType != 5)
+                                {
+                                    imageName = "icon_approval_sign1.png";
+                                }
+                                else if (al.IsApproval && !al.IsAlternative && al.ApprovalType == 5)
+                                {
+                                    imageName = "icon_approval_sign3.png";
+                                }
+                                else if (al.IsApproval && al.IsAlternative)
+                                {
+                                    imageName = "icon_approval_sign5.png";
+                                }
+
+                                if (isSign)
+                                {
+                                    var ad = al.Account.AccountDetail.FirstOrDefault();
+                                    if (ad.SignPath != null)
+                                    {
+                                        signImage = ad.SignPath;
+                                    }
+                                }
+                            }
+                        }
+
+                        <td class="ApprovalLineFormTd2">
+                            @if (!string.IsNullOrEmpty(imageName))
+                            {
+                                if (isSign)
+                                {
+                                    <img src="@signImage" onerror="this.onerror=null;this.src='/Content/Images/Icon/@imageName';" />
+                                }
+                                else
+                                {
+                                    <img src="~/Content/Images/Icon/@imageName" />
+                                }
+                            }
+                        </td>
+
+                        orderNo2 = orderNo2 + 1;
+                    }
+                </tr>
+                <tr style="border-bottom:1px solid #dadada;">
+                    @for (int j = 0; j < 5; j++)
+                    {
+                        string regDate = "";
+                        string regDateStr = "";
+                        if (applines.Count() > orderNo3)
+                        {
+                            var al = applines[orderNo3];
+                            if (al != null)
+                            {
+                                if (al.IsApproval)
+                                {
+                                    var chkDate = al.ApprovalLineHistory.Where(m => m.ApprovalTypeID == 4 || m.ApprovalTypeID == 5).OrderByDescending(m => m.RegDate).Select(m => m.RegDate).FirstOrDefault();
+                                    regDateStr = chkDate.ToString("yyyy-MM-dd HH:mm");
+                                    regDate = chkDate.ToString("yyyy-MM-dd");
+                                }
+                            }
+                        }
+
+                        <td class="ApprovalLineFormTd3" title="@regDateStr" style="text-align: center;vertical-align: middle;height: 34px;padding: 0 4px; min-width: 100px;border-left: 1px solid #dadada;">
+                            @regDate
+                        </td>
+
+                        orderNo3 = orderNo3 + 1;
+                    }
+                </tr>
+                <tr style="border-bottom:1px solid #dadada;">
+                    @for (int j = 0; j < 5; j++)
+                    {
+                        string accountName = "";
+                        if (applines.Count() > orderNo4)
+                        {
+                            var al = applines[orderNo4];
+                            if (al != null)
+                            {
+                                accountName = al.Account.AccountName;
+                            }
+                        }
+
+                        <td class="ApprovalLineFormTd3" style="text-align: center;vertical-align: middle;height: 34px;padding: 0 4px; min-width: 100px;border-left: 1px solid #dadada;">
+                            @accountName
+                        </td>
+
+                        orderNo4 = orderNo4 + 1;
+                    }
+                </tr>
+
+            }
+
+            @for (int i = 0; i < agreetotalRowCount; i++)
+            {
+                <tr>
+                    @if (i == 0)
+                    {
+                        <th rowspan="@agreerowspan" style="background: #f0f0f0;width: 100px;min-width:60px; text-align: center;vertical-align: middle;">
+                            @_Language.Get("합의")
+                        </th>
+                    }
+
+                    @for (int j = 0; j < 5; j++)
+                    {
+                        string positionName = "";
+                        if (agreeapplines.Count() > agreeorderNo1)
+                        {
+                            var al = agreeapplines[agreeorderNo1];
+                            if (al != null)
+                            {
+                                positionName = al.Account.Position.PositionName;
+                            }
+                        }
+
+                        <td class="ApprovalLineFormTd1" style="text-align: center;vertical-align: middle;height: 34px;background: #f0f0f0; min-width: 100px;border-left: 1px solid #dadada;">
+                            @positionName
+                        </td>
+
+                        agreeorderNo1 = agreeorderNo1 + 1;
+                    }
+                </tr>
+                <tr style="border-bottom: 1px solid #dadada;">
+                    @for (int j = 0; j < 5; j++)
+                    {
+                        string imageName = "";
+                        string signImage = "";
+                        if (agreeapplines.Count() > agreeorderNo2)
+                        {
+                            var al = agreeapplines[agreeorderNo2];
+                            if (al != null)
+                            {
+                                if (al.IsApproval && !al.IsAlternative)
+                                {
+                                    imageName = "icon_approval_sign2.png";
+                                }
+                                else if (al.IsApproval && al.IsAlternative)
+                                {
+                                    imageName = "icon_approval_sign5.png";
+                                }
+
+                                if (isSign)
+                                {
+                                    var ad = al.Account.AccountDetail.FirstOrDefault();
+                                    if (ad.SignPath != null)
+                                    {
+                                        signImage = ad.SignPath;
+                                    }
+                                }
+                            }
+                        }
+
+                        <td class="ApprovalLineFormTd2">
+                            @if (!string.IsNullOrEmpty(imageName))
+                            {
+                                if (isSign)
+                                {
+                                    <img src="@signImage" onerror="this.onerror=null;this.src='/Content/Images/Icon/@imageName';" />
+                                }
+                                else
+                                {
+                                    <img src="~/Content/Images/Icon/@imageName" />
+                                }
+                            }
+                        </td>
+
+                        agreeorderNo2 = agreeorderNo2 + 1;
+                    }
+                </tr>
+                <tr style="border-bottom: 1px solid #dadada;">
+                    @for (int j = 0; j < 5; j++)
+                    {
+                        string regDate = "";
+                        string regDateStr = "";
+                        if (agreeapplines.Count() > agreeorderNo3)
+                        {
+                            var al = agreeapplines[agreeorderNo3];
+                            if (al != null)
+                            {
+                                if (al.ApprovalLineHistory.Where(m => m.ApprovalTypeID == 2).Count() > 0)
+                                {
+                                    var chkDate = al.ApprovalLineHistory.Where(m => m.ApprovalTypeID == 2).OrderByDescending(m => m.RegDate).Select(m => m.RegDate).FirstOrDefault();
+                                    regDateStr = chkDate.ToString("yyyy-MM-dd HH:mm");
+                                    regDate = chkDate.ToString("yyyy-MM-dd");
+                                }
+                            }
+                        }
+
+                        <td class="ApprovalLineFormTd3" title="@regDateStr" style="text-align: center;vertical-align: middle;height: 34px;padding: 0 4px; min-width: 100px;border-left: 1px solid #dadada;">
+                            @regDate
+                        </td>
+
+                        agreeorderNo3 = agreeorderNo3 + 1;
+                    }
+                </tr>
+                <tr style="border-bottom: 1px solid #dadada;">
+                    @for (int j = 0; j < 5; j++)
+                    {
+                        string accountName = "";
+                        if (agreeapplines.Count() > agreeorderNo4)
+                        {
+                            var al = agreeapplines[agreeorderNo4];
+                            if (al != null)
+                            {
+                                accountName = al.Account.AccountName;
+                            }
+                        }
+
+                        <td class="ApprovalLineFormTd3" style="text-align: center;vertical-align: middle;height: 34px;padding: 0 4px; min-width: 100px;border-left: 1px solid #dadada;">
+                            @accountName
+                        </td>
+
+                        agreeorderNo4 = agreeorderNo4 + 1;
+                    }
+                </tr>
+            }
+            <tr>
+                <th style="background: #f0f0f0;width: 100px;min-width:60px; text-align: center;vertical-align: middle;">
+                    @_Language.Get("참조")
+                </th>
+                <td colspan="5" class="ApprovalLineFormTd3" style="text-align: center;vertical-align: middle;height: 34px;padding: 0 4px; min-width: 100px;border-left: 1px solid #dadada;">
+                    <div style="max-width:500px;">
+                        @foreach (var item in refAppLines)
+                        {
+                            string confirmClass = "ApprovalLineFormNameDefualt";
+                            if (item.IsApproval)
+                            {
+                                confirmClass = "ApprovalLineFormNameConfirm";
+                            }
+
+                            <div class="ApprovalLineFormName @confirmClass" style="float: left;padding: 0 6px;height: 26px;line-height: 24px;margin: 4px;border-radius: 3px;border: 1px solid #d1d1d1;">
+                                <span style="padding-right: 8px;margin-right: 3px;">@item.Account.Department.DepartmentName</span>
+                                <span>@item.Account.AccountName</span>
+                            </div>
+                        }
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div style="clear:both;height:5px;"></div>
+
+}
+else if (approvalLineType == 3)
+{
+    applines = Model.Where(m => m.ApprovalType != 1 && m.ApprovalType != 6).OrderBy(m => m.OrderNo).ToList();
+    double a = applines.Count();
+    double b = 7;
+    double c = a / b;
+    int totalRowCount = (int)System.Math.Truncate(c); // 몫
+    double remainder = a % b;  // 나머지
+    if (remainder > 0)
+    {
+        totalRowCount = totalRowCount + 1;
+    }
+
+    for (int i = 0; i < totalRowCount; i++)
+    {
+        int skinInt = i * 7;
+        var appList = applines.Skip(skinInt).Take(7).ToList();
+
+        <div class="clearfix">
+            <div style="float: right;margin-bottom: 10px;">
+                <table style="border-spacing:0px;border-collapse:collapse; font-size:12px;border:1px solid #dadada;table-layout:fixed">
+                    <tr>
+                        <th rowspan="5" style="background: #f0f0f0;width: 40px;border: 1px solid #dadada;text-align:center;word-break:break-all">
+                            @_Language.Get("결재")
+                        </th>
+
+                        @foreach (var item in appList)
+                        {
+                            <td class="" style="text-align: center;vertical-align: middle;border: 1px solid #dadada;border-bottom:0px;width: 110px;height: 34px;background: #f0f0f0;padding: 2px 4px;font-weight:bold;">
+                                @if (item.ApprovalTypeStr == "Approval")
+                                {
+                                    @_Language.Get("결재자");
+                                }
+                                else if (item.ApprovalType == 5)//결재완료
+                                {
+                                    @_Language.Get("최종 결재");
+                                }
+                                else
+                                {
+                                    @item.ApprovalTypeStr
+                                }
+                            </td>
+                        }
+                    </tr>
+                    <tr>
+                        @foreach (var al in appList)
+                        {
+                            string signImage = "";
+
+                            <td class="ApprovalLineFormTd2 tCenter" style="border:1px solid #dadada;">
+                                @if (al.IsApproval && !al.IsAlternative && al.ApprovalType != 5)
+                                {
+                                    signImage = "/Content/Images/Icon/icon_approval_sign1.png";
+                                    if (al.ApprovalType == 2) //합의
+                                    {
+                                        signImage = "/Content/Images/Icon/icon_approval_sign2.png";
+                                    }
+                                    if (isSign)
+                                    {
+                                        var ad = al.Account.AccountDetail.FirstOrDefault();
+                                        if (ad.SignPath != null)
+                                        {
+                                            signImage = ad.SignPath;
+                                        }
+                                    }
+                                    <img src="@signImage" onerror="this.onerror=null;this.src='/Content/Images/Icon/icon_approval_sign1.png';" />
+                                }
+                                else if (al.IsApproval && !al.IsAlternative && al.ApprovalType == 5)
+                                {
+                                    signImage = "/Content/Images/Icon/icon_approval_sign3.png";
+                                    if (isSign)
+                                    {
+                                        var ad = al.Account.AccountDetail.FirstOrDefault();
+                                        if (ad.SignPath != null)
+                                        {
+                                            signImage = ad.SignPath;
+                                        }
+                                    }
+                                    <img src="@signImage" onerror="this.onerror=null;this.src='/Content/Images/Icon/icon_approval_sign3.png';" />
+                                }
+                                else if (al.IsApproval && al.IsAlternative)
+                                {
+                                    signImage = "/Content/Images/Icon/icon_approval_sign5.png";
+                                    if (isSign)
+                                    {
+                                        var ad = al.Account.AccountDetail.FirstOrDefault();
+                                        if (ad.SignPath != null)
+                                        {
+                                            signImage = ad.SignPath;
+                                        }
+                                    }
+                                    <img src="@signImage" onerror="this.onerror=null;this.src='/Content/Images/Icon/icon_approval_sign5.png';" />
+                                }
+                            </td>
+                        }
+                    </tr>
+                    <tr>
+                        @foreach (var al in appList)
+                        {
+                            string positionName = al.Account.Position.PositionName;
+
+                            <td class="" style="text-align: center;vertical-align: middle;border: 1px solid #dadada;width: 110px;height: 34px;padding: 2px 4px">
+                                @positionName
+                            </td>
+                        }
+                    </tr>
+                    <tr>
+                        @foreach (var al in appList)
+                        {
+                            <td class="" style="text-align: center;vertical-align: middle;border: 1px solid #dadada;width: 110px;height: 34px;padding: 2px 4px">
+                                @if (al.IsApproval)
+                                {
+                                    var regDate = al.ApprovalLineHistory.Where(m => m.ApprovalTypeID == 4 || m.ApprovalTypeID == 2 || m.ApprovalTypeID == 5).OrderByDescending(m => m.RegDate).Select(m => m.RegDate).FirstOrDefault();
+                                    <span title="@regDate.ToString("yyyy-MM-dd HH:mm")">@regDate.ToString("yyyy-MM-dd")</span>
+                                }
+                            </td>
+                        }
+                    </tr>
+                    <tr>
+                        @foreach (var al in appList)
+                        {
+                            string accountName = applines.Where(m => m.AccountID == al.AccountID).Select(m => m.Account.AccountName).FirstOrDefault();
+
+                            <td class="" style="text-align: center;vertical-align: middle;border: 1px solid #dadada;width: 110px;height: 34px;padding: 2px 4px">
+                                @accountName
+                            </td>
+                        }
+                    </tr>
+                </table>
+            </div>
+            <div style="clear: both; height: 0; overflow: hidden;"></div>
+        </div>
+    }
+
+    //검토그룹
+    //approvalParalles = approvalParalles.OrderByDescending(m => m.GroupID).ToList();//  Model.Where(m => m.ApprovalType != 1 && m.ApprovalType != 6).OrderBy(m => m.OrderNo).ToList();
+
+    applines = Model.Where(m => m.ApprovalType == 6).OrderBy(m => m.OrderNo).ToList();
+
+    a = applines.Count();
+    b = 7;
+    c = a / b;
+    totalRowCount = (int)System.Math.Truncate(c); // 몫
+    remainder = a % b;  // 나머지
+    if (remainder > 0)
+    {
+        totalRowCount = totalRowCount + 1;
+    }
+
+    for (int i = 0; i < totalRowCount; i++)
+    {
+        int skinInt = i * 7;
+        var appList = applines.Skip(skinInt).Take(7).ToList();
+
+        <div class="clearfix">
+            <div style="float: right;margin-bottom: 10px;">
+                <table style="border-spacing:0px;border-collapse:collapse; font-size:12px;border:1px solid #dadada;table-layout:fixed">
+                    <tr>
+                        <th rowspan="5" style="background: #f0f0f0;width: 40px;border: 1px solid #dadada;text-align:center;word-break:break-all">
+                            @_Language.Get("검토")
+                        </th>
+
+                        @foreach (var item in appList)
+                        {
+                            <td class="" style="text-align: center;vertical-align: middle;border: 1px solid #dadada;border-bottom:0px;width: 110px;height: 34px;background: #f0f0f0;padding: 2px 4px;font-weight:bold;">
+                                @_Language.Get("검토")
+                            </td>
+                        }
+                    </tr>
+                    <tr>
+                        @foreach (var al in appList)
+                        {
+                            string signImage = "";
+
+                            <td class="ApprovalLineFormTd2 tCenter" style="border:1px solid #dadada;">
+                                @if (al.IsApproval && !al.IsAlternative)
+                                {
+                                    signImage = "/Content/Images/Icon/icon_approval_sign6.png";
+                                    if (isSign)
+                                    {
+                                        var ad = al.Account.AccountDetail.FirstOrDefault();
+                                        if (ad.SignPath != null)
+                                        {
+                                            signImage = ad.SignPath;
+                                        }
+                                    }
+                                    <img src="@signImage" onerror="this.onerror=null;this.src='/Content/Images/Icon/icon_approval_sign1.png';" />
+                                }
+                                else if (al.IsApproval && al.IsAlternative)
+                                {
+                                    signImage = "/Content/Images/Icon/icon_approval_sign5.png";
+                                    if (isSign)
+                                    {
+                                        var ad = al.Account.AccountDetail.FirstOrDefault();
+                                        if (ad.SignPath != null)
+                                        {
+                                            signImage = ad.SignPath;
+                                        }
+                                    }
+                                    <img src="@signImage" onerror="this.onerror=null;this.src='/Content/Images/Icon/icon_approval_sign5.png';" />
+                                }
+                            </td>
+                        }
+                    </tr>
+                    <tr>
+                        @foreach (var al in appList)
+                        {
+                            string positionName = "";
+                            if (approvalParalles.Where(m => m.GroupID == al.AccountID && m.IsApproval).Select(p => p.Account.Position.PositionName).Any())
+                            {
+                                positionName = approvalParalles.Where(m => m.GroupID == al.AccountID && m.IsApproval).Select(p => p.Account.Position.PositionName).FirstOrDefault();
+                            }
+                            else
+                            {
+                                if (approvalParalles.Where(m => m.GroupID == al.AccountID && !m.IsApproval && m.AccountID == (Int32)ViewBag.USERID).Select(p => p.Account.Position.PositionName).Any())
+                                {
+                                    positionName = approvalParalles.Where(m => m.GroupID == al.AccountID && !m.IsApproval && m.AccountID == (Int32)ViewBag.USERID).Select(p => p.Account.Position.PositionName).FirstOrDefault();
+                                }
+                                else
+                                {
+                                    positionName = "";
+                                }
+                            }
+
+                            <td class="" style="text-align: center;vertical-align: middle;border: 1px solid #dadada;width: 110px;height: 34px;padding: 2px 4px">
+                                @positionName
+                            </td>
+                        }
+                    </tr>
+                    <tr>
+                        @foreach (var al in appList)
+                        {
+                            <td class="" style="text-align: center;vertical-align: middle;border: 1px solid #dadada;width: 110px;height: 34px;padding: 2px 4px">
+                                @if (al.IsApproval)
+                                {
+                                    var regDate = approvalParalles.Where(m => m.GroupID == al.AccountID && m.IsApproval).Select(p => p.ApprovalParalleLineHistory.Select(h => h.RegDate).FirstOrDefault()).FirstOrDefault();
+                                    //var regDate = al.ApprovalParalleLineHistory.Where(m => m.ApprovalTypeID == 6 || m.ApprovalTypeID == 5).OrderByDescending(m => m.RegDate).Select(m => m.RegDate).FirstOrDefault();
+                                    <span title="@regDate.ToString("yyyy-MM-dd HH:mm")">@regDate.ToString("yyyy-MM-dd")</span>
+                                }
+                            </td>
+                        }
+                    </tr>
+                    <tr>
+                        @foreach (var al in appList)
+                        {
+                            //string accountName = approvalParalles.Where(m => m.AccountID == al.AccountID).Select(m => m.Account.AccountName).FirstOrDefault();
+                            string accountName = "";
+                            if (approvalParalles.Where(m => m.GroupID == al.AccountID && m.IsApproval).Select(p => p.Account.AccountName).Any())
+                            {
+                                accountName = approvalParalles.Where(m => m.GroupID == al.AccountID && m.IsApproval).Select(p => p.Account.AccountName).FirstOrDefault();
+                            }
+                            else
+                            {
+                                if (approvalParalles.Where(m => m.GroupID == al.AccountID && !m.IsApproval && m.AccountID == (Int32)ViewBag.USERID).Select(p => p.Account.AccountName).Any())
+                                {
+                                    accountName = approvalParalles.Where(m => m.GroupID == al.AccountID && !m.IsApproval && m.AccountID == (Int32)ViewBag.USERID).Select(p => p.Account.AccountName).FirstOrDefault();
+                                }
+                                else
+                                {
+                                    accountName = @_Language.Get("검토");
+                                }
+                            }
+                            <td class="" style="text-align: center;vertical-align: middle;border: 1px solid #dadada;width: 110px;height: 34px;padding: 2px 4px">
+                                @accountName
+                            </td>
+                        }
+                    </tr>
+                </table>
+            </div>
+            <div style="clear: both; height: 0; overflow: hidden;"></div>
+        </div>
+    }
+
+    if (refAppLines.Count() > 0)
+    {
+        int intCnt = 0;
+        <div  class="DocInfoBox" style="margin-bottom:10px;">
+            <table class="DefaultTbl">
+                <colgroup>
+                    <col width="10%" />
+                    <col width="85%" />
+                </colgroup>
+                <tr>
+                    <td style="padding-left:10px;"><i class="fa fa-users DefaultIcon"></i><span class="font-weight-bold">@_Language.Get("참조자")</span></td>
+                    <td colspan="5" class="ApprovalLineFormTd3">
+
+
+                        <div>
+                            @foreach (var item in refAppLines)
+                            {
+
+                                //string confirmClass = "ApprovalLineFormNameDefualt3";
+                                string split = "";
+                                if (intCnt > 0)
+                                {
+                                    split = ", ";
+                                }
+
+                                //if (item.IsApproval)
+                                //{
+                                //    confirmClass = "ApprovalLineFormNameConfirm3";
+                                //}
+                                @*<div >*@
+                                @*<span>@item.Department.DepartmentName</span>*@
+                                @split<span>@item.Account.AccountName</span>
+                                @*</div>*@
+                                intCnt++;
+                            }
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        
+
+        @*double refa = refAppLines.Count();
+        double refb = 7;
+        double refc = refa / refb;
+        int reftotalRowCount = (int)System.Math.Truncate(refc); // 몫
+        double refremainder = refa % refb;  // 나머지
+        if (refremainder > 0)
+        {
+            reftotalRowCount = reftotalRowCount + 1;
+        }
+
+        int refrowspan = 2 * reftotalRowCount;
+
+        <div class="clearfix">
+            <div class="" style="float: right;margin-bottom: 10px;">
+                <table style="border-spacing:0px;border-collapse:collapse; font-size:12px;border:1px solid #dadada;table-layout:fixed">
+                    @for (int i = 0; i < reftotalRowCount; i++)
+                    {
+                        int skinInt = i * 7;
+                        var appList = refAppLines.Skip(skinInt).Take(7).ToList();
+
+                        <tr>
+                            @if (i == 0)
+                            {
+                                <th rowspan="@refrowspan" style="background: #f0f0f0;width: 40px;border:1px solid #dadada;text-align:center;word-break:break-all">
+                                    @_Language.Get("참조")
+                                </th>
+                            }
+
+                            @foreach (var al in appList)
+                            {
+
+                                string positionName = al.Account.Position.PositionName;
+
+                                <td style="text-align: center;vertical-align: middle;border: 1px solid #dadada;width: 110px;height: 34px;background: #f0f0f0;padding: 2px 4px">
+                                    @positionName
+                                </td>
+                            }
+
+                            @if (i > 0)
+                            {
+                                int z = 7 - appList.Count();
+                                for (int j = 0; j < z; j++)
+                                {
+                                    <td style="text-align: center;vertical-align: middle;border: 1px solid #dadada;width: 110px;height: 34px;background: #f0f0f0;padding: 2px 4px">
+                                    </td>
+                                }
+                            }
+                        </tr>
+                        <tr>
+                            @foreach (var al in appList)
+                            {
+                                string accountName = al.Account.AccountName;
+                                string chkClass = "";
+                                //참조한 정보가 있는 경우
+                                if (al.IsApproval)
+                                {
+                                    chkClass = "ApprovalLineFormConfirmTd";
+                                }
+
+                                <td class="@chkClass" style="text-align: center;vertical-align: middle;border: 1px solid #dadada;width: 110px;height: 70px;padding: 2px 4px">
+                                    @accountName
+                                </td>
+                            }
+
+                            @if (i > 0)
+                            {
+                                int z = 7 - appList.Count();
+                                for (int j = 0; j < z; j++)
+                                {
+                                    <td style="text-align: center;vertical-align: middle;border: 1px solid #dadada;width: 110px;height: 70px;padding: 2px 4px">
+                                    </td>
+                                }
+                            }
+                        </tr>
+                    }
+
+                </table>
+            </div>
+            <div style="clear: both; height: 0; overflow: hidden;"></div>
+        </div>*@
+    }
+
+
+}
+
+
+

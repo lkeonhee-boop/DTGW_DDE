@@ -1,0 +1,84 @@
+﻿.StandRemarkListWrap {
+	padding: 10px 12px 10px 12px;
+}
+
+.StandRemarkListTb tr:last-child{
+	border-bottom:0px;
+}
+#StandRemarkListView form{
+	height:100%;
+}
+/*등록*/
+.CreateStandRemarkWrap {
+	width: 100%;
+	height: 100%;
+	padding: 0 10px 10px 10px;
+	position: relative;
+	padding-bottom: 80px;
+}
+.CreateStandRemarkArea {
+	margin-top: 40px;
+	padding: 0 20px;
+}
+	.CreateStandRemarkArea td, .CreateStandRemarkArea th {
+		padding-left:15px;
+		padding-right:15px;
+	}
+	.CreateStandRemarkArea .NoLineSelect {
+		border-radius:0;
+		background-position-x:99%;
+	}
+.CreateStandRemarkInputWrap {
+	height: 32px;
+	border:1px solid #ccc;
+	background: #fff;
+}
+
+.CreateStandRemarkInput {
+	float: left;
+	width: 69%;
+	height:100%;
+}
+.CreateStandRemarkInput Input {
+	width:100%;
+	height: 100%;
+	padding-left: 8px;
+	border: none;
+	background:transparent
+}
+.CreateStandRemarkInputBtn {
+	float: right;
+	height: 100%;
+}
+.CreateStandRemarkInputBtn button {
+	height: 100%;
+	border: solid #d1d1d1;
+	border-width: 0px 0px 0px 1px;
+	padding: 0 20px;
+	background: none;
+}
+.CreateStandRemarkInputBtn button:hover {
+	background: #e5e5e5;
+}
+
+.CreateStandRemarkBtn {
+	position:absolute;
+	bottom:40px;
+	right:40px;
+	text-align:right;
+}
+/*{
+	width: 100%;
+	height: 32px;
+	line-height: 30px;
+	padding-left: 8px;
+	border:1px solid #dadada;
+	background: #fefefe;
+}*/
+.CreateStandRemarkInputText {
+	float: left;
+	width: 78%;
+	height: 100%;
+	line-height:30px;
+	padding-left:8px;
+}

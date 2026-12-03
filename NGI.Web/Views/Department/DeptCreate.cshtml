@@ -1,0 +1,114 @@
+﻿@model NGI.Core.Models.Department
+@{
+    Layout = null;
+
+    AjaxOptions ajaxCreateDepartmentOpts = new AjaxOptions
+    {
+        UpdateTargetId = "DeptListView",
+        Url = "/Department/DeptCreate",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+@using (Ajax.BeginForm(ajaxCreateDepartmentOpts))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.ParentID)
+    @Html.HiddenFor(m => m.DirectLine)
+    @Html.HiddenFor(m => m.TreeLevel)
+    @Html.HiddenFor(m => m.OrderNo)
+    @Html.HiddenFor(m => m.ViewState)
+    @Html.HiddenFor(m => m.IsFixed)
+
+    <div class="DeptCreateWrap">
+        <div class="DeptCreateTop">
+			<div class="DeptCreateTitle">
+				<span>@_Language.Get("부서 추가")</span>
+			</div>
+            <div class="DeptCreateClose">
+                <button type="button" onclick="getDeptView()">
+					<span class="glyphicon glyphicon-remove"></span>
+				</button>
+            </div>
+        </div>
+        <div class="DeptCreateArea">
+            <table>
+				<tbody>
+					<tr>
+						<th>@_Language.Get("부모부서")</th>
+					</tr>
+					<tr>
+						<td class="">
+							<div class="DeptCreateCAreaInput">
+								<input type="text" value="@ViewBag.parentName" disabled />
+							</div>
+						</td>
+					</tr>
+					<tr>
+						<th><span class="DeptCreateC">*</span>@Html.DisplayNameFor(model => model.DepartmentName)</th>
+					</tr>
+					<tr>
+						<td class="">
+							<div class="DeptCreateCAreaInput">
+								@Html.EditorFor(model => model.DepartmentName, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+							</div>
+							<div class="DeptCreateErrText">
+								@Html.ValidationMessageFor(model => model.DepartmentName, "", new { @class = "text-danger" })
+							</div>
+						</td>
+					</tr>
+					<tr>
+						<th>
+							<span class="DeptCreateC">*</span>@Html.DisplayNameFor(model => model.ShortName)
+						</th>
+					</tr>
+					<tr>
+						<td class="">
+							<div class="DeptCreateCAreaInput">
+								@Html.EditorFor(model => model.ShortName, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+							</div>
+							<div class="DeptCreateErrText">
+								@Html.ValidationMessageFor(model => model.ShortName, "", new { @class = "text-danger" })
+							</div>
+						</td>
+					</tr>
+					<tr>
+						<th>@Html.DisplayNameFor(model => model.StateFlag)</th>
+					</tr>
+					<tr>
+						<td>
+							<div class="DeptCreateUse">
+								@{
+									string chk1 = "";
+									string chk2 = "checked";
+									if (Model.StateFlag)
+									{
+										chk1 = "checked";
+										chk2 = "";
+									}
+								}
+
+								<label>
+									<input type="radio" name="StateFlag" value="true" @chk1>
+									<span class="DeptCreateUsechk">@_Language.Get("예")</span>
+								</label>
+								<label>
+									<input type="radio" name="StateFlag" value="false" @chk2>
+									<span class="DeptCreateUsechk">@_Language.Get("아니오")</span>
+								</label>
+							</div>
+						</td>
+					</tr>
+				</tbody>
+            </table>
+        </div>
+        <div class="DeptCreateBtnWrap">
+			<button class="DeptCreateBtn DeptCreateBtn1" type="submit">@_Language.Get("추가")</button>
+			<button class="DeptCreateBtn DeptCreateBtn2" type="button" onclick="getDeptView()">@_Language.Get("취소")</button>
+        </div>
+    </div>
+
+}
+
+

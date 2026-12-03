@@ -1,0 +1,374 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.ExpCardApvList>
+@using PagedList.Mvc;
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    string searchingStr = (string)ViewBag.SearchStr;
+    List<Account> account1s = (List<Account>)ViewBag.Account1s;
+    List<Account> account2s = (List<Account>)ViewBag.Account2s;
+
+    int status = (int)ViewBag.Status;
+}
+<div class="yScroll100 pTRBL10">
+    <div class="pageRap" style="width:100%;text-align:center;margin-top:25px;">
+        @Html.PagedListPager(Model, page => Url.Action("ExpExpenseCardList", new { page, status = ViewBag.Status, startDateStr = ViewBag.StartDateStr, endDateStr = ViewBag.EndDateStr, searchStr = ViewBag.SearchStr, sorting = ViewBag.Sorting }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "ExpExpenseCardListView", LoadingElementId = "loading" }))
+    </div>
+    <div class="TbListInfo clearfix">
+        @if (!string.IsNullOrEmpty(searchingStr))
+        {
+            <div class="TbListInfoSearch">
+                <span class="glyphicon glyphicon-search"></span>
+                <span class="">
+                    @_Language.Get("조회 결과") :
+                    <span>@ViewBag.totalCount</span>
+                    @_Language.Get("개")
+                </span>
+                <span>
+                    @_Language.Get("조회단어") :
+                    <span class="SearchList">
+                        @searchingStr
+                    </span>
+                </span>
+            </div>
+        }
+
+        <div class="TbListInfoPage">
+            <span>
+                Total :
+                <span> @ViewBag.totalCount</span>
+            </span>
+            <span>
+                [
+                <span>@ViewBag.page</span>
+                page /
+                <span>@ViewBag.MaxPage</span>
+                page ]
+            </span>
+        </div>
+    </div>
+    <div class="TbListBox">
+        <table class="TblDefault">
+            <colgroup>
+                <col width="5%" />
+                <col width="95%" />
+            </colgroup>
+            <thead>
+                <tr class="bBottomE">
+                    <th rowspan="2" class="tCenter">
+                        @if (status == 10 || status == 30 || status == 40 || status == 50)
+                        {
+                            <div class="DefaultHeadChk">
+                                <input type="checkbox" id="expExpCardManagerSelectAll" onclick="expExpCardManagerSelectAllOrNot()" />
+                                <label for="expExpCardManagerSelectAll" class="NS">
+                                    @_Language.Get("전체")
+                                </label>
+                            </div>
+                        }
+
+                    </th>
+                    <th>
+                        <table class="TblDefault bLeftE">
+                            <colgroup>
+                                <col width="*" />
+                                <col width="8%" />
+                                <col width="8% " />
+                                <col width="8%" />
+                                <col width="8%" />
+                                <col width="8%" />
+                                <col width="12%" />
+                                <col width="12%" />
+                                <col width="12%" />
+                                <col width="12%" />
+                            </colgroup>
+                            <tr class="TbListBoxTHeadTR">
+                                <th>
+                                    <span class="Sorting" name="expExpenseCardManagerCardListSort" id="expExpenseCardManagerCardNo" onclick="expExpCardManagerExpCardApvListSort('expExpenseCardManagerCardNo')">@_Language.Get("카드번호")</span>
+                                </th>
+                                <th>
+                                    <span class="">@_Language.Get("사용자")</span>
+                                </th>
+                                <th>
+                                    <span class="Sorting" name="expExpenseCardManagerCardListSort" id="expExpenseCardManagerAppNo" onclick="expExpCardManagerExpCardApvListSort('expExpenseCardManagerAppNo')">@_Language.Get("승인번호")</span>
+                                </th>
+                                <th>
+                                    <span class="Sorting" name="expExpenseCardManagerCardListSort" id="expExpenseCardManagerAppDate" onclick="expExpCardManagerExpCardApvListSort('expExpenseCardManagerAppDate')">@_Language.Get("사용일시")</span>
+                                </th>
+                                <th>
+                                    <span class="">@_Language.Get("회계일자")</span>
+                                </th>
+                                <th>
+                                    <span class="">@_Language.Get("통화")</span>
+                                </th>
+                                <th class="bLeftE">
+                                    <span class="">@_Language.Get("가맹점")</span>
+                                </th>
+                                <th>
+                                    <span class="">@_Language.Get("업종")</span>
+                                </th>
+                                <th class="bLeftE">
+                                    <span class="">@_Language.Get("작성자")</span>
+                                </th>
+                                <th>
+                                    <span class="Sorting" name="expExpenseCardManagerCardListSort" id="expExpenseCardManagerStatus" onclick="expExpCardManagerExpCardApvListSort('expExpenseCardManagerStatus')">@_Language.Get("상태")</span>
+                                </th>
+                            </tr>
+                            <tr class="TbListBoxTHeadTRNoLine">
+                                <th>
+                                    <span class="">@_Language.Get("원인번호")</span>
+                                </th>
+                                <th>
+                                    <span class="">@_Language.Get("공급가")</span>
+                                </th>
+                                <th>
+                                    <span class="">@_Language.Get("부가세")</span>
+                                </th>
+                                <th>
+                                    <span class="">@_Language.Get("합계")</span>
+                                </th>
+                                <th>
+                                    &nbsp;
+                                </th>
+                                <th>
+                                    <span class="">@_Language.Get("외화금액")</span>
+                                </th>
+                                <th colspan="2" class="bLeftE bTopE">
+                                    <span class="">@_Language.Get("주소")</span>
+                                </th>
+                                <th colspan="2" class="bLeftE bTopE">
+                                    <span class="">@_Language.Get("사유")</span>
+                                </th>
+                            </tr>
+                        </table>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    var cardNumber = item.Cardno;
+
+                    string cardNum = cardNumber;
+
+                    string userName = "";
+                    var user = account1s.Where(m => m.ID == item.UserID).FirstOrDefault();
+                    if (user != null)
+                    {
+                        userName = user.AccountName;
+                    }
+
+                    string writeName = "";
+                    var write = account2s.Where(m => m.ID == item.WriterID).FirstOrDefault();
+                    if (write != null)
+                    {
+                        writeName = write.AccountName;
+                    }
+
+                    <tr class="bBottomE tHover">
+                        <td class="tCenter">
+                            @if (status == 10 || status == 30 || status == 40 || status == 50)
+                            {
+                                <div class="DefaultBodyChk">
+                                    <input type="checkbox" id="expExpCardManagerRec_@item.ID" value="@item.ID" name="expExpCardManagerExpCardApvChk" onchange="expExpCardManagerExpCardApvListAllOrNot()" />
+                                    <label for="expExpCardManagerRec_@item.ID"></label>
+                                </div>
+                            }
+                        </td>
+                        <td>
+                            <table class="TblDefault bLeftE">
+                                <colgroup>
+                                    <col width="*" />
+                                    <col width="8%" />
+                                    <col width="8% " />
+                                    <col width="8%" />
+                                    <col width="8%" />
+                                    <col width="8%" />
+                                    <col width="12%" />
+                                    <col width="12%" />
+                                    <col width="12%" />
+                                    <col width="12%" />
+                                </colgroup>
+                                <tr class="TbListBoxTBodyTR">
+                                    <td class="">
+                                        @cardNum
+                                    </td>
+                                    <td class="">
+                                        @userName
+                                    </td>
+                                    <td class="tCenter ">
+                                        @item.Apvno
+                                    </td>
+                                    <td class="tCenter  ">
+                                        @if (item.Orgcollno == "")
+                                        {
+                                            @item.AppDate.ToString("yyyy-MM-dd") <br />
+                                            @item.AppDate.ToString("HH:mm")
+                                        }
+                                        else
+                                        {
+                                            string stDT = "";
+                                            string stTm = "";
+                                            try
+                                            {
+                                                var purchDt = DateTime.ParseExact(item.Purchdt.ToString() + item.Purchtm.ToString(), "yyyyMMddhhmmss", null);
+                                                stDT = purchDt.ToString("yyyy-MM-dd");
+                                                stTm = purchDt.ToString("HH:mm");
+                                            }
+                                            catch
+                                            {
+                                            }
+                                            <span style="color:red;">
+                                                @stDT <br />
+                                                @stTm
+                                            </span>
+                                        }
+
+                                    </td>
+                                    <td class="tCenter  ">
+                                        @if (item.ApvStatusStr == "완료")
+                                        {
+                                            var accdt = item.ExpGeneralCard.Select(m => m.AccountingDate).FirstOrDefault();
+                                            if(accdt != null)
+                                            {
+                                                @Convert.ToDateTime(accdt).ToString("yyyy-MM-dd");
+                                            }
+                                        }
+                                        else
+                                        {
+                                            @item.AppDate.ToString("yyyy-MM-dd")
+                                        }
+
+                                    </td>
+                                    <td class="tCenter  ">
+                                        @item.Currcd
+                                    </td>
+                                    <td class="tCenter bLeftE">
+                                        @if (!string.IsNullOrEmpty(searchingStr))
+                                        {
+                                            @Html.Raw(item.Mestnm.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                                        }
+                                        else
+                                        {
+                                            @item.Mestnm
+                                        }
+                                    </td>
+                                    <td class="tCenter  ">
+                                        @item.Cardtpbznm
+                                    </td>
+                                    <td class="tCenter bLeftE">
+                                        @writeName
+                                    </td>
+                                    <td class="tCenter  ">
+                                        @item.ApvStatusStr
+                                    </td>
+                                </tr>
+                                <tr class="TbListBoxTBodyTRNoLine">
+                                    <td class="tCenter">
+                                        @item.Orgcollno
+                                    </td>
+                                    <td class="tCenter">
+                                        @if (item.Splyamt != null)
+                                        {
+                                            @item.Splyamt.Value.ToString("#,##0")
+                                        }
+                                        else
+                                        {
+                                            <span>-</span>
+                                        }
+                                    </td>
+                                    <td class="tCenter ">
+                                        @if (item.Vatamt != null)
+                                        {
+                                            @item.Vatamt.Value.ToString("#,##0")
+                                        }
+                                        else
+                                        {
+                                            <span>-</span>
+                                        }
+                                    </td>
+                                    <td class="tCenter">
+                                        @if (item.Purchtot != null)
+                                        {
+                                            @item.Purchtot.Value.ToString("#,##0")
+                                        }
+                                        else
+                                        {
+                                            <span>-</span>
+                                        }
+                                    </td>
+                                    <td class="tCenter ">
+                                    </td>
+                                    <td class="tCenter ">
+                                        @if (item.Apvtot != null)
+                                        {
+                                            @item.Apvtot.Value.ToString("#,##0.00")
+                                        }
+                                        else
+                                        {
+                                            <span>-</span>
+                                        }
+                                    </td>
+                                    <td colspan="2" class="bLeftE tLeft">
+                                        @item.Mestaddr1 @item.Mestaddr2
+                                    </td>
+                                    <td colspan="2" class="bLeftE tLeft">
+                                        <input type="text" value="@item.Remark" id="expExpenseCardRemark_@item.ID" onchange="expExpenseCardManagerChangeRemark('@item.ID')" class="form-control bTBRL" />
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                }
+
+                @if (Model.Count() == 0)
+                {
+                    <tr class="TbListBoxTBodyTREmpty">
+                        <td colspan="2">
+                            <i class="fa fa-inbox DefaultIcon"></i> Empty List
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+        </table>
+
+    </div>
+    <div class="pageRap" style="width:100%;text-align:center;margin-top:25px;">
+        @Html.PagedListPager(Model, page => Url.Action("ExpExpenseCardList", new { page, status = ViewBag.Status, startDateStr = ViewBag.StartDateStr, endDateStr = ViewBag.EndDateStr, searchStr = ViewBag.SearchStr, sorting = ViewBag.Sorting }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "ExpExpenseCardListView", LoadingElementId = "loading" }))
+    </div>
+</div>
+
+
+<script>
+
+    if (typeof this["expExpCardManagerExpCardApvListChangeClass"] != "undefined") {
+        expExpCardManagerExpCardApvListChangeClass();
+    }
+
+    var status = "@ViewBag.Status";
+    //카드의 상태값을 변경상태 ApvStatus 10: 미작성, 20: 진행중, 30: 완료, 40: 개인납부, 50: 상계처리
+    try {
+        switch (status) {
+            case "0":
+            case "20":
+                document.getElementById('expExpenseChangeStatus10').disabled = true;
+                document.getElementById('expExpenseChangeStatus30').disabled = true;
+                document.getElementById('expExpenseChangeStatus40').disabled = true;
+                document.getElementById('expExpenseChangeStatus50').disabled = true;
+                break;
+            case "10":
+                document.getElementById('expExpenseChangeStatus10').disabled = true;
+                document.getElementById('expExpenseChangeStatus30').disabled = false;
+                document.getElementById('expExpenseChangeStatus40').disabled = false;
+                document.getElementById('expExpenseChangeStatus50').disabled = false;
+                break;
+            case "30":
+            case "40":
+            case "50":
+                document.getElementById('expExpenseChangeStatus10').disabled = false;
+                document.getElementById('expExpenseChangeStatus30').disabled = true;
+                document.getElementById('expExpenseChangeStatus40').disabled = true;
+                document.getElementById('expExpenseChangeStatus50').disabled = true;
+                break;
+        }
+    } catch {}
+</script>

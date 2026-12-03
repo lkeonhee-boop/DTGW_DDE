@@ -1,0 +1,52 @@
+﻿@model IEnumerable<NGI.Core.Models.ResourceTarget>
+@{
+    Layout = null;
+}
+
+<div class="ResourceListMenu2DepthWrap">
+    @foreach (var item in Model)
+    {
+        string imgStr = "/Content/Images/Icon/image2.png";
+        var detail = item.ResourceDetail.FirstOrDefault();
+        if (detail != null)
+        {
+            if (!string.IsNullOrEmpty(detail.ImagePath))
+            {
+                imgStr = detail.ImagePath;
+            }
+        }
+
+        //ResourceListMenu2DepthSelect
+
+        string idKey = "resourceTarget_" + item.ID;
+
+        <div class="ResourceListMenu2Depth clearfix" name="resourceTargetWrap" id="TargetWrap_@idKey" onclick="resourceTargetSelect('@item.ResourceTypeID','@item.ID','@idKey')">
+            <div class="ResourceListMenu2DepthImg">
+                <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/image2.png';" />
+            </div>
+            <div class="ResourceListMenu2DepthText ">
+                @item.Name
+            </div>
+        </div>
+    }
+
+    @if (Model.Count() == 0)
+    {
+        <div class="ResourceListEmptyList">
+            <div class="EmptyListListIcon">
+            </div>
+            <div class="EmptyListListTitle">
+                Empty List
+            </div>
+        </div>
+
+    }
+
+</div>
+<script>
+    var resourceID = $('#resourceResourceID').val();
+    if (resourceID != "0" && resourceID != null && resourceID != "") {
+        var viewIdentity = "resourceTarget_"+resourceID;
+        $('#TargetWrap_' + viewIdentity).addClass("ResourceListMenu2DepthSelect");
+    }
+</script>

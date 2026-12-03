@@ -1,0 +1,524 @@
+﻿
+@{
+    Layout = null;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+    //viewType : 0 전체, 1:개인, 2:공유, 3:조직도
+    int pageCount = (Int32)ViewBag.PageCount;
+    string searchStr = (string)ViewBag.SearchStr;
+    int groupID = (Int32)ViewBag.GroupID;
+    int viewType = (Int32)ViewBag.ViewType;
+
+}
+<div class="AddressBookListAllWrap">    
+        <div class="AddressBookListAllWrapTop clearfix">
+            @if (menuAuth[1])
+            {
+                //고도화때 개발
+
+                @*<div class="AddressBookListLeftBtn">
+                        <div class="AddressBookListBtn">
+                            <button type="button" class="btn btn-default"><i class="glyphicon glyphicon-copy"></i>주소 이동</button>
+                        </div>
+                        <div class="AddressBookListBtn ">
+                            <button type="button" class="btn btn-default"><i class="glyphicon glyphicon-duplicate"></i>주소 복사</button>
+                        </div>
+                    </div>*@
+            }
+
+            <div class="AddressBookListRightBtn">
+                @if (menuAuth[0])
+                {
+                    <div class="AddressBookListBtn">
+                        <button type="button" class="btn btn-default" onclick="addressBookCreateAddressBook()">
+                            <span>@_Language.Get("주소 등록")</span>
+                        </button>
+                    </div>
+                }
+                @if (menuAuth[1])
+                {
+                    <div class="AddressBookListBtn">
+                        <button type="button" class="btn btn-default" onclick="addressBookEditAddressBook()">
+                            <span>@_Language.Get("주소 수정")</span>
+                        </button>
+                    </div>
+                }
+                @if (menuAuth[2])
+                {
+                    <div class="AddressBookListBtn">
+                        <button type="button" class="btn btn-default" onclick="addressBookDeleteAddressBook()">@_Language.Get("주소 삭제")</button>
+                    </div>
+                }
+            </div>
+        </div>   
+
+        <div>
+            <input type="hidden" id="addressBookAddressEBookSort" value="" />
+            <input type="hidden" id="addressBookAddressSBookSort" value="" />
+            <input type="hidden" id="addressBookAccountSort" value="" />
+            @switch (viewType)
+            {
+                case 0:
+                    <!--개인 주소록-->
+
+                    <div id="AddressEBookList" class="AddressBookListWrap">
+                        @Html.Action("AddressEBookList", "AddressBook", new { pageCount, groupID, searchStr })
+                    </div>
+                    <!--개인주소록 end-->
+                    <!--공유주소록-->
+                    <div id="AddressSBookList" class="AddressBookListWrap">
+                        @Html.Action("AddressSBookList", "AddressBook", new { pageCount, groupID, searchStr })
+                    </div>
+                    <!--공유주소록 end-->
+                    <!--전체주소록-->
+                    <div id="AddressAccountList" class="AddressBookListWrap">
+                        @Html.Action("AddressAccountList", "AddressBook", new { pageCount, groupID, searchStr })
+                    </div>
+                    <!--전체주소록 end-->
+                    break;
+                case 1:
+                    <!--개인 주소록-->
+                    <div id="AddressEBookList" class="AddressBookListWrap">
+                        @Html.Action("AddressEBookList", "AddressBook", new { pageCount, groupID, searchStr })
+                    </div>
+                    <!--개인주소록 end-->
+                    break;
+                case 2:
+                    <!--공유주소록-->
+                    <div id="AddressSBookList" class="AddressBookListWrap">
+                        @Html.Action("AddressSBookList", "AddressBook", new { pageCount, groupID, searchStr })
+                    </div>
+                    <!--공유주소록 end-->
+                    break;
+                case 3:
+                    <!--전체주소록-->
+                    <div id="AddressAccountList" class="AddressBookListWrap">
+                        @Html.Action("AddressAccountList", "AddressBook", new { pageCount, groupID, searchStr })
+                    </div>
+                    <!--전체주소록 end-->
+                    break;
+            }
+        </div>    
+</div>
+
+
+<script>
+    function addressBookCallAddressBookListByFlag(flag) {
+        var sort = "";
+        var url = "";
+        var viewID = "";
+        switch (flag) {
+            case 1:
+                sort = $('#addressBookAddressEBookSort').val();
+                url = "/AddressBook/AddressEBookList";
+                viewID = "AddressEBookList";
+                break;
+            case 2:
+                sort = $('#addressBookAddressSBookSort').val();
+                url = "/AddressBook/AddressSBookList";
+                viewID = "AddressSBookList";
+                break;
+            case 3:
+                sort = $('#addressBookAccountSort').val();
+                url = "/AddressBook/AddressAccountList";
+                viewID = "AddressAccountList";
+                break;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { pageCount: '@pageCount', groupID: '@groupID', searchStr:'@searchStr',sort:sort },
+            url: url,
+            success: function (str) {
+                $('#'+viewID).html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function addressBookCheckAddressSBookAll() {
+        if ($('#AddressSBookAllchkbox').prop('checked')) {
+            $('input[name="addressBookAddressSBookCheck"]').prop('checked', true);
+            var chk = $('input[name="addressBookAddressEBookCheck"]').length;
+            if (chk > 0) {
+                $('input[name="addressBookAddressEBookCheck"]').prop('checked', false);
+                $('#AddressEBookAllchkbox').prop('checked', false);
+            }
+        } else {
+            $('input[name="addressBookAddressSBookCheck"]').prop('checked', false);
+        }
+    }
+
+    function addressBookCheckAddressSBookAllOrNot() {
+        var allCount = $('input[name="addressBookAddressSBookCheck"]').length;
+        var checkCount = $('input[name="addressBookAddressSBookCheck"]:checked').length;
+        if (allCount == checkCount) {
+            $('#AddressSBookAllchkbox').prop('checked', true);
+        } else {
+            $('#AddressSBookAllchkbox').prop('checked', false);
+        }
+
+        if (checkCount > 0) {
+            var chk = $('input[name="addressBookAddressEBookCheck"]').length;
+            if (chk > 0) {
+                $('input[name="addressBookAddressEBookCheck"]').prop('checked', false);
+                $('#AddressEBookAllchkbox').prop('checked', false);
+            }
+        }
+
+    }
+
+
+    function addressBookCheckAddressEBookAll() {
+        if ($('#AddressEBookAllchkbox').prop('checked')) {
+            $('input[name="addressBookAddressEBookCheck"]').prop('checked', true);
+            var chk = $('input[name="addressBookAddressSBookCheck"]').length;
+            if (chk > 0) {
+                $('input[name="addressBookAddressSBookCheck"]').prop('checked', false);
+                $('#AddressSBookAllchkbox').prop('checked', false);
+            }
+        } else {
+            $('input[name="addressBookAddressEBookCheck"]').prop('checked', false);
+        }
+    }
+
+    function addressBookCheckAddressEBookAllOrNot() {
+        var allCount = $('input[name="addressBookAddressEBookCheck"]').length;
+        var checkCount = $('input[name="addressBookAddressEBookCheck"]:checked').length;
+        if (allCount == checkCount) {
+            $('#AddressEBookAllchkbox').prop('checked', true);
+        } else {
+            $('#AddressEBookAllchkbox').prop('checked', false);
+        }
+
+        if (checkCount > 0) {
+            var chk = $('input[name="addressBookAddressSBookCheck"]').length;
+            if (chk > 0) {
+                $('input[name="addressBookAddressSBookCheck"]').prop('checked', false);
+                $('#AddressSBookAllchkbox').prop('checked', false);
+            }
+        }
+    }
+
+    function sortAccountListChangeClass() {
+        var sort = $('#addressBookAccountSort').val();
+        $('[name=addressBookAccountSort]').removeClass();
+        $('[name=addressBookAccountSort]').addClass('Sorting');
+        switch (sort) {
+            case "name":
+                $('#addressBookAccountName').removeClass('Sorting');
+                $('#addressBookAccountName').addClass('SortingUp');
+                break;
+            case "name_desc":
+                $('#addressBookAccountName').removeClass('Sorting');
+                $('#addressBookAccountName').addClass('SortingDown');
+                break;
+            case "dept":
+                $('#addressBookAccountDept').removeClass('Sorting');
+                $('#addressBookAccountDept').addClass('SortingUp');
+                break;
+            case "dept_desc":
+                $('#addressBookAccountDept').removeClass('Sorting');
+                $('#addressBookAccountDept').addClass('SortingDown');
+                break;
+            case "position":
+                $('#addressBookAccountPosition').removeClass('Sorting');
+                $('#addressBookAccountPosition').addClass('SortingUp');
+                break;
+            case "position_desc":
+                $('#addressBookAccountPosition').removeClass('Sorting');
+                $('#addressBookAccountPosition').addClass('SortingDown');
+                break;
+            case "mobile":
+                $('#addressBookAccountMobile').removeClass('Sorting');
+                $('#addressBookAccountMobile').addClass('SortingUp');
+                break;
+            case "mobile_desc":
+                $('#addressBookAccountMobile').removeClass('Sorting');
+                $('#addressBookAccountMobile').addClass('SortingDown');
+                break;
+            case "tel":
+                $('#addressBookAccountTel').removeClass('Sorting');
+                $('#addressBookAccountTel').addClass('SortingUp');
+                break;
+            case "tel_desc":
+                $('#addressBookAccountTel').removeClass('Sorting');
+                $('#addressBookAccountTel').addClass('SortingDown');
+                break;
+            case "email":
+                $('#addressBookAccountEmail').removeClass('Sorting');
+                $('#addressBookAccountEmail').addClass('SortingUp');
+                break;
+            case "email_desc":
+                $('#addressBookAccountEmail').removeClass('Sorting');
+                $('#addressBookAccountEmail').addClass('SortingDown');
+                break;
+        }
+    }
+
+    function sortAddressSBookListChangeClass() {
+        var sort = $('#addressBookAddressSBookSort').val();
+        $('[name=addressBookASBSort]').removeClass();
+        $('[name=addressBookASBSort]').addClass('Sorting');
+        switch (sort) {
+            case "name":
+                $('#addressBookAddressSBookName').removeClass('Sorting');
+                $('#addressBookAddressSBookName').addClass('SortingUp');
+                break;
+            case "name_desc":
+                $('#addressBookAddressSBookName').removeClass('Sorting');
+                $('#addressBookAddressSBookName').addClass('SortingDown');
+                break;
+            case "company":
+                $('#addressBookAddressSBookCompany').removeClass('Sorting');
+                $('#addressBookAddressSBookCompany').addClass('SortingUp');
+                break;
+            case "company_desc":
+                $('#addressBookAddressSBookCompany').removeClass('Sorting');
+                $('#addressBookAddressSBookCompany').addClass('SortingDown');
+                break;
+            case "dept":
+                $('#addressBookAddressSBookDept').removeClass('Sorting');
+                $('#addressBookAddressSBookDept').addClass('SortingUp');
+                break;
+            case "dept_desc":
+                $('#addressBookAddressSBookDept').removeClass('Sorting');
+                $('#addressBookAddressSBookDept').addClass('SortingDown');
+                break;
+            case "mobile":
+                $('#addressBookAddressSBookMobile').removeClass('Sorting');
+                $('#addressBookAddressSBookMobile').addClass('SortingUp');
+                break;
+            case "mobile_desc":
+                $('#addressBookAddressSBookMobile').removeClass('Sorting');
+                $('#addressBookAddressSBookMobile').addClass('SortingDown');
+                break;
+            case "email":
+                $('#addressBookAddressSBookEmail').removeClass('Sorting');
+                $('#addressBookAddressSBookEmail').addClass('SortingUp');
+                break;
+            case "email_desc":
+                $('#addressBookAddressSBookEmail').removeClass('Sorting');
+                $('#addressBookAddressSBookEmail').addClass('SortingDown');
+                break;
+        }
+    }
+
+    function sortAddressEBookListChangeClass() {
+        var sort = $('#addressBookAddressEBookSort').val();
+        $('[name=addressBookAEBSort]').removeClass();
+        $('[name=addressBookAEBSort]').addClass('Sorting');
+        switch (sort) {
+            case "name":
+                $('#addressBookAddressEBookName').removeClass('Sorting');
+                $('#addressBookAddressEBookName').addClass('SortingUp');
+                break;
+            case "name_desc":
+                $('#addressBookAddressEBookName').removeClass('Sorting');
+                $('#addressBookAddressEBookName').addClass('SortingDown');
+                break;
+            case "company":
+                $('#addressBookAddressEBookCompany').removeClass('Sorting');
+                $('#addressBookAddressEBookCompany').addClass('SortingUp');
+                break;
+            case "company_desc":
+                $('#addressBookAddressEBookCompany').removeClass('Sorting');
+                $('#addressBookAddressEBookCompany').addClass('SortingDown');
+                break;
+            case "dept":
+                $('#addressBookAddressEBookDept').removeClass('Sorting');
+                $('#addressBookAddressEBookDept').addClass('SortingUp');
+                break;
+            case "dept_desc":
+                $('#addressBookAddressEBookDept').removeClass('Sorting');
+                $('#addressBookAddressEBookDept').addClass('SortingDown');
+                break;
+            case "mobile":
+                $('#addressBookAddressEBookMobile').removeClass('Sorting');
+                $('#addressBookAddressEBookMobile').addClass('SortingUp');
+                break;
+            case "mobile_desc":
+                $('#addressBookAddressEBookMobile').removeClass('Sorting');
+                $('#addressBookAddressEBookMobile').addClass('SortingDown');
+                break;
+            case "email":
+                $('#addressBookAddressEBookEmail').removeClass('Sorting');
+                $('#addressBookAddressEBookEmail').addClass('SortingUp');
+                break;
+            case "email_desc":
+                $('#addressBookAddressEBookEmail').removeClass('Sorting');
+                $('#addressBookAddressEBookEmail').addClass('SortingDown');
+                break;
+        }
+    }
+
+    function addressBookAccountSort(sort) {
+        var chkClass = $('#' + sort).attr('class');
+        switch (sort) {
+            case "addressBookAccountName":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#addressBookAccountSort').val("name");
+                } else if (chkClass == "SortingUp") {
+                    $('#addressBookAccountSort').val("name_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#addressBookAccountSort').val("");
+                }
+                break;
+            case "addressBookAccountDept":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#addressBookAccountSort').val("dept");
+                } else if (chkClass == "SortingUp") {
+                    $('#addressBookAccountSort').val("dept_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#addressBookAccountSort').val("");
+                }
+                break;
+            case "addressBookAccountPosition":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#addressBookAccountSort').val("position");
+                } else if (chkClass == "SortingUp") {
+                    $('#addressBookAccountSort').val("position_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#addressBookAccountSort').val("");
+                }
+                break;
+            case "addressBookAccountTel":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#addressBookAccountSort').val("tel");
+                } else if (chkClass == "SortingUp") {
+                    $('#addressBookAccountSort').val("tel_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#addressBookAccountSort').val("");
+                }
+                break;
+            case "addressBookAccountMobile":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#addressBookAccountSort').val("mobile");
+                } else if (chkClass == "SortingUp") {
+                    $('#addressBookAccountSort').val("mobile_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#addressBookAccountSort').val("");
+                }
+                break;
+            case "addressBookAccountEmail":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#addressBookAccountSort').val("email");
+                } else if (chkClass == "SortingUp") {
+                    $('#addressBookAccountSort').val("email_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#addressBookAccountSort').val("");
+                }
+                break;
+        }
+        addressBookCallAddressBookListByFlag(3);
+    }
+
+    function addressBookASBSort(sort) {
+        var chkClass = $('#' + sort).attr('class');
+        switch (sort) {
+            case "addressBookAddressSBookName":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#addressBookAddressSBookSort').val("name");
+                } else if (chkClass == "SortingUp") {
+                    $('#addressBookAddressSBookSort').val("name_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#addressBookAddressSBookSort').val("");
+                }
+                break;
+            case "addressBookAddressSBookCompany":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#addressBookAddressSBookSort').val("company");
+                } else if (chkClass == "SortingUp") {
+                    $('#addressBookAddressSBookSort').val("company_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#addressBookAddressSBookSort').val("");
+                }
+                break;
+            case "addressBookAddressSBookDept":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#addressBookAddressSBookSort').val("dept");
+                } else if (chkClass == "SortingUp") {
+                    $('#addressBookAddressSBookSort').val("dept_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#addressBookAddressSBookSort').val("");
+                }
+                break;
+            case "addressBookAddressSBookMobile":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#addressBookAddressSBookSort').val("mobile");
+                } else if (chkClass == "SortingUp") {
+                    $('#addressBookAddressSBookSort').val("mobile_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#addressBookAddressSBookSort').val("");
+                }
+                break;
+            case "addressBookAddressSBookEmail":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#addressBookAddressSBookSort').val("email");
+                } else if (chkClass == "SortingUp") {
+                    $('#addressBookAddressSBookSort').val("email_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#addressBookAddressSBookSort').val("");
+                }
+                break;
+        }
+        addressBookCallAddressBookListByFlag(2);
+    }
+    function addressBookAEBSort(sort) {
+        var chkClass = $('#' + sort).attr('class');
+        switch (sort) {
+            case "addressBookAddressEBookName":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#addressBookAddressEBookSort').val("name");
+                } else if (chkClass == "SortingUp") {
+                    $('#addressBookAddressEBookSort').val("name_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#addressBookAddressEBookSort').val("");
+                }
+                break;
+            case "addressBookAddressEBookCompany":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#addressBookAddressEBookSort').val("company");
+                } else if (chkClass == "SortingUp") {
+                    $('#addressBookAddressEBookSort').val("company_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#addressBookAddressEBookSort').val("");
+                }
+                break;
+            case "addressBookAddressEBookDept":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#addressBookAddressEBookSort').val("dept");
+                } else if (chkClass == "SortingUp") {
+                    $('#addressBookAddressEBookSort').val("dept_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#addressBookAddressEBookSort').val("");
+                }
+                break;
+            case "addressBookAddressEBookMobile":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#addressBookAddressEBookSort').val("mobile");
+                } else if (chkClass == "SortingUp") {
+                    $('#addressBookAddressEBookSort').val("mobile_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#addressBookAddressEBookSort').val("");
+                }
+                break;
+            case "addressBookAddressEBookEmail":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#addressBookAddressEBookSort').val("email");
+                } else if (chkClass == "SortingUp") {
+                    $('#addressBookAddressEBookSort').val("email_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#addressBookAddressEBookSort').val("");
+                }
+                break;
+        }
+        addressBookCallAddressBookListByFlag(1);
+    }
+</script>

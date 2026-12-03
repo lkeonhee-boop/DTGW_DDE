@@ -1,0 +1,32 @@
+﻿
+@{
+    Layout = null;
+    bool menuAuth = (bool)ViewBag.MenuAuth;
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    string appName = (string)ViewBag.appName;
+    //권한, MDI , 이미지 파일만 가능한지
+}
+
+@if (menuAuth && UIWidth == "1200px")
+{
+    <input type="hidden" id="referFileIDs_@appName" value="" />
+    <input type="hidden" id="referAddFileIDs_@appName" value="" />
+    <input type="hidden" id="referIsGallary_@appName" value="@ViewBag.IsGallary.ToString()" />
+    <input type="hidden" id="referDeleteFileID_@appName" value="" />
+
+    <div class="ReferenceRoomAttachWrap">
+        <div class="ReferenceRoomAttachTitle clearfix">
+            <div class="CreateAttachTitleLeft">
+                <i class="fa fa-cloud-download AttachTitleIcon"></i>@_Language.Get("자료실에서 첨부된 파일")
+            </div>
+            <div class="CreateAttachRight CreatePostBtn">
+                <button type="button" class="IndexDefaultBtn" onclick="createWindow('13','/ReferenceRoom/Index', '자료실')"><i class="fa fa-cloud-upload"></i>@_Language.Get("자료실 열기")</button>
+            </div>
+        </div>
+        <div class="CreateAttachGrid clearfix" id="sharedUIReferenceRoomFileList_@appName">
+            @Html.Action("SharedUIReferenceRoomFileList", "SharedUI", new { appName, isGallary = ViewBag.IsGallary })
+        </div>
+    </div>
+
+}
+

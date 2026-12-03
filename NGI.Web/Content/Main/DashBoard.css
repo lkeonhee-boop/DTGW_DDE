@@ -1,0 +1,454 @@
+﻿
+/*탭*/
+/*.DefaultTab {
+	float: left;
+	height: 100%;
+	padding-top: 4px;
+}
+
+	.DefaultTab a {
+		line-height: 44px;
+		padding: 0 20px;
+		font-weight: bold;
+	}
+
+	.DefaultTab .nav-tabs .nav-item.show .nav-link, .DefaultTab .nav-tabs .nav-link.active {
+		border-color: #0d65c8;
+		border-bottom: 1px solid #fff;
+		border-left: 1px solid #ddd;
+		border-right: 1px solid #ddd;
+	}
+
+	.DefaultTab .nav-tabs .nav-link:focus, .DefaultTab .nav-tabs .nav-link:hover {
+		border-bottom: 1px solid #fff;
+	}
+
+	.DefaultTab .nav-tabs {
+		border-bottom: none;
+	}
+
+		.DefaultTab .nav-tabs a.nav-link {
+			color: #666;
+		}
+
+		.DefaultTab .nav-tabs a.active {
+			color: #0d65c8;
+			border-top: 2px solid #0d65c8;
+		}*/
+
+.DivisionLine {
+	position: relative;
+}
+
+	.DivisionLine:before {
+		position: absolute;
+		content: "";
+		display: block;
+		width: 1px;
+		height: 14px;
+		top: 50%;
+		left: 0;
+		margin-top: -7px;
+		background: #ddd;
+	}
+
+.DefaultTabTitle {
+	font-size: 12px;
+	font-weight: bold;
+	padding: 0 20px 0 10px;
+	float: left;
+	line-height: 36px;
+}
+
+.DefaultTab {
+	float: left;
+}
+
+	.DefaultTab .nav-tabs {
+		border-bottom: 0px;
+		height: 100%;
+	}
+
+	.DefaultTab li, .DefaultTab li a {
+		height: 100%;
+	}
+
+	.DefaultTab li {
+		padding: 0 10px;
+	}
+
+		.DefaultTab li a {
+			padding: 0 10px;
+			line-height: 36px;
+		}
+
+	.DefaultTab .nav-tabs .nav-link {
+		color: #121733;
+		border: none;
+	}
+
+		.DefaultTab .nav-tabs .nav-link:focus, .DefaultTab .nav-tabs .nav-link:hover, .DefaultTab .nav-tabs .nav-link.active {
+			border-bottom: 2px solid #242b5e;
+			color: #121733;
+		}
+
+		.DefaultTab .nav-tabs .nav-link.active {
+			font-weight: bold;
+		}
+
+.DefaultTabMore {
+	float: right;
+	line-height: 36px;
+	cursor: pointer;
+}
+
+	.DefaultTabMore i {
+		color: #b5b7c3;
+		margin-left: 6px;
+		font-size: 12px;
+	}
+
+	.DefaultTabMore:hover {
+		color: #09a999;
+	}
+
+		.DefaultTabMore:hover i {
+			color: #5bc3b9;
+		}
+
+.DashBoardWrap {
+	width: 100%;
+	min-height: 100%;
+	padding: 10px 20px;
+	background: #f7f8f9;
+}
+/*.DashBoardContentWrap {
+	display:table;
+	width:100%;
+}*/
+
+.DashBoardContentL {
+	float: left;
+	width: calc(100% - 360px);
+	height: 100%;
+	padding-right: 20px;
+}
+
+.DashBoardContentR {
+	float: right;
+	width: 360px;
+	height: 100%;
+	padding: 0 !important;
+}
+
+
+.DashBoardContentBox {
+	background: #fff;
+	margin-bottom: 20px;
+	padding: 6px 10px 10px 10px;
+	box-shadow: 0px 2px 8px 0 rgba(191,191,191,0.2);
+}
+
+.DashBoardContentTop {
+	height: 38px;
+	padding-right: 4px;
+	border-bottom:1px solid #ccc
+}
+
+#DashBoardApprovalDocListView {
+	height: 890px;
+	padding: 10px 10px 0px 10px;
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+
+.DashBoardContentList {
+	height: 250px;
+	padding: 10px 10px 0px 10px;
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+
+.DashBoardAddress {
+	float: left;
+	width: calc(55% - 20px);
+	margin-right: 20px;
+}
+
+.DashBoardItem {
+	float: right;
+	width: 45%;
+}
+
+.DashBoardProfile {
+	background: #fff;
+	height: 120px;
+	margin-bottom: 20px;
+	width: 100%;
+	padding: 10px;
+	box-shadow: 0px 2px 8px 0 rgba(191,191,191,0.2);
+}
+
+.DashBoardSchedule {
+	background: #fff;
+	height: 1128px;
+	width: 100%;
+	padding: 6px 10px 10px 10px;
+	box-shadow: 0px 2px 8px 0 rgba(191,191,191,0.2);
+}
+
+.DashBoardListTr > td {
+	padding: 0 5px;
+	height: 48px;
+	vertical-align: middle;
+}
+
+.tdSelectText:hover {
+	color: #09a999;
+	font-weight: bold;
+	cursor: pointer;
+}
+/*자원예약*/
+.DashBoardListItemTr > td {
+	padding: 0 5px;
+	height: 28px;
+	vertical-align: middle;
+}
+
+/*주소록 테이블*/
+.DashBoardAddressList {
+	margin-bottom: 10px;
+}
+
+	.DashBoardAddressList td {
+		height: 25px;
+		padding-left: 8px;
+		vertical-align: middle;
+	}
+
+.DashBoardAddressListTr1 td {
+	padding-top: 5px;
+}
+
+	.DashBoardAddressListTr1 td:first-child {
+		padding-top: 0px;
+	}
+
+.DashBoardAddressListTr2 td {
+	padding-bottom: 5px;
+}
+
+.DashBoardAddressListText {
+	float: left;
+	max-width: 50%;
+	padding-right: 6px;
+	word-break: break-word;
+}
+
+.DashBoardAddressListTr2 .DashBoardAddressListText {
+	min-width: 40px;
+}
+
+.DashBoardAddressListText .glyphicon-envelope {
+	top: 3px;
+}
+/*프로필*/
+.DashBoardProfileInfo {
+	padding: 4px 0 14px 4px;
+	border-bottom:1px solid #dadada;
+}
+
+	.DashBoardProfileInfo td {
+		height: 26px;
+	}
+
+.DashBoardProfileImg {
+	display: inline-block;
+	width: 52px;
+	height: 52px;
+	border-radius: 50%;
+	background: #b5b7c3;
+	text-align: center;
+	/*margin-top: 4px;*/
+}
+
+	.DashBoardProfileImg img {
+		width: 52px;
+		height: 52px;
+		border-radius: 50%;
+	}
+
+.DashBoardProfileBtn {
+	width: 30px;
+	height: 30px;
+	font-size: 14px;
+	border: 1px solid #fff;
+	background: none;
+	border-radius: 5px;
+}
+
+	.DashBoardProfileBtn:hover {
+		background: #e5e5e5;
+		border: 1px solid #ddd;
+	}
+
+	.DashBoardProfileBtn i {
+		color: #b5b7c3;
+		font-size: 12px;
+	}
+
+.DashBoardProfileSelect {
+	margin-top: 4px;
+	padding: 0 2px 0 5px;
+}
+
+	.DashBoardProfileSelect .NoLineSelect {
+		background-position-x: 100% !important;
+	}
+
+/*일정*/
+.DashBoardCalendar {
+	padding: 15px 28px 10px 28px;
+	border-bottom:1px solid #dadada;
+	text-align: center;
+}
+
+.DashBoardCalendarRadioWrap {
+	text-align: center;
+	padding: 20px 0;
+}
+
+.DashBoardCalendarRadio {
+	display: inline-block;
+	font-size: 0;
+	line-height: 1;
+	background: #e5e5e5;
+	border:1px solid #dadada;
+	border-radius: 13px;
+}
+
+	.DashBoardCalendarRadio input[type=radio] {
+		position: absolute;
+		visibility: hidden;
+		display: none;
+	}
+
+	.DashBoardCalendarRadio label {
+		color: #000;
+		display: inline-block;
+		cursor: pointer;
+		line-height: 24px;
+		font-size: 12px;
+		padding: 0 14px;
+		margin-bottom: 0px;
+		border: 1px solid #e5e5e5;
+		background: #e5e5e5;
+		border-radius: 13px;
+	}
+
+	.DashBoardCalendarRadio input[type=radio]:checked + label {
+		border-radius: 13px;
+		background: #fff;
+	}
+
+		.DashBoardCalendarRadio input[type=radio]:checked + label.DashBoardCalendarRadio1 {
+			font-weight: bold;
+			border:1px solid #dadada;
+		}
+
+		.DashBoardCalendarRadio input[type=radio]:checked + label.DashBoardCalendarRadio2 {
+			border: 1px solid #e87c87;
+			color: #e87c87;
+			font-weight: bold;
+		}
+
+		.DashBoardCalendarRadio input[type=radio]:checked + label.DashBoardCalendarRadio3 {
+			border: 1px solid #526ea7;
+			color: #526ea7;
+			font-weight: bold;
+		}
+
+		.DashBoardCalendarRadio input[type=radio]:checked + label.DashBoardCalendarRadio4 {
+			border: 1px solid #479b78;
+			color: #479b78;
+			font-weight: bold;
+		}
+
+	.DashBoardCalendarRadio label + input[type=radio] + label {
+	}
+
+
+.DashBoardCalendarRadio2 .glyphicon {
+	top: 2px;
+	margin-right: 6px;
+	color: #b5b7c3;
+	font-size: 13px;
+}
+
+.DashBoardCalendarRadio3 span {
+	display: inline-block;
+	padding-left: 24px;
+	background: url('../Images/Icon/icon_userGroup_b.png') 0 center no-repeat;
+}
+
+.DashBoardCalendarRadio4 span {
+	display: inline-block;
+	padding-left: 24px;
+	background: url('../Images/Icon/icon_company.png') 0 center no-repeat;
+}
+
+
+.DashBoardCalendarRadio input:checked + label.DashBoardCalendarRadio2 .glyphicon {
+	color: #e87c87;
+}
+
+
+.DashBoardCalendarRadio input:checked + label.DashBoardCalendarRadio4 span {
+	background-image: url('../Images/Icon/icon_company_Schedule.png');
+}
+
+.DashBoardCalendarRadio input:checked + label.DashBoardCalendarRadio3 span {
+	background-image: url('../Images/Icon/icon_userGroup_Schedule.png');
+}
+
+
+.DashBoardScheduleList {
+	padding: 0 5px;
+	height: 710px;
+	overflow-y: auto;
+	overflow-x: hidden;
+}
+
+.DashBoardSchedule2 {
+	color: #e87c87;
+}
+
+.DashBoardSchedule3 {
+	color: #526ea7;
+}
+
+.DashBoardSchedule4 {
+	color: #479b78;
+}
+
+
+.DashBoardListEmtpy td {
+	height: 220px;
+	vertical-align: middle;
+	text-align: center;
+}
+
+.DashBoardListItemEmtpy td {
+	height: 70px;
+	vertical-align: middle;
+	text-align: center;
+}
+
+.ListEmptyIcon {
+	font-size: 12px;
+	display: inline-block;
+	padding-left: 22px;
+	height: 20px;
+	background: url('../Images/Icon/empty.png') 0 1px no-repeat;
+	background-size: 16px;
+}

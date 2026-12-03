@@ -1,0 +1,89 @@
+﻿@model NGI.Core.Models.Menu
+@{
+    Layout = null;
+}
+
+@if (Model != null)
+{
+    string iconImg = "icon_license_notUse.png";
+    if (Model.StateFlag)
+    {
+        iconImg = "icon_license_use.png";
+    }
+
+
+    <div style="width:100%;height:30px;border-bottom:1px solid #ccc;">
+        <div style="float:left;padding-top:5px;">
+            <img src="~/Content/Images/tree/@iconImg" />
+        </div>
+        <div style="float:left;margin-left:5px;padding-top:7px;">
+            @Model.MenuName
+        </div>
+        <div style="float:right;margin-left:5px;padding-top:7px;">
+            @_Language.Get("사용안하는 그룹")
+        </div>
+        <div style="float:right;padding-top:5px;">
+            <img src="~/Content/Images/tree/icon_userGroup_notUse.png" />
+        </div>
+        <div style="float:right;margin-left:5px;padding-top:7px;margin-right:15px;">
+            @_Language.Get("사용 그룹")
+        </div>
+        <div style="float:right;padding-top:5px;">
+            <img src="~/Content/Images/tree/icon_userGroup.png" />
+        </div>
+        <div style="float:right;margin-left:5px;padding-top:7px;margin-right:15px;">
+            @_Language.Get("사용안하는 메뉴")
+        </div>
+        <div style="float:right;padding-top:5px;">
+            <img src="~/Content/Images/tree/icon_license_notUse.png" />
+        </div>
+        <div style="float:right;margin-left:5px;padding-top:7px;margin-right:15px;">
+            @_Language.Get("사용 메뉴")
+        </div>
+        <div style="float:right;padding-top:5px;">
+            <img src="~/Content/Images/tree/icon_license_use.png" />
+        </div>
+    </div>
+
+    <div style="width:100%;height:Calc(100% - 30px);">
+        <div id="ControllGroupByMenu" class="ControlBoxMenuWrap">
+            @Html.Action("ControllGroupByMenu", "AuthManager", new { menuID = Model.ID })
+        </div>
+    </div>
+
+        <script>
+    function callControllGroupByMenu() {
+        var menuID = $('#authManagerAuthMenuMenuID').val();
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { menuID: menuID },
+            url: "/AuthManager/ControllGroupByMenu",
+            success: function (str) {
+                $('#ControllGroupByMenu').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+        </script>
+
+    }
+    else
+    {
+
+        <div style="width:100%;height:30px;margin-bottom:5px;">
+            <div style="float:left;padding-top:5px;">
+                <img src="~/Content/Images/tree/icon_license_notUse.png" />
+            </div>
+            <div style="float:left;margin-left:5px;padding-top:7px;">
+                @_Language.Get("선택된 메뉴가 없습니다")
+            </div>
+        </div>
+    }
+

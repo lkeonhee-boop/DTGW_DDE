@@ -1,0 +1,53 @@
+﻿@model IEnumerable<NGI.Core.Models.ApprovalDocument>
+@{
+    Layout = null;
+    long[] docIDsArray = new long[] { };
+    List<long> docIDs = new List<long>();
+    foreach (var item in Model)
+    {
+        docIDs.Add(item.ID);
+    }
+
+    docIDsArray = docIDs.ToArray();
+}
+
+<script>
+    var stringArray = @Html.Raw(Json.Encode(docIDsArray));
+    $('#approvedDocumentIDs').val(stringArray);
+</script>
+
+@foreach (var item in Model)
+{
+    var appEndHistory = item.ApprovalLine.Where(m => m.ApprovalType == 5).Select(m => m.ApprovalLineHistory.Where(p => p.ApprovalType.IsApprovalEnd).Select(p => p.RegDate).FirstOrDefault()).FirstOrDefault();
+    string appEndDate = appEndHistory.ToString("yyyy-MM-dd");
+
+    <input type="hidden" name="approvedDocumentIDs" value="@item.ID" />
+    <div class="CreateDocumentDocAttatchDiv">
+        <table class="TblFixed">
+            <tbody>
+                <tr>
+                    <td rowspan="2" scope="col" width="36px" class="tLeft CreateDocumentDocAttatchImg">
+                        <img src="~/Content/Images/board/txt2.png" />
+                    </td>
+                    <td scope="col" width="*" class="tLeft tdEllipsis tBottom" title="@item.ApprovalDocumentType.Name @item.Title">
+                        [@item.ApprovalDocumentType.Name] @item.Title
+                    </td>
+                    <td scope="col" width="36%" class="tRight tdEllipsis AttachDateC">
+                        @_Language.Get("작성일") : @item.RegDate.ToString("yyyy-MM-dd")
+                    </td>
+                    <td rowspan="2" scope="col" width="32px" class="tRight">
+                        <button type="button" class="CreateAttachhBtn" onclick="approvalDeleteAttachmentDocument(@item.ID)"><i class="glyphicon glyphicon-remove"></i></button>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="tLeft tTop tdEllipsis AttachDateC">
+                        @_Language.Get("작성자") : @item.Account.AccountName
+                    </td>
+                    <td class="tRight AttachDateC tdEllipsis">
+                        @_Language.Get("결재완료일") : @appEndDate
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+}

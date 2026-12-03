@@ -1,0 +1,235 @@
+﻿@model IEnumerable<NGI.Core.Models.SurveyQuestion>
+@{
+    Layout = null;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+    int i = 1;
+}
+<script src="~/Scripts/chartJs/chart-2.7.1.min.js"></script>
+<script>
+    var backgroundColorInput = ['rgba(255, 99, 132, 0.2)', 'rgba(54, 162, 235, 0.2)', 'rgba(255, 206, 86, 0.2)', 'rgba(75, 192, 192, 0.2)', 'rgba(153, 102, 255, 0.2)', 'rgba(255, 159, 64, 0.2)' , 'rgba(171, 223, 179, 0.2)', 'rgba(182, 217, 147, 0.2)'];
+    var borderColorInput = ['rgba(255, 99, 132, 1)', 'rgba(54, 162, 235, 1)', 'rgba(255, 206, 86, 1)', 'rgba(75, 192, 192, 1)', 'rgba(153, 102, 255, 1)', 'rgba(255, 159, 64, 1)', 'rgba(171, 223, 179, 1)', 'rgba(182, 217, 147, 1)'];
+    var surveyExampleAuth = false;
+    @if (menuAuth[1]){
+    <Text>
+    surveyExampleAuth = true;
+    </Text>
+    }
+</script>
+
+
+@foreach (var item in Model)
+{
+    string idKey = "surveyQuestion_" + item.ID;
+    string className = "QuestionManagerQuestion";
+    if (i == 1)
+    {
+        className = "QuestionManagerQuestionFirst";
+    }
+
+    var examples = item.SurveyExample.OrderBy(m => m.OrderNo).ToList();
+    int j = 1;
+    <div class="@className">
+        <table class="DefaultTbl TblFixed">
+            <tr>
+                <td rowspan="2" scope="col" width="10%" class="TblFixed tTop tLeft">
+                    <span class="QuestionIcon DivEllipsis">@item.ID</span>
+                </td>
+                <td rowspan="2" scope="col" width="*" class="TblFixed tTop">
+                    <div class="QuestionTitleDiv">
+                        <table class="DefaultTbl">
+                            <tr>
+                                <td class=" tLeft">
+                                    <div class="" id="question_@idKey">
+                                        @Html.Raw(item.Question)
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    @if (item.IsSubjectiveQuestion)
+                    {
+                        <div class="QuestionTitleDiv">
+                            <table class="DefaultTbl">
+                                <tr>
+                                    <td class="tLeft tTop">
+                                        <div class="QuestionListDivAnswer">
+                                            <textarea cols="50" rows="3" placeholder="@_Language.Get("주관식 답변")" spellcheck="false" style="resize: none;" readonly></textarea>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div id="sortableExample_@idKey">
+                            @foreach (var ex in examples)
+                            {
+                                if (ex.IsSubjectiveExample)
+                                {
+                                    <div menuID="@ex.ID" class="QuestionListDiv sortableSurveyExample">
+                                        <table class="DefaultTbl">
+                                            <tr>
+                                                @if (menuAuth[1])
+                                                {
+                                                    <td style="width:20px;">
+                                                        <div class="portlet-header ui-sortable-handle TreeListMenuLine" style="">
+                                                            <div></div>
+                                                            <div></div>
+                                                        </div>
+                                                    </td>
+                                                }
+
+                                                <td scope="col" width="34px" class="tLeft tMiddle">
+                                                    <span class="QuestionListNum">@j</span>
+                                                </td>
+                                                <td class="tLeft tMiddle">
+                                                    <span class="">@ex.Example : </span>
+                                                    <span class="QuestionListDivEtc"><input type="text" readonly /></span>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div menuID="@ex.ID" class="QuestionListDiv sortableSurveyExample">
+                                        <table class="DefaultTbl">
+                                            <tr>
+                                                @if (menuAuth[1])
+                                                {
+                                                    <td style="width:20px;">
+                                                        <div class="portlet-header ui-sortable-handle TreeListMenuLine" style="">
+                                                            <div></div>
+                                                            <div></div>
+                                                        </div>
+                                                    </td>
+                                                }
+                                                <td scope="col" width="34px" class="tLeft tMiddle">
+                                                    <span class="QuestionListNum">@j</span>
+                                                </td>
+                                                <td class="tLeft tMiddle">
+                                                    <span>@ex.Example</span>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                }
+
+                                j = j + 1;
+                            }
+                        </div>
+
+                    }
+
+                    <script>
+                        $(function () {
+                            $("#sortableExample_@idKey").sortable({
+                                connectWith: ".sortableSurveyExample",
+                                handle: ".portlet-header",
+                                update: function (event, ui) {
+                                    if (surveyExampleAuth) {
+                                        var currentID = ui.item.attr("menuID");
+                                        var newOrderNo = ui.item.index() + 1;
+                                        $('#loading').show();
+                                        $.ajax({
+                                            type: "POST",
+                                            cache: false,
+                                            data: { currentID: currentID, newOrderNo: newOrderNo },
+                                            url: "/SurveyManager/ChangeSortingSurveyExample",
+                                            success: function (str) {
+                                                $('#loading').hide();
+                                                surveyCallSurveyQuestionList();
+                                            },
+                                            error: function (jqXHR, textStatus, errorThrown) {
+                                                alert("@_Language.Get("에러가 발생하였습니다")");
+                                                $('#loading').hide();
+                                            }
+                                        });
+                                    } else {
+                                        surveyCallSurveyQuestionList();
+                                        alert("@_Language.Get("수정권한이 없습니다")");
+                                    }
+
+                                }
+                            }).disableSelection();
+                        });
+                    </script>
+
+                </td>
+                <td scope="col" width="30%" class="TblFixed tTop tRight QuestionListBtnTd">
+                    <div class="QuestionListBtn">
+                        @*<button type="button" class="IndexDefaultBtn2"><i class="glyphicon glyphicon-pencil"></i>수정</button>*@
+                        @if (menuAuth[1])
+                        {
+                        <button type="button" class="IndexDefaultBtn2" onclick="surveyDeleteSurveyQuestion(@item.ID)"><i class="glyphicon glyphicon-trash"></i>@_Language.Get("삭제")</button>
+                        }
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="tTop tCenter" style="padding-bottom:20px;">
+                    @if (!item.IsSubjectiveQuestion)
+                    {
+                        //비율계산 [2/30 15%]
+                        string[] exampleArray = new string[examples.Count()];
+                        int[] answerArray = new int[examples.Count()];
+
+                        int z = 0;
+                        bool chkAnswerExist = false;
+                        foreach (var ex in examples)
+                        {
+                            int answerCount = ex.SurveyAnswer.Where(m => m.SurveyAccount.IsParticipate).Count();
+                            int totalCount = examples.Where(m => m.SurveyAnswer.Any()).Sum(m => m.SurveyAnswer.Where(p => p.SurveyAccount.IsParticipate).Count());
+
+                            string percentageStr = "0%";
+                            if (answerCount > 0)
+                            {
+                                double percentComplete = (double)Math.Round((double)(100 * answerCount) / totalCount);
+                                percentageStr = percentComplete.ToString() + "%";
+                            }
+
+                            exampleArray[z] = ex.Example + " [ " + answerCount + " / " + totalCount + " ] (" + percentageStr + ")";
+                            answerArray[z] = answerCount;
+                            if (answerCount > 0)
+                            {
+                                chkAnswerExist = true;
+                            }
+                            z = z + 1;
+                        }
+
+                        //답변이 한개라도 있으면 그래프를 그린다
+                        if (chkAnswerExist)
+                        {
+                            <canvas id="surveyManagerChart_@item.ID" style="width:100%;height:100%;min-height:220px;min-width:220px;"></canvas>
+                            <script>
+                            var ctx = document.getElementById('surveyManagerChart_@item.ID').getContext('2d');
+                            var labelArray = @Html.Raw(Json.Encode(exampleArray));
+                            var dataArray = @Html.Raw(Json.Encode(answerArray));
+
+                            var data = {
+                                datasets: [{
+                                    data: dataArray,
+                                    backgroundColor: backgroundColorInput,
+                                    borderColor: borderColorInput,
+                                    borderWidth: 1
+                                }],
+                                labels: labelArray
+                            };
+
+                            new Chart(ctx, {
+                                type: 'pie',
+                                data: data
+                            });
+                            </script>
+                        }
+
+                    }
+
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    i = i + 1;
+}

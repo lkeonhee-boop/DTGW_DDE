@@ -1,0 +1,35 @@
+﻿
+@{
+    Layout = null;
+    AjaxOptions mainAccountListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "LoginAccountsList",
+        Url = "/Main/LoginAccountsList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+<div class="LoginAccountsWrap">
+    @using (Ajax.BeginForm(null, null, mainAccountListOpts, new { id = "mainAccountListFrm" }))
+    {
+        <div class="LoginAccountsSearch clearfix">
+            <div class="indexSearchBoxWrap" style="width:Calc(100% - 34px)">
+                <input class="form-control" placeholder="@_Language.Get("직원명"),@_Language.Get("이메일")"  name="searchStr" type="text">
+            </div>
+            <div class="indexSearchIconWrap">
+                <button class="btn btn-default" type="submit">
+                    <span class="glyphicon glyphicon-search"></span>
+                </button>
+            </div>
+        </div>
+    }
+
+    <div class="LoginAccountsList" id="LoginAccountsList">
+        @Html.Action("LoginAccountsList", "Main")
+    </div>
+    <div class="LoginAccountsBtn" style="">
+        <button type="button" class="IndexDefaultBtn" onclick="inviteUsers()">
+            <span>@_Language.Get("초대하기")</span>
+        </button>
+    </div>
+</div>

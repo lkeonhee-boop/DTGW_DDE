@@ -1,0 +1,124 @@
+﻿@model IEnumerable<NGI.Core.Models.ApprovalRefferenceDocument>
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    List<ApprovalDocument> docs = (List<ApprovalDocument>)ViewBag.Docs;
+    string callType = (string)ViewBag.CallType;
+
+    long[] docIDsArray = new long[] { };
+    List<long> docIDs = new List<long>();
+    foreach (var item in Model)
+    {
+        docIDs.Add(item.RefferenceID);
+    }
+
+    docIDsArray = docIDs.ToArray();
+    List<Account> accounts = (List<Account>)ViewBag.Accounts;
+    bool meChk = (bool)ViewBag.MeChk;
+}
+
+@if (callType == "approval")
+{
+    <script>
+    var stringArray = @Html.Raw(Json.Encode(docIDsArray));
+    $('#approvalDocumentIDs').val(stringArray);
+    </script>
+}
+else
+{
+    <script>
+    var stringArray = @Html.Raw(Json.Encode(docIDsArray));
+    $('#approvedDocumentIDs').val(stringArray);
+    </script>
+}
+
+@if (callType == "approval")
+{
+    <div class="EventViewBtn EventViewAttachBtn">
+        <button type="button" onclick="approvalOpenApprovalDocumentBoxesView('approval')"><i class="glyphicon glyphicon-plus"></i></button>
+    </div>
+}
+
+@if (Model.Count() > 0)
+{
+    foreach (var item in Model)
+    {
+        var doc = docs.Where(m => m.ID == item.RefferenceID).FirstOrDefault();
+        var account = accounts.Where(m => m.ID == item.AccountID).FirstOrDefault();
+        string accountName = account.AccountName + " " + account.Position.PositionName;
+        string imgStr = "/Content/Images/Icon/profile2.png";
+        if (account.AccountDetail.Count() > 0)
+        {
+            var accoutDetail = account.AccountDetail.FirstOrDefault();
+            if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+            {
+                imgStr = accoutDetail.ImagePath;
+            }
+        }
+
+        <div class="EventViewAttachBox">
+            <table class="DefaultTbl TblFixed">
+                <tbody>
+                    <tr>
+                        <td class="EventViewTblSection1">
+                            <div class="clearfix EventViewAttachTitle">
+                                <div class="EventViewProfile EventViewAttachProfile" title="@accountName">
+                                    <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile2.png';" />
+                                </div>
+                                <div class="EventViewAttachFileImg">
+                                    <img src="~/Content/Images/board/txt.png">
+                                </div>
+                                <div class="DivEllipsis EventViewAttachFileName" title="@doc.Title">
+                                    @doc.Title
+                                </div>
+                                <div class="EventViewInfoBtn EventViewAttachFileBtn">
+                                    <button type="button" class="EventViewInfoBtnWindow" onclick="CallSharedUIViewer('approval',0,'@doc.ID')"></button>
+                                </div>
+                            </div>
+                            <div class="DefaultTbl EventViewAttachInfoWrap">
+                                <table class="DefaultTbl">
+                                    <tbody>
+                                        <tr>
+                                            <td class="">
+                                                <div class="EventViewInfoDate">
+                                                    <i class="fa fa-calendar"></i>@_Language.Get("문서작성일"): @doc.RegDate.ToString("yyyy-MM-dd")
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="">
+                                                <div class="EventViewInfoDate">
+                                                    @{
+                                                        var endAl = doc.ApprovalLine.Where(m => m.ApprovalType == 5).FirstOrDefault();
+                                                        var endDate = endAl.ApprovalLineHistory.Where(m => m.ApprovalTypeID == 5).Select(m => m.RegDate).FirstOrDefault();
+                                                    }
+                                                    <i class="fa fa-calendar"></i>@_Language.Get("결재완료일"): @endDate.ToString("yyyy-MM-dd")
+                                                </div>
+                                                @if (meChk && callType == "approval")
+                                                {
+                                                    <div class="EventViewInfoBtn">
+                                                        <button type="button" onclick="approvalDeleteRefferenceDocument(@item.ID)"><i class="glyphicon glyphicon-trash"></i></button>
+                                                    </div>
+                                                }
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    }
+}
+else
+{
+    <div class="EmptyListList">
+        <div class="EmptyListListIcon">
+        </div>
+        <div class="EmptyListListTitle">
+            <span>@_Language.Get("첨부된 문서가 없습니다")</span>
+        </div>
+    </div>
+}

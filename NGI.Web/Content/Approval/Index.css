@@ -1,0 +1,1198 @@
+﻿
+.ApprovalBoxListMenuWrap {
+	margin-top: 10px;
+	height: calc(100% - 96px);
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+
+.ApprovalBoxListMenu {
+	width: 100%;
+	height: 38px;
+	line-height: 38px;
+	padding: 0 8px 0 4px;
+	cursor: pointer;
+}
+
+.ApprovalBoxListMenuText {
+	height: 38px;
+	line-height: 38px;
+	padding-left: 10px;
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	position: relative;
+}
+
+.ApprovalBoxListMenuTextLeft {
+	max-width: 90%;
+	display: inline-block;
+}
+
+.MailBoxListMenuSelect .ApprovalBoxListMenuText {
+	color: #121733;
+	font-weight: bold;
+}
+
+.ApprovalBoxListMenu:hover, .ApprovalBoxListMenu2Depth:hover {
+	background: #f4f4f4;
+}
+
+.ApprovalBoxListMenu2Depth {
+	width: 100%;
+	height: 38px;
+	line-height: 38px;
+	padding: 0 8px 0 24px;
+	cursor: pointer;
+}
+
+
+.ApprovalBoxListMenu3Depth {
+	width: 100%;
+	height: 38px;
+	line-height: 38px;
+	padding: 0 8px 0 48px;
+	cursor: pointer;
+}
+
+
+.ApprovalBoxListArrowIcon {
+	position: absolute;
+	right: 5px;
+	top: 12px;
+}
+.ApprovalBoxListArrowIcon2 {
+	position: absolute;
+	right: 5px;
+	top: 12px;
+}
+
+	.ApprovalBoxListMenu .ApprovalBoxListArrowIcon:before, .ApprovalBoxListMenu2Depth .ApprovalBoxListArrowIcon:before {
+		content: "\e080";
+		color: #d1d1d1;
+	}
+
+.ApprovalBoxListMenu .ApprovalBoxListArrowIcon2:before, .ApprovalBoxListMenu2Depth .ApprovalBoxListArrowIcon2:before {
+	content: "\e114";
+	color: #d1d1d1;
+}
+
+.ApprovalBoxListArrowSelect {
+	color: #242b5e;
+	font-weight: bold;
+}
+
+	.ApprovalBoxListArrowSelect .ApprovalBoxListArrowIcon:before {
+		content: "\e114";
+		color: #242b5e;
+	}
+	.ApprovalBoxListArrowSelect .ApprovalBoxListArrowIcon2:before {
+		color: #242b5e;
+	}
+
+.ApprovalBoxListMenuIcon {
+	display: inline-block;
+	max-width: 90%;
+	padding-left: 22px;
+	background: url('../Images/Icon/icon_userGroup_b.png') 0 center no-repeat;
+}
+
+.ApprovalBoxListMenuDiv {
+	margin-top: 12px;
+}
+/*결재선 설정-----------------------------------------------------*/
+.ApprovalLineTabWrap {
+	width: 100%;
+	height: 100%;
+}
+
+.ApprovalLineTab {
+	margin-top: 10px;
+	height: calc(100% - 50px)
+}
+
+	.ApprovalLineTab .indexWrapSection2Menu {
+		width: 218px;
+		padding-right: 10px;
+	}
+
+	.ApprovalLineTab .indexWrapSection2Contents {
+		width: calc(100% - 218px);
+	}
+
+/*결재선 설정 - 결재선 등록*/
+.CreateApprovalLineIcon {
+	display: inline-block;
+	padding-left: 20px;
+	background-size: 13px;
+	background: url('../Images/tree/icon_organization.png') 0 0 no-repeat;
+	font-weight: normal;
+}
+
+.CreateApprovalLineWrap {
+	padding: 6px 10px;
+	height: 100%;
+}
+
+	.CreateApprovalLineWrap form {
+		height: 100%;
+	}
+
+.CreateApprovalLineUserListDivDefault {
+	width: 100%;
+	line-height: 1;
+	padding: 10px 10px 0 10px;
+	border: 1px solid #dadada;
+	border-bottom: 0px;
+}
+
+	.CreateApprovalLineUserListDivDefault > table {
+		border: 1px solid #dadada;
+	}
+
+.CreateApprovalLineUserListGrid {
+	height: calc(100% - 384px);
+	padding: 5px;
+	overflow-x: hidden;
+	overflow-y: auto;
+	border: 1px solid #dadada;
+	border-top: 0px;
+}
+
+.CreateApprovalLineUserListDiv {
+	width: 305px;
+	line-height: 1;
+	border: 1px solid #5bc3b9;
+	margin: 5px;
+	float: left;
+}
+	
+
+	.CreateApprovalLineUserListDiv:hover {
+		background: #e5e5e5;
+	}
+
+.CreateApprovalLineUserListTb td{
+	height: 25px;
+	vertical-align: middle;
+}
+.CreateApprovalLineUserListDiv td {
+	height: 38px;
+}
+.CreateApprovalLineListChk {
+	float: right;
+	/*padding:5px 0;*/
+}
+
+
+.CreateApprovalLineListbtn {
+	float: right;
+	padding-right: 4px;
+}
+
+.CreateApprovalLineWrap .CreateMessageUserListGrid {
+	height: 80px
+}
+
+.CreateApprovalLineWrap .CreateMessageUserListDiv {
+	border: 1px solid #5bc3b9;
+}
+
+.CreateApprovalLineBtnWrap {
+	margin-top: 12px;
+	text-align: right;
+}
+/*알림 설정*/
+.ApprovalAlertTabWrap {
+	padding-top: 10px;
+}
+
+.ApprovalAlertTabChk {
+	float: left;
+	margin-right: 20px;
+}
+
+
+	.ApprovalAlertTabChk input {
+		display: none;
+	}
+
+.ApprovalAlertTabChkLabel {
+	padding: 0 20px;
+	height: 32px;
+	/*width: 100%;*/
+	cursor: pointer;
+	background: #fff;
+	border:1px solid #dadada;
+	border-radius: 5px;
+	margin-bottom: 0;
+	font-weight: normal;
+	line-height: 28px;
+}
+
+
+.ApprovalAlertTabChk input:checked + .ApprovalAlertTabChkLabel {
+	color: #121733;
+	border: 1px solid #4cbeb3;
+	background: #f8fdfd;
+	font-weight: bold;
+}
+
+.ApprovalAlertTabChk i {
+	font-size: 14px;
+	margin-right: 8px;
+	color: #bdbec3;
+}
+
+.ApprovalAlertTabChk input:checked + .ApprovalAlertTabChkLabel i {
+	color: #121733;
+}
+
+
+.ApprovalAlertTabIcon {
+	display: inline-block;
+	padding-left: 26px;
+	background: url('../Images/Icon/icon_message.png') no-repeat;
+	background-position: 0 7px;
+}
+
+.ApprovalAlertTabChk input:checked + .ApprovalAlertTabChkLabel .ApprovalAlertTabIcon {
+	background-position: 0 -34px;
+}
+
+
+/*대결설정*/
+.AlternativeTabWrap {
+	padding: 20px;
+}
+
+.AlternativeTabDate table {
+	width: 50%;
+}
+
+.AlternativeTabDate th {
+	font-weight: normal;
+}
+
+.AlternativeTabBtnWrap {
+	text-align: right;
+	margin-top: 10px;
+}
+
+.AlternativeTabList {
+	padding-top: 40px;
+}
+
+	.AlternativeTabList .PostInfomationBodyTR {
+		cursor: default;
+	}
+
+.AlternativeTabDeleteBtn {
+	border: transparent;
+	background: transparent;
+	color: #b5b7c3;
+	border-radius: 3px;
+	width: 30px;
+	height: 30px;
+}
+
+	.AlternativeTabDeleteBtn .glyphicon-trash {
+		top: 2px;
+	}
+
+	.AlternativeTabDeleteBtn:hover {
+		border:1px solid #dadada;
+		background: #fff;
+	}
+
+
+/*결재선(전자결재 설정 - 결재선 관리) */
+
+.ApprovalLineViewWrap {
+	width: 100%;
+	height: 100%;
+	padding: 40px 50px 20px 50px;
+}
+
+.ApprovalLineViewBox {
+	width: 520px;
+	height: 140px;
+	margin: 0 auto;
+	position: relative;
+	/*left: 0px;*/
+}
+
+.ApprovalLineViewBoxImg1 {
+	width: 40px;
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+
+.ApprovalLineViewBoxLine1 {
+	width: 80px;
+	position: absolute;
+	top: 0;
+	left: 40px;
+}
+
+.ApprovalLineViewBoxImg2 {
+	width: 40px;
+	position: absolute;
+	top: 0;
+	left: 120px;
+}
+
+.ApprovalLineViewBoxLine2 {
+	width: 80px;
+	position: absolute;
+	top: 0;
+	left: 160px;
+}
+
+.ApprovalLineViewBoxImg3 {
+	width: 40px;
+	position: absolute;
+	top: 0;
+	left: 240px;
+}
+
+.ApprovalLineViewBoxLine3 {
+	width: 80px;
+	position: absolute;
+	top: 0;
+	left: 280px;
+}
+
+.ApprovalLineViewBoxImg4 {
+	width: 40px;
+	position: absolute;
+	top: 0;
+	left: 360px;
+}
+
+.ApprovalLineViewBoxLine4 {
+	width: 80px;
+	position: absolute;
+	top: 0;
+	left: 400px;
+}
+
+.ApprovalLineViewBoxImg5 {
+	width: 40px;
+	position: absolute;
+	top: 0;
+	left: 480px;
+}
+
+.ApprovalLineViewBoxLine5 {
+	width: 32px;
+	position: absolute;
+	top: 0;
+	left: 520px;
+}
+/*
+.ApprovalLineViewBoxImgTd {
+	width: 32px;
+}
+
+.ApprovalLineViewBoxLineTd {
+	width: 80px;
+}*/
+
+.ApprovalLineViewProfile {
+	position: relative;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+}
+
+
+@keyframes ripple {
+	from {
+		transform: scale3d(1,1,1);
+	}
+
+	to {
+		transform: scale3d(1.2,1.2,1);
+	}
+}
+
+.ApprovalLineRipple:after {
+	content: "";
+	display: block;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	animation: ripple 2.0s linear infinite;
+	box-shadow: 0 0 5px 0 rgba(181, 181, 181, 1);
+	border: 2px solid #d1d1d1;
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+
+.ApprovalLineRipple1:after {
+	box-shadow: 0 0 5px 0 rgba(91, 125, 195, 1);
+	border-color: #9db1db; /*결재*/
+}
+
+.ApprovalLineRipple2:after {
+	box-shadow: 0 0 5px 0 rgba(91, 195, 185, 1);
+	border-color: #9ddbd5; /*합의*/
+}
+
+.ApprovalLineViewProfileImg {
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	text-align: center;
+	margin: 0 auto;
+	background: #808080;
+	border: 3px solid #d1d1d1;
+}
+
+.ApprovalLineViewProfileImgColor1 {
+	border: 3px solid #9db1db; /*결재*/
+}
+
+.ApprovalLineViewProfileImgColor2 {
+	border: 3px solid #9ddbd5; /*합의*/
+}
+
+.ApprovalLineViewProfileImg img {
+	height: 100%;
+	width: 100%;
+	border-radius: 50%;
+	/*border: 1px solid #fff;*/
+}
+
+.ApprovalLineViewLineReturnRight:before {
+	content: "";
+	display: block;
+	width: 2px;
+	height: 10px;
+	background: #dc3545;
+	position: absolute;
+	top: 40px;
+	left: 30px;
+}
+
+.ApprovalLineViewLineReturnRight:after {
+	content: "";
+	display: block;
+	width: 10px;
+	height: 2px;
+	background: #dc3545;
+	position: absolute;
+	top: 50px;
+	left: 30px;
+}
+
+.ApprovalLineViewLineReturnLeft:before {
+	content: "";
+	display: block;
+	width: 2px;
+	height: 10px;
+	background: #dc3545;
+	position: absolute;
+	top: 40px;
+	left: 6px;
+}
+
+.ApprovalLineViewLineReturnLeft:after {
+	content: "";
+	display: block;
+	width: 10px;
+	height: 2px;
+	background: #dc3545;
+	position: absolute;
+	top: 50px;
+	left: -2px;
+}
+
+.ApprovalLineViewLineReturnCenter {
+	width: 80px;
+	height: 2px;
+	background: #dc3545;
+	position: absolute;
+	top: 50px;
+	left: 0px;
+}
+
+.ApprovalLineViewLineReturnCenterText {
+	position: absolute;
+	top: -18px;
+	text-align: center;
+	left: 0;
+	width: 80px;
+}
+
+.ApprovalLineViewLine {
+	position: relative;
+	height: 40px;
+}
+
+.ApprovalLineViewLineText {
+	position: absolute;
+	text-align: center;
+	top: -24px;
+	left: 0;
+	width: 80px;
+}
+
+.ApprovalLineViewLine:after {
+	content: "";
+	display: block;
+	width: 80px;
+	height: 2px;
+	background: #dadada;
+	position: absolute;
+	top: 50%;
+}
+
+.ApprovalLineViewLineBottom {
+	position: relative;
+	height: 80px;
+}
+
+	.ApprovalLineViewLineBottom:after {
+		content: "";
+		display: block;
+		width: 2px;
+		height: 80px;
+		position: absolute;
+		top: 0;
+		left: 19px;
+		background: #dadada;
+	}
+
+.ApprovalLineViewLineBottom2 {
+	position: relative;
+	height: 110px;
+}
+
+	.ApprovalLineViewLineBottom2:after {
+		content: "";
+		display: block;
+		width: 2px;
+		height: 110px;
+		position: absolute;
+		top: 0;
+		left: 19px;
+		background: #dadada;
+	}
+
+.ApprovalLineViewLine1:after {
+	background: #5b7dc3; /*결재*/
+}
+
+.ApprovalLineViewLine2:after {
+	background: #5bc3b9; /*합의*/
+}
+
+.ApprovalLineViewLineBottomTextRight {
+	position: absolute;
+	top: 32%;
+	left: -66px;
+	width: 80px;
+	text-align: center
+}
+
+.ApprovalLineViewLineBottomTextLeft {
+	position: absolute;
+	top: 32%;
+	left: 16px;
+	width: 80px;
+	text-align: center
+}
+/*
+.ApprovalLineViewLineBottom2TextRight {
+	position: absolute;
+	top: 34%;
+	left: -80px;
+	width: 80px;
+	text-align: center
+}
+
+.ApprovalLineViewLineBottom2TextLeft {
+	position: absolute;
+	top: 34%;
+	left: 0px;
+	width: 80px;
+	text-align: center
+}
+
+.ApprovalLineViewLineReturnRightLast:before {
+	content: "";
+	display: block;
+	width: 10px;
+	height: 2px;
+	background: #dc3545;
+	position: absolute;
+	top: 15px;
+	left: 38px;
+}*/
+.ApprovalLineViewLineReturnRightLast {
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+
+	.ApprovalLineViewLineReturnRightLast:before {
+		content: "";
+		display: block;
+		width: 10px;
+		height: 142px;
+		border: 2px solid #dc3545;
+		border-left: 0px;
+		position: absolute;
+		top: 20px;
+		left: 42px;
+	}
+
+.ApprovalLineViewLineReturnRightLastText {
+	-ms-transform: rotate(90deg);
+	-webkit-transform: rotate(90deg);
+	transform: rotate(90deg);
+	width: 80px;
+	text-align: center;
+	position: absolute;
+	top: 72px; /*10이 0*/
+	left: 36px;
+}
+
+.ApprovalLineViewLineReturnLeftFirst {
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+
+	.ApprovalLineViewLineReturnLeftFirst:before {
+		content: "";
+		display: block;
+		width: 10px;
+		height: 142px;
+		border: 2px solid #dc3545;
+		border-right: 0px;
+		position: absolute;
+		top: 20px;
+		left: -14px;
+	}
+
+.ApprovalLineViewLineReturnLeftFirstText {
+	-ms-transform: rotate(-90deg);
+	-webkit-transform: rotate(-90deg);
+	transform: rotate(-90deg);
+	width: 80px;
+	text-align: center;
+	position: absolute;
+	top: 70px; /*10이 0*/
+	left: -76px;
+}
+
+
+
+
+.ApprovalLineViewReferenceBox {
+	/*padding: 40px 0 20px 26px;*/
+	padding: 0px 0px 10px 0px;
+	width: 80%;
+	margin: 0 auto;
+}
+
+	.ApprovalLineViewReferenceBox .CreateMessageUserTop {
+		margin: 0;
+		padding-left: 20px;
+	}
+
+.ApprovalLineViewReferenceName {
+	float: left;
+	padding-right: 10px;
+	margin-top: 6px;
+	max-width: 50%;
+}
+
+.ApprovalLineViewReferenceDate {
+	margin-bottom: 6px;
+}
+
+.ApprovalLineViewUserListDiv {
+	float: left;
+	margin: 5px;
+	width: 196px;
+	border: 1px solid transparent;
+}
+
+.ApprovalLineViewUserListDivB:hover {
+	border:1px solid #dadada;
+}
+
+.ApprovalLineViewUserListDivC:hover {
+	border: 1px solid #5bc3b9;
+}
+
+.ApprovalLineViewUserListDivTb td {
+	height: 25px;
+}
+
+.ApprovalLineViewUserListDivTb2 td {
+	height: 50px;
+}
+
+.ApprovalLineViewReferenceName2 {
+	float: left;
+	padding-right: 6px;
+	max-width: 50%;
+}
+
+.ApprovalLineViewReferenceText {
+	color: #121733;
+}
+
+
+/*전자결재 리스트-----------------------------------------------------*/
+
+.ApprovalDocSearchDetail {
+	margin-top: 10px;
+	padding: 4px 10px 10px 10px;
+	background: #e5e5e5;
+	border:1px solid #dadada;
+}
+
+.ApprovalDocSearchDetailInput {
+	margin-left: 4px;
+}
+
+	.ApprovalDocSearchDetailInput input {
+		height: 30px;
+		border:1px solid #dadada;
+		border-radius: 5px;
+		margin-left: 6px;
+		padding-left: 8px;
+		width: 130px;
+	}
+
+		.ApprovalDocSearchDetailInput input:last-child {
+			width: 280px;
+		}
+
+.ApprovalDocumentTb .PostInfomationBodyTR {
+	cursor: default
+}
+
+.ApprovalDocumentTdSelect:hover {
+	color: #121733;
+	font-weight: bold;
+	cursor: pointer;
+}
+
+/*문서 열람 -----------------------------------------------------*/
+.ApprovalDocumentViewWrap {
+	width: 100%;
+	border-top: 1px solid #d1d1d1;
+	margin-top: 12px;
+	padding: 0 5px;
+}
+
+.CreateApprovalDocViewReply {
+	padding: 0 5px;
+}
+
+.ApprovalDocViewReply {
+	width: 100%;
+	border-radius: 5px;
+	border:1px solid #dadada;
+	padding: 10px 10px 6px 10px;
+}
+
+.ApprovalDocViewReplyTitle {
+	float: left;
+	height: 16px;
+	line-height: 16px;
+}
+
+.ApprovalDocViewReplyCount {
+	float: right;
+}
+
+.ApprovalDocViewReplyForm {
+	width: 100%;
+	height: 50px;
+	padding-top: 6px;
+}
+
+	.ApprovalDocViewReplyForm textarea {
+		width: 100%;
+		height: 100%;
+		border: none;
+		outline: none;
+		padding: 2px 0 0 2px;
+	}
+
+/*.ApprovalDocViewBtn {
+	float: right;
+	width: 404px;
+	text-align: right;
+}*/
+
+.ApprovalDocViewBtn button {
+	margin-bottom: 10px;
+}
+
+.ApprovalDocViewTitle {
+	font-size: 16px;
+	padding: 16px 5px 16px 7px;
+}
+
+.ApprovalDocViewContent {
+	padding: 20px 5px 90px 5px;
+	width: 100%;
+	overflow-x: auto;
+	margin-bottom: 10px;
+}
+
+.ApprovalDocViewContent ul, .ApprovalDocViewContent ol {
+	margin: 1em !important;
+	padding-left: 40px !important;
+	padding-right: 40px !important;
+	line-height: 1.6;
+}
+/*전달사항, 관련문서, 첨부파일*/
+
+.ApprovalDocViewAttach {
+	width: 100%;
+	padding: 16px 5px;
+	border:1px solid #dadada;
+	background: #f9f9f9;
+}
+
+.ApprovalDocViewAttachSection1 {
+	width: 38%;
+	float: left;
+	padding: 0 16px;
+}
+
+.ApprovalDocViewAttachSection2 {
+	width: 31%;
+	float: left;
+	padding: 0 16px;
+}
+
+.ApprovalDocViewAttachTitle {
+	line-height: 30px;
+}
+
+.ApprovalDocViewAttachMark span {
+	display: inline-block;
+	height: 16px;
+	line-height: 16px;
+	padding: 0 3px;
+	font-size: 11px;
+	margin-left: 4px;
+	font-weight: bold;
+	border-width:0 0 0 5px;
+	border-style: solid
+}
+
+.ApprovalDocViewAttachMark1 {
+	border-color: #5b7dc3; /*결재*/
+}
+
+.ApprovalDocViewAttachMark2 {
+	border-color: #009d00; /*합의*/
+}
+
+.ApprovalDocViewAttachMark3 {
+	border-color: #dc3545; /*반려*/
+}
+
+.ApprovalDocViewAttachContent1 {
+	padding-top: 10px;
+}
+
+.ApprovalDocViewAttachContent2 {
+	padding-top: 6px; /*버튼 없는 경우(완료문서)*/
+}
+
+.ApprovalDocViewAttach .EmptyListList {
+	padding: 10px 0 6px 0;
+}
+
+.ApprovalDocViewAttach .EmptyListListIcon {
+	background-color: #f2f2f2;
+}
+/*전달*/
+.ApprovalDocViewReplyDiv {
+	flex-flow: row wrap;
+	width: 100%;
+	margin-bottom: 20px !important;
+}
+
+.ApprovalDocViewReplyProfile {
+	width: 60px;
+}
+
+.ApprovalDocViewReplyProfileImg {
+	width: 32px;
+	height: 32px;
+	margin: 3px auto 8px auto;
+	border-radius: 50%;
+	background: #808080;
+	line-height: 32px;
+	text-align: center;
+}
+
+.ApprovalDocViewReplyProfileImg1 {
+	border: 4px solid #5b7dc3 /*결재*/
+}
+
+.ApprovalDocViewReplyProfileImg2 {
+	border: 4px solid #009d00 /*합의*/
+}
+
+.ApprovalDocViewReplyProfileImg3 {
+	border: 4px solid #dc3545 /*반려*/
+}
+
+
+.ApprovalDocViewReplyProfileImg img {
+	width: 100%;
+	height: 100%;
+	border-radius: 50%;
+	vertical-align: top;
+	border: 1px solid #fff;
+}
+
+.ApprovalDocViewReplyProfileText {
+	width: 58px;
+	text-align: center;
+}
+
+.ApprovalDocViewReplyCotainer {
+	margin-top: 0px;
+	/*margin-bottom: ;*/
+	border-radius: 5px;
+	background-color: #fff;
+	border:1px solid #dadada;
+	padding: 20px;
+	position: relative;
+	max-width: calc(100% - 70px);
+	min-width: 200px;
+	box-shadow: 0px 2px 6px 0 rgba(191,191,191,0.1);
+}
+
+.ApprovalDocViewReplyCotainerR {
+	margin-left: 10px; /*받은*/
+}
+
+.ApprovalDocViewReplyCotainerS {
+	margin-right: 10px; /*보낸*/
+}
+
+.ApprovalDocViewReplyCotainerText {
+	overflow-x: auto;
+	overflow-y: auto;
+	width: 100%;
+	max-height: 300px;
+}
+
+.ApprovalDocViewReplyDate {
+	width: 100%;
+	padding-left: 72px;
+	margin-top: 4px;
+}
+
+.ApprovalDocViewReplyDateSend {
+	width: 100%;
+	margin-top: 4px;
+	margin-right: 12px;
+	text-align: right;
+}
+
+	.ApprovalDocViewReplyDate span, .ApprovalDocViewReplyDateSend span {
+		font-size: 11px;
+		color: #808080;
+	}
+
+.ApprovalDocViewReplyDateBar {
+	display: inline-block;
+	background: url('../Images/Icon/icon_bar.png') right 2px no-repeat;
+	padding-right: 9px;
+	margin-right: 2px;
+}
+
+
+
+.ApprovalDocViewReplyCotainerR:before {
+	content: ' ';
+	position: absolute;
+	width: 0;
+	height: 0;
+	left: -20px;
+	right: auto;
+	top: 10px;
+	bottom: auto;
+	border: 10px solid;
+	border-color: transparent #dadada transparent transparent;
+}
+
+.ApprovalDocViewReplyCotainerR:after {
+	content: ' ';
+	position: absolute;
+	width: 0;
+	height: 0;
+	left: -18.5px;
+	right: auto;
+	top: 10px;
+	bottom: auto;
+	border: 10px solid;
+	border-color: transparent #fff transparent transparent;
+}
+
+
+.ApprovalDocViewReplyCotainerS:before {
+	content: ' ';
+	position: absolute;
+	width: 0;
+	height: 0;
+	left: auto;
+	right: -19px;
+	top: 10px;
+	bottom: auto;
+	border: 10px solid;
+	border-color: transparent transparent transparent #dadada;
+}
+
+.ApprovalDocViewReplyCotainerS:after {
+	content: ' ';
+	position: absolute;
+	width: 0;
+	height: 0;
+	left: auto;
+	right: -17px;
+	top: 10px;
+	bottom: auto;
+	border: 10px solid;
+	border-color: transparent transparent transparent #fff;
+}
+
+
+.ApprovalDocViewComment {
+	margin-top: 20px;
+}
+
+/*버튼 공통*/
+.ApprovalBtnWrap .ApprovalBtn1 {
+	border: 1px solid #5b7dc3; /*결재*/
+	color: #5b7dc3;
+}
+
+	.ApprovalBtnWrap .ApprovalBtn1 i {
+		color: #5b7dc3;
+	}
+
+.ApprovalBtnWrap .ApprovalBtn2 {
+	border: 1px solid #5bc3b9; /*합의, 첨부*/
+	color: #0da293;
+}
+
+	.ApprovalBtnWrap .ApprovalBtn2 i {
+		color: #5bc3b9;
+	}
+
+.ApprovalBtnWrap .ApprovalBtn3 {
+	border: 1px solid #dc3545; /*반려*/
+	color: #dc3545;
+}
+
+	.ApprovalBtnWrap .ApprovalBtn3 i {
+		color: #dc3545;
+	}
+
+
+.ApprovalBtnIcon1 {
+	display: inline-block;
+	padding-left: 24px;
+	background: url(../Images/Icon/icon_message.png?a=1) -2px -185px no-repeat;
+	background-size: 24px; /*결재 아이콘*/
+}
+
+.ApprovalBtnIcon2 {
+	display: inline-block;
+	padding-left: 24px;
+	background: url(../Images/Icon/icon_message.png) -2px -35px no-repeat;
+	background-size: 24px; /*첨부 아이콘*/
+}
+
+
+/*전체문서함*/
+.ApprovalAllDocumentBoxSelect {
+	position: relative;
+	padding-left: 10px;
+	margin-left: 10px;
+	padding-bottom: 8px;
+	float: left;
+}
+
+.SelectLabelLine:before {
+	content: "";
+	display: block;
+	width: 1px;
+	height: 16px;
+	background: #ddd;
+	position: absolute;
+	top: 7px;
+	left: 0;
+}
+
+.ApprovalAllDocumentBoxSelect select {
+	width: 160px;
+	background-position-x: right;
+}
+
+.ExpApprovalAllDocumentBoxSelect1 select {
+	width: 250px;
+	background-position-x: right;
+}
+.ExpApprovalAllDocumentBoxSelect2 select {
+	width: 305px;
+	background-position-x: right;
+}
+
+.mRight {
+	margin-right: 10px;
+}
+.IndexMenuBtnWrap {
+	position: relative;
+	width: 50px;
+	height:100%;
+	margin-right:10px;
+	cursor:pointer;
+}
+
+.IndexMenuBtn {
+	width: 50px;
+	height: 45px;
+	text-align: center;
+	padding: 12px 0 0 0;
+	border: solid #d1d1d1;
+	border-width: 1px 1px 0px 1px;
+	border-radius: 5px 5px 0px 0px;
+	background: #fff;
+	position:absolute;
+	top:6px;
+}
+.IndexMenuBtn:hover{
+	background:#e5e5e5;
+}
+	.IndexMenuBtnIcon {
+		color: #b5b7c3;
+		font-size: 16px;
+	}
+
+.ApprovalDocViewContent table {
+	border-collapse: initial !important;
+}
+

@@ -1,0 +1,280 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.ExpTaxList>
+@using PagedList.Mvc;
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    string searchingStr = (string)ViewBag.SearchStr;
+    List<long> ids = (List<long>)ViewBag.EtbtIDs;
+    List<ExpCurrency> currencies = (List<ExpCurrency>)ViewBag.Currencies;
+}
+
+<div class="TbListInfo clearfix">
+    <div class="TbListInfoSearch">
+        @if (!string.IsNullOrEmpty(searchingStr))
+        {
+            <span class="">
+                <span class="glyphicon glyphicon-search"></span>
+            </span>
+            <span class="">
+                @_Language.Get("조회 결과"):
+                <span> @ViewBag.totalCount </span>
+                @_Language.Get("개")
+            </span>
+            <span>
+                @_Language.Get("조회 단어"):
+                <span class="SearchList">
+                    @searchingStr
+                </span>
+            </span>
+        }
+    </div>
+    <div class="TbListInfoPage">
+        <span>
+            Total :
+            <span> @ViewBag.totalCount </span>
+        </span>
+        <span>
+            [
+            <span>@ViewBag.page</span>
+            page /
+            <span>@ViewBag.MaxPage</span>
+            page ]
+        </span>
+    </div>
+</div>
+
+<div class="TbListBox">
+    <table class="TblDefault">
+        <colgroup>
+            <col width="6%" />
+            <col width="4%" />
+            <col width="*" />
+        </colgroup>
+        <thead>
+            <tr class="bBottomC">
+                <th class="tCenter">
+                    <div class="DefaultHeadChk">
+                        <input type="checkbox" id="selectExpTaxBillListAll" onchange="checkSelectedExpTaxBillAll()" />
+                        <label for="selectExpTaxBillListAll">
+                            @_Language.Get("전체")
+                        </label>
+                    </div>
+                </th>
+                <th class="tCenter bLeftC">
+                    #
+                </th>
+                <th>
+                    <table class="TblDefault">
+                        <colgroup>
+                            <col width="14%" />
+                            <col width="14%" />
+                            <col width="6%" />
+                            <col width="*" />
+                            <col width="8%" />
+                            <col width="13%" />
+                            <col width="13%" />
+                            <col width="13%" />
+                        </colgroup>
+                        <tr class="TbListBoxTHeadTRNoLine">
+                            <th class="bBottomC bLeftC">
+                                @_Language.Get("사업자등록번호")
+                            </th>
+                            <th class="bBottomC bLeftC">
+                                @_Language.Get("발행번호")
+                            </th>
+                            <th class="bBottomC bLeftC">
+                                @_Language.Get("통화")
+                            </th>
+                            <th class="bBottomC bLeftC">
+                                @_Language.Get("품목")
+                            </th>
+                            <th rowspan="2" class="bLeftC bRightC ">
+                                @_Language.Get("외화금액")
+                            </th>
+                            <th class="bBottomC">
+                                @_Language.Get("공급가액")
+                            </th>
+                            <th class="bBottomC bLeftC">
+                                @_Language.Get("부가세")
+                            </th>
+                            <th class="bBottomC bLeftC">
+                                @_Language.Get("총금액")
+                            </th>
+                        </tr>
+						<tr class="TbListBoxTHeadTRNoLine">
+							<th class="bLeftC">
+								@_Language.Get("대표자")
+							</th>
+							<th class="bLeftC">
+								@_Language.Get("작성일")
+							</th>
+							<th class="bLeftC">
+								@_Language.Get("환율")
+							</th>
+							<th class="bLeftC">
+								@_Language.Get("구매처")
+							</th>
+							<th class="bLeftC">
+								@_Language.Get("상태")
+							</th>
+							<th colspan="2" class="bLeftC">
+								E-Mail
+							</th>
+						</tr>
+                    </table>
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                string idKey = "expTaxBillList_" + item.ID;
+                string curCode = "KRW";
+                if (item.ExpCurrencyID != 0 && item.ExpCurrencyID != null) {
+                    var cur = currencies.Where(m => m.ID == (int)item.ExpCurrencyID).FirstOrDefault();
+                    curCode = cur.Code;
+                }
+
+                var chk = ids.Where(m => m == item.ID).Any();
+                string taxStatus = _Language.Get("미정산");
+
+                var isTemp = false;
+                if (item.ExpTaxBill.Count() > 0)
+                {
+                    isTemp = item.ExpTaxBill.FirstOrDefault().ApprovalDocument.IsSaveTemporary;
+                }
+
+                if (item.ExpETaxBill.Count() > 0)
+                {
+                    isTemp = item.ExpETaxBill.FirstOrDefault().ApprovalDocument.IsSaveTemporary;
+                }
+
+                if (item.TaxStatus != 10)
+                {
+                    chk = true;
+                    taxStatus = _Language.Get("진행중");
+                    if (isTemp)
+                    {
+                        taxStatus = _Language.Get("임시저장");
+                    }
+                    if (item.TaxStatus == 70)
+                    {
+                        taxStatus = _Language.Get("반려");
+                    }
+                    if (item.TaxStatus == 60)
+                    {
+                        taxStatus = _Language.Get("임시저장");
+                    }
+                }
+
+                <tr class="bBottomC tHover">
+                    <td class="tCenter">
+                        <div class="DefaultBodyChk">
+                            @if (!chk)
+                            {
+                                <input type="checkbox" name="ExpSharedUIExpTaxBillListSelect" value="@item.ID" id="ExpTaxBillList_@idKey" onchange="checkSelectedExpTaxBillListAllOrNot()" />
+                                <label for="ExpTaxBillList_@idKey">
+                                </label>
+                            }
+                        </div>
+                    </td>
+                    <td class="tCenter bLeftC">
+                        @item.ID
+                    </td>
+                    <td>
+                        <table class="TblDefault">
+                            <colgroup>
+                                <col width="14%" />
+                                <col width="14%" />
+                                <col width="6%" />
+                                <col width="*" />
+                                <col width="8%" />
+                                <col width="13%" />
+                                <col width="13%" />
+                                <col width="13%" />
+                            </colgroup>
+                            <tr class="TbListBoxTBodyTRNoLine">
+                                <td class="bBottomC bLeftC">
+                                    @if (!string.IsNullOrEmpty(searchingStr))
+                                    {
+                                        <span>@Html.Raw(item.InvoicerCorpNum.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+                                    }
+                                    else
+                                    {
+                                        <span>@item.InvoicerCorpNum</span>
+                                    }
+                                </td>
+                                <td class="bBottomC bLeftC">
+                                    @item.NTSSendKey
+                                </td>
+                                <td class="bBottomC bLeftC">
+                                    @curCode
+                                </td>
+                                <td class="bBottomC bLeftC">
+                                    @item.ItemName
+                                </td>
+                                <td rowspan="2" class="bLeftC bRightC">
+                                    -
+                                </td>
+                                <td class="tRight bBottomC bLeftC">
+                                    @item.SupplyAmt.ToString("#,##0.00")
+                                </td>
+                                <td class="tRight bBottomC bLeftC">
+                                    @item.Vat.ToString("#,##0.00")
+                                </td>
+                                <td class="tRight bBottomC bLeftC">
+                                    @item.TotalAmt.ToString("#,##0.00")
+                                </td>
+                            </tr>
+							<tr class="TbListBoxTBodyTRNoLine">
+								<td class="bLeftC">
+									@item.InvoicerCEOName
+								</td>
+                                <td class="bLeftC">
+                                    @item.WriteDateTime.ToString("yyyy-MM-dd")
+                                </td>
+								<td class="bLeftC">
+									-
+								</td>
+								<td class="bLeftC">
+									@if (!string.IsNullOrEmpty(searchingStr))
+									{
+										<span>@Html.Raw(item.InvoicerCorpName.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+									}
+									else
+									{
+										<span>@item.InvoicerCorpName</span>
+									}
+								</td>
+								<td class="bLeftC">
+									@taxStatus
+								</td>
+								<td colspan="2" class="tLeft bLeftC">
+									@item.InvoicerEmail
+								</td>
+							</tr>
+                        </table>
+                    </td>
+                    
+                </tr>
+            }
+            
+            @if (Model.Count() == 0)
+            {
+                <tr class="TbListBoxTBodyTREmpty">
+                    <td colspan="3">
+                        <i class="fa fa-inbox DefaultIcon"></i> Empty List
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="pageRap" style="width:100%;text-align:center;margin:25px 0px 0px 0px;padding:0px;">
+    @Html.PagedListPager(Model, page => Url.Action("TaxBillList", new { page, searchStr = ViewBag.SearchStr, startDateStr = ViewBag.StartDateStr, endDateStr = ViewBag.EndDateStr, caller = ViewBag.Caller, corpID = ViewBag.CorpID }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "TaxBillListView", LoadingElementId = "loading" }))
+</div>
+
+<script>
+    $('#expSharedUITaxBillTempPage').val("@ViewBag.page");
+</script>

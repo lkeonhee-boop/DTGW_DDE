@@ -1,0 +1,14 @@
+﻿@{
+}
+
+@section Header{
+    <link href="~/Content/ApprovalLink/Index.css" rel="stylesheet" />
+}
+<div class="ApprovalLinkErrWrap">
+    <div class="ApprovalLinkErrText">
+       @ViewBag.ErrorMessage
+    </div>
+    <div class="ApprovalLinkErrBtn">
+        <button type="button" onclick="javascript:window.location.href='/Main';" >@_Language.Get("e-Accounting 이동")</button>
+    </div>
+</div>

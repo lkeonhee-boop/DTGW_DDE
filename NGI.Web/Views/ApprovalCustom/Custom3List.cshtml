@@ -1,0 +1,110 @@
+﻿@model IEnumerable<NGI.Core.Models.ExpPurchaseRequestTemp>
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    int i = 1;
+    List<ExpComCode> units = (List<ExpComCode>)ViewBag.Units;
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+}
+
+<div class="TbListBox">
+    <table class="TblDefault">
+        <colgroup>
+            <col width="6%" />
+            <col width="*" />
+            <col width="10%" />
+            <col width="12%" />
+            <col width="14%" />
+            <col width="14%" />
+            <col width="6%" />
+        </colgroup>
+        <tr class="CustomTHeadTR">
+            <th>
+                #
+            </th>
+            <th class="bLeftC">
+                @_Language.Get("품명")
+            </th>
+            <th class="bLeftC">
+                @_Language.Get("수량")
+            </th>
+            <th class="bLeftC">
+                @_Language.Get("단위")
+            </th>
+            <th class="bLeftC">
+                @_Language.Get("단가")
+            </th>
+            <th class="bLeftC">
+                @_Language.Get("금액")
+            </th>
+            <th class="bLeftC">
+                @_Language.Get("삭제")
+            </th>
+        </tr>
+        @foreach (var item in Model) {
+
+            string idKey = "custom3Doc_" + item.ID;
+
+            <tr class="CustomTBodyTR tHover">
+                <td>
+                    @i.ToString()
+                </td>
+                <td class="tLeft bLeftC">
+                    <input type="text" class="CustomListTdInput tLeft" placeholder="@_Language.Get("품명")" value="@item.Name" onfocus="this.select();" id="name_@idKey" onchange="custom3DocChangeName('@item.ID','@idKey')" onkeypress="if(event.keyCode==13){return false;}" maxlength="100"/>
+                </td>
+                <td class="bLeftC">
+                    <input type="text" class="CustomListTdInput tRight" placeholder="@_Language.Get("수량")" onfocus="this.select();" value="@item.Quantity.ToString("#,##0")" id="quantity_@idKey" onchange="custom3DocChangeQuantity('@item.ID','@idKey')" onkeypress="if(event.keyCode==13){return false;}" maxlength="10"/>
+                </td>
+                <td class="bLeftC">
+                    <select class="CustomListTdInput SelectCenter" id="unit_@idKey" onchange="custom3DocChangeUnit('@item.ID','@idKey')">
+                        @foreach (var unit in units) {
+                            string selectedStr = "";
+                            if (unit.ID == item.UnitID) { 
+                                selectedStr = "selected";
+                            }
+                            <option value="@unit.ID" @selectedStr>
+                                @if (lang == "ko-KR")
+                                {
+                                    @unit.ComName
+                                }
+                                else
+                                {
+                                    @unit.ComNameEng
+                                }
+                            </option>
+                        }
+                    </select>
+                </td>
+                <td class="tRight bLeftC">
+                    <input type="text" class="CustomListTdInput tRight" placeholder="@_Language.Get("단가")" onfocus="this.select();" value="@item.UnitAmo.ToString("#,##0.00")" id="unitAmo_@idKey" onchange="custom3DocChangeUnitAmo('@item.ID','@idKey')" onkeypress="if(event.keyCode==13){return false;}" maxlength="15"/>
+                </td>
+                <td class="tRight bLeftC">
+                    <span id="amount_@idKey">@item.TotalAmo.ToString("#,##0.00")</span> 
+                </td>
+                <td class="bLeftC">
+                    <button type="button" class="DefaultBtnNoline" tabindex="-1" onclick="custom3DocDeleteExpPurchaseRequest('@item.ID')">
+                        <i class="glyphicon glyphicon-trash "></i>
+                    </button>
+                </td>
+            </tr>
+
+            i = i+1;
+        }
+
+        <tr class="TbListBoxTFootTR CustomListTdTextTrBg3">
+            <td colspan="2">
+                @_Language.Get("총액")
+            </td>
+            <td class="tRight bLeftC">
+            </td>
+            <td colspan="2" class="bLeftC">
+            </td>
+            <td class="tRight bLeftC">
+                @Model.Sum(m => m.TotalAmo).ToString("#,##0.00")
+            </td>
+            <td class="bLeftC">
+                -
+            </td>
+        </tr>
+    </table>
+</div>

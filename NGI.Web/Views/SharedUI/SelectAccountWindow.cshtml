@@ -1,0 +1,437 @@
+﻿
+@{
+    Layout = null;
+
+    string viewTypeSharedUI = (string)ViewBag.ViewTypeSharedUI;
+    string[] tabsStr = viewTypeSharedUI.Split(',');
+    bool orgFlag = Convert.ToBoolean(tabsStr[0]);
+    bool addressEFlag = Convert.ToBoolean(tabsStr[1]);
+    bool addressSFlag = Convert.ToBoolean(tabsStr[2]);
+
+    string returnWindow = (string)ViewBag.ReturnWindow;
+
+    AjaxOptions sharedUIAccountListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "sharedUISelectAccountAccountList",
+        Url = "/SharedUI/SelectAccountList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+<script>
+    var head = $('head').html();
+    $('head').append("<link href='/Content/SharedUI/SelectAccountList.css' rel='stylesheet' />");
+</script>
+
+<style>
+    .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link.active {
+        border-color: #5bc3b9;
+        border-bottom: 1px solid #fff;
+    }
+
+    .nav-tabs .nav-link:focus, .nav-tabs .nav-link:hover {
+        border-color: #ccc;
+        border-bottom: 1px solid #fff;
+    }
+
+    .nav-tabs {
+        border-bottom: 1px solid #5bc3b9;
+    }
+</style>
+
+<input type="hidden" id="callReturnWindow" value="@returnWindow" />
+
+<div class="SharedUIWindowWrap">
+
+    <div class="SharedUIWindowTop">
+        <div id="selectMemberMove" class="SharedUIWindowTitleWrapS SharedUIWindowCursorMove">
+            <div class="SharedUIWindowTitle">
+                <span class="SharedUIWindowTitleText SharedUIWindowTitleIconAdd">@_Language.Get("직원선택")</span>
+            </div>
+            <div class="SharedUIWindowTitle2">
+                <span class="SharedUIWindowTitle2MenuName">@ViewBag.ReturnManuName</span>
+                <span class="SharedUIWindowTitle2Text">@_Language.Get("에서 호출")</span>
+            </div>
+        </div>
+
+        <div class="SharedUIWindowBtnWrap">
+            <button type="button" class="SharedUIWindowCloseBtn" onclick="closeSelectMemberWindow()">
+                <span class="glyphicon glyphicon-remove"></span>
+            </button>
+        </div>
+
+        @using (Ajax.BeginForm(null, null, sharedUIAccountListOpts, new { id = "sharedUIAccountListFrm" }))
+        {
+            <input type="hidden" id="sharedUISelectAccountTabID" name="tabNo" value="0" />
+            <input type="hidden" id="sharedUISelectAccountDeptID" name="deptID" value="0" />
+
+            <div class="SharedUIWindowBtnWrap">
+                <div class="indexSearchBoxWrap">
+                    <input class="form-control" placeholder="@_Language.Get("사원번호"),@_Language.Get("성명"),@_Language.Get("이메일")" name="searchStr" type="text" style="border-color:#fff;">
+                </div>
+                <div class="indexSearchIconWrap">
+                    <button class="btn btn-default" type="submit" id="sharedUISelectAccountSubmitBtn" style="border-color:#fff; background:#fff; height:30px;">
+                        <span class="glyphicon glyphicon-search" style="color:#808080;"></span>
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="SharedUIWindowContentsWrap clearfix">
+        <div class="SharedUIWindowLeft">
+            <ul class="nav nav-tabs" role="tablist" style="height:43px;padding-top:11px;">
+                @if (orgFlag)
+                {
+                    <li class="nav-item">
+                        <a onclick="sharedUISelectAccountTab(0)" class="nav-link active show" style="cursor:pointer;" data-toggle="tab">@_Language.Get("임직원")</a>
+                    </li>
+                }
+
+                @if (addressEFlag)
+                {
+                    string classStr = "";
+                    if (!orgFlag)
+                    {
+                        classStr = "active show";
+                    }
+                    <li class="nav-item">
+                        <a onclick="sharedUISelectAccountTab(1)" class="nav-link @classStr" style="cursor:pointer;" data-toggle="tab">@_Language.Get("개인 주소록")</a>
+                    </li>
+                }
+
+                @if (addressSFlag)
+                {
+                    string classStr = "active show";
+                    if (orgFlag || addressEFlag)
+                    {
+                        classStr = "";
+                    }
+                    <li class="nav-item">
+                        <a onclick="sharedUISelectAccountTab(2)" class="nav-link @classStr" style="cursor:pointer;" data-toggle="tab">@_Language.Get("공유 주소록")</a>
+                    </li>
+                }
+
+            </ul>
+            <div class="SharedUIWindowLeftMenu">
+                <div id="sharedUISelectAccountOrganizationTree" class="SharedUIWindowLeftMenuList">
+                    @if (orgFlag)
+                    {
+                        @Html.Action("OrganizationTree", "SharedUI", new { useType = "Use", viewType = "Dept", returnVal = "selectAccountWindow" })
+                        @*useType : All / Use 사용중인것만, viewType : Dept/Account  받는함수 : returnVal+"_receiveOrganizationTree(deptID, accountID, viewIdentity)"*@
+                    }
+                    else
+                    {
+                        if (addressEFlag)
+                        {
+                            @Html.Action("AddressEGroup", "SharedUI", new { useType = "", viewType = "", returnVal = "selectAccountWindow" })
+                        }
+                        else
+                        {
+                            if (addressSFlag)
+                            {
+                                @Html.Action("AddressSGroup", "SharedUI", new { useType = "", viewType = "", returnVal = "selectAccountWindow" })
+                            }
+                        }
+                    }
+                </div>
+
+            </div>
+        </div>
+        <div class="SharedUIWindowRight">
+            <div id="sharedUISelectAccountAccountList">
+                @if (orgFlag)
+                {
+                    @Html.Action("SelectAccountList", "SharedUI", new { tabNo = 0, deptID = 0 })
+                }
+                else
+                {
+                    if (addressEFlag)
+                    {
+                        @Html.Action("SelectAccountList", "SharedUI", new { tabNo = 1, deptID = 0 })
+                    }
+                    else
+                    {
+                        if (addressSFlag)
+                        {
+                            @Html.Action("SelectAccountList", "SharedUI", new { tabNo = 2, deptID = 0 })
+                        }
+                    }
+                }
+
+
+            </div>
+        </div>
+    </div>
+
+</div>
+@if (orgFlag)
+{
+    <input type="hidden" id="sharedUISelectedAccountIDs" />
+
+}
+@if (addressEFlag)
+{
+    <input type="hidden" id="sharedUISelectedAddressEIDs" />
+}
+@if (addressSFlag)
+{
+    <input type="hidden" id="sharedUISelectedAddressSIDs" />
+}
+
+<script>
+
+    var functionName = "@returnWindow" + "_receiveWindow";
+    var callExistCheckDiv = "existCheck_" + "@returnWindow";
+
+    function callSelectAccountList() {
+        $('#sharedUISelectAccountSubmitBtn').click();
+    }
+
+    //선택한 직원/주소록의 정보를 처리하고, 콜백함수를 콜하는 함수
+    function sharedUISendReceiveFunction(flag) {
+
+        //flag : 0:조직도 , 1:개인주소록, 2:공유주소록
+        //returnWindow + "_receiveWindow(flag, accountIDs[배열-전체선택시 필요])"
+        var selectIDName = "";
+        switch (flag) {
+            case "0":
+                selectIDName = "sharedUISelectedAccountIDs";
+                break;
+            case "1":
+                selectIDName = "sharedUISelectedAddressEIDs";
+                break;
+            case "2":
+                selectIDName = "sharedUISelectedAddressSIDs";
+                break;
+        }
+        var accountIDs = $('#' + selectIDName).val();
+        if ($('#'+callExistCheckDiv).length) {
+            //사용하는 쪽에서 구현
+            window[functionName](flag, accountIDs);
+        }
+    }
+
+    function sharedUISelectAccountAllOrNot(flag) {
+        //선택한 창이 활성화중인지 체크
+        if (!$('#'+callExistCheckDiv).length) {
+            $('#sharedUIAllSelectCheck').prop('checked', false);
+            alert("[ @ViewBag.ReturnManuName ] @_Language.Get("호출한 창이 닫혔는지 확인하세요")");
+            return false;
+        }
+
+        var allArray = [];
+        $("[name='sharedUISelectAccountObject']")
+          .each(function() {
+              var chk = this.id.split('_');
+              allArray.push(chk[2]);
+        });
+
+        if (allArray.length > 0) {
+            $("[name='sharedUISelectAccountObject']").addClass("SelectAccountListContentGridListSelect");
+            $('#sharedUIAllSelectCheck').prop('checked', true);
+            var selectIDName = "";
+            switch (flag) {
+                case "0":
+                    selectIDName = "sharedUISelectedAccountIDs";
+                    break;
+                case "1":
+                    selectIDName = "sharedUISelectedAddressEIDs";
+                    break;
+                case "2":
+                    selectIDName = "sharedUISelectedAddressSIDs";
+                    break;
+            }
+
+            var data = $('#' + selectIDName).val();
+            var array = eval("[" + data + "]");
+
+
+            var allChk = true;
+            $("[name='sharedUISelectAccountObject']").each(function () {
+                var chk = this.id.split('_');
+                var isExist = (array.indexOf(parseInt(chk[2])) !== -1);
+                if (!isExist) {
+                    allChk = false;
+                    array.push(parseInt(chk[2]));
+                }
+            });
+
+            if (allChk) {
+                 alert("@_Language.Get("이미 전체가 선택되어 있습니다")");
+            } else {
+                $('#' + selectIDName).val(array);
+                sharedUISendReceiveFunction(flag);
+            }
+        } else {
+            $('#sharedUIAllSelectCheck').prop('checked', false);
+            alert("@_Language.Get("선택 리스트가 없습니다")");
+        }
+
+    }
+
+    //선택한 직원/주소록 Grid에서 콜
+    function sharedUIClickSelectAccountGrid(flag, accountID, viewIdentity) {
+        //선택한 창이 활성화중인지 체크
+        if (!$('#'+callExistCheckDiv).length) {
+            alert("[ @ViewBag.ReturnManuName ] @_Language.Get("호출한 창이 닫혔는지 확인하세요")");
+            return false;
+        }
+
+        //flag : 0:조직도 , 1:개인주소록, 2:공유주소록
+        $("#" + viewIdentity).addClass("SelectAccountListContentGridListSelect");
+        sharedUISetSelectedObject(flag, accountID);
+    }
+
+    //선택한 직원/주소록 Table에서 콜
+    function sharedUIClickSelectAccountTable(flag, accountID, viewIdentity) {
+        //선택한 창이 활성화중인지 체크
+        if (!$('#'+callExistCheckDiv).length) {
+            alert("[ @ViewBag.ReturnManuName ] @_Language.Get("호출한 창이 닫혔는지 확인하세요")");
+            return false;
+        }
+
+        //flag : 0:조직도 , 1:개인주소록, 2:공유주소록
+        $("#" + viewIdentity).addClass("SelectAccountListContentGridListSelect");
+        sharedUISetSelectedObject(flag, accountID);
+    }
+
+    //선택한 직원/주소록 배열값으로 저장 : 중복체크등
+    function sharedUISetSelectedObject(flag, accountID) {
+        //flag : 0:조직도 , 1:개인주소록, 2:공유주소록
+        var selectIDName = "";
+        var data = "";
+        var array = [];
+        switch (flag) {
+            case "0":
+                selectIDName = "sharedUISelectedAccountIDs";
+                break;
+            case "1":
+                selectIDName = "sharedUISelectedAddressEIDs";
+                break;
+            case "2":
+                selectIDName = "sharedUISelectedAddressSIDs";
+                break;
+        }
+
+        data = $('#' + selectIDName).val();
+        var duplicateChk = true;
+        if (data != "") {
+            array = eval("[" + data + "]");
+            var chk = true;
+            for (i = 0; i < array.length; i++) {
+                if (array[i] == accountID) {
+                    chk = false;
+                }
+            }            
+           // array.push(accountID);
+
+            @*if (chk) {
+                array.push(accountID);
+            } else {
+                duplicateChk = false;
+               alert("@_Language.Get("이미 선택한 항목입니다")");
+            }*@
+
+            if (chk) {
+                array.push(accountID);
+            } else {
+                if (confirm("@_Language.Get("이미 결재자로 등록되어 있습니다.")\r\n@_Language.Get("추가 등록하시겠습니까?")")) {
+                    array.push(accountID);
+                } else {
+                    //closeSelectMemberWindow();
+                    duplicateChk = false;
+                }
+            }
+        }else {
+            array.push(accountID);
+        }
+
+        if (duplicateChk) {
+            $('#' + selectIDName).val(array);
+            sharedUISendReceiveFunction(flag);
+            if (array.length == $("[name='sharedUISelectAccountObject']").length)
+            {
+                $('#sharedUIAllSelectCheck').prop('checked', true);
+            }
+        }
+    }
+
+    //조직도에서 부서선택시 호출되는 함수
+    function selectAccountWindow_receiveOrganizationTree(deptID, accountID, viewIdentity) {
+        //deptID 만 사용하면됨
+        $('#sharedUISelectAccountDeptID').val(deptID);
+        callSelectAccountList();
+    }
+
+    function sharedUISelectAccountChangeViewType(flag) {
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { listView: flag },
+            url: "/SharedUI/SharedUISelectAccountChangeViewType",
+            success: function (str) {
+                if (str = "success") {
+                    callSelectAccountList();
+                }
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                 alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+
+    function sharedUISelectAccountTab(flag) {
+        $('#sharedUISelectAccountTabID').val(flag);
+        $('#sharedUISelectAccountDeptID').val(0);
+        //flag : 0 그룹권한, 1 메뉴권한
+        var url = "/SharedUI/OrganizationTree";
+        var useType = "Use";
+        var viewType = "Dept";
+        var returnVal = "selectAccountWindow";
+        switch (flag) {
+            case 0:
+                url = "/SharedUI/OrganizationTree";
+                useType = "Use";
+                viewType = "Dept";
+                returnVal = "selectAccountWindow";
+                break;
+            case 1:
+                url = "/SharedUI/AddressEGroup";
+                useType = "";
+                viewType = "";
+                returnVal = "selectAccountWindow";
+                break;
+            case 2:
+                url = "/SharedUI/AddressSGroup";
+                useType = "";
+                viewType = "";
+                returnVal = "selectAccountWindow";
+                break;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: url,
+            data: { useType: useType, viewType: viewType, returnVal: returnVal },
+            success: function (str) {
+                $('#sharedUISelectAccountOrganizationTree').html(str);
+                $('#loading').hide();
+                callSelectAccountList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                 alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+
+</script>

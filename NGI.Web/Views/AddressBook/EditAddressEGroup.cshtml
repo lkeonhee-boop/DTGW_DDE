@@ -1,0 +1,87 @@
+﻿@model NGI.Core.Models.AddressEGroup
+
+@{
+    Layout = null;
+    AjaxOptions ajaxEditAddressEGroupOpts = new AjaxOptions
+    {
+        UpdateTargetId = "AddressBookList",
+        Url = "/AddressBook/EditAddressEGroup",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+@using (Ajax.BeginForm(ajaxEditAddressEGroupOpts))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.ID)
+    @Html.HiddenFor(m => m.AccountID)
+    @Html.HiddenFor(m => m.OrderNo)
+
+    <div class="CreateAddressEGroupWrap">
+        <div class="CreateAddressEGroupTop">
+            <div class="CreateAddressEGroupTitle">
+                <span>@_Language.Get("개인 주소록 그룹 수정")</span>
+            </div>
+            <div class="CreateAddressEGroupClose">
+                <button type="button" onclick="addressBookCallAddressBookList()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="CreateAddressEGroupArea">
+            <table>
+                <tbody>
+                    <tr>
+                        <th><span class="CreateAddressEGroupC">*</span>@Html.DisplayNameFor(model => model.GroupName)</th>
+                    </tr>
+                    <tr>
+                        <td class="">
+                            <div class="CreateAddressEGroupAreaInput">
+                                @Html.EditorFor(model => model.GroupName, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                            </div>
+                            <div class="CreateAddressEGroupAreaErrText">
+                                @Html.ValidationMessageFor(model => model.GroupName, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>@_Language.Get("사용")</th>
+                    </tr>
+                    <tr>
+                        <td class="">
+                            @{
+                                string chk1 = "";
+                                string chk2 = "checked";
+                                if (Model.StateFlag)
+                                {
+                                    chk1 = "checked";
+                                    chk2 = "";
+                                }
+                            }
+                            <div class="CreateAddressEGroupUse">
+                                <label>
+                                    <input type="radio" value="true" name="StateFlag" @chk1 />
+                                    <span class="CreateAddressEGroupUsechk">@_Language.Get("예")</span>
+                                </label>
+                                <label>
+                                    <input type="radio" value="false" name="StateFlag" @chk2 />
+                                    <span class="CreateAddressEGroupUsechk">@_Language.Get("아니오")</span>
+                                </label>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="CreateAddressEGroupBtnWrap">
+            <button class="CreateAddressEGroupBtn CreateAddressEGroupBtn1" type="submit">
+                @_Language.Get("수정")
+            </button>
+            <button class="CreateAddressEGroupBtn CreateAddressEGroupBtn2" type="button" onclick="addressBookCallAddressBookList()">
+                @_Language.Get("취소")
+            </button>
+        </div>
+    </div>
+
+}

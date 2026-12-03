@@ -1,0 +1,209 @@
+﻿@model NGI.Core.Models.Survey
+@{
+    Layout = null;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+    bool noPermission = !menuAuth[1];//권한[true]이 있으면 허용안함이 false
+}
+<div class="SurveyInfomationLeft">    
+    <div class="SurveyInfomationTd1">
+        <div class="SurveyInfomationAttachScroll">
+            @Html.Action("SharedUploadedFile", "SharedUI", new { caller = "SurveyRead", intID = Model.ID, longID = 0, noPermission = noPermission, callBackFunction = "surveyManagerCallUploadedFile", callBackParam = "0" })
+            @*caller : 게시판 Board, intID : int type id 값일때, longID : long type id 값일때 *@
+        </div>
+    </div>        
+    <div class="SurveyInfomationTd2">
+        <div class="SurveyInfomationContentScroll">
+            @Html.Raw(Model.SurveyDesc)
+            @{
+                var files = Model.SurveyAttachment.Where(m => m.IncludeContent).OrderBy(m => m.ID).ToList();
+            }
+            @if (files.Count() > 0)
+            {
+                <div style="width:100%;">
+                    @foreach (var item in files)
+                    {
+                        string[] chkStr = item.FileName.Split('.');
+                        if (chkStr[1].ToLower() == "mp4")
+                        {
+                            <div style="margin-top:10px;">
+                                <label for="surveyManagerAmount_@item.ID">[ @item.FileName ] Width :</label>
+                                <input type="text" id="surveyManagerAmount_@item.ID" readonly style="border:0; color:#f6931f; font-weight:bold;width:20px;">
+                                <span>%</span>
+                            </div>
+                            <div id="surveyManagerSlider_@item.ID" style="width:300px;margin-bottom:10px;"></div>
+
+                            <div id="surveyManagerPlayer_@item.ID" style="width:100%;"></div>
+                            <script>
+                                $(function () {
+                                    $("#surveyManagerSlider_"+"@item.ID").slider({
+                                        value: 30,
+                                        min: 10,
+                                        max: 100,
+                                        step: 5,
+                                        slide: function (event, ui) {
+                                            $("#surveyManagerAmount_"+"@item.ID").val(ui.value);
+                                            $('#surveyManagerPlayer_'+"@item.ID").css('width', ui.value + '%');
+                                        }
+                                    });
+                                    $("#surveyManagerAmount_" + "@item.ID").val(30);
+                                });
+
+                                    jwplayer('surveyManagerPlayer_'+@item.ID).setup({
+                                        file: '@item.FilePath',
+                                        title: '@item.FileName',
+                                        width: '30%',
+                                        autostart: false,
+                                        logo: {
+                                            file: '/Content/Images/logo.png'
+                                        },
+                                        mute: false,
+                                        repeat: false,
+                                        skin: {
+                                            name: "six"
+                                        },
+                                        aspectratio: '4:3'
+
+                                    });
+                            </script>
+                        }
+                        else
+                        {
+                            <div style="margin-top:10px;">
+                                <label for="surveyManagerAmount_@item.ID">[ @item.FileName ] Width :</label>
+                                <input type="text" id="surveyManagerAmount_@item.ID" readonly style="border:0; color:#f6931f; font-weight:bold;width:20px;">
+                                <span>%</span>
+                            </div>
+                            <div id="surveyManagerSlider_@item.ID" style="width:300px;margin-bottom:10px;"></div>
+
+                            <div id="surveyManagerPlayer_@item.ID" style="width:30%;">
+                                <img src="@item.FilePath" style="width:100%;" />
+                            </div>
+
+                            <script>
+                                $(function () {
+                                    $("#surveyManagerSlider_"+"@item.ID").slider({
+                                        value: 30,
+                                        min: 10,
+                                        max: 100,
+                                        step: 5,
+                                        slide: function (event, ui) {
+                                            $("#surveyManagerAmount_"+"@item.ID").val(ui.value);
+                                            $('#surveyManagerPlayer_'+"@item.ID").css('width', ui.value + '%');
+                                        }
+                                    });
+                                    $("#surveyManagerAmount_" + "@item.ID").val(30);
+                                });
+                            </script>
+                        }
+
+                    }
+                </div>
+            }
+        </div>
+    </div>      
+</div>
+<div class="SurveyInfomationRight">   
+    <div class="SurveyInfomationTd3">
+                
+        <div class="SurveyInfomationTblTitleTd">
+            <div class="SurveyInfomationTblTitle">
+                <span class="SurveyInfomationIcon5">@_Language.Get("설문 대상") &amp; @_Language.Get("설문 참여자")</span>
+            </div>
+            <div class="SurveyInfomationTblMark">
+                <span class="SurveyInfomationTblMark2">@_Language.Get("사용중지")</span>
+            </div>
+            <div class="SurveyInfomationTblMark">
+                <span class="SurveyInfomationTblMark1">@_Language.Get("사용중")</span>
+            </div>
+        </div>                    
+        <div class="SurveyInfomationTblSelectTd">
+            <div class="SurveyInfomationTblSelect">
+                @{
+                    string chk1 = "";
+                    string chk2 = "checked";
+                    if (Model.IsParticipateAll)
+                    {
+                        chk1 = "checked";
+                        chk2 = "";
+                    }
+                }
+                <table class="SurveyInfomationTbl">
+                    <tr>
+                        <td scope="col" width="60%" class="tMiddle">
+                            <span class="SurveyInfomationHeadLine">
+                                <label class="RadioHead">
+                                    <input type="radio" value="true" @chk1 name="surveyManagerAllAccount" id="surveyManagerAllAccount" onchange="surveyManagerChangeParticipateAccount()">
+                                    <span class="Radiochkmark"></span>
+                                    @_Language.Get("전체직원")
+                                </label>
+                                <label class="RadioHead">
+                                    <input type="radio" value="false" @chk2 name="surveyManagerAllAccount" id="surveyManagerAccountPart" onchange="surveyManagerChangeParticipateAccount()">
+                                    <span class="Radiochkmark"></span>
+                                    @_Language.Get("선택 직원만")
+                                </label>
+                            </span>
+                        </td>
+                        <td scope="col" width="*" class="tRight tMiddle">
+                            <div id="existCheck_surveyManagerUseAccount"></div>
+                            <button type="button" class="IndexDefaultBtn2" onclick="surveyManagerParticipateDeleteAllAccount()" style="margin-right:10px;">@_Language.Get("전체 삭제")</button>
+                            <button type="button" class="IndexDefaultBtn2" onclick="surveyManagerParticipateAddAccount()">@_Language.Get("직원 추가")</button>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>                    
+        <div class="SurveyInfomationTblListTd">
+            <div class="SurveyInfomationListScroll" id="surveyManagerSurveyUseAccountView">
+                @Html.Action("SurveyUseAccountView", "SurveyManager", new { surveyID = Model.ID })
+            </div>
+        </div>                   
+    </div>       
+    <div class="SurveyInfomationTd5">                
+        <div class="SurveyInfomationTblTitleTd">
+            <div class="SurveyInfomationTblTitle">
+                <span class="glyphicon glyphicon-eye-open SurveyInfomationIcon"></span>@_Language.Get("종료 후 설문 결과 열람자 리스트")
+            </div>
+        </div>
+        <div class="SurveyInfomationTblSelectTd">
+            <div class="SurveyInfomationTblSelect">
+                <table class="SurveyInfomationTbl">
+                    <tr>
+                        <td scope="col" width="70%" class="tMiddle">
+                            @{
+                                string chk3 = "";
+                                string chk4 = "checked";
+                                if (Model.IsOpenView)
+                                {
+                                    chk3 = "checked";
+                                    chk4 = "";
+                                }
+                            }
+                            <span class="SurveyInfomationHeadLine">
+                                <label class="RadioHead">
+                                    <input type="radio" value="true" @chk3 name="surveyManagerUseReadingView" id="surveyManagerReadingAllAccount" onchange="surveyManagerChangeReadingAccount()">
+                                    <span class="Radiochkmark"></span>
+                                    @_Language.Get("전체직원")
+                                </label>
+                                <label class="RadioHead">
+                                    <input type="radio" value="false" @chk4 name="surveyManagerUseReadingView" id="surveyManagerReadingAccountPart" onchange="surveyManagerChangeReadingAccount()">
+                                    <span class="Radiochkmark"></span>
+                                    @_Language.Get("선택 직원만")
+                                </label>
+                            </span>
+                        </td>
+                        <td scope="col" width="*" class="tRight tMiddle">
+                            <div id="existCheck_surveyManagerReadingAccount"></div>
+                            <button type="button" class="IndexDefaultBtn2" onclick="surveyManagerReadingAddAccount()">@_Language.Get("직원 추가")</button>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>                    
+        <div class="SurveyInfomationTblListTd">
+            <div class="SurveyInfomationListScroll" id="surveyManagerSurveyReadingAccountView">
+                @Html.Action("SurveyReadingAccountView", "SurveyManager", new { surveyID = Model.ID })
+            </div>
+        </div>
+    </div>
+     
+</div>

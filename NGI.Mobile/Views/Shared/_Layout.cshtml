@@ -1,0 +1,176 @@
+﻿@{
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/site-" + langF + ".js?a=20211102";
+
+    var baseUrl = string.Format("{0}://{1}{2}", Request.Url.Scheme, Request.Url.Authority, Url.Content("~"));
+    var url = Request.Url.ToString();
+    var menuName = url.Replace(baseUrl, "");
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    @*<title>@ViewBag.Title - NGIGroupWare</title>*@
+<title>e-Accounting - Jeju Dream Tower</title>
+    <link href="~/Content/font-awesome/css/font-awesome.min.css" rel="stylesheet" />
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/Content/PagedList.css" rel="stylesheet" />
+    <link href="~/Content/Shared/_Layout.css?a=20211102" rel="stylesheet" />
+    <link href="~/Content/Shared/Glypicon.css" rel="stylesheet" />
+	<link href="~/Content/Main/Main.css" rel="stylesheet" />
+	<link href="~/Content/ShareUI/SharedComponent.css" rel="stylesheet" />
+
+    <script src="~/Scripts/jquery-3.4.1.min.js"></script>
+
+    @*동영상 플레이어*@
+    <script src="~/Scripts/jwplayer-7.4.4/jwplayer.js"></script>
+    <script type="text/javascript">jwplayer.key = "mKARjkEkNoK+Fn9UDotyDUgRxGcuINSVbsIEZg==";</script>
+    <link href="~/Scripts/jwplayer-7.4.4/skins/six.css" rel="stylesheet" />
+
+    @RenderSection("Header", required: false)
+
+</head>
+<body>
+    <div id="popUpLayer1" style="position:fixed;top:2%;width:Calc(100% - 30px);z-index:1000002;margin:0 auto;margin-left:15px;"></div>
+    <div id="loading" class="load">
+        <div style="margin:0 auto;">
+            <img src="~/Content/Images/loader.gif" />
+        </div>
+    </div>
+	<div class="AllWrap">
+		<div class="Header">
+			@Html.Action("HeaderMenu", "Main")
+		</div>
+		<div class="AllContentsWrap">
+			@RenderBody()
+		</div>
+
+    <div class="SubMenuWrap clearfix" id="subMenuWrap" style="left:-360px;">
+        <div class="SubMenu" id="subMenuView">
+        </div>
+        <div class="SubMenuBtn" onclick="controllSubMenu()">
+        </div>
+    </div>
+        <div class="TopBtn" id="TopToBtnDivWrap" style="display:none;">
+			<div class="TopBtnIcon" id="scrollToTop">
+				<i class="fa fa-angle-up"></i>
+			</div>
+        </div>
+	</div>
+    <div id="all_body" style="display:none;" onclick="layerCloseMain()"></div>
+
+
+    @*공유첨부파일에서 사용*@
+    <form id="sharedUIDownloadZipFile" action="/SharedUI/DownloadZipFile" method="POST">
+        <input type="hidden" name="caller" id="sharedZipCaller" value="" />
+        <input type="hidden" name="id" id="sharedZipUseID" value="" />
+        <input type="hidden" name="longID" id="sharedZipUseLongID" value="" />
+        <input type="submit" id="sharedDownloadZipSubmitBtn" style="display:none;" />
+    </form>
+    @*공유첨부파일에서 사용*@
+    <form id="sharedUIDownloadFile" action="/SharedUI/Download" method="POST">
+        <input type="hidden" name="caller" id="sharedCaller" value="" />
+        <input type="hidden" name="id" id="sharedUseID" value="" />
+        <input type="hidden" name="longID" id="sharedUseLongID" value="" />
+        <input type="submit" id="sharedDownloadSubmitBtn" style="display:none;" />
+    </form>
+    <script>
+        function callSharedUIZipFile(caller, id, longID) {
+            $('#sharedZipCaller').val(caller);
+            $('#sharedZipUseID').val(id);
+            $('#sharedZipUseLongID').val(longID);
+            $('#sharedDownloadZipSubmitBtn').click();
+        }
+
+        function callSharedUIFile(caller, id, longID) {
+            $('#sharedCaller').val(caller);
+            $('#sharedUseID').val(id);
+            $('#sharedUseLongID').val(longID);
+            $('#sharedDownloadSubmitBtn').click();
+        }
+    </script>
+
+    <script src="~/Scripts/bootstrap.min.js"></script>
+    <script src="~/Scripts/jquery.unobtrusive-ajax.min.js"></script>
+    <script src="~/Scripts/jquery.validate.min.js"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+
+    <script src="@langJsStr"></script>
+
+    <script src="/Scripts/jquery.signalR-2.4.1.js"></script>
+    <script src="/signalr/hubs"></script>
+
+    <script>
+        $(function () {
+            var login = $.connection.loginHub;
+
+            login.client.forcedLogout = function () {
+                //alert("@_Language.Get("강제 로그아웃됩니다")");
+                window.location.href = "/Account/LogOff";
+            };
+
+            $.connection.hub.start().done(function () {
+                login.server.connectUser('@ViewBag.USERID');
+            });
+        });
+
+
+        function logOff() {
+            var login = $.connection.loginHub;
+            $.connection.hub.start().done(function () {
+                login.server.logOff('@ViewBag.USERID');
+            });
+            window.location.href = "/Account/LogOff";
+        }
+
+        function controllSubMenu() {
+            var left = jQuery(document.getElementById('subMenuWrap')).offset().left;
+            if (parseInt(left) == 0) {
+                $('#subMenuWrap').animate({ left: "-360px" }, 150, function () {
+                    $('#subMenuView').html("");
+                });
+
+            } else {
+
+                var urlChk = "@menuName.ToLower()";
+                var url = "/Approval/SubMenu";
+                switch (urlChk) {
+                    case "approval/index":
+                        url = "/Approval/SubMenu";
+                        break;
+                    case "board/index":
+                        url = "/Board/SubMenu";
+                        break;
+                    case "survey/index":
+                        url = "/Survey/SubMenu";
+                        break;
+                }
+
+                $('#loading').show();
+                $.ajax({
+                    type: "GET",
+                    cache: false,
+                    url: url,
+                    success: function (str) {
+                        $('#subMenuView').html(str);
+                        $('#subMenuWrap').animate({ left: "0px" }, 150);
+                        $('#loading').hide();
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        $('#loading').hide();
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                });
+            }
+        }
+    </script>
+
+    @RenderSection("Script", required: false)
+
+
+</body>
+</html>

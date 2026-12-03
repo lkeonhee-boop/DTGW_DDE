@@ -1,0 +1,985 @@
+﻿@model NGI.Core.Models.ApprovalDocument
+@using NGI.Core.Models;
+@{
+    Layout = "~/Views/Shared/_UploadLayout.cshtml";
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+
+    Account account = (Account)ViewBag.Account;
+    var cors = account.ApprovalCorporationAccount.Select(m => m.ApprovalCorporation).OrderBy(m => m.Name).ToList();
+    var toDay = DateTime.Now;
+
+    int[] appLineAccounts = (int[])ViewBag.AppLineAccounts;
+    int[] approvalTypes = (int[])ViewBag.ApprovalTypes;
+    int[] appLineRefAccounts = (int[])ViewBag.AppLineRefAccounts;
+    long[] approvedDocumentIDs = (long[])ViewBag.ApprovedDocumentIDs;
+    int[] approvalParalleLines = (int[])ViewBag.ApprovalParalleLines;
+    int[] approvalParalleGroups = (int[])ViewBag.ApprovalParalleGroups;
+    int[] isforces = (int[])ViewBag.AppIsForces;
+
+    string docTypeName = ViewBag.DocTypeName;
+
+    int customType = (int)ViewBag.CustomType;
+    string corpName = cors.Where(m => m.ID == Model.CorporationID).Select(m => m.Name).FirstOrDefault();
+
+    bool isFixed = (bool)ViewBag.IsFixed;
+}
+
+<form name="approvalCreateDocumentFrm" id="approvalCreateDocumentFrm" action="/Approval/CreateDocument" method="POST" enctype="multipart/form-data">
+
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.AccountID)
+    @Html.HiddenFor(m => m.ApprovalDocumentTypeID)
+    @Html.HiddenFor(m => m.ApprovalLineType)
+    @Html.HiddenFor(m => m.IsApprovalEnd)
+    @Html.HiddenFor(m => m.KeepYear)
+    @Html.HiddenFor(m => m.IsSign)
+    @Html.HiddenFor(m => m.DepartmentID)
+    @Html.HiddenFor(m => m.DocumentNo)
+    @Html.HiddenFor(m => m.IsSaveTemporary, new { id = "approvalIsSaveTemporary" })
+
+    @{
+        for (int i = 0; i < appLineAccounts.Length; i++)
+        {
+            <input type="hidden" name="appLineAccounts" value="@appLineAccounts[i]" />
+            <input type="hidden" name="approvalTypes" value="@approvalTypes[i]" />
+            <input type="hidden" name="isforces" value="@isforces[i]" />
+        }
+
+        if (appLineRefAccounts != null && appLineRefAccounts.Length > 0)
+        {
+            for (int i = 0; i < appLineRefAccounts.Length; i++)
+            {
+                <input type="hidden" name="appLineRefAccounts" value="@appLineRefAccounts[i]" />
+            }
+        }
+
+        if (approvalParalleLines != null && approvalParalleLines.Length > 0)
+        {
+            for (int i = 0; i < approvalParalleLines.Length; i++)
+            {
+                <input type="hidden" name="approvalParalleLines" value="@approvalParalleLines[i]" />
+            }
+        }
+
+        if (approvalParalleGroups != null && approvalParalleGroups.Length > 0)
+        {
+            for (int i = 0; i < approvalParalleGroups.Length; i++)
+            {
+                <input type="hidden" name="approvalParalleGroups" value="@approvalParalleGroups[i]" />
+            }
+        }
+    }
+
+
+<div class="SelectDocumentTypeWarp">
+    <div class="CreateTop clearfix">
+        <div class="CreateTitle">
+            <span class="">@_Language.Get("결재 작성")</span>
+        </div>
+        <div class="CreateCloseBtn">
+            <button type="button" onclick="approvalCallDocumentListView()"><i class="glyphicon glyphicon-remove"></i></button>
+        </div>
+    </div>
+    <div class="CustomDocViewBtn clearfix">
+        <div class="indexRightBtnWrap CreatePostBtn ApprovalBtnWrap">
+            @if (customType != 9)
+            {
+                <button type="button" class="IndexDefaultBtn" id="approvalTempSubmitBtn1" onclick="approvalTemporaryDocument()">
+                    <i class="fa fa-history"></i>@_Language.Get("임시저장")
+                </button>
+            }
+
+            @*<button type="button" class="IndexDefaultBtn" onclick="approvalCallPreview()">
+                    <span class="CreatePostPriviewIcon">@_Language.Get("미리보기")</span>
+                </button>*@
+            <button type="button" class="IndexDefaultBtn" onclick="approvalCallSelectDocumentType()">
+                <span class="CreateDocumentBtnIcon">@_Language.Get("결재선 재구성")</span>
+            </button>
+            <button type="button" class="IndexDefaultBtn ApprovalBtn1" id="approvalSendSubmitBtn1" onclick="approvalSendForm()">
+                @if (lang.ToLower() == "ko-kr")
+                {
+                    <span class="ApprovalBtnIcon1">결재 요청</span>
+                }
+                else
+                {
+                    <span class="ApprovalBtnIcon1">Request</span>
+                }
+            </button>
+            <button type="button" class="IndexDefaultBtn" onclick="approvalCallDocumentListView()">
+                <i class="fa fa-ban"></i>@_Language.Get("취소")
+            </button>
+        </div>
+    </div>
+    <div class="CreateDocumentTitle">
+        @docTypeName
+    </div>
+    <div class="CreateDocumentLine">
+
+        <div class="CreateDocumentLineTabWrap clearfix">
+            <div class="MailConfigTab">
+                <ul class="nav nav-tabs" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active show" onclick="approvalChangeApprovalLineTab(1)" style="cursor:pointer;" data-toggle="tab">@_Language.Get("결재선")</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="approvalChangeApprovalLineTab(0)" style="cursor:pointer;" data-toggle="tab">@_Language.Get("결재선") Flow</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="CreateDocumentLineContents clearfix" id="approvalCreateApprovalLineTabView">
+            @Html.Action("CreateApprovalLine", "Approval", new { approvalLineType = Model.ApprovalLineType, isSign = Model.IsSign, appLineAccounts = ViewBag.AppLineAccounts, approvalTypes = ViewBag.ApprovalTypes, appLineRefAccounts = ViewBag.AppLineRefAccounts, appLineParalleAccounts = ViewBag.ApprovalParalleLines, appLineParalleGroupIDs = ViewBag.approvalParalleGroups })
+        </div>
+    </div>
+
+    <div class="CreateDocumentInfo">
+        <div class="CreateDocumentInfoBox">
+            <table class="DefaultTbl">
+                <colgroup>
+                    <col width="15%" />
+                    <col width="35%" />
+                    <col width="15%" />
+                    <col width="35%" />
+                </colgroup>
+
+                <tr style="display:none;">
+                    <td><i class="fa fa-calendar-check-o DefaultIcon"></i><span class="font-weight-bold">@_Language.Get("보존년한")</span></td>
+                    <td>@Model.KeepYear @_Language.Get("년")</td>
+                </tr>
+                <tr>
+                    <td><i class="fa fa-sort-numeric-asc DefaultIcon"></i><span class="font-weight-bold">@_Language.Get("문서번호")</span></td>
+                    <td>@Model.DocumentNo</td>
+                    <td class="CreateDocumentInfoTitleBar"><i class="glyphicon glyphicon-lock DefaultIcon"></i><span class="font-weight-bold">@_Language.Get("보안문서 선택")</span></td>
+                    <td class="CreateDocumentInfoBoxRadio">
+                        @{
+                            string chk1 = "checked";
+                            string chk2 = "";
+                            string chk3 = "";
+
+                            switch (Model.IsSecurity)
+                            {
+
+                                case 0:
+                                    chk1 = "checked";
+                                    chk2 = "";
+                                    chk3 = "";
+                                    break;
+                                case 1:
+                                    chk1 = "";
+                                    chk2 = "checked";
+                                    chk3 = "";
+                                    break;
+                                case 2:
+                                    chk1 = "";
+                                    chk2 = "";
+                                    chk3 = "checked";
+                                    break;
+                            }
+
+
+                        }
+
+
+
+                        @if (isFixed)
+                        {
+                            switch (Model.IsSecurity)
+                            {
+                                case 0:
+                                    <label class="RadioHead">
+                                        <input type="radio" value="0" @chk1 name="IsSecurity" onclick="return false;">
+                                        <span class="Radiochkmark"></span>
+                                        @_Language.Get("일반문서")
+                                    </label>
+                                    break;
+                                case 1:
+                                    <label class="RadioHead">
+                                        <input type="radio" value="1" @chk2 name="IsSecurity" onclick="return false;">
+                                        <span class="Radiochkmark"></span>
+                                        @_Language.Get("보안문서")
+                                    </label>
+                                    break;
+                                case 2:
+                                    <label class="RadioHead">
+                                        <input type="radio" value="2" @chk3 name="IsSecurity" onclick="return false;">
+                                        <span class="Radiochkmark"></span>
+                                        @_Language.Get("비밀문서")
+                                    </label>
+                                    break;
+                            }
+                        }
+                        else
+                        {
+                            <label class="RadioHead">
+                                <input type="radio" value="0" @chk1 name="IsSecurity">
+                                <span class="Radiochkmark"></span>
+                                @_Language.Get("일반문서")
+                            </label>
+                            <label class="RadioHead">
+                                <input type="radio" value="1" @chk2 name="IsSecurity">
+                                <span class="Radiochkmark"></span>
+                                @_Language.Get("보안문서")
+                            </label>
+                            <label class="RadioHead">
+                                <input type="radio" value="2" @chk3 name="IsSecurity">
+                                <span class="Radiochkmark"></span>
+                                @_Language.Get("비밀문서")
+                            </label>
+                        }
+
+
+                    </td>
+                </tr>
+                <tr>
+                    <td><i class="fa fa-building DefaultIcon"></i><span class="font-weight-bold">@_Language.Get("사업부")</span></td>
+                    <td class="CreateDocumentInfoBoxSelect">
+                        <input type="hidden" name="corporationID" id="approvalCorporationID" value="@Model.CorporationID" />
+                        @corpName
+                    </td>
+                    <td class="CreateDocumentInfoTitleBar"><i class="fa fa-calendar DefaultIcon"></i><span class="font-weight-bold">@_Language.Get("작성일자")</span></td>
+                    <td>@toDay.ToString("yyyy-MM-dd")</td>
+                </tr>
+                <tr>
+                    <td><i class="glyphicon glyphicon-user DefaultIcon"></i><span class="font-weight-bold">@_Language.Get("작성자")</span></td>
+                    <td>@account.AccountName</td>
+                    <td class="CreateDocumentInfoTitleBar"><span class="CreateDocumentInfoIcon font-weight-bold">@_Language.Get("작성부서")</span></td>
+                    <td>@account.Department.DepartmentName</td>
+                </tr>
+            </table>
+        </div>
+
+    </div>
+    <div class="CustomDocViewTitle clearfix">
+        <div class="CreateCustomDocTitle">
+            <i class="glyphicon glyphicon-edit CreatePostTitleIcon2"></i><input type="text" name="Title" id="approvalTitle" value="@Model.Title" placeholder="@_Language.Get("제목을 입력해 주세요")" onkeypress="if(event.keyCode==13){return false;}">
+        </div>
+    </div>
+
+    <div class="CreatePostTitleSub">
+        @switch (lang.ToLower())
+        {
+            default:
+                <div class="CreatePostTitleSubBox">
+                    <div class="CreatePostTitleSubHeader">
+                        본 인(본 팀)은 아래와 같이
+                        <span id="approvalCreateSubTitle">@Model.Title</span>
+                        을(를) 기획하오니 재가하여 주시기 바랍니다
+                    </div>
+                    <div class="tCenter CreatePostTitleSubFooter">
+                        <span style='margin-right:8px;'>-</span><span>@_Language.Get("아래")</span><span style='margin-left:8px;'>-</span>
+                    </div>
+                </div>
+                break;
+            case "en-us":
+            case "zh-cn":
+                <div class="CreatePostTitleSubBox">
+                    <div class="CreatePostTitleSubHeader">
+                        This person (this team) plans
+                        <span id="approvalCreateSubTitle">@Model.Title</span>
+                        as follows, so please confirm and approve
+                    </div>
+                    <div class="tCenter CreatePostTitleSubFooter">
+                        -<span>@_Language.Get("아래")</span>-
+                    </div>
+                </div>
+                break;
+        }
+
+    </div>
+    @{
+        //Custom Document 일때는 에디터 높이 조정
+        string editorHeight = "650px";
+        string editorWrapHeight = "height:756px";
+        if (customType != 0)
+        {
+            editorHeight = "400px";
+            editorWrapHeight = "height:506px";
+        }
+    }
+    @switch (customType)
+    {
+        case 1:
+            //1:지출결의서(일반, 법인카드)/Exp.(General, CorpCard)
+            @Html.Action("Custom1DocumentManager", "ApprovalCustom", new { docID = 0 })
+            break;
+        case 2:
+            //2::지출결의서(교육,출장)/Exp.(Training,BizTrip)
+            @Html.Action("Custom2DocumentManager", "ApprovalCustom", new { docID = 0 })
+            break;
+        case 3:
+            //3:기안서(구매)/Req. for Purch.
+            @Html.Action("Custom3DocumentManager", "ApprovalCustom", new { docID = 0 })
+            break;
+        case 4:
+            //4:구매처등록/Vendor Register
+            @Html.Action("Custom4DocumentManager", "ApprovalCustom", new { docID = 0 })
+            break;
+        case 5:
+            //5:지출결의서E-Tax(거래처)/Exp.E-Tax(Vendor)
+            @Html.Action("Custom5DocumentManager", "ApprovalCustom", new { docID = 0 })
+            break;
+        case 6:
+            //6:지출결의서E-Tax(임직원)/Exp.E-Tax(Employee)
+            @Html.Action("Custom6DocumentManager", "ApprovalCustom", new { docID = 0 })
+            break;
+        case 7:
+            //7:선급금신청서/CashAdv.Request
+            @Html.Action("Custom7DocumentManager", "ApprovalCustom", new { docID = 0 })
+            break;
+        case 8:
+            //8:기타전표/General Journal
+            @Html.Action("Custom8DocumentManager", "ApprovalCustom", new { docID = 0 })
+            break;
+        case 9:
+            //9:지급기안서/Payment Approval
+            string refNo = ViewBag.RefNo;
+            <input type="hidden" name="refNo" value="@ViewBag.RefNo" />
+            @Html.Action("Custom9DocumentCreateView", "ApprovalCustom", new { refNo })
+            break;
+        case 10:
+            //10:선급금정산서/CashAdv.Settlement
+            @Html.Action("Custom10DocumentManager", "ApprovalCustom", new { docID = 0 })
+            break;
+        case 20:
+            //20:출장신청서
+            @Html.Action("Custom20DocumentManager", "ApprovalCustom", new { docID = 0 })
+            break;
+    }
+
+    <div class="CustomDocViewPostEdit">
+        <div style="width:100%;border:1px solid #6fc5bd;@editorWrapHeight">
+            @Html.Action("SharedEditor", "SharedUI", new { widthStr = "100%", heightStr = editorHeight, idName = "approvalCreateDocumentContent", tagName = "DocumentContent", placeHolder = "", filePath = "ApprovalTemp", intID = Model.ApprovalDocumentTypeID, longID = 0 })
+            @*widthStr : 100% , heightStr : 100%:wrap div 보다 106px 작게 , idName = form에서 사용하는 이름, placeHolder : 최초표시값, filePath : 이미지파일 임시저장경로 *@
+        </div>
+
+    </div>
+
+    <div class="CreatePostPriview clearfix" id="approvalContentFrameView" style="display:none;">
+        <div class="CreatePostPriviewContent" id="approvalContentView">
+        </div>
+        <div class="indexRightBtnWrap CreatePostBtn" id="approvalPreviewCloseBtnWrap">
+            <button type="button" class="IndexDefaultBtn" onclick="approvalClosePreview()"><span class="CreatePostPriviewIcon">@_Language.Get("미리보기 닫기")</span></button>
+        </div>
+    </div>
+    <div class="CreateDocumentDocAttatch">
+        <div class="ReferenceRoomAttachTitle clearfix">
+            <div class="CreateAttachTitleLeft">
+                <i class="fa fa-file-text AttachTitleIcon"></i>@_Language.Get("기결재문서 첨부")
+            </div>
+            <div class="CreateAttachRight CreatePostBtn">
+                <button type="button" class="IndexDefaultBtn" onclick="approvalOpenApprovalDocumentBoxesView('create')"><i class="fa fa-file-text"></i>@_Language.Get("기결재문서 선택")</button>
+            </div>
+        </div>
+
+        <input type="hidden" id="approvedDocumentIDs" value="" />@*첨부된 문서ID 보관*@
+        <div class="CreateAttachGrid clearfix" id="attachmentApprovedDocumentListView">
+            @Html.Action("AttachmentApprovedDocumentList", "Approval")
+        </div>
+    </div>
+    <div class="">
+        @Html.Action("SharedUIReferenceRoom", "SharedUI", new { appName = "Approval", isGallary = false })
+        @*isGallary : true/false 이미지 파일만 첨부가능 여부*@
+        @*appName :Board, BoardGallary, Message, Approval, Mail //// 재사용을 위한 id 값 구성  *@
+    </div>
+    <div class="CreateAttach">
+        @Html.Action("SharedUIFileUploader", "SharedUI", new { idName = "approvalCreateDocumentFileUploader", capacityLimit = 100, fileExts = "", callBackFunction = "approvalCallPush", appName = "Approval", callBackParemeter = true })
+        @*includeContent : true/false 본문에 이미지/동영상 포함여부 , idName = form에서 사용하는 이름, 첨부파일 허용용량 capacityLimit : int MB , capacityLimit = 0 은 무제한용량*@
+        @*fileExts = "image" 이미지파일만, callBackFunction 파일업로드 이후 호출될 함수, appName 파일업로드시 필요경로구성  *@
+        @*  추가 파라미터 : 글의 ID 값이 필요한 콜백함수를 호출할때  callBackParemeter = true*@
+    </div>
+    <div class="CreateApprovalDocViewReply">
+        <div class="ApprovalDocViewReply">
+            <div class="clearfix">
+                <div class="ApprovalDocViewReplyTitle">
+                    <span class="CommentTitleC"><i class="fa fa-commenting"></i>@_Language.Get("결재시 전달사항")</span>
+                </div>
+                <div class="ApprovalDocViewReplyCount">
+                    (<span id="contorlApprovalCreateCommentSize">0</span>/200)
+                </div>
+            </div>
+            <div class="ApprovalDocViewReplyForm">
+                <textarea cols="50" name="Comment" rows="3" placeholder="@_Language.Get("결재 시 전달사항이 있을 경우 내용을 입력해주세요")" style="resize: none;" id="contorlApprovalCreateComment" onkeyup="checkApprovalCreateCommentContentsSize()">@ViewBag.Comment</textarea>
+            </div>
+        </div>
+    </div>
+    <div class="progress" style="height:3px; margin-top:5px;">
+        <div class="progress-bar" style="width:0%; height:3px; background:red;">
+        </div>
+    </div>
+    <div class="CustomDocViewBtn clearfix">
+        <div class="indexRightBtnWrap CreatePostBtn ApprovalBtnWrap">
+            @if (customType != 9)
+            {
+                <button type="button" class="IndexDefaultBtn" id="approvalTempSubmitBtn2" onclick="approvalTemporaryDocument()">
+                    <i class="fa fa-history"></i>@_Language.Get("임시저장")
+                </button>
+            }
+
+            @*<button type="button" class="IndexDefaultBtn" onclick="approvalCallPreview()">
+                    <span class="CreatePostPriviewIcon">@_Language.Get("미리보기")</span>
+                </button>*@
+            <button type="button" class="IndexDefaultBtn" onclick="approvalCallSelectDocumentType()">
+                <span class="CreateDocumentBtnIcon">@_Language.Get("결재선 재구성")</span>
+            </button>
+            <input type="submit" id="approvalDocumentSubmitBtn" style="display:none;" />
+            <button type="button" class="IndexDefaultBtn ApprovalBtn1" id="approvalSendSubmitBtn2" onclick="approvalSendForm()">
+                @if (lang.ToLower() == "ko-kr")
+                {
+                    <span class="ApprovalBtnIcon1">결재 요청</span>
+                }
+                else
+                {
+                    <span class="ApprovalBtnIcon1">Request</span>
+                }
+            </button>
+            <button type="button" class="IndexDefaultBtn" onclick="approvalCallDocumentListView()">
+                <i class="fa fa-ban"></i>@_Language.Get("취소")
+            </button>
+        </div>
+    </div>
+
+
+</div>
+</form>
+
+<script>
+    $(".ApprovalDocViewReply").click(function () {
+        $(".ApprovalDocViewReplyForm").find("input,textarea").focus();
+    });
+</script>
+
+@section scripts{
+    <script src="~/Scripts/jquery.form.min.js"></script>
+    <script>
+
+    var stringArray11 = @Html.Raw(Json.Encode(approvedDocumentIDs));
+    $('#approvedDocumentIDs').val(stringArray11);
+
+
+    $("#approvalTitle").change(function () {
+        var title = $('#approvalTitle').val();
+    $("#approvalCreateSubTitle").text(title);
+    });
+
+
+    function checkApprovalCreateCommentContentsSize() {
+        var maxByte = 200; //최대 입력 바이트 수
+        var str = $('#contorlApprovalCreateComment').val();
+        var str_len = str.length;
+
+        var rbyte = 0;
+        var rlen = 0;
+        var str2 = "";
+
+        for (var comi = 0; comi < str_len; comi++) {
+            var oneChar = escape(str.charAt(comi));
+
+            if (oneChar.length == 1) {
+                rbyte++;
+            } else if (oneChar.indexOf("%u") != -1) {
+                rbyte += 2;
+            } else if (oneChar.indexOf("%") != -1) {
+                rbyte++;
+            }
+
+            if (rbyte <= maxByte) {
+                rlen = comi + 1; //return할 문자열 갯수
+            }
+        }
+
+        if (rbyte > maxByte) {
+            alert("@_Language.Get("최대입력값은 200 byte 입니다")");
+            str2 = str.substr(0, rlen); //문자열 자르기
+        $('#contorlApprovalCreateComment').val(str2);
+            checkApprovalCreateCommentContentsSize();
+        } else {
+        $('#contorlApprovalCreateCommentSize').text(rbyte);
+        }
+    }
+
+    function approvalSendButtonOpen() {
+        $('.progressText').removeClass('ProgressStepChk');
+        layerCloseMain();
+    }
+
+    function approvalSendButtonClose() {
+        $('.progressPercent').width("0%");
+        $('.progressText').removeClass('ProgressStepChk');
+        $('#popUpLayer5_step3').css('display', 'inline-block');
+        $('#popUpLayer5 .progress').css('display', 'block');
+        layOutView2();
+    }
+
+    function progressStep1() {
+        $('#popUpLayer5_step1').addClass('ProgressStepChk');
+    }
+
+    function progressStep2() {
+        $('#popUpLayer5_step2').addClass('ProgressStepChk');
+    }
+
+    function progressStep3() {
+        $('#popUpLayer5_step3').addClass('ProgressStepChk');
+    }
+
+    function approvalTemporaryDocument() {
+
+        var corpID = $('#approvalCorporationID').val();
+        if (corpID == "" || corpID == "0") {
+            alert("Please select a Business Unit");
+            return false;
+        }
+
+        var title = $('#approvalTitle').val();
+        if (title == "") {
+            alert("@_Language.Get("제목을 입력해 주세요")");
+        $('#approvalTitle').focus();
+            return false;
+        }
+
+        var data = CKEDITOR.instances['approvalCreateDocumentContent'].getData();
+        var checkString = data.replace(/<br\s*[\/]?>/gi, '');
+        checkString = checkString.replace(/&nbsp;/gi, '');
+        checkString = checkString.replace(/\s/g, '');
+        if (checkString == "") {
+            alert("@_Language.Get("내용을 입력해 주세요")");
+            return false;
+        }
+
+        //Custom 전자결재인 경우 Validation Chk
+        var customType = "@customType";
+
+        approvalSendButtonClose();
+
+        if (customType != "0") {
+            var etcData = "";
+            //각 문서별로 Front Validation 먼저 처리
+            switch (customType) {
+                case "2"://경비(출장)은 목적과 날짜값을 체크 해야함
+                    var purpose = $("#custom2Purpose").val();
+                    var startDate = $("#custom2StartDate").val();
+                    var endDate = $("#custom2EndDate").val();
+                    if (purpose == null || purpose == "") {
+                        alert("@_Language.Get("출장목적에 값이 없습니다")");
+                        $("#custom2Purpose").focus();
+                        //전송버튼 활성화
+                        approvalSendButtonOpen();
+                        return false;
+                    }
+                    if (startDate == null || startDate == "") {
+                        alert("@_Language.Get("출장 시작일에 값이 없습니다")");
+                        $("#custom2StartDate").focus();
+                        //전송버튼 활성화
+                        approvalSendButtonOpen();
+                        return false;
+                    }
+                    if (endDate == null || endDate == "") {
+                        alert("@_Language.Get("출장 종료일에 값이 없습니다")");
+                        $("#custom2EndDate").focus();
+                        //전송버튼 활성화
+                        approvalSendButtonOpen();
+                        return false;
+                    }
+                    break;
+                case "10"://선급금 정산 PrepaymentID
+                    var custom10PrepaymentIDs = $("#expSharedUISelectedPrepaymentIDs").val();
+                    if (custom10PrepaymentIDs == null || custom10PrepaymentIDs == "") {
+                        alert("@_Language.Get("정산할 내역을 선택하세요")");
+                        //전송버튼 활성화
+                        approvalSendButtonOpen();
+                        return false;
+                    }
+
+                    etcData = custom10PrepaymentIDs;
+                    break;
+            }
+
+            $('#approvalTempSubmitBtn1').attr('disabled', true);
+            $('#approvalTempSubmitBtn2').attr('disabled', true);
+            $('#approvalSendSubmitBtn1').attr('disabled', true);
+            $('#approvalSendSubmitBtn2').attr('disabled', true);
+
+            //결재전 상신 부분. 변수 선언해서 전달. 일부만.
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { customType: customType, tempType: true, etcData: etcData, corpID: corpID},
+                //data: { customType: customType, tempType: true, etcData: etcData },
+                url: "/Approval/ValidateCustomDoc",
+                success: function (str) {
+
+                    if (str != "success") {
+                        //전송버튼 활성화
+                        approvalSendButtonOpen();
+                        $('#approvalTempSubmitBtn1').attr('disabled', false);
+                        $('#approvalTempSubmitBtn2').attr('disabled', false);
+                        $('#approvalSendSubmitBtn1').attr('disabled', false);
+                        $('#approvalSendSubmitBtn2').attr('disabled', false);
+                        alert(str);
+                        return false;
+                    } else {
+                        progressStep1();
+                        $('#approvalIsSaveTemporary').val(true);
+                        $('#approvalCreateDocumentContent').val(data);
+                        $('#approvalDocumentSubmitBtn').click();
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    approvalSendButtonOpen();
+                    $('#approvalTempSubmitBtn1').attr('disabled', false);
+                    $('#approvalTempSubmitBtn2').attr('disabled', false);
+                    $('#approvalSendSubmitBtn1').attr('disabled', false);
+                    $('#approvalSendSubmitBtn2').attr('disabled', false);
+                    $('#loading').hide();
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            });
+        } else {
+
+            $('#approvalTempSubmitBtn1').attr('disabled', true);
+            $('#approvalTempSubmitBtn2').attr('disabled', true);
+            $('#approvalSendSubmitBtn1').attr('disabled', true);
+            $('#approvalSendSubmitBtn2').attr('disabled', true);
+
+            progressStep1();
+
+            $('#approvalIsSaveTemporary').val(true);
+            $('#approvalCreateDocumentContent').val(data);
+            $('#approvalDocumentSubmitBtn').click();
+        }
+    }
+
+    //문서별 금액에 따른 필수 결재자 처리 입구 (문서작성 Create)
+    function approvalSendForm() {
+
+        var corpID = $('#approvalCorporationID').val();
+        if (corpID == "" || corpID == "0") {
+            alert("Please select a Business Unit");
+            return false;
+        }
+
+        var title = $('#approvalTitle').val();
+        if (title == "") {
+            alert("@_Language.Get("제목을 입력해 주세요")");
+            $('#approvalTitle').focus();
+            return false;
+        }
+
+        var data = CKEDITOR.instances['approvalCreateDocumentContent'].getData();
+        var checkString = data.replace(/<br\s*[\/]?>/gi, '');
+        checkString = checkString.replace(/&nbsp;/gi, '');
+        checkString = checkString.replace(/\s/g, '');
+        if (checkString == "") {
+            alert("@_Language.Get("내용을 입력해 주세요")");
+            return false;
+        }
+
+
+        //Custom 전자결재인 경우 Validation Chk
+        var customType = "@customType";
+
+
+        //2021-10-22 : 저장중 수정되는것 막기
+        approvalSendButtonClose();
+
+        if (customType != "0") {
+            var etcData = "";
+            //각 문서별로 Front Validation 먼저 처리
+            switch (customType) {
+                case "2"://경비(출장)은 목적과 날짜값을 체크 해야함
+                    var purpose = $("#custom2Purpose").val();
+                    var startDate = $("#custom2StartDate").val();
+                    var endDate = $("#custom2EndDate").val();
+                    if (purpose == null || purpose == "") {
+                        alert("@_Language.Get("출장목적에 값이 없습니다")");
+                        $("#custom2Purpose").focus();
+                        approvalSendButtonOpen();
+                        return false;
+                    }
+                    if (startDate == null || startDate == "") {
+                        alert("@_Language.Get("출장 시작일에 값이 없습니다")");
+                        $("#custom2StartDate").focus();
+                        approvalSendButtonOpen();
+                        return false;
+                    }
+                    if (endDate == null || endDate == "") {
+                        alert("@_Language.Get("출장 종료일에 값이 없습니다")");
+                        $("#custom2EndDate").focus();
+                        approvalSendButtonOpen();
+                        return false;
+                    }
+                    break;
+                case "9"://지급기안서
+                    etcData = "@ViewBag.RefNo";//로그기록을 위해서 필요함
+                    break;
+                case "10"://선급금 정산 PrepaymentID
+                    var custom10PrepaymentIDs = $("#expSharedUISelectedPrepaymentIDs").val();
+                    if (custom10PrepaymentIDs == null || custom10PrepaymentIDs == "") {
+                        alert("@_Language.Get("정산할 내역을 선택하세요")");
+                        approvalSendButtonOpen();
+                        return false;
+                    }
+
+                    etcData = custom10PrepaymentIDs;
+                    break;
+            }
+
+            $('#approvalSendSubmitBtn1').attr('disabled', true);
+            $('#approvalSendSubmitBtn2').attr('disabled', true);
+            $('#approvalTempSubmitBtn1').attr('disabled', true);
+            $('#approvalTempSubmitBtn2').attr('disabled', true);
+            var corporationID = $('#approvalCorporationID').val();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { customType: customType, etcData: etcData, corpID: corpID },
+                //data: { customType: customType, etcData: etcData },
+                url: "/Approval/ValidateCustomDoc",
+                success: function (str) {
+                    if (customType == '1' || customType == '2' || customType == '5' || customType == '6' || customType == '7' || customType == '8' || customType == '10') {
+                        if (str == "success") {
+                            var intArray1 = @Html.Raw(Json.Encode(appLineAccounts));
+                            var intArray2 = @Html.Raw(Json.Encode(approvalTypes));
+                            $.ajax({
+                                type: "POST",
+                                cache: false,
+                                data: { docID: 0, alID: 0, appLineAccounts: intArray1, appTypes: intArray2, docType: customType, etcData: etcData, corporationID: corporationID, docTypeID: @ViewBag.DocTypeID },
+                                url: "/Approval/CheckLimitAmount",
+                                success: function (chkStr) {
+                                    if (chkStr != "success") {
+                                        approvalSendButtonOpen();
+                                        $('#approvalSendSubmitBtn1').attr('disabled', false);
+                                        $('#approvalSendSubmitBtn2').attr('disabled', false);
+                                        $('#approvalTempSubmitBtn1').attr('disabled', false);
+                                        $('#approvalTempSubmitBtn2').attr('disabled', false);
+                                        alert(chkStr);
+                                        return false;
+                                    } else {
+                                        if (!confirm("@_Language.Get("상신 하시겠습니까?")")) {
+                                            approvalSendButtonOpen();
+                                            $('#approvalSendSubmitBtn1').attr('disabled', false);
+                                            $('#approvalSendSubmitBtn2').attr('disabled', false);
+                                            $('#approvalTempSubmitBtn1').attr('disabled', false);
+                                            $('#approvalTempSubmitBtn2').attr('disabled', false);
+                                            return false;
+                                        }
+
+                                        progressStep1();
+                                        $('#approvalCreateDocumentContent').val(data);
+                                        $('#approvalDocumentSubmitBtn').click();
+                                    }
+                                },
+                                error: function (jqXHR, textStatus, errorThrown) {
+                                    $('#loading').hide();
+                                    approvalSendButtonOpen();
+                                    $('#approvalSendSubmitBtn1').attr('disabled', false);
+                                    $('#approvalSendSubmitBtn2').attr('disabled', false);
+                                    $('#approvalTempSubmitBtn1').attr('disabled', false);
+                                    $('#approvalTempSubmitBtn2').attr('disabled', false);
+                                    alert("@_Language.Get("에러가 발생하였습니다")");
+                                }
+                            });
+                        } else {
+                            approvalSendButtonOpen();
+                            $('#approvalSendSubmitBtn1').attr('disabled', false);
+                            $('#approvalSendSubmitBtn2').attr('disabled', false);
+                            $('#approvalTempSubmitBtn1').attr('disabled', false);
+                            $('#approvalTempSubmitBtn2').attr('disabled', false);
+                            alert(str);
+                            return false;
+                        }
+                    } else {
+                        if (str != "success") {
+                            approvalSendButtonOpen();
+                            $('#approvalSendSubmitBtn1').attr('disabled', false);
+                            $('#approvalSendSubmitBtn2').attr('disabled', false);
+                            $('#approvalTempSubmitBtn1').attr('disabled', false);
+                            $('#approvalTempSubmitBtn2').attr('disabled', false);
+                            alert(str);
+                            return false;
+                        } else {
+                           if (!confirm("@_Language.Get("상신 하시겠습니까?")")) {
+                               approvalSendButtonOpen();
+                               $('#approvalSendSubmitBtn1').attr('disabled', false);
+                               $('#approvalSendSubmitBtn2').attr('disabled', false);
+                               $('#approvalTempSubmitBtn1').attr('disabled', false);
+                               $('#approvalTempSubmitBtn2').attr('disabled', false);
+                                return false;
+                            }
+
+                            progressStep1();
+                            $('#approvalCreateDocumentContent').val(data);
+                            $('#approvalDocumentSubmitBtn').click();
+                        }
+                    }
+
+
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    $('#loading').hide();
+                    approvalSendButtonOpen();
+                    $('#approvalSendSubmitBtn1').attr('disabled', false);
+                    $('#approvalSendSubmitBtn2').attr('disabled', false);
+                    $('#approvalTempSubmitBtn1').attr('disabled', false);
+                    $('#approvalTempSubmitBtn2').attr('disabled', false);
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+            });
+        } else {
+            if (!confirm("@_Language.Get("상신 하시겠습니까?")")) {
+                approvalSendButtonOpen();
+                return false;
+            }
+
+            $('#approvalSendSubmitBtn1').attr('disabled', true);
+            $('#approvalSendSubmitBtn2').attr('disabled', true);
+            $('#approvalTempSubmitBtn1').attr('disabled', true);
+            $('#approvalTempSubmitBtn2').attr('disabled', true);
+
+            progressStep1();
+            $('#approvalCreateDocumentContent').val(data);
+            $('#approvalDocumentSubmitBtn').click();
+        }
+
+
+    }
+
+    (function () {
+            var bar = $('.progress-bar');
+
+            $('#approvalCreateDocumentFrm').ajaxForm({
+                beforeSend: function () {
+                    var percentValue = '0%';
+                    bar.width(percentValue);
+                },
+                uploadProgress: function (event, position, total, percentComplete) {
+                    var percentValue = percentComplete + '%';
+                    bar.width(percentValue);
+                },
+                success: function (json) {
+                    var percentValue = '100%';
+                    bar.width(percentValue);
+                },
+                complete: function (xhr) {
+                }
+            });
+
+        })();
+
+    function approvalCallSelectDocumentType() {
+
+        if (confirm("@_Language.Get("결재선 재구성 시 작성 중인 문서 내용은 사라집니다. 계속 진행 하시겠습니까? (임시저장 후에는 내용 유실 없이 결재선 변경 가능 합니다)")")) {
+            @{
+                string join1 = string.Join (",", appLineAccounts);
+                string join2 = string.Join(",", approvalTypes);
+                string join4 = string.Join(",", isforces);
+
+                string join3 = "";
+                if (appLineRefAccounts != null) {
+                    join3 = string.Join(",", appLineRefAccounts);
+                }
+            }
+            var corpID = $('#approvalCorporationID').val();
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { docTypeID: '@Model.ApprovalDocumentTypeID', appLineAccounts: '@join1', approvalTypes: '@join2', appLineRefAccounts: '@join3', refNo: '@ViewBag.RefNo', corporationID: corpID, appisForces: '@join4'},
+                url: "/Approval/SelectDocumentType",
+                success: function (str) {
+                    $('#approvalDocumentBoxView').html(str);
+                    $('#loading').hide();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+
+
+    }
+
+    function approvalDeleteAttachmentDocument(docID) {
+        var vals = $('#approvedDocumentIDs').val();
+        var array = eval("[" + vals + "]");
+        var approvedIDs = [];
+        for (var i = 0; i < array.length; i++) {
+            if (array[i] != docID) {
+                approvedIDs.push(array[i]);
+            }
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { approvedDocumentIDs: approvedIDs},
+            url: "/Approval/AttachmentApprovedDocumentList",
+            success: function (str) {
+                $('#loading').hide();
+                $('#attachmentApprovedDocumentListView').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function approvalCallPreview() {
+        var html = CKEDITOR.instances['approvalCreateDocumentContent'].getData();
+        $('#approvalContentView').html(html);
+        $('#approvalContentFrameView').css('display', 'block');
+        $('#approvalPreviewCloseBtnWrap').css('display', 'block');
+    }
+
+    function approvalClosePreview() {
+        $('#approvalContentView').html("");
+        $('#approvalPreviewCloseBtnWrap').css('display', 'none');
+        $('#approvalContentFrameView').css('display', 'none');
+    }
+
+    function approvalChangeApprovalLineTab(flag) {
+        //flag : 0 그룹권한, 1 메뉴권한
+        var url = "/Approval/CreateApprovalLineFlow";
+        switch (flag) {
+            case 0:
+                url = "/Approval/CreateApprovalLineFlow";
+                break;
+            case 1:
+                url = "/Approval/CreateApprovalLine";
+                break;
+        }
+
+        var stringArray1 = @Html.Raw(Json.Encode(appLineAccounts));
+        var stringArray2 = @Html.Raw(Json.Encode(approvalTypes));
+        var stringArray3 = @Html.Raw(Json.Encode(appLineRefAccounts));
+        var stringArray4 = @Html.Raw(Json.Encode(approvalParalleLines));
+        var stringArray5 = @Html.Raw(Json.Encode(approvalParalleGroups));
+
+
+
+        var approvalLineType = '@Model.ApprovalLineType';
+        var isSign = '@Model.IsSign';
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { approvalLineType: approvalLineType, isSign: isSign, appLineAccounts: stringArray1, approvalTypes: stringArray2, appLineRefAccounts: stringArray3, appLineParalleAccounts: stringArray4, appLineParalleGroupIDs: stringArray5},
+            url: url,
+            success: function (str) {
+                $('#approvalCreateApprovalLineTabView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+        }
+
+    </script>
+
+}

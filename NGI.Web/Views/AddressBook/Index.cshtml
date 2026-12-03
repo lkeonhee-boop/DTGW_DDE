@@ -1,0 +1,552 @@
+﻿
+@{
+    ViewBag.Title = _Language.Get("주소록");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+    AjaxOptions addressBookGroupListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "AddressBookTree",
+        Url = "/AddressBook/AddressBookTree",
+        LoadingElementId = "loading",
+        HttpMethod = "POST",
+        OnSuccess = "addressBookCallAddressBookList()"
+    };
+
+    AjaxOptions addressBookAddressListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "AddressBookList",
+        Url = "/AddressBook/AddressBookList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+
+}
+
+<script>
+    var head = $('head').html();
+    $('head').append("<link href='/Content/AddressBook/Index.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/AddressBook/AddressBookList.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/AddressBook/CreateAddressGroup.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/AddressBook/CreateAddressBook.css' rel='stylesheet' />");
+</script>
+
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">
+            <div class="indexWrapSection1">
+                @if (UIWidth == "1400px")
+                {
+                    //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+                <div class="windowTitle">
+                    @_Language.Get("주소록")
+                </div>
+                }
+
+                <div class="indexLeftAuthWrap" style="display:none;">
+                    @if (menuAuth[0])
+                    {
+                        <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>write</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>write</button>
+                    }
+
+                    @if (menuAuth[1])
+                    {
+                        <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>update</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>update</button>
+                    }
+
+                    @if (menuAuth[2])
+                    {
+                        <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>delete</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>delete</button>
+                    }
+                </div>
+
+                <div class="indexLeftBtnWrap">
+                    <div class="AddressBookFilteringDIV">
+                        @using (Ajax.BeginForm(null, null, addressBookGroupListOpts, new { id = "addressBookGroupListFrm" }))
+                        {
+                            <input type="radio" id="AddressBookUse1" name="groupType" value="0" checked onchange="addressBookCallAddressBookGroupList()" />
+                            <label for="AddressBookUse1" class="AddressBookFilteringFirst">
+                                <span>@_Language.Get("전체")</span>
+                            </label>
+                            <input type="radio" id="AddressBookUse2" name="groupType" value="1" onchange="addressBookCallAddressBookGroupList()" />
+                            <label for="AddressBookUse2">
+                                <span>@_Language.Get("개인")</span>
+                            </label>
+                            <input type="radio" id="AddressBookUse3" name="groupType" value="2" onchange="addressBookCallAddressBookGroupList()" />
+                            <label for="AddressBookUse3" class="">
+                                <span>@_Language.Get("공유")</span>
+                            </label>
+                            <input type="radio" id="AddressBookUse4" name="groupType" value="3" onchange="addressBookCallAddressBookGroupList()" />
+                            <label for="AddressBookUse4" class="AddressBookFilteringlast">
+                                <span>@_Language.Get("임직원")</span>
+                            </label>
+                            <input type="submit" id="addressBookGroupListSubmitBtn" style="display:none;" />
+                        }
+
+                    </div>
+                </div>
+                <input type="hidden" name="accountID" value="0" id="addressBookAccountID" />
+                @using (Ajax.BeginForm(null, null, addressBookAddressListOpts, new { id = "addressBookAddressListFrm" }))
+                {
+                    //상기 groupType과 같은 값임
+                    <input type="hidden" name="viewType" value="0" id="addressBookViewType" />
+                    <input type="hidden" name="groupID" value="0" id="addressBookGroupID" />
+                    <div class="indexLeftBtnWrap">
+                        <div class="AddressBookFilteringDIV">
+                            <input type="radio" id="AddressBookUse5" name="pageCount" value="10" checked onchange="addressBookCallAddressBookList()" />
+                            <label for="AddressBookUse5" class="AddressBookFilteringFirst">
+                                <span>10</span>
+                            </label>
+                            <input type="radio" id="AddressBookUse6" name="pageCount" value="20" onchange="addressBookCallAddressBookList()" />
+                            <label for="AddressBookUse6">
+                                <span>20</span>
+                            </label>
+                            <input type="radio" id="AddressBookUse7" name="pageCount" value="50" onchange="addressBookCallAddressBookList()" />
+                            <label for="AddressBookUse7" class="">
+                                <span>50</span>
+                            </label>
+                            <input type="radio" id="AddressBookUse8" name="pageCount" value="100" onchange="addressBookCallAddressBookList()" />
+                            <label for="AddressBookUse8" class="AddressBookFilteringlast">
+                                <span>100</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    if (menuAuth[2])
+                    {
+                        <div class="AddressBookBtnWrap AddressBookBtnWrapLast">
+                            <button type="button" class="btn btn-default" onclick="addressBookDeleteAddressGroup()">@_Language.Get("그룹 삭제")</button>
+                        </div>
+                    }
+
+                    if (menuAuth[1])
+                    {
+                        <div class="AddressBookBtnWrap ">
+                            <button type="button" class="btn btn-default" onclick="addressBookEditAddressGroup()">
+                                <span>@_Language.Get("그룹 수정")</span>
+                            </button>
+                        </div>
+                    }
+
+                    if (menuAuth[0])
+                    {
+                        <div class="AddressBookBtnWrap ">
+                            <button type="button" class="btn btn-default" onclick="addressBookCreateAddressGroup()">
+                                <span>@_Language.Get("그룹 등록")</span>
+                            </button>
+                        </div>
+                    }
+
+
+                    <div class="indexRightBtnWrap">
+                        <div class="indexSearchBtnWrap">
+                            <div class="indexSearchBoxWrap">
+                                <input class="form-control" placeholder="@_Language.Get("이름"),@_Language.Get("회사"), @_Language.Get("휴대폰번호"), @_Language.Get("이메일")" name="searchStr" type="text">
+                            </div>
+                            <div class="indexSearchIconWrap">
+                                <button class="btn btn-default" type="submit" id="addressBookListSubmitBtn">
+                                    <span class="glyphicon glyphicon-search"></span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+            </div>
+            <div class="indexWrapSection2">
+                <div class="indexWrapSection2Menu">
+                    <div id="AddressBookTree" class="indexListWrapAutoSlider">
+                        @Html.Action("AddressBookTree", "AddressBook", new { groupType = 0 })
+                    </div>
+                </div>
+                <div class="indexWrapSection2Contents">
+                    <div id="AddressBookList" class="indexListWrapYAutoSlider">
+                        @Html.Action("AddressBookList", "AddressBook", new { viewType = 0, groupID = 0 })
+                    </div>
+                </div>
+            </div>            
+    </div>
+</div>
+
+<script>
+    function addressBookCallAddressBookGroupList() {
+        var value = $("input[name=groupType]:checked").val();
+        $('#addressBookViewType').val(value);
+        $('#addressBookGroupID').val(0);
+        $('#addressBookGroupListSubmitBtn').click();
+    }
+
+    function addressBookCallAddressBookList() {
+        $('#addressBookListSubmitBtn').click();
+    }
+
+    function afterCreateEditAddressGroup(flag, groupID) {
+        //0:전체, 1:개인주소록, 2:공유주소록, 3:임직원
+        var groupType = $("input[name=groupType]:checked").val();
+        $('#addressBookViewType').val(flag);
+        $('#addressBookGroupID').val(groupID);
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { groupType: groupType },
+            url: "/AddressBook/AddressBookTree",
+            success: function (str) {
+                $('#AddressBookTree').html(str);
+                $('#loading').hide();
+                addressBookCallAddressBookList();
+
+                var viewIdentity = "";
+                $("[name=organizationListSelect_addressBook]").removeClass();
+                $("[name=organizationListSelect_addressBook]").addClass("OrganizationTreeFolder OrganizationTreeFolder1");
+
+                switch (flag) {
+                    case "1":
+                        viewIdentity = "addressBook_addressEgroup_" + groupID;
+                        $("#classWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+                        break;
+                    case "2":
+                        viewIdentity = "addressBook_addressSgroup_" + groupID;
+                        $("#classWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+                        break;
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function addressBookDeleteAddressGroup() {
+        var viewType = $('#addressBookViewType').val();
+        var groupID = $('#addressBookGroupID').val();
+        if ((viewType == "1" || viewType == "2") && groupID != "0") {
+            var url = "/AddressBook/DeleteAddressEGroup";
+            if (viewType == "1") { } else {
+                url = "/AddressBook/DeleteAddressSGroup";
+            }
+
+            $('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                data: { groupID: groupID },
+                url: url,
+                success: function (str) {
+                    $('#AddressBookList').html(str);
+                    $('#loading').hide();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        } else {
+            alert("@_Language.Get("삭제할 주소그룹을 좌측에서 선택하세요")");
+            return false;
+        }
+    }
+
+    function addressBookEditAddressGroup() {
+        var viewType = $('#addressBookViewType').val();
+        var groupID = $('#addressBookGroupID').val();
+        if ((viewType == "1" || viewType == "2") && groupID != "0") {
+            var url = "/AddressBook/EditAddressEGroup";
+            if (viewType == "1") { } else {
+                url = "/AddressBook/EditAddressSGroup";
+            }
+
+            $('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                data: { groupID: groupID },
+                url: url,
+                success: function (str) {
+                    $('#AddressBookList').html(str);
+                    $('#loading').hide();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        } else {
+            alert("@_Language.Get("수정할 주소그룹을 좌측에서 선택하세요")");
+            return false;
+        }
+    }
+
+    function addressBookCreateAddressGroup() {
+        var viewType = $('#addressBookViewType').val();
+        if ((viewType == "1" || viewType == "2")) {
+            var url = "/AddressBook/CreateAddressEGroup";
+            if (viewType == "1") { } else {
+                url = "/AddressBook/CreateAddressSGroup";
+            }
+
+            $('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                url: url,
+                success: function (str) {
+                    $('#AddressBookList').html(str);
+                    $('#loading').hide();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        } else {
+            alert("@_Language.Get("주소그룹은 개인주소록/공유주소록에서만 등록 가능합니다")");
+            return false;
+        }
+    }
+
+    function addressBookDeleteAddressBook() {
+        var totalCheckboxes1 = $('input[name="addressBookAddressEBookCheck"]:checked').length;
+        var totalCheckboxes2 = $('input[name="addressBookAddressSBookCheck"]:checked').length;
+        var chkCount = totalCheckboxes1 + totalCheckboxes2;
+        if (chkCount == 0) {
+            alert("@_Language.Get("삭제할 주소록을 한개이상 선택하세요")");
+            return false;
+        }
+
+        if (confirm("@_Language.Get("선택한 주소록을 삭제하시겠습니까?")")) {
+
+            var url = "/AddressBook/DeleteAddressEBook";
+
+            var idKey = [];
+            if (totalCheckboxes1 > 0) {
+                $('input[name="addressBookAddressEBookCheck"]:checked').each(function () {
+                    idKey.push($(this).attr("value"));
+                });
+            } else {
+                url = "/AddressBook/DeleteAddressSBook";
+                $('input[name="addressBookAddressSBookCheck"]:checked').each(function () {
+                    idKey.push($(this).attr("value"));
+                });
+            }
+
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { idKey: idKey },
+                url: url,
+                success: function (str) {
+                    $('#loading').hide();
+                    if (str != "success") {
+                        alert("@_Language.Get("삭제처리가 되지 않았습니다") @_Language.Get("관리자에게 문의바랍니다")");
+                    }
+                    addressBookCallAddressBookList();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+    }
+
+    function addressBookEditAddressBook() {
+        var viewType = $('#addressBookViewType').val();
+        var url = "/AddressBook/EditAddressEBook";
+        var addressID = 0;
+        switch (viewType) {
+            case "0":
+                var totalCheckboxes1 = $('input[name="addressBookAddressEBookCheck"]:checked').length;
+                var totalCheckboxes2 = $('input[name="addressBookAddressSBookCheck"]:checked').length;
+                var chkCount = totalCheckboxes1 + totalCheckboxes2;
+                if (chkCount != 1) {
+                    alert("@_Language.Get("수정할 주소록 한개만 선택하세요")");
+                    return false;
+                }
+
+                if (totalCheckboxes1 > 0) {
+                    $('input[name="addressBookAddressEBookCheck"]:checked').each(function () {
+                        addressID = $(this).attr("value");
+                    });
+                } else {
+                    url = "/AddressBook/EditAddressSBook";
+                    $('input[name="addressBookAddressSBookCheck"]:checked').each(function () {
+                        addressID = $(this).attr("value");
+                    });
+                }
+
+                break;
+            case "1":
+                var totalCheckboxes = $('input[name="addressBookAddressEBookCheck"]:checked').length;
+                if (totalCheckboxes != 1) {
+                    alert("@_Language.Get("수정할 주소록 한개만 선택하세요")");
+                    return false;
+                }
+
+                $('input[name="addressBookAddressEBookCheck"]:checked').each(function () {
+                    addressID = $(this).attr("value");
+                });
+                break;
+            case "2":
+                url = "/AddressBook/EditAddressSBook";
+                var totalCheckboxes = $('input[name="addressBookAddressSBookCheck"]:checked').length;
+                if (totalCheckboxes != 1) {
+                    alert("@_Language.Get("수정할 주소록 한개만 선택하세요")");
+                    return false;
+                }
+
+                $('input[name="addressBookAddressSBookCheck"]:checked').each(function () {
+                    addressID = $(this).attr("value");
+                });
+                break;
+        }
+
+        if (parseInt(addressID) == 0) {
+            alert("@_Language.Get("수정할 주소를 선택하세요")");
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { addressID: addressID },
+            url: url,
+            success: function (str) {
+                $('#AddressBookList').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function addressBookCreateAddressBook() {
+        var viewType = $('#addressBookViewType').val();
+        var groupID = $('#addressBookGroupID').val();
+        var chkE = $('#addressEGroupChk').val();
+        var chkS = $('#addressSGroupChk').val();
+
+        if (viewType == "1" || viewType == "2") {
+           var url = "/AddressBook/CreateAddressEBook";
+            if (viewType == "1") {
+                if (chkE == 1) {
+                alert("@_Language.Get("그룹을 먼저 등록해주세요")");
+                return false;
+                }
+            } else if (viewType == "2"){
+                if (chkS == 1) {
+                alert("@_Language.Get("그룹을 먼저 등록해주세요")");
+                    return false;
+                }
+                url = "/AddressBook/CreateAddressSBook";
+            }
+
+            $('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                data: { groupID: groupID },
+                url: url,
+                success: function (str) {
+                    $('#AddressBookList').html(str);
+                    $('#loading').hide();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        } else {
+            alert("@_Language.Get("주소는 개인주소록/공유주소록에만 등록 가능합니다")");
+            return false;
+        }
+
+    }
+
+    function addressBookCallAddressBookDetail(flag, accountID, viewIdentity) {
+        //alert(viewIdentity);
+        var height = $('#addressDetail_' + viewIdentity).css('height');
+        $("[name=addressBookAddressDetails]").html("");
+        if (height == "1px") {
+            $('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                data: { flag: flag, accountID: accountID },
+                url: "/AddressBook/AddressBookDetail",
+                success: function (str) {
+                    $('#addressDetail_' + viewIdentity).html(str);
+                    $('#loading').hide();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+    }
+
+    function addressBookCloseAddressBookDetail() {
+        $("[name=addressBookAddressDetails]").html("");
+    }
+
+    function addressBookSelectGroup(viewType, deptID, viewIdentity) {
+        if ($("#select_addressBook").length > 0) {
+            //재사용 부서의 선택이 있는 경우 리셋처리
+            $('#select_addressBook').val("");
+        }
+
+        //alert(viewType+"$"+ deptID+"$"+ viewIdentity);
+        var viewIdentity = "";
+        $("[name=organizationListSelect_addressBook]").removeClass();
+        $("[name=organizationListSelect_addressBook]").addClass("OrganizationTreeFolder OrganizationTreeFolder1");
+
+        switch (viewType) {
+            case "0":
+                viewIdentity = "addressBook_addressGroup_" + deptID;
+                $("#classWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+                break;
+            case "1":
+                viewIdentity = "addressBook_addressEgroup_" + deptID;
+                $("#classWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+                break;
+            case "2":
+                viewIdentity = "addressBook_addressSgroup_" + deptID;
+                $("#classWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+                break;
+        }
+
+        $('#addressBookViewType').val(viewType);
+        $('#addressBookGroupID').val(deptID);
+        addressBookCallAddressBookList();
+    }
+
+    //공용부서UI 호출시 콜백함수
+    function addressBook_receiveOrganizationTree(deptID, accountID, viewIdentity) {
+        $('#addressBookViewType').val(3);
+        $('#addressBookGroupID').val(deptID);
+        addressBookCallAddressBookList();
+    }
+
+
+
+</script>

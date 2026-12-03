@@ -1,0 +1,298 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.ExpStandRemark>
+@using PagedList.Mvc;
+@{
+    Layout = null;
+    string searchingStr = (string)ViewBag.SearchStr;
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+}
+
+<div class="StandRemarkListWrap yScroll100">
+    <div class="pageRap" style="width:100%;text-align:center;margin:25px 0px 0px 0px;padding:0px;">
+        @Html.PagedListPager(Model, page => Url.Action("StandRemarkList", new { page, useType = ViewBag.UseType, expStandRemarkCorporationID = ViewBag.ExpStandRemarkCorporationID, searchStr = ViewBag.SearchStr, sorting = ViewBag.Sorting }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "StandRemarkListView", LoadingElementId = "loading" }))
+    </div>
+    <div class="TbListInfo clearfix">
+        <div class="TbListInfoSearch">
+            @if (!string.IsNullOrEmpty(searchingStr))
+            {
+                <span class="">
+                    <span class="glyphicon glyphicon-search"></span>
+                </span>
+                <span class="">
+                    @_Language.Get("조회 결과"):
+                    <span> @ViewBag.totalCount </span>
+                    @_Language.Get("개")
+                </span>
+                <span>
+                    @_Language.Get("조회 단어"):
+                    <span class="SearchList">
+                        @searchingStr
+                    </span>
+                </span>
+            }
+        </div>
+        <div class="TbListInfoPage">
+            <span>
+                Total :
+                <span> @ViewBag.totalCount </span>
+            </span>
+            <span>
+                [
+                <span>@ViewBag.page</span>
+                page /
+                <span>@ViewBag.MaxPage</span>
+                page ]
+            </span>
+        </div>
+    </div>
+    <div class="TbListBox">
+        <table class="TblDefault">
+            <colgroup>
+                <col width="9%" />
+                <col width="15%" />
+                <col width="68%" />
+            </colgroup>
+            <thead>
+                <tr class="bBottomE">
+                    <th class="tCenter pLeft5 pRight5">
+                        <span class="Sorting" name="expStandRemarkListSort" id="expStandRemarkCode" onclick="expStandRemarkListSort('expStandRemarkCode')">@_Language.Get("표준적요코드")</span>
+                    </th>
+                    <th class="tCenter pLeft5 pRight5">
+                        <span class="Sorting" name="expStandRemarkListSort" id="expStandRemarkName" onclick="expStandRemarkListSort('expStandRemarkName')">@_Language.Get("표준적요명")</span>
+                    </th>
+                    <th>
+                        <table class="TblDefault bLeftE StandRemarkListTb">
+							<colgroup>
+								<col width="24%" />
+								<col width="9.5%" />
+								<col width="9.5%" />
+								<col width="9.5% " />
+								<col width="9.5%" />
+								<col width="9.5%" />
+								<col width="9.5%" />
+								<col width="9.5%" />
+								<col width="9.5%" />
+							</colgroup>
+							<tr class="TbListBoxTHeadTR">
+								<th class="tCenter">
+									<span class="Sorting" name="expStandRemarkListSort" id="expStandRemarkNameEng" onclick="expStandRemarkListSort('expStandRemarkNameEng')">@_Language.Get("표준적요명_표시언어") (En)</span>
+								</th>
+								<th colspan="2" class="bLeftE">
+									<span class="Sorting" name="expStandRemarkListSort" id="expStandRemarkC" onclick="expStandRemarkListSort('expStandRemarkC')">@_Language.Get("차변계정과목")</span>
+								</th>
+								<th colspan="3" class="bLeftE">
+									<span class="Sorting" name="expStandRemarkListSort" id="expStandRemarkD" onclick="expStandRemarkListSort('expStandRemarkD')">@_Language.Get("대변계정과목")</span>
+								</th>
+								<th colspan="3" class="bLeftE">
+									<span class="Sorting" name="expStandRemarkListSort" id="expStandRemarkV" onclick="expStandRemarkListSort('expStandRemarkV')">@_Language.Get("부가세계정과목")</span>
+								</th>
+							</tr>
+							<tr class="TbListBoxTHeadTR">
+								<th>
+									@_Language.Get("적요분류")
+								</th>
+								<th class="bLeftE">
+									@_Language.Get("결의서일반")
+								</th>
+								<th>
+									@_Language.Get("결의서카드")
+								</th>
+								<th class="bLeftE">
+									@_Language.Get("결의서출장")
+								</th>
+								<th>
+									@_Language.Get("결의계산서")
+								</th>
+								<th>
+									@_Language.Get("선급금")
+								</th>
+								<th class="bLeftE">
+									@_Language.Get("부가세율") %
+								</th>
+								<th>
+									@_Language.Get("사용여부")
+								</th>
+								<th>
+									@_Language.Get("부가세그룹")
+								</th>
+							</tr>
+                        </table>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    
+
+                    var idKey = "expStandRemarkList_" + item.ID;
+
+                    string standRemarkC = _Language.Get("미등록");
+                    string standRemarkD = _Language.Get("미등록");
+                    string standRemarkV = _Language.Get("미등록");
+                    var chkC = item.ExpAccountStandRemark.Where(m => m.PartType == "C").Any();
+                    if (chkC)
+                    {
+                        var srC = item.ExpAccountStandRemark.Where(m => m.PartType == "C").FirstOrDefault();
+                        if (lang == "ko-KR")
+                        {
+                            standRemarkC = srC.ExpAccount.Name;
+                        }
+                        else { 
+                            standRemarkC = srC.ExpAccount.NameEng;
+                        }
+                    }
+
+                    var chkD = item.ExpAccountStandRemark.Where(m => m.PartType == "D").Any();
+                    if (chkD)
+                    {
+                        var srD = item.ExpAccountStandRemark.Where(m => m.PartType == "D").FirstOrDefault();
+                        if (lang == "ko-KR")
+                        {
+                            standRemarkD = srD.ExpAccount.Name;
+                        }
+                        else { 
+                            standRemarkD = srD.ExpAccount.NameEng;
+                        }
+                    }
+
+                    var chkV = item.ExpAccountStandRemark.Where(m => m.PartType == "V").Any();
+                    if (chkV)
+                    {
+                        var srV = item.ExpAccountStandRemark.Where(m => m.PartType == "V").FirstOrDefault();
+                        if (lang == "ko-KR")
+                        {
+                            standRemarkV = srV.ExpAccount.Name;
+                        }
+                        else { 
+                            standRemarkV = srV.ExpAccount.NameEng;
+                        }
+                    }
+
+                    //TbListBoxTBodyTRSelect
+                    <tr class="bBottomE tHover cursorP" id="classWrap_@idKey" name="expStandRemarkList" onclick="expStandRemarkSelectAccount('@idKey','@item.ID')">
+                        <td class="tCenter pLeft5 pRight5">
+                            <span>@item.ExpCompanyID</span><span>@item.Code</span>
+                        </td>
+                        <td class="tLeft pLeft5 pRight5">
+                            @if (!string.IsNullOrEmpty(searchingStr))
+                            {
+                                <span>@Html.Raw(item.Name.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+                            }
+                            else
+                            {
+                                <span>@item.Name</span>
+                            }
+                        </td>
+                        <td>
+                            <table class="TblDefault bLeftE StandRemarkListTb">
+								<colgroup>
+									<col width="24%" />
+									<col width="9.5%" />
+									<col width="9.5%" />
+									<col width="9.5% " />
+									<col width="9.5%" />
+									<col width="9.5%" />
+									<col width="9.5%" />
+									<col width="9.5%" />
+									<col width="9.5%" />
+								</colgroup>
+								<tr class="TbListBoxTBodyTR">
+									<td class="tLeft">
+										@if (!string.IsNullOrEmpty(searchingStr))
+										{
+											<span>@Html.Raw(item.NameEng.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+										}
+										else
+										{
+											<span>@item.NameEng</span>
+										}
+									</td>
+									<td colspan="2" class="tCenter bLeftE">
+										@standRemarkC
+									</td>
+									<td colspan="3" class="tCenter bLeftE">
+										@standRemarkD
+									</td>
+									<td colspan="3" class="tCenter bLeftE">
+										@standRemarkV
+									</td>
+								</tr>
+								<tr class="TbListBoxTBodyTR">
+                                    <td class="tCenter">
+                                        @{ 
+                                            string standCategory = "";
+                                            if (lang == "ko-KR")
+                                            {
+                                                standCategory = item.ExpStandRemarkCategory.Name_Kor;
+                                            }
+                                            else
+                                            {
+                                                standCategory = item.ExpStandRemarkCategory.Name_Eng;
+                                            }
+                                        }
+                                        @standCategory
+                                    </td>
+									<td class="tCenter bLeftE">
+										@item.UseExpFlagStr
+									</td>
+									<td class="tCenter">
+										@item.UseCardFlagStr
+									</td>
+									<td class="tCenter bLeftE">
+										@item.UseTripFlagStr
+									</td>
+									<td class="tCenter">
+										@item.UseTaxFlagStr
+									</td>
+									<td class="tCenter">
+										@item.UsePreFlagStr
+									</td>
+									<td class="tCenter bLeftE">
+										@item.VatRate.ToString("#,##0.00")
+									</td>
+									<td class="tCenter">
+										@item.UseYnFlagStr
+									</td>
+									<td class="tCenter">
+										@item.ExpVatCategory.Name
+									</td>
+								</tr>
+                            </table>
+                        </td>
+                    </tr>
+                }
+
+
+                @if (Model.Count() == 0)
+                {
+                    <tr class="TbListBoxTBodyTREmpty">
+                        <td colspan="4">
+                            <i class="fa fa-inbox DefaultIcon"></i> Empty List
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+        </table>
+    </div>
+    <div class="pageRap" style="width:100%;text-align:center;margin:25px 0px 0px 0px;padding:0px;">
+        @Html.PagedListPager(Model, page => Url.Action("StandRemarkList", new { page, useType = ViewBag.UseType, expStandRemarkCorporationID = ViewBag.ExpStandRemarkCorporationID, searchStr = ViewBag.SearchStr, sorting = ViewBag.Sorting }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "StandRemarkListView", LoadingElementId = "loading" }))
+    </div>
+</div>
+
+
+<script>
+    var expStandRemarkID = $('#expStandRemarkID').val();
+    if (expStandRemarkID != null && expStandRemarkID != "0") {
+        var viewIdentity = "expStandRemarkList_" + expStandRemarkID;
+        $("[name=expStandRemarkList]").removeClass("TbListBoxTBodyTRSelect");
+        $("#classWrap_" + viewIdentity).addClass("TbListBoxTBodyTRSelect");
+    }
+
+    if (typeof this["expStandRemarkListChangeClass"] != "undefined") {
+        expStandRemarkListChangeClass();
+    }
+
+    $('#expStandRemarkTempPage').val("@ViewBag.page");
+
+</script>

@@ -1,0 +1,424 @@
+﻿
+.Header {
+	width: 100%;
+	position:relative;
+	z-index:999;
+}
+.HeaderTop {
+	height: 50px;
+	background: #242b5e;
+	position:relative;
+}
+.HeaderLang {
+	height:30px;
+	position:absolute;
+	position:absolute;
+	left:10px;
+	top:10px;
+}
+.HeaderLogo {
+	position: absolute;
+	left: 50%;
+	margin-left: -82px;
+	top: 0;
+}
+.HeaderLogOff {
+	position:absolute;
+	right:11px;
+	top:14px;
+	
+}
+	.HeaderLogOff i {
+		color:#fff;
+		font-size:18px;
+	}
+
+
+
+.HeaderRadio {
+	font-size: 12px;
+	position: relative;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	height: 30px;
+	min-width:64px;
+	text-align:center;
+}
+
+	.HeaderRadio input {
+		display: none;
+	}
+
+	.HeaderRadio label {
+		display: inline-block;
+		padding: 0 1px 0 1px;
+		height: 30px;
+		vertical-align: top;
+		font-size: 12px;
+		font-weight: 700;
+		color: #666;
+		cursor: pointer;
+		transition: color .2s ease-in-out;
+	}
+.HeaderRadioTxt {
+	position: relative;
+	z-index: 2;
+	display: inline-block;
+	min-width:18px;
+	text-align:center;
+	opacity: 1;
+	pointer-events: none;
+	transition: opacity .2s ease-in-out;
+	padding-top:6px;
+}
+
+.HeaderRadioEn:checked ~ .HeaderRadioKoLabel .WindowMenuRadioTxt,
+.HeaderRadioKO:checked ~ .HeaderRadioEnLabel .WindowMenuRadioTxt {
+	opacity: 0;
+}
+
+.HeaderRadio label:before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	background: #41508a;
+	border-radius: 15px;
+	box-shadow: inset 0 .0715em .3572em rgba(43,43,43,.05);
+	transition: background .2s ease-in-out;
+}
+
+.HeaderRadioKO:checked ~ .HeaderRadio label:before {
+	background: #49ada3;
+}
+
+.HeaderRadioEnLabel:after {
+	content: "";
+	position: absolute;
+	z-index: 2;
+	top: 5px;
+	bottom: 0;
+	left: 6px;
+	width:24px;
+	height:20px;
+	background: #fff;
+	border-radius: 12px;
+	pointer-events: none;
+	box-shadow: 0 .1429em .2143em rgba(43,43,43,.2), 0 .3572em .3572em rgba(43,43,43,.1);
+	transition: left .2s ease-in-out, background .2s ease-in-out;
+}
+
+.HeaderRadioKO:checked ~ .HeaderRadioEnLabel:after {
+	left: calc(100% - 28px);
+	background: #fff;
+}
+
+.HeaderRadioEn:checked ~ .HeaderRadioKoLabel:before,
+.HeaderRadioKO:checked ~ .HeaderRadioEnLabel:before {
+	z-index: 1;
+}
+
+.HeaderRadioKO:checked ~ .HeaderRadioKoLabel, .HeaderRadioEn:checked ~ .HeaderRadioEnLabel {
+	color: #fff;
+}
+
+.HeaderAccount {
+	width: 100%;
+	padding: 0 12px;
+	height: 32px;
+	line-height:31px;
+	text-align: right;
+	font-size: 1.2rem;
+	background: #242b5e;
+	color: #fff;
+	border-top: 1px solid #121733;
+}
+.HeaderAccountName {
+	position:relative;
+	padding-left:15px;
+}
+.HeaderAccountName i {
+	position: absolute;
+	top: 2px;
+	left: 0px;
+}
+
+	.HeaderNav {
+		width:100%;
+		/*height: 35px;*/
+		border-bottom: 1px solid #ddd;
+		text-align: center;
+	}
+	.HeaderNav > div {
+		display:inline-block;
+		text-align:center;
+		line-height:33px;
+		padding:0 5px;
+		min-width:45%;
+		font-size:1.2rem;
+	}
+	.HeaderNav a {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+	.HeaderNav .HeaderNavSelect a span {
+		border-bottom: 2px solid #121733;
+		color: #121733;
+		height: 100%;
+		display: inline-block;
+		padding: 0 10px;
+		font-size:1.2rem;
+		font-weight:bold;
+	}
+	
+
+.AllWrap {
+width:100%;
+height:100%;
+position:relative;
+}
+.ContentsWrap {
+	font-size:1.2rem;
+
+}
+
+.AllContentsWrap {
+	position: absolute;
+	font-size: 1.2rem;
+	width: 100%;
+	height: 100%;
+	top: 0;
+	padding-top: 117px;
+	z-index:1;
+}
+
+.SubMenuWrap {
+	position: absolute;
+	width: 380px;
+	height: calc(100% - 117px);
+	top: 117px;
+	left: 0;
+	z-index: 100;
+	font-size: 1.2rem;
+}
+
+.SubMenu {
+	background: #fff;
+	width: 360px;
+	height: 100%;
+	float: left;
+}
+.SubMenuBtn {
+	width: 20px;
+	height: 40px;
+	line-height: 40px;
+	float:right;
+	border: solid #eee;
+	border-width: 1px 1px 1px 0px;
+	Background: #f2f2f2;
+	cursor: pointer;
+	position:relative;
+	margin-top:15px;
+}
+	.SubMenuBtn:after {
+		content: "";
+		position: absolute;
+		top:10px;
+		left:6px;
+		width: 8px;
+		height: 20px;
+		border: solid #808080;
+		border-width: 0px 2px 0px 2px;
+	}
+
+.SubMenuBtn:active {
+	background:#f9f9f9;
+}
+.SubMenuTitle {
+	width: 100%;
+	height: 40px;
+	line-height: 40px;
+	border-bottom:1px solid #eee;
+	border-right:1px solid #ddd;
+	Background: #f2f2f2;
+	padding: 0 20px;
+}
+.SubMenuList {
+	height: calc(100% - 40px);
+	overflow-y: auto;
+	overflow-x: hidden;
+	border: solid #eee;
+	border-width: 0px 1px 1px 0px;
+}
+
+.SubMenuListText {
+	height: 48px;
+	line-height: 48px;
+	padding:0 30px 0 20px;
+	max-width: 100%;
+	border-bottom: 1px solid #eaeaea;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	position: relative;
+	font-size:1.2rem;
+}
+	.SubMenuListText::before {
+		display: inline-block;
+		font-family: 'Glyphicons Halflings';
+		font-style: normal;
+		font-weight: normal;
+		font-size:12px;
+		line-height: 1;
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+		content: "\e080";
+		color: #d1d1d1;
+		position: absolute;
+		right: 10px;
+		top:18px;
+	
+	}
+.SubMenuListSelect {
+	color: #121733;
+	font-weight: bold;
+}
+.SubMenuListText:active {
+	background: #f9f9f9;
+}
+
+.TopBtn {
+	position: fixed;
+	bottom: 20px;
+	right: 20px;
+	width: 30px;
+	height: 30px;
+	border-radius:5px;
+	background:#888;
+	color:#fff;
+	text-align:center;
+	cursor:pointer;
+	z-index:99;
+}
+	.TopBtnIcon {
+		font-size: 20px;
+	}
+.TopBtn:active {
+	background:#666;
+}
+
+.IndexWrap {
+	width:100%;
+	padding: 20px 15px;
+	font-size: 1.2rem;
+	height: 100%;
+}
+
+
+.IndexTop {
+	width:100%;
+	padding: 10px 10px 0 0px;
+	background: #fafafa;
+	border: 1px solid #ddd;
+}
+
+.IndexListWrap {
+	margin-top: 20px;
+	/*border-top: 5px solid #edeef0;*/
+	border-top: 5px solid #e9e9e9;
+	min-height: calc(100% - 82px); /*100% 크게 -10*/
+	padding-bottom: 55px;
+}
+
+@media all and (max-width:650px) {
+	.IndexListWrap {
+		min-height: calc(100% - 122px); /*100% 크게 -10*/
+	}
+}
+/*게시글 버튼*/
+
+button.PostBtn {
+	border: none;
+	background: none;
+	padding: 0 12px;
+	height: 30px;
+	outline: none;
+	font-size: 1.2rem;
+	-moz-user-select: none; /* Firefox */
+	-ms-user-select: none; /* Internet Explorer */
+	-khtml-user-select: none; /* KHTML browsers (e.g. Konqueror) */
+	-webkit-user-select: none; /* Chrome, Safari, and Opera */
+	-webkit-touch-callout: none; /* Disable Android and iOS callouts*/
+}
+
+.PostBtn:active {
+	background: #f9f9f9;
+}
+
+
+.ListTbodyEmpty {
+	width: 100%;
+	text-align: center;
+	font-size: 1.2rem;
+	height: 100px;
+	line-height: 100px;
+}
+
+	.ListTbodyEmpty i {
+		font-size: 14px;
+	}
+
+
+
+.EmptyListPage {
+	padding-top: 80px;
+}
+
+.EmptyListPageIcon {
+	width: 140px;
+	height: 140px;
+	border-radius: 50%;
+	margin: 0 auto;
+	background: #f9f9f9 url('../Images/Icon/icon_empty2.png') center center no-repeat;
+	background-size:68px
+}
+
+.EmptyListPageTitle {
+	width: 100%;
+	text-align: center;
+	margin: 20px auto 0 auto;
+	text-align: center;
+	font-size: 16px;
+	font-weight: normal;
+	color: #aaa;
+}
+
+.display-inline {
+	display:inline-block!important
+}
+.clear-both {
+	clear: both !important;
+}
+.fSize12 {
+	font-size: 1.2rem !important;
+}
+
+.containerBtn {
+	display: flex;
+	justify-content: space-between;
+}
+.white-space {
+	white-space: nowrap;
+}
+.break-word {
+	word-break: break-word !important;
+}
+.ApprovalDocViewContent table {
+	border-collapse: initial !important;
+}

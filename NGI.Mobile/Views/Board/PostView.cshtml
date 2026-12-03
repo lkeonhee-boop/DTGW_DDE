@@ -1,0 +1,145 @@
+﻿@model NGI.Core.Models.BoardPost
+@using NGI.Core.Models;
+@{
+    Layout = null;
+
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+    //게시글에 대한 권한 : 메니져인 경우 메니져수정/삭제권한 있는지, 일반사용자인 경우 자기글에 대한 수정/삭제 권한있는지 확인한 최종값
+    List<bool> boardAuths = (List<bool>)ViewBag.BoardAuths;
+
+    var option = (BoardOption)ViewBag.Option;
+    bool useCategory = option.UseCategory;
+    bool managerApproval = option.ManagerApproval;
+    bool useReply = option.UseReply;
+    bool useComment = option.UseComment;
+    bool useAttachments = option.UseAttachments;
+    bool useReadList = option.UseReading;
+    bool viewReadingListAuth = (bool)ViewBag.ChkViewReadingList;
+    bool isManager = (bool)ViewBag.ChkManager;
+
+    //전체에게 보여주거나, 일부직원인 경우 관리자도 일부직원에 포함되어 있어야 함
+    bool checkViewReadingList = (bool)ViewBag.ChkViewReadingList;
+
+    var account = Model.Account;
+    string imgStr = "/Content/Images/Icon/profile2.png";
+    if (account.AccountDetail.Count() > 0)
+    {
+        var accoutDetail = account.AccountDetail.FirstOrDefault();
+        if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+        {
+            imgStr = accoutDetail.ImagePath;
+        }
+    }
+
+    //이전글 / 다음글
+
+    List<long> previousNext = (List<long>)ViewBag.PreviousNext;
+    long preID = previousNext[0];
+    long nextID = previousNext[1];
+}
+
+@*@Model.Title*@
+	<div class="PostViewWrap">
+		<div class="PostViewBtn bBottom clearfix">
+			<div class="fLeft fSize0">
+				@if (preID == 0)
+				{
+					<button type="button" class="DefaultBtn mRight10" onclick='javascript: alert("@_Language.Get("이전 게시글이 존재하지 않습니다")");'><i class="fa fa-angle-left DefaultIconN mRight5"></i> @_Language.Get("이전글")</button>
+				}
+				else
+				{
+					<button type="button" class="DefaultBtn mRight10" onclick="boardCallBoardPostView(0,'@preID','')"><i class="fa fa-angle-left DefaultIconN mRight5"></i> @_Language.Get("이전글")</button>
+				}
+				@if (nextID == 0)
+				{
+					<button type="button" class="DefaultBtn" onclick='javascript: alert("@_Language.Get("다음 게시글이 존재하지 않습니다")");'> @_Language.Get("다음글") <i class="fa fa-angle-right DefaultIconN mLeft5"></i></button>
+				}
+				else
+				{
+					<button type="button" class="DefaultBtn" onclick="boardCallBoardPostView(0,'@nextID','')"> @_Language.Get("다음글") <i class="fa fa-angle-right DefaultIconN mLeft5"></i></button>
+				}
+			</div>
+			<div class="fRight fSize0">
+				<button type="button" class="DefaultBtn fSize0 white-space" onclick="callBoardTypeList()">
+					<span class="fa fa-list-ul DefaultIconN mRight5 fSize12"></span>
+					<span class="fSize12">@_Language.Get("목록")</span>
+				</button>
+			</div>
+		</div>
+		<div class="PostViewTop">
+			<div class="tRight pBottom5 pRight10">
+				<i class="fa fa-eye DefaultIcon"></i> @Model.BoardPostAccount.Count()
+			</div>
+			<div class="PostViewTitle">
+				@Model.Title
+			</div>
+			<div class="PostViewInfo">
+				<div class="PostViewWriter clearfix">
+					<div class="PostViewWriterImg">
+						<img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile2.png';" />
+					</div>
+					<div class="PostViewWriterName">
+						<div class="DivEllipsis">
+							@account.AccountName
+						</div>
+						<div class="DivEllipsis">
+							@account.Department.DepartmentName [@account.Position.PositionName]
+						</div>
+					</div>
+				</div>
+				<div class="PostViewDelete">
+					@if (menuAuth[2] && boardAuths[2])
+					{
+						<button type="button" class="DefaultBtnNoline" onclick="boardDeleteBoardPost(@Model.ID)"><i class="fa fa-trash DefaultIconN14"></i></button>
+					}
+				</div>
+			</div>
+			<div class="PostViewDate">
+				<span>
+					@_Language.Get("등록일자")
+				</span>
+				<span class="divisionLineR pRight10 mRight10 "> : @Model.RegDate  </span>
+				<span>
+					@_Language.Get("수정일자")
+				</span>
+				<span>: @Model.UpdateDate</span>
+			</div>
+		</div>
+		<div class="PostViewContent">
+			@Html.Action("SharedUIAttachment", "SharedUI", new { caller = "Board", id = 0, longID = Model.ID })
+			<div class="PostViewMainText">
+				@Html.Raw(Model.PostContent)
+			</div>
+		</div>
+		<div class="Comment">
+			@Html.Action("SharedUIComment", "SharedUI", new { caller = "Board", id = 0, longID = Model.ID })
+		</div>
+		<div class="PostViewBtn clearfix bTop">
+			<div class="fLeft fSize0">
+				@if (preID == 0)
+				{
+					<button type="button" class="DefaultBtn mRight10" onclick='javascript: alert("@_Language.Get("이전 게시글이 존재하지 않습니다")");'><i class="fa fa-angle-left DefaultIconN mRight5"></i> @_Language.Get("이전글")</button>
+				}
+				else
+				{
+					<button type="button" class="DefaultBtn mRight10" onclick="boardCallBoardPostView(0,'@preID','')"><i class="fa fa-angle-left DefaultIconN mRight5"></i> @_Language.Get("이전글")</button>
+				}
+				@if (nextID == 0)
+				{
+					<button type="button" class="DefaultBtn" onclick='javascript: alert("@_Language.Get("다음 게시글이 존재하지 않습니다")");'> @_Language.Get("다음글") <i class="fa fa-angle-right DefaultIconN mLeft5"></i></button>
+				}
+				else
+				{
+					<button type="button" class="DefaultBtn" onclick="boardCallBoardPostView(0,'@nextID','')"> @_Language.Get("다음글") <i class="fa fa-angle-right DefaultIconN mLeft5"></i></button>
+				}
+			</div>
+			<div class="fRight fSize0">
+				<button type="button" class="DefaultBtn white-space" onclick="callBoardTypeList()">
+					<i class="fa fa-list-ul DefaultIconN mRight5"></i>@_Language.Get("목록")
+				</button>
+			</div>
+		</div>
+		<div class="ReadingUser">
+			@Html.Action("SharedUIReadingAccountList", "SharedUI", new { caller = "Board", id = 0, longID = Model.ID })
+		</div>
+	</div>

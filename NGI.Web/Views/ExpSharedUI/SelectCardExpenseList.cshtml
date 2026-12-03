@@ -1,0 +1,261 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.ExpCardApvList>
+@using PagedList.Mvc;
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    string searchingStr = (string)ViewBag.SearchStr;
+    List<long> ids = (List<long>)ViewBag.EgctIDs;
+    List<Account> accounts = (List<Account>)ViewBag.Accounts;
+}
+
+<div class="TbListInfo clearfix">
+    <div class="TbListInfoSearch">
+        @if (!string.IsNullOrEmpty(searchingStr))
+        {
+            <span class="">
+                <span class="glyphicon glyphicon-search"></span>
+            </span>
+            <span class="">
+                @_Language.Get("조회 결과"):
+                <span> @ViewBag.totalCount </span>
+                @_Language.Get("개")
+            </span>
+            <span>
+                @_Language.Get("조회 단어"):
+                <span class="SearchList">
+                    @searchingStr
+                </span>
+            </span>
+        }
+    </div>
+    <div class="TbListInfoPage">
+        <span>
+            Total :
+            <span> @ViewBag.totalCount </span>
+        </span>
+        <span>
+            [
+            <span>@ViewBag.page</span>
+            page /
+            <span>@ViewBag.MaxPage</span>
+            page ]
+        </span>
+    </div>
+</div>
+<div class="TbListBox">
+    <table class="TblDefault">
+        <colgroup>
+            <col width="6%" />
+            <col width="*" />
+        </colgroup>
+        <thead>
+            <tr class="bBottomE">
+                <th class="tCenter">
+                    <div class="DefaultHeadChk">
+                        <input type="checkbox" id="selectExpCardApvListAll" onchange="checkSelectedExpCardApvListAll()"/>
+                        <label for="selectExpCardApvListAll">
+                            @_Language.Get("전체")
+                        </label>
+                    </div>
+                </th>
+                <th class="bLeftE">
+                    <table class="TblDefault">
+						<colgroup>
+							<col width="20%" />
+							<col width="18%" />
+							<col width="16%" />
+							<col width="*" />
+							<col width="12%" />
+							<col width="18%" />
+						</colgroup>
+						<tr class="TbListBoxTHeadTR">
+							<th>
+								@_Language.Get("카드번호")
+							</th>
+							<th class="bLeftE">
+								@_Language.Get("사용자명")
+							</th>
+							<th class="bLeftE">
+								@_Language.Get("승인번호")
+							</th>
+							<th class="bLeftE">
+								@_Language.Get("카드승인일시")
+							</th>
+							<th class="bLeftE">
+								@_Language.Get("통화")
+							</th>
+							<th class="bLeftE">
+								@_Language.Get("가맹점")
+							</th>
+						</tr>
+						<tr class="TbListBoxTHeadTRNoLine" >
+							<th>
+								@_Language.Get("상태")
+							</th>
+							<th class="bLeftE">
+								@_Language.Get("공급가액")
+							</th>
+							<th class="bLeftE">
+								@_Language.Get("부가세")
+							</th>
+							<th class="bLeftE">
+								@_Language.Get("합계")
+							</th>
+							<th class="bLeftE">
+								@_Language.Get("외화")
+							</th>
+							<th class="bLeftE">
+								@_Language.Get("업종")
+							</th>
+						</tr>
+                    </table>
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                string idKey = "expCardApvList_" + item.ID;
+
+                var cardNumber = item.Cardno;
+
+                string cardNum = cardNumber;
+
+                string cardTypeClass = "CustomListTdTextTrBg1";
+                if (item.ExpCard.CardDiv != "A")
+                {
+                    cardTypeClass = "CustomListTdTextTrBg2";
+                }
+
+                var chk = ids.Where(m => m == item.ID).Any();
+                string cardStatus = _Language.Get("미정산");
+                var isTemp = false;
+                if (item.ExpGeneralCard.Count() > 0)
+                {
+                    isTemp = item.ExpGeneralCard.FirstOrDefault().ApprovalDocument.IsSaveTemporary;
+                }
+                if (item.ApvStatus != 10)
+                {
+                    chk = true;
+                    cardStatus = _Language.Get("진행중");
+                    if (isTemp)
+                    {
+                        cardStatus = _Language.Get("임시저장");
+                    }
+                    if (item.ApvStatus == 70)
+                    {
+                        cardStatus = _Language.Get("반려");
+                    }
+                    if (item.ApvStatus == 60)
+                    {
+                        cardStatus = _Language.Get("임시저장");
+                    }
+                }
+
+                string userName = _Language.Get("선택");
+                if (item.UserID != 0)
+                {
+                    var account = accounts.Where(m => m.ID == item.UserID).FirstOrDefault();
+                    if (account != null)
+                    {
+                        userName = account.AccountName;
+                    }
+                }
+
+                <tr class="bBottom @cardTypeClass" id="classWrap_@idKey">
+                    <td class="tCenter">
+                        <div class="DefaultBodyChk">
+                            @if (!chk)
+                            {
+                                <input type="checkbox" name="ExpSharedUIExpCardApvListSelect" value="@item.ID" id="ExpCardApvList_@idKey" onchange="checkSelectedExpCardApvListAllOrNot()" />
+                                <label for="ExpCardApvList_@idKey">
+                                </label>
+                            }
+
+                        </div>
+                    </td>
+                    <td class="bLeft">
+                        <table class="TblDefault">
+							<colgroup>
+								<col width="20%" />
+								<col width="18%" />
+								<col width="16%" />
+								<col width="*" />
+								<col width="12%" />
+								<col width="18%" />
+							</colgroup>
+							<tr class="TbListBoxTBodyTRNoLine bBottom">
+								<td class="tCenter">
+									@cardNum
+								</td>
+								<td class="tCenter bLeft">
+									@userName
+								</td>
+								<td class="tCenter bLeft">
+									@item.Apvno
+								</td>
+                                <td class="tCenter bLeft">
+                                    @{
+                                        string stDT = "";
+                                        string stTm = "";
+                                        try
+                                        {
+                                            stDT = item.AppDate.ToString("yyyy-MM-dd");
+                                            stTm = item.AppDate.ToString("HH:mm");
+                                        }
+                                        catch
+                                        { }
+                                        @stDT <br />
+                                        @stTm
+                                    }
+                                </td>
+								<td class="tCenter bLeft">
+									@item.Currcd
+								</td>
+								<td class="tCenter bLeft">
+									@if (!string.IsNullOrEmpty(searchingStr))
+									{
+										<span>@Html.Raw(item.Mestnm.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+									}
+									else
+									{
+										<span>@item.Mestnm</span>
+									}
+								</td>
+							</tr>
+							<tr class="TbListBoxTBodyTRNoLine">
+								<td class="tCenter">
+									@cardStatus
+								</td>
+								<td class="tRight bLeft">
+									@item.Splyamt.Value.ToString("#,##0")
+								</td>
+								<td class="tRight bLeft">
+									@item.Vatamt.Value.ToString("#,##0")
+								</td>
+								<td class="tRight bLeft">
+									@item.Purchtot.Value.ToString("#,##0")
+								</td>
+								<td class="tCenter bLeft">
+									@item.Apvtot.Value.ToString("#,##0.00")
+								</td>
+								<td class="tCenter bLeft">
+									@item.Cardtpbznm
+								</td>
+							</tr>
+                        </table>
+                    </td>
+                </tr>
+            }
+
+        </tbody>
+    </table>
+</div>
+
+<div class="pageRap" style="width:100%;text-align:center;margin:25px 0px 0px 0px;padding:0px;">
+    @Html.PagedListPager(Model, page => Url.Action("SelectCardExpenseList", new { page, searchStr = ViewBag.SearchStr, startDateStr = ViewBag.StartDateStr, endDateStr = ViewBag.EndDateStr, caller = ViewBag.Caller,corpID = ViewBag.CorpID }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "SelectCardExpenseListView", LoadingElementId = "loading" }))
+</div>
+
+<script>
+    $('#expSharedUICardExpenseTempPage').val("@ViewBag.page");
+</script>

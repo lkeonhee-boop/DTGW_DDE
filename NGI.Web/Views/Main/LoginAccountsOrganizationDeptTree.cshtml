@@ -1,0 +1,183 @@
+﻿@model IEnumerable<NGI.Core.Models.Department>
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    var toDay = DateTime.Now;
+    List<bool> childCheckDepartment = (List<bool>)ViewBag.ChildCheckDepartment;
+    int i = 0;
+    string idKey = "";
+
+    List<Account> accounts = (List<Account>)ViewBag.Accounts;
+    List<LoginAccount> loginAccounts = (List<LoginAccount>)ViewBag.LoginAccounts;
+    int _accountID = (Int32)ViewBag.USERID;
+}
+
+
+@foreach (var item in Model)
+{
+    string chkChild = "display:none;";
+    string spacer = "display:block;";
+
+    var existChild = childCheckDepartment[i];
+    int childAccount = item.Account.Where(m => m.StateFlag).Count();
+
+
+    if (existChild || childAccount > 0)
+    {
+        spacer = "display:none;";
+        chkChild = "display:block;";
+    }
+
+    idKey = "messanger_organization_" + item.ID + "_0";
+
+    <table>
+        <tr>
+            <td class="OrganizationTreeIcon">
+                <div id="imgOpen_@idKey" style="display:none;">
+                    <a href="/Main/LoginAccountsOrganizationDeptTree?deptID=@item.ID" id="view_@idKey" data-ajax-update="#@idKey" data-ajax-mode="replace" data-ajax-loading="#loading" data-ajax="true" data-ajax-begin="changeOrganizationTreeAllow('@idKey','0')">
+                        <img id="plusImg_@idKey" src="~/Content/Images/tree/tree_arrow01.png" alt="">
+                    </a>
+                </div>
+                <div id="imgClose_@idKey" style="@chkChild">
+                    <a href="/Main/Clear" id="clear_@idKey" data-ajax-update="#@idKey" data-ajax-mode="replace" data-ajax-loading="#loading" data-ajax="true" data-ajax-begin="changeOrganizationTreeAllow('@idKey','1')">
+                        <img id="minusImg_@idKey" src="~/Content/Images/tree/tree_arrow02.png" alt="">
+                    </a>
+                </div>
+                <div id="spacer_@idKey" style="width:16px;@spacer">
+                </div>
+            </td>
+            <td>
+                <table>
+                    <tr class="OrganizationTreeFolder OrganizationTreeFolder1" name="organizationListSelect_messanger" id="classWrap_@idKey">
+                        <td class="folder"><img src="~/Content/Images/tree/icon_userGroup.png" /> </td>
+                        <td class="OrganizationTreeMenu">
+                            <span>@item.DepartmentName</span>
+                            @if (item.IsFixed)
+                            {
+                        <span class="text-danger" style="margin-left:5px;">[  @_Language.Get("고정부서")  ]</span>
+                            }
+
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+    <div class="OrganizationTreeNextDepth" id="@idKey">
+        @Html.Action("LoginAccountsOrganizationDeptTree", "Main", new { deptID = item.ID })
+    </div>
+    i = i + 1;
+}
+
+<div class="LoginAccountsListOrganizationAccountDepth">
+    @foreach (var account in accounts)
+    {
+
+        bool loginChk = false;
+        loginChk = loginAccounts.Where(m => m.AccountID == account.ID).Any();
+        bool meChk = false;
+        if (account.ID == _accountID)
+        {
+            loginChk = false;
+            meChk = true;
+        }
+
+        var detail = account.AccountDetail.FirstOrDefault();
+
+        string imgStr = "/Content/Images/Icon/profile2.png";
+        if (!string.IsNullOrEmpty(detail.ImagePath))
+        {
+            imgStr = detail.ImagePath + "?m=" + toDay.ToString("yyyyMMddHHmmss");
+        }
+
+        <div class="LoginAccountsListDivOrganization">
+            @if (meChk)
+            {
+                <div class="LoginAccountsListDivChkNone">
+                    <span class="LoginAccountsListDivImg">
+                        <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile2.png';" />
+                    </span>
+                </div>
+            }
+            else
+            {
+                if (loginChk)
+                {
+                    <div class="LoginAccountsListDivChk">
+                        <input type="checkbox" name="loginUser" id="loginUser_@account.ID" value="@account.ID" />
+                        <label for="loginUser_@account.ID">
+                            <span class="LoginAccountsListDivChkBox"></span>
+                            <span class="LoginAccountsListDivImg">
+                                <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile2.png';" />
+                            </span>
+                        </label>
+                    </div>
+                }
+                else
+                {
+                    <div class="LoginAccountsListDivChk">
+                        <span class="LoginAccountsListDivNotLogin">
+                            <i class="glyphicon glyphicon-ban-circle"></i>
+                        </span>
+                        <span class="LoginAccountsListDivImg">
+                            <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile2.png';" />
+                        </span>
+                    </div>
+                }
+            }
+
+            <div class="LoginAccountsListDivText">
+                <table class="DefaultTbl TblFixed">
+                    <tr>
+                        <td scope="col" width="*" class="tMiddle">
+                            <div class="DivEllipsis LoginAccountsListDivText1">
+                                @if (loginChk)
+                                {
+                                    var isMobile = loginAccounts.Where(m => m.AccountID == account.ID).Select(m => m.IsMobile).FirstOrDefault();
+                                    if (isMobile)
+                                    {
+                                        <i class="glyphicon glyphicon-phone"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="fa fa-desktop"></i>
+                                    }
+                                }
+                                else
+                                {
+                                    <i class="fa fa-desktop"></i>
+                                }
+                                <span>@account.Position.PositionName</span>
+                            </div>
+                            <div class="DivEllipsis LoginAccountsListDivText1" onclick="callAccountInformation(@account.ID)">
+                                <span class=" LoginAccountsListDivTextName">
+                                    <i class="glyphicon glyphicon-info-sign"></i>
+                                    @account.AccountName
+                                </span>
+                            </div>
+                        </td>
+                        @if (!meChk)
+                        {
+                            <td scope="col" width="30px" rowspan="2" class="tMiddle">
+                                <button class="LoginAccountsListDivTextBtn" style="" onclick="inviteUser(@account.ID)">
+                                </button>
+                            </td>
+                        }
+                    </tr>
+                    <tr>
+                        <td scope="col" width="*" class="tMiddle">
+
+                            <div class="DivEllipsis LoginAccountsListDivText2">
+                                <span class="LoginAccountsListDivTextEmail">
+                                    <i class="glyphicon glyphicon-envelope"></i>
+                                    <a href="mailto:@account.Email">@account.Email</a>
+                                </span>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+    }
+</div>

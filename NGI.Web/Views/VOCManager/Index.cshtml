@@ -1,0 +1,155 @@
+﻿
+@{
+    ViewBag.Title = _Language.Get("VOC관리자설정");
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+}
+<script>
+	var head = $('head').html();
+    $('head').append("<link href='/Content/ApprovalManager/Index.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/WebMail/MailConfig.css' rel='stylesheet' />"); //탭
+    $('head').append("<link href='/Content/Board/Index.css' rel='stylesheet' />");//메뉴
+    $('head').append("<link href='/Content/Message/CreateMessage.css' rel='stylesheet' />");//유저 리스트
+    $('head').append("<link href='/Content/ApprovalManager/CreateCoporation.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/Schedule/Index.css' rel='stylesheet' />");//등록
+    @if (UIWidth == "1400px") {
+    <text>
+    $('head').append("<link href='/Content/WebMail/SDIAddCss.css' rel='stylesheet' />");
+
+    </text>
+    }
+</script>
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">
+        <div class="indexWrapSection1">
+            @if (UIWidth == "1400px")
+            {
+                //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+                <div class="windowTitle">
+                    @_Language.Get("VOC관리자설정")
+                </div>
+            }
+            <div class="indexLeftAuthWrap">
+                @if (menuAuth[0])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>@_Language.Get("관리자")</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>@_Language.Get("관리자")</button>
+                }
+            </div>
+        </div>
+        <div class="indexWrapSection2 clearfix">
+            <div class="pTop10 pBottom10 clearfix" style="padding-left: 60px; padding-right: 60px;">
+                <div class="float-left lHeight30">
+                    <i class="glyphicon glyphicon-user DefaultIcon">
+                    </i>
+                    @_Language.Get("관리자")
+                </div>
+                <div class="float-right">
+                    <button type="button" class="IndexDefaultBtn" onclick="vocManagerAddAccountToVocManager()">
+                        <span class="CreateMessageUserBtnIcon1">@_Language.Get("직원 추가")</span>
+                    </button>
+                </div>
+            </div>
+            <div class="clearfix" style="margin-left: 50px; margin-right: 50px; padding:20px; border: 1px solid rgb(209, 209, 209); min-height: 600px; height:90% ">
+                <div class="clearfix" id="vocSelectManagerView">
+                    @Html.Action("VOCManagerList", "VOCManager")
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<script>
+    function vocManagerCallVocManagerListView() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/VOCManager/VOCManagerList",
+            success: function (str) {
+                $('#vocSelectManagerView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function vocManagerAddAccountToVocManager_receiveWindow(flag, accountIDs) {
+        //flag : 0:조직도 , 1:개인주소록, 2:공유주소록
+        //직원리스트를 받아서 사용하는 곳에서 DB정보 갱신
+
+        var array = eval("[" + accountIDs + "]");
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { idKey: array },
+            url: "/VOCManager/AddVOCManager",
+            success: function (str) {
+                $('#loading').hide();
+                vocManagerCallVocManagerListView();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+      function vocManagerAddAccountToVocManager() {
+        @*@Html.Action("SelectAccountWindow", "SharedUI", new { viewTypeSharedUI = "true,false,false", returnWindow = "boardManagerUseAccount" , returnManuName = "게시판 사용자선택" })*@
+        @*viewTypeSharedUI[true/false,true/false,true/false] : 텝(임직원,개인,공유)을 보이는 방법*@
+        @*returnWindow + "_receiveWindow(flag, accountIDs[배열-전체선택시 필요])"*@
+        //이미 열려있는 경우, 다른 사용으로 열려 있는 경우, 닫혀있는 경우
+        //창 열기/닫기 함수 site.js openSelectMemberWindow(viewTypeSharedUI,returnWindow,returnManuName), closeSelectMemberWindow()
+
+        var viewTypeSharedUI = "true,false,false";//직원 사용,개인주소록 사용안함, 공유주소록 사용안함
+          var returnWindow = "vocManagerAddAccountToVocManager";
+        var returnManuName = "@_Language.Get("직원선택")";
+        openSelectMemberWindow(viewTypeSharedUI, returnWindow, returnManuName);
+    }
+
+    function vocManagerDeleteManager(idKey) {
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: {idKey :idKey},
+            url: "/VOCManager/DeleteVOCManager",
+            success: function (str) {
+                $('#loading').hide();
+                vocManagerCallVocManagerListView();
+
+                //직원선택 창 오픈인지, 본인건지 확인
+                var chkHeight = $('#selectMemberWindow').height();
+                var chkOpen = false;
+                if (chkHeight == 0) {
+                    chkOpen = false;
+                } else {
+                    var useReturnName = $('#callReturnWindow').val();
+                    if (useReturnName == "vocManagerAddAccountToVocManager") {
+                        chkOpen = true;
+                    }
+                }
+
+                if (chkOpen) {
+                    callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+
+</script>

@@ -1,0 +1,201 @@
+﻿@model NGI.Core.Models.ApprovalAlert
+@{
+    Layout = null;
+
+    string chk4_1 = "";
+    if (Model.IsMessage4)
+    {
+        chk4_1 = "checked";
+    }
+    string chk4_2 = "";
+    if (Model.IsMail4)
+    {
+        chk4_2 = "checked";
+    }
+    string chk1_1 = "";
+    if (Model.IsMessage)
+    {
+        chk1_1 = "checked";
+    }
+    string chk1_2 = "";
+    if (Model.IsMail)
+    {
+        chk1_2 = "checked";
+    }
+    string chk2_1 = "";
+    if (Model.IsMessage2)
+    {
+        chk2_1 = "checked";
+    }
+    string chk2_2 = "";
+    if (Model.IsMail2)
+    {
+        chk2_2 = "checked";
+    }
+    string chk3_1 = "";
+    if (Model.IsMessage3)
+    {
+        chk3_1 = "checked";
+    }
+    string chk3_2 = "";
+    if (Model.IsMail3)
+    {
+        chk3_2 = "checked";
+    }
+    string chk5_1 = "";
+    if (Model.IsMessage5)
+    {
+        chk5_1 = "checked";
+    }
+    string chk5_2 = "";
+    if (Model.IsMail5)
+    {
+        chk5_2 = "checked";
+    }
+
+}
+
+<div class="ApprovalAlertTabWrap">
+    <table class="DefaultTbl TblFixed MailBoxManagerListWrap">
+        <colgroup>
+            <col width="50%">
+            <col width="*">
+        </colgroup>
+        <thead>
+            <tr>
+                <th>@_Language.Get("구분")</th>
+                <th>@_Language.Get("알림 설정")</th>
+            </tr>
+        </thead>
+        <tbody class="AccountMailTbody2">
+            <tr>
+                <td class="tCenter">
+                    @_Language.Get("결재")
+                </td>
+                <td class="tCenter">
+                    <div class="ApprovalAlertTabChk">
+                        <input type="checkbox" @chk4_1 id="approvalAlertMessage4" onchange="approvarChangeApprovalAlert('4')" />
+                        <label for="approvalAlertMessage4" class="NS ApprovalAlertTabChkLabel">
+                            <span class="ApprovalAlertTabIcon">@_Language.Get("쪽지")</span>
+                        </label>
+                    </div>
+                    <div class="ApprovalAlertTabChk">
+                        <input type="checkbox" @chk4_2 id="approvalAlertMail4" onchange="approvarChangeApprovalAlert('4')" />
+                        <label for="approvalAlertMail4" class="NS ApprovalAlertTabChkLabel">
+                            <i class="fa fa-envelope"></i>@_Language.Get("메일")
+                        </label>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="tCenter">
+                    @_Language.Get("참조")
+                </td>
+                <td class="tCenter">
+                    <div class="ApprovalAlertTabChk">
+                        <input type="checkbox" @chk1_1 id="approvalAlertMessage1" onchange="approvarChangeApprovalAlert('1')" />
+                        <label for="approvalAlertMessage1" class="NS ApprovalAlertTabChkLabel">
+                            <span class="ApprovalAlertTabIcon">@_Language.Get("쪽지")</span>
+                        </label>
+                    </div>
+                    <div class="ApprovalAlertTabChk">
+                        <input type="checkbox" @chk1_2 id="approvalAlertMail1" onchange="approvarChangeApprovalAlert('1')" />
+                        <label for="approvalAlertMail1" class="NS ApprovalAlertTabChkLabel">
+                            <i class="fa fa-envelope"></i>@_Language.Get("메일")
+                        </label>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="tCenter">
+                    @_Language.Get("합의")
+                </td>
+                <td class="tCenter">
+                    <div class="ApprovalAlertTabChk">
+                        <input type="checkbox" @chk2_1 id="approvalAlertMessage2" onchange="approvarChangeApprovalAlert('2')" />
+                        <label for="approvalAlertMessage2" class="NS ApprovalAlertTabChkLabel">
+                            <span class="ApprovalAlertTabIcon">@_Language.Get("쪽지")</span>
+                        </label>
+                    </div>
+                    <div class="ApprovalAlertTabChk">
+                        <input type="checkbox" @chk2_2 id="approvalAlertMail2" onchange="approvarChangeApprovalAlert('2')" />
+                        <label for="approvalAlertMail2" class="NS ApprovalAlertTabChkLabel">
+                            <i class="fa fa-envelope"></i>@_Language.Get("메일")
+                        </label>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="tCenter">
+                    @_Language.Get("반려")
+                </td>
+                <td class="tCenter">
+                    <div class="ApprovalAlertTabChk">
+                        <input type="checkbox" @chk3_1 id="approvalAlertMessage3" onchange="approvarChangeApprovalAlert('3')" />
+                        <label for="approvalAlertMessage3" class="NS ApprovalAlertTabChkLabel">
+                            <span class="ApprovalAlertTabIcon">@_Language.Get("쪽지")</span>
+                        </label>
+                    </div>
+                    <div class="ApprovalAlertTabChk">
+                        <input type="checkbox" @chk3_2 id="approvalAlertMail3" onchange="approvarChangeApprovalAlert('3')" />
+                        <label for="approvalAlertMail3" class="NS ApprovalAlertTabChkLabel">
+                            <i class="fa fa-envelope"></i>@_Language.Get("메일")
+                        </label>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="tCenter">
+                    @_Language.Get("결재완료")
+                </td>
+                <td class="tCenter">
+                    <div class="ApprovalAlertTabChk">
+                        <input type="checkbox" @chk5_1 id="approvalAlertMessage5" onchange="approvarChangeApprovalAlert('5')" />
+                        <label for="approvalAlertMessage5" class="NS ApprovalAlertTabChkLabel">
+                            <span class="ApprovalAlertTabIcon">@_Language.Get("쪽지")</span>
+                        </label>
+                    </div>
+                    <div class="ApprovalAlertTabChk">
+                        <input type="checkbox" @chk5_2 id="approvalAlertMail5" onchange="approvarChangeApprovalAlert('5')" />
+                        <label for="approvalAlertMail5" class="NS ApprovalAlertTabChkLabel">
+                            <i class="fa fa-envelope"></i>@_Language.Get("메일")
+                        </label>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    function approvarChangeApprovalAlert(flag) {
+        if (!confirm("@_Language.Get("전자결재 알림설정값을 변경하시겠습니까?")")) {
+            approvalChangeTabView(1);
+            return false;
+        }
+        var isMessage = false;
+        if ($("input:checkbox[id='approvalAlertMessage" + flag + "']").prop("checked")) {
+            isMessage = true;
+        }
+
+        var isMail = false;
+        if ($("input:checkbox[id='approvalAlertMail" + flag + "']").prop("checked")) {
+            isMail = true;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: {isMail: isMail, isMessage: isMessage, appType : flag},
+            url: "/Approval/ChangeApprovalAlert",
+            success: function (str) {
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+</script>   

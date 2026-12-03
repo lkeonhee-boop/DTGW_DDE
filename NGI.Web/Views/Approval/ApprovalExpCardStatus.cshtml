@@ -1,0 +1,65 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.ExpCardApvList>
+@using PagedList.Mvc;
+@{
+    Layout = null;
+}
+
+<table class="TblDefault">
+    <colgroup>
+        <col width="16%" />
+        <col width="12%" />
+        <col width="*" />
+        <col width="13%" />
+        <col width="13%" />
+        <col width="13%" />
+        <col width="12%" />
+    </colgroup>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            var cardNumber = item.ExpCard.CardNo;
+
+            string cardNum = cardNumber;
+
+            <tr class="TbListBoxTBodyTR">
+                <td>
+                    @cardNum
+                </td>
+                <td>
+                    @item.AppDate.ToString("yyyy-MM-dd")<br />
+                    @item.AppDate.ToString("HH:mm")
+                </td>
+                <td class="tLeft PostInfomationBodyTdTextOver">
+                    @item.Mestnm
+                </td>
+                <td class="tRight">
+                    @item.Splyamt.Value.ToString("#,##0")
+                </td>
+                <td class="tRight">
+                    @item.Vatamt.Value.ToString("#,##0")
+                </td>
+                <td class="tRight">
+                    @item.Purchtot.Value.ToString("#,##0")
+                </td>
+                <td>
+                    @item.ApvStatusStr
+                </td>
+            </tr>
+        }
+
+        @if (Model.Count() == 0)
+        {
+            <tr class="TbListBoxTBodyTRNoLine">
+                <td colspan="7" style="height:220px;">
+                    <span class="AddressBookBodyTREmptyIcon">Empty List</span>
+                </td>
+            </tr>
+        }
+        <!--Empty List-->
+
+    </tbody>
+</table>
+
+<div class="pageRap" style="width:100%;text-align:center;margin-top:20px;">
+    @Html.PagedListPager(Model, page => Url.Action("ApprovalExpCardStatus", new { page, sorting = ViewBag.Sorting }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "ApprovalExpCardStatusView", LoadingElementId = "loading" }))
+</div>

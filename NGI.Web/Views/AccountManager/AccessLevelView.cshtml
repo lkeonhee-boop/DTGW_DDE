@@ -1,0 +1,62 @@
+﻿@model IEnumerable<NGI.Core.Models.Department>
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    var account = (Account)ViewBag.Account;
+
+    int deptID = (Int32)ViewBag.DeptID;
+    bool chkOri = false;
+    if (deptID == account.DepartmentID)
+    {
+        chkOri = true;
+    }
+
+    var chk2 = "";
+    if (account.AccessLevel == account.Department.TreeLevel && account.AccessLevel != -1)
+    {
+        chk2 = "selected";
+    }
+
+    if (chkOri && account.AccessLevel != -1)
+    {
+        chk2 = "selected";
+    }
+}
+
+<select id="accountManagerAccessLevel" name="AccessLevel">
+
+    @foreach (var item in Model)
+    {
+        string chk = "";
+        if (account.AccessLevel == item.TreeLevel)
+        {
+            if (chkOri)
+            {
+                chk = "selected";
+                chk2 = "";
+            }
+        }
+        <option value="@item.TreeLevel" @chk>@item.DepartmentName [@item.TreeLevel]</option>
+    }
+
+    @if (Model.Count() == 0)
+    {
+        var chk1 = "";
+        if (account.AccessLevel == -1)
+        {
+            if (chkOri)
+            {
+                chk1 = "selected";
+                chk2 = "";
+            }
+        }
+        <option value="-1" @chk1>@_Language.Get("전체 하위부서") [-1]</option>
+    }
+
+    <option value="@account.Department.TreeLevel" @chk2>@_Language.Get("소속 부서만") [@account.Department.TreeLevel]</option>
+    @if (account.AccessLevel == 9)
+    {
+        <option value="9" selected> </option>
+    }
+</select>
+

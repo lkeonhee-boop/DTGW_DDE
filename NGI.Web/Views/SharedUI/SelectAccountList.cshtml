@@ -1,0 +1,717 @@
+﻿@using PagedList.Mvc;
+@using NGI.Core.Models;
+@{
+    Layout = null;
+
+    HttpCookie listoptionCookie = System.Web.HttpContext.Current.Request.Cookies["_selectAccount"];
+    bool isGrid = true;
+    var listoption = listoptionCookie.Value;
+    string chk1 = "checked";
+    string chk2 = "";
+    if (listoption == "0")
+    {
+        isGrid = false;
+        chk1 = "";
+        chk2 = "checked";
+    }
+
+    int tabNo = (Int32)ViewBag.TabNo;
+    string searchStr = (string)ViewBag.SearchStr;
+
+    string comName = "";
+    string name = "";
+    string deptName = "";
+    string position = "";
+    string groupName = "";
+    string email = "";
+    string mobile = "";
+    string imgPath = "/Content/Images/Icon/profile.png";
+    string idKey = "";
+}
+
+<div style="width:100%;height:100%;border:1px solid #5bc3b9;">
+
+    <div class="SelectAccountListTop" style="">
+        <div class="SelectAccountListTopLeft">
+            <div class="SelectAccountListChk" style="">
+                <input type="checkbox" name="" id="sharedUIAllSelectCheck" value="" onchange="sharedUISelectAccountAllOrNot('@tabNo')" />
+                <label for="sharedUIAllSelectCheck" class="NS">@_Language.Get("전체")</label>
+            </div>
+        </div>
+        @if (!string.IsNullOrEmpty(searchStr))
+        {
+            <div class="SelectAccountListTopLeft">
+                <div class="SelectAccountListSearch">
+                    <span class="SelectAccountListSearchIcon">
+                        <span class="glyphicon glyphicon-search"></span>
+                    </span>
+                    <span class="">
+                        @_Language.Get("조회 결과") :
+                        <span> @ViewBag.totalCount </span>
+                        @_Language.Get("건")
+                    </span>
+                    <span>
+                        @_Language.Get("조회단어") :
+                        <span class="SearchList">
+                            @searchStr
+                        </span>
+                    </span>
+                </div>
+            </div>
+        }
+
+
+        <div class="SelectAccountListTopRight">
+            <div class="SelectAccountListFilteringDIV">
+                <input type="radio" id="selectAccountListViewTypeRadio1" name="selectAccountListViewTypeRadioBtn" @chk2 onchange="sharedUISelectAccountChangeViewType(0)" />
+                <label for="selectAccountListViewTypeRadio1" class="SelectAccountListFilteringFirst">
+                    <span class="glyphicon glyphicon-th-list"></span>
+                </label>
+                <input type="radio" id="selectAccountListViewTypeRadio2" name="selectAccountListViewTypeRadioBtn" @chk1 onchange="sharedUISelectAccountChangeViewType(1)">
+                <label for="selectAccountListViewTypeRadio2" class="SelectAccountListFilteringlast">
+                    <span class="glyphicon glyphicon-th-large"></span>
+                </label>
+
+            </div>
+        </div>
+        <div class="SelectAccountListTopRight">
+            <button type="button" class="IndexDefaultBtn2" onclick="closeSelectMemberWindow()">
+                @_Language.Get("선택완료")
+            </button>
+        </div>
+        <div class="SelectAccountListTopRight">
+            <div class="SelectAccountListPage">
+                <span>
+                    Total :
+                    <span>@ViewBag.totalCount </span>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="SelectAccountListContent" style="width:100%;height:450px;overflow-x:hidden;overflow-y:auto;">
+        @if (isGrid)
+        {
+            switch (tabNo)
+            {
+                case 0://조직도
+                    var accounts = (IEnumerable<Account>)ViewBag.AccountList;
+                    <!--조직도 Grid-->
+                    foreach (var item in accounts)
+                    {
+                        //SelectAccountListContentGridListSelect
+
+                        idKey = "sharedUISelectAccount_0_" + item.ID;
+
+                        position = item.Position.PositionName;
+                        name = item.AccountName;
+                        imgPath = "/Content/Images/Icon/profile.png";
+                        if (item.AccountDetail.Count() > 0)
+                        {
+                            var det = item.AccountDetail.FirstOrDefault();
+                            if (!string.IsNullOrEmpty(det.ImagePath))
+                            {
+                                imgPath = det.ImagePath;
+                            }
+                        }
+
+                        <div class="SelectAccountListContentGrid" id="@idKey" name="sharedUISelectAccountObject" onclick="sharedUIClickSelectAccountGrid('0','@item.ID','@idKey')">
+                            <table>
+                                <tr class="SelectAccountListContentListTr1">
+                                    <td rowspan="2" scope="col" width="48px">
+                                        <div class="AccountInfomationTbImg">
+                                            <img src="@imgPath" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                        </div>
+                                    </td>
+                                    <td scope="col" width="*">
+                                        @position
+                                    </td>
+                                </tr>
+                                <tr class="SelectAccountListContentListTr2">
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(searchStr))
+                                        {
+                                            <span class="SelectAccountListContentLeftName2" title="@name">@Html.Raw(@name.Trim().Replace(searchStr, "<span class='SearchList'>" + searchStr + "</span>"))</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="SelectAccountListContentLeftName2" title="@name">@name</span>
+                                        }
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    }
+
+                    if (accounts.Count() == 0)
+                    {
+                        <div class="SharedEmpthWrap">
+                            <span class="SharedEmpthWrapIcon">Empty List</span>
+                        </div>
+                    }
+
+                    <script>
+                        var returnWindow = $('#callReturnWindow').val();
+                        var initSeedAccountIDs = $("#" + returnWindow + "IDs0").val();
+                        $('#sharedUISelectedAccountIDs').val(initSeedAccountIDs);
+
+                        var data = $('#sharedUISelectedAccountIDs').val();
+                        if (data != "") {
+                            var array = eval("[" + data + "]");
+                            for (i = 0; i < array.length; i++) {
+                                var viewIdentity = "sharedUISelectAccount_0_" + array[i];
+                                $("#" + viewIdentity).addClass("SelectAccountListContentGridListSelect");
+                            }
+
+                            var allChk = true;
+                            $("[name='sharedUISelectAccountObject']").each(function () {
+                                var chk = this.id.split('_');
+                                var isExist = (array.indexOf(parseInt(chk[2])) !== -1);
+                                if (!isExist) {
+                                    allChk = false;
+                                }
+                            });
+
+                            if (allChk && $("[name='sharedUISelectAccountObject']").length > 0) {
+                                $('#sharedUIAllSelectCheck').prop('checked', true);
+                            }
+
+                        }
+                    </script>
+
+                    break;
+
+                case 1://개인주소록
+                    var addressEBooks = (IEnumerable<AddressEBook>)ViewBag.AccountList;
+
+                    <!--개인주소록 Grid-->
+                    foreach (var item in addressEBooks)
+                    {
+                        idKey = "sharedUISelectAccount_1_" + item.ID;
+                        comName = item.CompanyName;
+                        name = item.Name;
+                        <div class="SelectAccountListContentGrid" id="@idKey" name="sharedUISelectAccountObject" onclick="sharedUIClickSelectAccountGrid('1','@item.ID','@idKey')">
+                            <table>
+                                <tr class="SelectAccountListContentListTr1">
+                                    <td rowspan="2" scope="col" width="48px">
+                                        <div class="AccountInfomationTbImg">
+                                            <img src="~/Content/Images/Icon/profile.png" />
+                                        </div>
+                                    </td>
+                                    <td scope="col" width="*">
+                                        @comName
+                                    </td>
+                                </tr>
+                                <tr class="SelectAccountListContentListTr2">
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(searchStr))
+                                        {
+                                            <span class="SelectAccountListContentLeftName2" title="@name">@Html.Raw(@name.Trim().Replace(searchStr, "<span class='SearchList'>" + searchStr + "</span>"))</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="SelectAccountListContentLeftName2" title="@name">@name</span>
+                                        }
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    }
+
+                    if (addressEBooks.Count() == 0)
+                    {
+                        <div class="SharedEmpthWrap">
+                            <span class="SharedEmpthWrapIcon">Empty List</span>
+                        </div>
+                    }
+
+                    <script>
+
+                        var returnWindow = $('#callReturnWindow').val();
+                        var initSeedAccountIDs = $("#" + returnWindow + "IDs1").val();
+                        $('#sharedUISelectedAddressEIDs').val(initSeedAccountIDs);
+
+                        var data = $('#sharedUISelectedAddressEIDs').val();
+                        if (data != "") {
+                            var array = eval("[" + data + "]");
+                            for (i = 0; i < array.length; i++) {
+                                var viewIdentity = "sharedUISelectAccount_1_" + array[i];
+                                $("#" + viewIdentity).addClass("SelectAccountListContentGridListSelect");
+                            }
+
+                            var allChk = true;
+                            $("[name='sharedUISelectAccountObject']").each(function () {
+                                var chk = this.id.split('_');
+                                var isExist = (array.indexOf(parseInt(chk[2])) !== -1);
+                                if (!isExist) {
+                                    allChk = false;
+                                }
+                            });
+
+                            if (allChk && $("[name='sharedUISelectAccountObject']").length > 0) {
+                                $('#sharedUIAllSelectCheck').prop('checked', true);
+                            }
+                        }
+                    </script>
+
+                    break;
+
+                case 2://공유주소록
+                    var addressSBooks = (IEnumerable<AddressSBook>)ViewBag.AccountList;
+
+                    <!--공유주소록 Grid-->
+                    foreach (var item in addressSBooks)
+                    {
+                        idKey = "sharedUISelectAccount_2_" + item.ID;
+                        comName = item.CompanyName;
+                        name = item.Name;
+
+                        <div class="SelectAccountListContentGrid" id="@idKey" name="sharedUISelectAccountObject" onclick="sharedUIClickSelectAccountGrid('2','@item.ID','@idKey')">
+                            <table>
+                                <tr class="SelectAccountListContentListTr1">
+                                    <td rowspan="2" scope="col" width="48px">
+                                        <div class="AccountInfomationTbImg">
+                                            <img src="~/Content/Images/Icon/profile.png" />
+                                        </div>
+                                    </td>
+                                    <td scope="col" width="*">
+                                        @comName
+                                    </td>
+                                </tr>
+                                <tr class="SelectAccountListContentListTr2">
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(searchStr))
+                                        {
+                                            <span class="SelectAccountListContentLeftName2">@Html.Raw(@name.Trim().Replace(searchStr, "<span class='SearchList'>" + searchStr + "</span>"))</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="SelectAccountListContentLeftName2">@name</span>
+                                        }
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    }
+
+                    if (addressSBooks.Count() == 0)
+                    {
+                        <div class="SharedEmpthWrap">
+                            <span class="SharedEmpthWrapIcon">Empty List</span>
+                        </div>
+                    }
+
+                    <script>
+                        var returnWindow = $('#callReturnWindow').val();
+                        var initSeedAccountIDs = $("#" + returnWindow + "IDs2").val();
+                        $('#sharedUISelectedAddressSIDs').val(initSeedAccountIDs);
+
+                        var data = $('#sharedUISelectedAddressSIDs').val();
+                        if (data != "") {
+                            var array = eval("[" + data + "]");
+                            for (i = 0; i < array.length; i++) {
+                                var viewIdentity = "sharedUISelectAccount_2_" + array[i];
+                                $("#" + viewIdentity).addClass("SelectAccountListContentGridListSelect");
+                            }
+
+                            var allChk = true;
+                            $("[name='sharedUISelectAccountObject']").each(function () {
+                                var chk = this.id.split('_');
+                                var isExist = (array.indexOf(parseInt(chk[2])) !== -1);
+                                if (!isExist) {
+                                    allChk = false;
+                                }
+                            });
+
+                            if (allChk && $("[name='sharedUISelectAccountObject']").length > 0) {
+                                $('#sharedUIAllSelectCheck').prop('checked', true);
+                            }
+                        }
+                    </script>
+
+                    break;
+            }
+        }
+        else
+        {
+
+            switch (tabNo)
+            {
+                case 0://조직도
+                    PagedList.IPagedList<NGI.Core.Models.Account> accountPageList = (PagedList.IPagedList<NGI.Core.Models.Account>)ViewBag.AccountList;
+                    <div class="SelectAccountListContentPage">
+                        <span>
+                            [
+                            <span>@ViewBag.page</span>
+                            page /
+                            <span>@ViewBag.MaxPage</span>
+                            page ]
+                        </span>
+                    </div>
+                    <!--조직도 table-->
+                    foreach (var item in accountPageList)
+                    {
+                        idKey = "sharedUISelectAccount_0_" + item.ID;
+
+                        name = item.AccountName;
+                        deptName = item.Department.DepartmentName;
+                        position = item.Position.PositionName;
+                        groupName = item.AccountGroup.AccountGroupName;
+                        email = item.Email;
+                        mobile = "";
+                        imgPath = "/Content/Images/Icon/profile.png";
+                        if (item.AccountDetail.Count() > 0)
+                        {
+                            var det = item.AccountDetail.FirstOrDefault();
+                            mobile = det.MobileNumber;
+                            if (!string.IsNullOrEmpty(det.ImagePath))
+                            {
+                                imgPath = det.ImagePath;
+                            }
+                        }
+
+                        <div class="SelectAccountListContentList" id="@idKey" name="sharedUISelectAccountObject" onclick="sharedUIClickSelectAccountTable('0','@item.ID','@idKey')">
+                            <table>
+                                <tr class="SelectAccountListContentListTr1">
+                                    <td rowspan="2" scope="col" width="40px">
+                                        <div class="AccountInfomationTbImg">
+                                            <img src="@imgPath" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                        </div>
+                                    </td>
+                                    <td scope="col" width="*">
+                                        <div class="SelectAccountListContentLeft">
+                                            @if (!string.IsNullOrEmpty(searchStr))
+                                            {
+                                                <span class="SelectAccountListContentLeftName">@Html.Raw(@name.Trim().Replace(searchStr, "<span class='SearchList'>" + searchStr + "</span>"))</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="SelectAccountListContentLeftName">@name</span>
+                                            }
+                                        </div>
+                                        <div class="SelectAccountListContentLeft">
+                                            <span class="SelectAccountListContentLeftIcon2">@deptName</span>
+                                        </div>
+                                        <div class="SelectAccountListContentLeft">
+                                            <span class="fa fa-address-card SelectAccountListContentLeftIcon"></span>@position
+                                        </div>
+                                        <div class="SelectAccountListContentLeft">
+                                            <span class="SelectAccountListContentLeftIcon3">@groupName</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="SelectAccountListContentListTr2">
+                                    <td>
+                                        <div class="SelectAccountListContentLeft">
+                                            <span class="glyphicon glyphicon-envelope SelectAccountListContentLeftIcon"></span>
+                                            @if (!string.IsNullOrEmpty(searchStr))
+                                            {
+                                                @Html.Raw(@email.Trim().Replace(searchStr, "<span class='SearchList'>" + searchStr + "</span>"))
+                                            }
+                                            else
+                                            {
+                                                @email
+                                            }
+                                        </div>
+                                        <div class="SelectAccountListContentLeft"><span class="glyphicon glyphicon-phone SelectAccountListContentLeftIcon"></span>@mobile</div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    }
+
+                    if (accountPageList.Count() == 0)
+                    {
+                        <div class="SharedEmpthWrap">
+                            <span class="SharedEmpthWrapIcon">Empty List</span>
+                        </div>
+                    }
+
+                    <div class="pageRap" style="width:100%;text-align:center;margin:25px 0px 0px 0px;padding:0px;">
+                        @Html.PagedListPager(accountPageList, page => Url.Action("SelectAccountList", new { page, tabNo = ViewBag.TabNo, DeptID = ViewBag.DeptID, searchStr = ViewBag.SearchStr }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "sharedUISelectAccountAccountList", LoadingElementId = "loading" }))
+                    </div>
+
+                    <script>
+                        var returnWindow = $('#callReturnWindow').val();
+                        var initSeedAccountIDs = $("#" + returnWindow + "IDs0").val();
+                        $('#sharedUISelectedAccountIDs').val(initSeedAccountIDs);
+
+                        var data = $('#sharedUISelectedAccountIDs').val();
+                        if (data != "") {
+                            var array = eval("[" + data + "]");
+                            for (i = 0; i < array.length; i++) {
+                                var viewIdentity = "sharedUISelectAccount_0_" + array[i];
+                                $("#" + viewIdentity).addClass("SelectAccountListContentGridListSelect");
+                            }
+
+                            var allChk = true;
+                            $("[name='sharedUISelectAccountObject']").each(function () {
+                                var chk = this.id.split('_');
+                                var isExist = (array.indexOf(parseInt(chk[2])) !== -1);
+                                if (!isExist) {
+                                    allChk = false;
+                                }
+                            });
+
+                            if (allChk && $("[name='sharedUISelectAccountObject']").length > 0) {
+                                $('#sharedUIAllSelectCheck').prop('checked', true);
+                            }
+                        }
+                    </script>
+
+                    break;
+
+                case 1://개인주소록
+                    PagedList.IPagedList<NGI.Core.Models.AddressEBook> addressEPageList = (PagedList.IPagedList<NGI.Core.Models.AddressEBook>)ViewBag.AccountList;
+
+                    <div class="SelectAccountListContentPage">
+                        <span>
+                            [
+                            <span>@ViewBag.page</span>
+                            page /
+                            <span>@ViewBag.MaxPage</span>
+                            page ]
+                        </span>
+                    </div>
+                    <!--개인주소록 table-->
+                    foreach (var item in addressEPageList)
+                    {
+                        idKey = "sharedUISelectAccount_1_" + item.ID;
+
+                        comName = item.CompanyName;
+                        name = item.Name;
+                        deptName = item.PartName;
+                        position = item.Position;
+                        if (item.Email != null)
+                        {
+                            email = item.Email;
+                        }
+                        else { 
+                            email = "";
+                        }
+                        mobile = item.Mobile;
+                        <div class="SelectAccountListContentList" id="@idKey" name="sharedUISelectAccountObject" onclick="sharedUIClickSelectAccountTable('1','@item.ID','@idKey')">
+                            <table>
+                                <tr class="SelectAccountListContentListTr1">
+                                    <td rowspan="2" scope="col" width="40px">
+                                        <div class="AccountInfomationTbImg">
+                                            <img src="~/Content/Images/Icon/profile.png" />
+                                        </div>
+                                    </td>
+                                    <td scope="col" width="*">
+
+                                        <div class="SelectAccountListContentLeft">
+                                            @if (!string.IsNullOrEmpty(searchStr))
+                                            {
+                                                <span class="SelectAccountListContentLeftName">@Html.Raw(@name.Trim().Replace(searchStr, "<span class='SearchList'>" + searchStr + "</span>"))</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="SelectAccountListContentLeftName">@name</span>
+                                            }
+                                        </div>
+                                        <div class="SelectAccountListContentLeft">
+                                            <span class="SelectAccountListContentLeftIcon1">
+                                                @comName
+                                            </span>
+                                        </div>
+                                        <div class="SelectAccountListContentLeft">
+                                            <span class="SelectAccountListContentLeftIcon2">@deptName</span>
+                                        </div>
+                                        <div class="SelectAccountListContentLeft">
+                                            <span class="fa fa-address-card SelectAccountListContentLeftIcon"></span>@position
+                                        </div>
+
+                                    </td>
+                                </tr>
+                                <tr class="SelectAccountListContentListTr2">
+                                    <td>
+                                        <div class="SelectAccountListContentLeft">
+                                            <span class="glyphicon glyphicon-envelope SelectAccountListContentLeftIcon"></span>
+                                            @if (!string.IsNullOrEmpty(searchStr))
+                                            {
+                                                @Html.Raw(@email.Trim().Replace(searchStr, "<span class='SearchList'>" + searchStr + "</span>"))
+                                            }
+                                            else
+                                            {
+                                                @email
+                                            }
+                                        </div>
+                                        <div class="SelectAccountListContentLeft"><span class="glyphicon glyphicon-phone SelectAccountListContentLeftIcon"></span>@mobile</div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    }
+
+                    if (addressEPageList.Count() == 0)
+                    {
+                        <div class="SharedEmpthWrap">
+                            <span class="SharedEmpthWrapIcon">Empty List</span>
+                        </div>
+                    }
+
+                    <div class="pageRap" style="width:100%;text-align:center;margin:25px 0px 0px 0px;padding:0px;">
+                        @Html.PagedListPager(addressEPageList, page => Url.Action("SelectAccountList", new { page, tabNo = ViewBag.TabNo, DeptID = ViewBag.DeptID, searchStr = ViewBag.SearchStr }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "sharedUISelectAccountAccountList", LoadingElementId = "loading" }))
+                    </div>
+
+                    <script>
+                        var returnWindow = $('#callReturnWindow').val();
+                        var initSeedAccountIDs = $("#" + returnWindow + "IDs1").val();
+                        $('#sharedUISelectedAddressEIDs').val(initSeedAccountIDs);
+
+                        var data = $('#sharedUISelectedAddressEIDs').val();
+                        if (data != "") {
+                            var array = eval("[" + data + "]");
+                            for (i = 0; i < array.length; i++) {
+                                var viewIdentity = "sharedUISelectAccount_1_" + array[i];
+                                $("#" + viewIdentity).addClass("SelectAccountListContentGridListSelect");
+                            }
+
+                            var allChk = true;
+                            $("[name='sharedUISelectAccountObject']").each(function () {
+                                var chk = this.id.split('_');
+                                var isExist = (array.indexOf(parseInt(chk[2])) !== -1);
+                                if (!isExist) {
+                                    allChk = false;
+                                }
+                            });
+
+                            if (allChk && $("[name='sharedUISelectAccountObject']").length > 0) {
+                                $('#sharedUIAllSelectCheck').prop('checked', true);
+                            }
+                        }
+                    </script>
+
+                    break;
+                case 2://공유주소록
+                    PagedList.IPagedList<NGI.Core.Models.AddressSBook> addressSPageList = (PagedList.IPagedList<NGI.Core.Models.AddressSBook>)ViewBag.AccountList;
+
+                    <div class="SelectAccountListContentPage">
+                        <span>
+                            [
+                            <span>@ViewBag.page</span>
+                            page /
+                            <span>@ViewBag.MaxPage</span>
+                            page ]
+                        </span>
+                    </div>
+                    <!--공유주소록 table-->
+                    foreach (var item in addressSPageList)
+                    {
+                        idKey = "sharedUISelectAccount_2_" + item.ID;
+
+                        comName = item.CompanyName;
+                        name = item.Name;
+                        deptName = item.PartName;
+                        position = item.Position;
+                        if (item.Email != null)
+                        {
+                            email = item.Email;
+                        }
+                        else { 
+                            email = "";
+                        }
+                        mobile = item.Mobile;
+
+                        <div class="SelectAccountListContentList" id="@idKey" name="sharedUISelectAccountObject" onclick="sharedUIClickSelectAccountTable('2','@item.ID','@idKey')">
+                            <table>
+                                <tr class="SelectAccountListContentListTr1">
+                                    <td rowspan="2" scope="col" width="40px">
+                                        <div class="AccountInfomationTbImg">
+                                            <img src="~/Content/Images/Icon/profile.png" />
+                                        </div>
+                                    </td>
+                                    <td scope="col" width="*">
+
+                                        <div class="SelectAccountListContentLeft">
+                                            @if (!string.IsNullOrEmpty(searchStr))
+                                            {
+                                                <span class="SelectAccountListContentLeftName">@Html.Raw(@name.Trim().Replace(searchStr, "<span class='SearchList'>" + searchStr + "</span>"))</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="SelectAccountListContentLeftName">@name</span>
+                                            }
+                                        </div>
+                                        <div class="SelectAccountListContentLeft">
+                                            <span class="SelectAccountListContentLeftIcon1">
+                                                @comName
+                                            </span>
+                                        </div>
+                                        <div class="SelectAccountListContentLeft">
+                                            <span class="SelectAccountListContentLeftIcon2">@deptName</span>
+                                        </div>
+                                        <div class="SelectAccountListContentLeft">
+                                            <span class="fa fa-address-card SelectAccountListContentLeftIcon"></span>@position
+                                        </div>
+
+                                    </td>
+                                </tr>
+                                <tr class="SelectAccountListContentListTr2">
+                                    <td>
+                                        <div class="SelectAccountListContentLeft">
+                                            <span class="glyphicon glyphicon-envelope SelectAccountListContentLeftIcon"></span>
+                                            @if (!string.IsNullOrEmpty(searchStr))
+                                            {
+                                                @Html.Raw(@email.Trim().Replace(searchStr, "<span class='SearchList'>" + searchStr + "</span>"))
+                                            }
+                                            else
+                                            {
+                                                @email
+                                            }
+                                        </div>
+                                        <div class="SelectAccountListContentLeft"><span class="glyphicon glyphicon-phone SelectAccountListContentLeftIcon"></span>@mobile</div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    }
+
+                    if (addressSPageList.Count() == 0)
+                    {
+                        <div class="SharedEmpthWrap">
+                            <span class="SharedEmpthWrapIcon">Empty List</span>
+                        </div>
+                    }
+
+
+                    <div class="pageRap" style="width:100%;text-align:center;margin:25px 0px 0px 0px;padding:0px;">
+                        @Html.PagedListPager(addressSPageList, page => Url.Action("SelectAccountList", new { page, tabNo = ViewBag.TabNo, DeptID = ViewBag.DeptID, searchStr = ViewBag.SearchStr }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "sharedUISelectAccountAccountList", LoadingElementId = "loading" }))
+                    </div>
+
+                    <script>
+                        var returnWindow = $('#callReturnWindow').val();
+                        var initSeedAccountIDs = $("#" + returnWindow + "IDs2").val();
+                        $('#sharedUISelectedAddressSIDs').val(initSeedAccountIDs);
+
+                        var data = $('#sharedUISelectedAddressSIDs').val();
+                        if (data != "") {
+                            var array = eval("[" + data + "]");
+                            for (i = 0; i < array.length; i++) {
+                                var viewIdentity = "sharedUISelectAccount_2_" + array[i];
+                                $("#" + viewIdentity).addClass("SelectAccountListContentGridListSelect");
+                            }
+
+                            var allChk = true;
+                            $("[name='sharedUISelectAccountObject']").each(function () {
+                                var chk = this.id.split('_');
+                                var isExist = (array.indexOf(parseInt(chk[2])) !== -1);
+                                if (!isExist) {
+                                    allChk = false;
+                                }
+                            });
+
+                            if (allChk && $("[name='sharedUISelectAccountObject']").length > 0) {
+                                $('#sharedUIAllSelectCheck').prop('checked', true);
+                            }
+
+                        }
+                    </script>
+
+                    break;
+            }
+        }
+    </div>
+</div>
+

@@ -1,0 +1,117 @@
+﻿@model IEnumerable<NGI.Core.Models.ResourceTarget>
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+    var toDay = DateTime.Now;
+}
+
+<div class="PostInfomationWrap ResourceInfomationWrap">
+    <div class="PostInfomationTopBtn clearfix">
+        @if (menuAuth[0])
+        {
+            <div class="indexRightBtnWrap">
+                <button type="button" class="IndexDefaultBtn" onclick="resourceManagerCreateResource()"><i class="fa fa-edit"></i>@_Language.Get("자원 등록")</button>
+            </div>
+        }
+    </div>
+    <div class="PostInfomationTop">
+        @if (Model.Count() > 0)
+        {
+            ResourceType resourceType = (ResourceType)ViewBag.ResourceType;
+
+            <div class="PostInfomationTopTitle">
+                <span>
+                    <i class="@resourceType.IconClass"></i>
+                </span>
+                <span class="">@resourceType.Name</span>
+            </div>
+        }
+
+    </div>
+    <div class="AddressBookListContent">
+        <table class="PostInfomationTb">
+            <thead>
+                <tr class="PostInfomationHeadTR">
+                    <th scope="col" width="19%">
+                        @_Language.Get("자원명")
+                    </th>
+                    <th scope="col" width="10%">
+                        @_Language.Get("사용여부")
+                    </th>
+                    <th scope="col" width="25%">
+                        @_Language.Get("모델") No
+                    </th>
+                    <th scope="col" width="10%">
+                        @_Language.Get("이미지")
+                    </th>
+                    <th scope="col" width="10%">
+                        @_Language.Get("구매일")
+                    </th>
+                    <th scope="col" width="26%">
+                        @_Language.Get("메모")
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count() > 0)
+                {
+                    foreach (var item in Model)
+                    {
+
+                        string modelNo = _Language.Get("미등록");
+                        string purchaseDate = _Language.Get("미등록");
+                        string memo = "";
+                        string imgStr = "/Content/Images/Icon/image.png";
+                        var detail = item.ResourceDetail.FirstOrDefault();
+                        if (detail != null)
+                        {
+                            modelNo = detail.ModelNo;
+                            if (detail.PurchaseDate != null)
+                            {
+                                purchaseDate = detail.PurchaseDate.Value.ToString("yyyy-MM-dd");
+                            }
+                            memo = detail.Memo;
+                            if (!string.IsNullOrEmpty(detail.ImagePath))
+                            {
+                                imgStr = detail.ImagePath + "?b=" + toDay.ToString("yyyyMMddHHmmss"); ;
+                            }
+                        }
+
+                        <tr class="PostInfomationBodyTR ResourceInfomationBodyTR">
+                            <td class="">
+                                @item.Name
+                            </td>
+                            <td class="tCenter ">
+                                @item.StateFlagStr
+                            </td>
+                            <td class="tdEllipsis">
+                                @modelNo
+                            </td>
+                            <td>
+                                <div class="ResourceInfomationBodyImg">
+                                    <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/image.png';" />
+                                </div>
+                            </td>
+                            <td>
+                                @purchaseDate
+                            </td>
+                            <td class="tLeft tdEllipsis">
+                                @memo
+                            </td>
+                        </tr>
+                    }
+
+                }
+                else
+                {
+                    <tr class="AddressBookBodyTREmpty">
+                        <td colspan="6" style="height:60px;">
+                            <span class="AddressBookBodyTREmptyIcon">Empty List</span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

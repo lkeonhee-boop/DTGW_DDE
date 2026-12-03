@@ -1,0 +1,391 @@
+﻿.ReferenceRoomIndexBtnWrap {
+	float: right;
+}
+
+.ReferenceRoomIndexBtnDiv1 {
+	margin-top: 6px;
+	padding-left: 6px;
+}
+
+.ReferenceRoomIndexBtnDiv2 {
+	margin-top: 10px;
+}
+
+.TblRow {
+	display: table-row;
+}
+
+.ReferenceRoomIcon {
+	display: inline-block;
+	padding-left: 22px;
+	background: url('../Images/Icon/icon_folder_plus.png') 0 1px no-repeat;
+}
+
+.ReferenceRoomIndexBtn {
+	float: left;
+}
+
+.ReferenceRoomIndexFilteringDIV {
+	float: right;
+	margin-left: 13px;
+}
+
+	.ReferenceRoomIndexFilteringDIV input {
+		display: none;
+	}
+
+	.ReferenceRoomIndexFilteringDIV label {
+		width: 29px;
+		height: 29px;
+		cursor: pointer;
+		background: #f0f0f0;
+		border: 1px solid #bdbec3;
+		margin-left: -5px;
+		font-weight: normal;
+		margin-bottom: 0px;
+		text-align: center;
+		line-height: 28px;
+	}
+
+label.ReferenceRoomIndexFilteringFirst {
+	border-radius: 5px 0px 0px 5px;
+	border-right: 0px;
+}
+
+label.ReferenceRoomIndexFilteringlast {
+	border-radius: 0px 5px 5px 0px;
+}
+
+.ReferenceRoomIndexFilteringDIV input:checked + label {
+	background: #bdbec3;
+}
+
+	.ReferenceRoomIndexFilteringDIV input:checked + label span {
+		color: #424244
+	}
+
+.ReferenceRoomIndexFilteringDIV span {
+	color: #5f5f61;
+}
+
+
+
+
+/*FileList*/
+.FileListWrap {
+	width: 100%;
+	height: 100%;
+	/*display: table;
+	table-layout: fixed*/
+}
+
+.FileListTopBtn {
+	height: 30px;
+	width: 100%;
+}
+
+.FileLisHeadChk {
+	float: left;
+}
+
+	.FileLisHeadChk input {
+		display: none;
+	}
+
+	.FileLisHeadChk label {
+		padding: 0 8px;
+		height: 30px;
+		/*width: 100%;*/
+		cursor: pointer;
+		background: #fff;
+		border:1px solid #dadada;
+		border-radius: 5px;
+		margin-bottom: 0;
+		font-weight: bold;
+		line-height: 30px;
+	}
+
+	.FileLisHeadChk input:checked + label {
+		background: #fff;
+		color: #dc3545;
+		border: 1px solid #dc3545;
+		font-weight: bold;
+		margin-bottom: 0;
+	}
+
+/*.FileLisHeadChk input[type="checkbox"] {
+		width: 20px;
+		height: 20px;
+	}*/
+.FileListBtn {
+	float: right;
+}
+
+
+.FileListListTop {
+	width: 100%;
+	height: 46px;
+	padding: 10px 4px 6px 4px;
+}
+
+.FileListListTopSelect {
+	float: left;
+}
+
+.NoLineSelect {
+	width: 200px;
+	height: 30px;
+	border: 0px;
+	border-radius: 5px;
+	padding-left: 6px;
+	-webkit-appearance: none; /* 네이티브 외형 감추기 */
+	-moz-appearance: none;
+	appearance: none;
+	background: url('../Images/Icon/Board/board_select.png') 95% 48% no-repeat; /* 화살표 모양의 이미지 */
+	outline-color: #d1d1d1;
+}
+	/* IE 10, 11의 네이티브 화살표 숨기기 */
+
+	.NoLineSelect::-ms-expand {
+		display: none;
+	}
+
+
+.FileListListTopSearch {
+	float: left;
+	padding-top: 2px;
+	padding-left: 8px;
+	line-height: 28px;
+	max-width: 60%;
+}
+
+.FileListListTopSearchIcon {
+	border-left: 2px solid #d1d1d1;
+	padding: 0 4px 0 10px;
+}
+
+	.FileListListTopSearchIcon span {
+		color: #424244;
+		font-size: 10px;
+		top: 0px;
+	}
+
+.FileListListTopPage {
+	padding-top: 2px;
+	float: right;
+	line-height: 28px;
+}
+
+.FileListList {
+	height: calc(100% - 116px);
+	width: 100%;
+	border-top: 5px solid #eee;
+	overflow-x: hidden;
+	overflow-y: auto;
+	padding: 10px;
+}
+
+	.FileListList .EmptyListPage {
+		padding-top: 100px !important;
+	}
+
+.FileListListDiv {
+	width: 100%;
+	border-bottom:1px solid #dadada;
+	padding: 4px 0;
+}
+
+	.FileListListDiv:hover {
+		background: #e5e5e5;
+	}
+
+	.FileListListDiv td {
+		height: 24px;
+	}
+
+.FileListListDivTd {
+	padding-left: 10px;
+}
+
+.FileListListDivText1 {
+	max-width: 100%;
+	padding-top: 5px;
+	padding-left: 10px;
+	font-weight: bold
+}
+
+.FileListListDivText2 {
+	max-width: 40%;
+	padding-bottom: 5px;
+	float: left;
+	padding: 0 10px;
+}
+
+.FileListListDivText3 {
+	max-width: 30%;
+	padding-bottom: 5px;
+	float: left;
+	padding: 0 10px;
+}
+
+.FileListListDivBarIcon {
+	background: url('../Images/Icon/icon_bar.png') right center no-repeat;
+}
+
+.FileListListDivBtnDiv {
+	float: right;
+	padding: 0 5px;
+}
+
+.FileListListDivBtn {
+	height: 26px;
+	padding: 0 6px;
+	border-radius: 5px;
+	border: 1px solid transparent;
+	background: none;
+}
+
+	.FileListListDivBtn:hover {
+		border: 1px solid #5bc3b9;
+		color: #5bc3b9;
+		font-weight: bold;
+	}
+
+		.FileListListDivBtn:hover .FileListListDivBtnIcon {
+			color: #5bc3b9;
+		}
+
+.FileListListDivBtnIcon {
+	font-size: 14px;
+	color: #b5b7c3;
+	margin-right: 6px;
+	top: 2px;
+}
+
+.FileListListDivImg {
+	width: 48px;
+	height: 48px;
+	/*padding: 0 4px;*/
+	line-height: 46px;
+	text-align: center;
+}
+
+	.FileListListDivImg img {
+		width: 40px;
+		height: 40px;
+		border-radius: 5px;
+		cursor: pointer;
+	}
+
+.FileListFooterBtn {
+	height: 40px;
+	width: 100%;
+	border-top: 1px solid #d1d1d1;
+	padding-top: 10px;
+}
+
+.FileListBtnIcon {
+	display: inline-block;
+	padding-left: 24px;
+	background: url(../Images/Icon/icon_message.png) -2px -35px no-repeat;
+	background-size: 24px;
+}
+/*FileGrid 추가*/
+.FileGridDiv {
+	width: 159px;
+	margin: 5px;
+	padding: 10px 10px 8px 10px;
+	float: left;
+	border-radius: 5px;
+	border:1px solid #dadada;
+}
+
+	.FileGridDiv:hover {
+		background: #e5e5e5;
+	}
+
+.FileGridDivImg {
+	width: 100%;
+	height: 104px;
+	/*background: #e5e5e5;*/
+	line-height: 104px;
+	text-align: center;
+	cursor: pointer
+}
+
+	.FileGridDivImg img {
+		max-width: 100%;
+		max-height: 100%;
+	}
+
+.FileGridDivText {
+	width: 100%;
+	padding: 12px 0 4px 0;
+	height: 54px;
+}
+
+.FileGridDivText1 {
+	font-weight: bold;
+	max-width: 100%;
+	margin-bottom: 2px;
+}
+
+.FileGridDivText2 {
+	max-width: 100%;
+	color: #666;
+}
+
+.FileGridDivBtnWrap {
+	float: right;
+	position: relative;
+	width: auto;
+	height: auto;
+}
+
+.FileGridDivBtn {
+	width: 30px;
+	height: 30px;
+	border: 1px solid transparent;
+	background: transparent;
+	border-radius: 3px;
+	position: relative;
+	top: 1px;
+	right: -5px;
+}
+
+	.FileGridDivBtn:hover {
+		border: 1px solid #5bc3b9;
+		color: #5bc3b9;
+	}
+
+		.FileGridDivBtn:hover .FileGridDivBtnIcon {
+			color: #5bc3b9;
+		}
+
+.FileGridDivBtnIcon {
+	color: #bdbec3;
+	font-size: 14px;
+	top: 2px;
+}
+
+.FileGridDivBtnChk {
+	margin-top: 6px;
+	margin-left: 2px;
+}
+
+.FileGridDivContol {
+}
+
+
+.ReferenceRoomBtnDiv .ReferenceRoomBtn {
+	border: 1px solid #5bc3b9;
+	color: #0da293;
+}
+
+	.ReferenceRoomBtnDiv .ReferenceRoomBtn i {
+		color: #5bc3b9;
+	}
+
+.ReferenceRoomBtn:hover {
+	font-weight: bold;
+}

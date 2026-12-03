@@ -1,0 +1,90 @@
+﻿@model IEnumerable<NGI.Core.Models.ShareFolder>
+@{
+    Layout = null;
+    List<bool> childCheckFolder = (List<bool>)ViewBag.ChildCheckFolder;
+    int i = 0;
+    string idKey = "";
+}
+@if (Model.Count() > 0)
+{
+    if (Model.FirstOrDefault().ParentID == 0)
+    {
+        idKey = "shareFolder_0";
+        <table>
+            <tr>
+                <td class="OrganizationTreeIcon" style="width:4px;">
+                    <div id="spacer_@idKey" style="width:4px;">
+                    </div>
+                </td>
+                <td>
+                    <table>
+                        <tr class="OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect" name="folderTreeSelect" id="subClassWrap_@idKey" onclick="getFolderPathView('0', '0', '@idKey')">
+                            <td class="folder" style="padding-top:2px;"><span class="glyphicon glyphicon-home" style="color:#808080;"></span></td>
+                            <td class="OrganizationTreeMenu">
+                                @_Language.Get("최상위")
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    }
+
+    foreach (var item in Model)
+    {
+        string chkChild = "display:none;";
+        string spacer = "display:block;";
+        var existChild = childCheckFolder[i];
+        if (existChild)
+        {
+            spacer = "display:none;";
+            chkChild = "display:block;";
+        }
+        idKey = "shareFolder_" + item.ID;
+
+        <table>
+            <tr>
+                <td class="OrganizationTreeIcon">
+                    <div id="imgOpen_@idKey" style="display:none;">
+                        <a href="/ReferenceRoom/FolderTree?folderID=@item.ID" id="view_@idKey" data-ajax-update="#@idKey" data-ajax-mode="replace" data-ajax-loading="#loading" data-ajax="true" data-ajax-begin="changefolderTreeAllow('@idKey','0')">
+                            <img id="plusImg_@idKey" src="~/Content/Images/tree/tree_arrow01.png" alt="">
+                        </a>
+                    </div>
+                    <div id="imgClose_@idKey" style="@chkChild">
+                        <a href="/ReferenceRoom/Clear" id="clear_@idKey" data-ajax-update="#@idKey" data-ajax-mode="replace" data-ajax-loading="#loading" data-ajax="true" data-ajax-begin="changefolderTreeAllow('@idKey','1')">
+                            <img id="minusImg_@idKey" src="~/Content/Images/tree/tree_arrow02.png" alt="">
+                        </a>
+                    </div>
+                    <div id="spacer_@idKey" style="width:16px;@spacer">
+                    </div>
+                </td>
+                <td>
+                    <table>
+                        <tr class="OrganizationTreeFolder OrganizationTreeFolder1" name="folderTreeSelect" id="subClassWrap_@idKey" onclick="getFolderPathView('@item.ID', '@item.ParentID', '@idKey')">
+                            <td class="folder"><img src="~/Content/Images/tree/icon_folder.png" /> </td>
+                            <td class="OrganizationTreeMenu">
+                                <span>@item.Name</span>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+        <div class="OrganizationTreeNextDepth" id="@idKey">
+            @Html.Action("FolderTree", "ReferenceRoom", new { folderID = item.ID })
+        </div>
+
+        i = i + 1;
+
+    }
+}
+
+<script>
+    var folderID = $('#folderID').val();
+    if (folderID != null && folderID != "0") {
+        var viewIdentity = "shareFolder_" + folderID;
+            $("[name=folderTreeSelect]").removeClass();
+            $("[name=folderTreeSelect]").addClass("OrganizationTreeFolder OrganizationTreeFolder1");
+            $("#subClassWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+    }
+</script>

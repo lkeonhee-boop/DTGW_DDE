@@ -1,0 +1,193 @@
+﻿@model NGI.Core.Models.ExpSeparateStandRemark
+@using NGI.Core.Models;
+
+@{
+    Layout = null;
+    AjaxOptions ajaxCreateExpSeparateStandRemarkOpts = new AjaxOptions
+    {
+        UpdateTargetId = "SeparationSubListView",
+        Url = "/ExpSeparationManager/EditExpSeparateStandRemark",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    ExpAccount ea = (ExpAccount)ViewBag.Ea;
+
+}
+
+
+@using (Ajax.BeginForm(null,null,ajaxCreateExpSeparateStandRemarkOpts,new { @style="height:100%"}))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.ID)
+    @Html.HiddenFor(m => m.SeparationID)
+
+
+    <div class="dCreateTop clearfix">
+        <div class="dCreateTitle">
+            <span>@_Language.Get("수정")</span>
+        </div>
+        <div class="dCreateClose">
+            <button type="button" class="dCreateCloseBtn" onclick="SeparationSubList()">
+                <span class="glyphicon glyphicon-remove"></span>
+            </button>
+        </div>
+    </div>
+    <div class="CreateExpSeparateStandRemarkArea">
+		<table class="TblDefault">
+			<tr class="MyScheduleTblTr">
+				<th>
+					<i class="fa fa-info-circle"></i>@_Language.Get("적요")
+					<span class="asterisk-danger">*</span>
+				</th>
+			</tr>
+			<tr class="MyScheduleTblTr">
+				<td>
+					<div class="MyScheduleInputFull">
+						@Html.EditorFor(model => model.StandRemark, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+					</div>
+					<div class="MyScheduleInputErrText">
+						@Html.ValidationMessageFor(model => model.StandRemark, "", new { @class = "text-danger" })
+					</div>
+				</td>
+			</tr>
+			<tr class="MyScheduleTblTr">
+				<th>
+					<i class="fa fa-info-circle"></i>@_Language.Get("계정 과목")
+					<span class="asterisk-danger">*</span>
+				</th>
+			</tr>
+			<tr class="MyScheduleTblTr">
+				<td>
+					<div class="clearfix CreateStandRemarkInputWrap">
+						<div class="CreateStandRemarkInputText DivEllipsis">
+							<span id="expStandRemarkCharCode_separationName">
+								@if (lang == "ko-KR")
+								{
+									<span>@ea.Name</span>
+								}
+								else
+								{
+									<span>@ea.NameEng</span>
+								}
+							</span>
+						</div>
+						<div class="CreateStandRemarkInputBtn">
+							<input type="hidden" id="expStandRemarkCharCode_separation" name="ExpAccountID" value="@Model.ExpAccountID" />
+							<button type="button" onclick="separationSelectExpAccount('separation')">@_Language.Get("선택")</button>
+						</div>
+					</div>
+					<div class="MyScheduleInputErrText">
+						@Html.ValidationMessageFor(model => model.ExpAccountID, "", new { @class = "text-danger" })
+					</div>
+				</td>
+			</tr>
+			<tr class="MyScheduleTblTr">
+				<th>
+					<i class="glyphicon glyphicon-ok"></i>@_Language.Get("업체 필수 여부")
+				</th>
+			</tr>
+			<tr class="MyScheduleTblTr">
+				<td>
+					<div class="clearfix">
+						<div class="MyScheduleChk">
+							@{
+								string chk1 = "";
+								string chk2 = "checked";
+								if (Model.CorporationNecessary)
+								{
+									chk1 = "checked";
+									chk2 = "";
+								}
+							}
+							<input type="radio" id="CorporationNecessaryYes" @chk1 value="true" name="CorporationNecessary">
+							<label for="CorporationNecessaryYes" class="NS MyScheduleChkLabel">
+								<span class=""><i class="glyphicon glyphicon-ok"></i>@_Language.Get("예")</span>
+							</label>
+						</div>
+						<div class="MyScheduleChk">
+							<input type="radio" id="CorporationNecessaryNo" @chk2 value="false" name="CorporationNecessary">
+							<label for="CorporationNecessaryNo" class="NS MyScheduleChkLabel">
+								<span class=""><i class="glyphicon glyphicon-ban-circle"></i>@_Language.Get("아니오")</span>
+							</label>
+						</div>
+					</div>
+				</td>
+			</tr>
+			<tr class="MyScheduleTblTr">
+				<th>
+					<i class="glyphicon glyphicon-ok"></i>@_Language.Get("코스트 센터 필수 여부")
+				</th>
+			</tr>
+			<tr class="MyScheduleTblTr">
+				<td>
+					<div class="clearfix">
+						<div class="MyScheduleChk">
+							@{
+								string chk3 = "";
+								string chk4 = "checked";
+								if (Model.CostCenterNecessary)
+								{
+									chk3 = "checked";
+									chk4 = "";
+								}
+							}
+							<input type="radio" id="CostCenterNecessaryYes" @chk3 value="true" name="CostCenterNecessary">
+							<label for="CostCenterNecessaryYes" class="NS MyScheduleChkLabel">
+								<span class=""><i class="glyphicon glyphicon-ok"></i>@_Language.Get("예")</span>
+							</label>
+						</div>
+						<div class="MyScheduleChk">
+							<input type="radio" id="CostCenterNecessaryNo" @chk4 value="false" name="CostCenterNecessary">
+							<label for="CostCenterNecessaryNo" class="NS MyScheduleChkLabel">
+								<span class=""><i class="glyphicon glyphicon-ban-circle"></i>@_Language.Get("아니오")</span>
+							</label>
+						</div>
+					</div>
+				</td>
+			</tr>
+			<tr class="MyScheduleTblTr">
+				<th>
+					<i class="glyphicon glyphicon-ok"></i>Type
+				</th>
+			</tr>
+			<tr class="MyScheduleTblTr">
+				<td>
+					<div class="clearfix">
+                        <div class="MyScheduleChk">
+                            @{
+                                string chk5 = "checked";
+                                string chk6 = "";
+                                if (Model.IsType)
+                                {
+                                    chk5 = "";
+                                    chk6 = "checked";
+                                }
+                            }
+                            <input type="radio" id="IsTypeYes" @chk5 value="false" name="IsType">
+                            <label for="IsTypeYes" class="NS MyScheduleChkLabel">
+                                <span class=""><i class="glyphicon glyphicon-ok"></i>@_Language.Get("차변")</span>
+                            </label>
+                        </div>
+						<div class="MyScheduleChk">
+							<input type="radio" id="IsTypeNo" @chk6 value="true" name="IsType">
+							<label for="IsTypeNo" class="NS MyScheduleChkLabel">
+								<span class=""><i class="glyphicon glyphicon-ok"></i>@_Language.Get("대변")</span>
+							</label>
+						</div>
+					</div>
+				</td>
+			</tr>
+		</table>
+
+        <div class="CreateSeparationStandRemarkBtnWrap">
+            <button class="IndexDefaultBtn" type="submit">
+                @_Language.Get("수정")
+            </button>
+            <button class="IndexDefaultBtn" type="button" onclick="SeparationSubList()">
+                @_Language.Get("취소")
+            </button>
+        </div>
+    </div>
+}
+

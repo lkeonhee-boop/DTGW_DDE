@@ -1,0 +1,60 @@
+﻿
+@{
+    Layout = null;
+}
+
+<div class="MailConfigWrap">
+    <div class="MailConfigTop">
+        <div class="MailConfigTitle">
+            <i class="fa fa-bar-chart"></i>@_Language.Get("결재 현황")
+        </div>
+        <div class="MailConfigTab">
+            <ul class="nav nav-tabs" role="tablist">
+                <li class="nav-item">
+                    <a onclick="changeApprovalDashBoardTabView(0)" class="nav-link active show" style="cursor:pointer;" data-toggle="tab">@_Language.Get("전자결재 현황")</a>
+                </li>
+                <li class="nav-item">
+                    <a onclick="changeApprovalDashBoardTabView(1)" class="nav-link" style="cursor:pointer;" data-toggle="tab">@_Language.Get("경비정산 현황")</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <div class="MailConfigContents" id="ApprovalDashBoardView">
+        @Html.Action("ApprovalDashBoardMain", "Approval")
+    </div>
+</div>
+
+<script>
+
+    function changeApprovalDashBoardTabView(flag) {
+        //flag : 0 직원별 감사로그, 1 메뉴별 감사로그
+        var url = "/Approval/ApprovalDashBoardMain";
+        switch (flag) {
+            case 0:
+                url = "/Approval/ApprovalDashBoardMain";
+                break;
+            case 1:
+                url = "/Approval/ApprovalExpMain";
+                break;
+        }
+
+        $('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                url: url,
+                success: function (str) {
+                    $('#ApprovalDashBoardView').html(str);
+                    $('#loading').hide();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                   alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+    }
+
+    function approvalDashBoardSelectApprovalDocument(docID, boxType) {
+         approvalSelectBox2(boxType, 0, docID)
+     }
+</script>

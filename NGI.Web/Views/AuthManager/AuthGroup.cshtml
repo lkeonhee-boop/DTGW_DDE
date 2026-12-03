@@ -1,0 +1,154 @@
+﻿
+@{
+    Layout = null;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+    AjaxOptions authManageAccountGroupListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "authManageAccountGroupList",
+        Url = "/AuthManager/AccountGroupList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+<input type="hidden" id="authManageAccountGroupID" value="@ViewBag.FirstGroupID" />
+<div class="indexWrapTbl" style="padding:5px 10px 10px 10px;">
+    <div class="indexWrapSection1">
+        @using (Ajax.BeginForm(null, null, authManageAccountGroupListOpts, new { id = "authManageAccountGroupFrm" }))
+        {
+            <div class="indexRightBtnWrap">
+                <div class="indexSearchBtnWrap">
+                    <div class="indexSearchBoxWrap">
+                        <input class="form-control" placeholder="@_Language.Get("그룹명")" name="searchStr" type="text">
+                    </div>
+                    <div class="indexSearchIconWrap">
+                        <button class="btn btn-default" type="submit" id="authManageAccountGroupSubmitBtn">
+                            <span class="glyphicon glyphicon-search"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+
+    <div class="indexControllBtnWrap AuthGroupBtnWrap">
+        @if (menuAuth[0])
+        {
+            <button type="button" class="btn btn-default AuthGroupBtnIcon1" onclick="authManageCreateAccountGroup()"><span>@_Language.Get("그룹 추가")</span></button>
+        }
+        @if (menuAuth[1])
+        {
+            <button type="button" class="btn btn-default AuthGroupBtnIcon2" onclick="authManageEditAccountGroup()"><span>@_Language.Get("선택그룹 수정")</span></button>
+        }
+    </div>
+    </div>
+    <div class="indexWrapSection2">
+        <div class="indexWrapSection2Menu">
+            <div id="authManageAccountGroupList" class="indexListWrapAutoSlider">
+                @Html.Action("AccountGroupList", "AuthManager")
+            </div>
+        </div>
+        <div class="indexWrapSection2Contents">
+            <div id="authManageAccountGroupView" class="indexContentWrapFixed">
+                @Html.Action("GroupControllView", "AuthManager", new { groupID = ViewBag.FirstGroupID })
+            </div>
+        </div>
+    </div>
+</div>
+
+    <script>
+        function authManagerAuthGroupCallGroupList() {
+            $('#authManageAccountGroupSubmitBtn').click();
+        }
+
+        function AfterCreateEdit(id) {
+            $('#authManageAccountGroupID').val(id);
+            var groupID = $("#authManageAccountGroupID").val();
+            $('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                data: { groupID: groupID },
+                url: "/AuthManager/GroupControllView",
+                success: function (str) {
+                    $('#authManageAccountGroupView').html(str);
+                    $('#loading').hide();
+                    authManagerAuthGroupCallGroupList();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+
+
+        }
+
+        function authManageCreateAccountGroup() {
+            $('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                data: { groupID: groupID },
+                url: "/AuthManager/CreateAccountGroup",
+                success: function (str) {
+                    $('#authManageAccountGroupView').html(str);
+                    $('#loading').hide();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+
+        function authManageEditAccountGroup() {
+            var groupID = $('#authManageAccountGroupID').val();
+            if (groupID == "" && groupID == null) {
+                alert("@_Language.Get("수정할 부서를 선택하세요")");
+                return false;
+            }
+            $('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                data: { groupID: groupID },
+                url: "/AuthManager/EditAccountGroup",
+                success: function (str) {
+                    $('#authManageAccountGroupView').html(str);
+                    $('#loading').hide();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+
+        function authManageCallAccountGroupControllView() {
+            var groupID = $("#authManageAccountGroupID").val();
+            $('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                data: { groupID: groupID },
+                url: "/AuthManager/GroupControllView",
+                success: function (str) {
+                    $('#authManageAccountGroupView').html(str);
+                    $('#loading').hide();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+
+
+        function authManageAccountGroupListSelect(groupID, viewIdentity) {
+            $("#authManageAccountGroupID").val(groupID);
+            $("[name=authManageAccountGroupListSelect]").removeClass();
+            $("[name=authManageAccountGroupListSelect]").addClass("OrganizationTreeFolder OrganizationTreeFolder1");
+            $("#classWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+            authManageCallAccountGroupControllView();
+        }
+    </script>

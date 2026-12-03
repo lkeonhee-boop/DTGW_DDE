@@ -1,0 +1,372 @@
+﻿@model NGI.Core.Models.BoardPost
+@using NGI.Core.Models;
+@{
+    Layout = null;
+
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+    //게시글에 대한 권한 : 메니져인 경우 메니져수정/삭제권한 있는지, 일반사용자인 경우 자기글에 대한 수정/삭제 권한있는지 확인한 최종값
+    List<bool> boardAuths = (List<bool>)ViewBag.BoardAuths;
+
+    var option = (BoardOption)ViewBag.Option;
+    bool useCategory = option.UseCategory;
+    bool managerApproval = option.ManagerApproval;
+    bool useReply = option.UseReply;
+    bool useComment = option.UseComment;
+    bool useAttachments = option.UseAttachments;
+    bool useReadList = option.UseReading;
+    bool viewReadingListAuth = (bool)ViewBag.ChkViewReadingList;
+    bool isManager = (bool)ViewBag.ChkManager;
+
+    //전체에게 보여주거나, 일부직원인 경우 관리자도 일부직원에 포함되어 있어야 함
+    bool checkViewReadingList = (bool)ViewBag.ChkViewReadingList;
+
+    string parentCategoryName = "";
+    if (useCategory)
+    {
+        if (Model.BoardPostCategory.FirstOrDefault() != null)
+        {
+            parentCategoryName = Model.BoardPostCategory.Select(m => m.BoardCategory.BoardCategoryName).FirstOrDefault();
+        }
+    }
+
+    var account = Model.Account;
+    string imgStr = "/Content/Images/Icon/profile.png";
+    if (account.AccountDetail.Count() > 0)
+    {
+        var accoutDetail = account.AccountDetail.FirstOrDefault();
+        if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+        {
+            imgStr = accoutDetail.ImagePath;
+        }
+    }
+
+    //이전글 / 다음글
+
+    List<long> previousNext = (List<long>)ViewBag.PreviousNext;
+    long preID = previousNext[0];
+    long nextID = previousNext[1];
+}
+
+<form id="sharedUIConvertorPDFBoard" action="/SharedUI/ConvertorPDF" method="POST">
+    <input type="hidden" name="pdfContent" value="@Model.PostContent" />
+    <input type="hidden" id="boardcheckPage" name="checkPage" value="" />
+    <input type="hidden" name="pdfType" value="board" />
+    <input type="hidden" name="title" value="@Model.Title" />
+
+    <input type="submit" style="display:none;" id="boardDownloadPDFBtn" />
+</form>
+<script>
+    function boardDocumentDownloadPDF(flag) {
+        $('#boardcheckPage').val(flag);
+        $('#boardDownloadPDFBtn').click();
+    }
+</script>
+
+<div class="PostViewWrap">
+    <div class="PostViewTitle">
+        <table>
+            <tr>
+                <td scope="col" width="80%" class="tLeft">
+                    <span class="PostViewTitleText">@Model.Title</span>
+                </td>
+                <td scope="col" width="*" class="tRight">
+                    <span class="PostViewTextC">@_Language.Get("조회수") : @Model.BoardPostAccount.Count()</span>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="PostViewInfo">
+        <table class="PostViewMainInfoTb">
+            <tr>
+                <td scope="col" width="70%" class="PostViewMainInfoTbTd">
+                    <table class="PostInfomationBodyImgTb">
+                        <tr class="PostInfomationBodyImgTr1">
+                            <td rowspan="2" scope="col" width="40px" class="tLeft">
+                                <div class="PostInfomationBodyImg" style="margin:0">
+                                    <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                </div>
+                            </td>
+                            <td scope="col" width="*" class="tLeft">
+                                <div class="PostInfomationBodyImgTdText">@account.AccountName</div>
+                            </td>
+                        </tr>
+                        <tr class="PostInfomationBodyImgTr2">
+                            <td class="tLeft">
+                                <div class="PostInfomationBodyImgTdText">
+                                    @account.Department.DepartmentName<span>[@account.Position.PositionName]</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+                <td>
+                    <table>
+                        <tr>
+                            <td class="tRight">
+                                <span class="PostViewTextC">@_Language.Get("등록일자") : @Model.RegDate</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tRight">
+                                <span class="PostViewTextC">@_Language.Get("수정일자") : @Model.UpdateDate</span>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="PostViewBtn clearfix">
+        <div class="indexLeftBtnWrap">
+            @if (preID == 0)
+            {
+            <button type="button" class="IndexDefaultBtn" title="@_Language.Get("이전 게시글이 존재하지 않습니다")" onclick='javascript: alert("@_Language.Get("이전 게시글이 존재하지 않습니다")");'>
+                <i class="glyphicon glyphicon-menu-left"></i>@_Language.Get("이전 게시글")
+            </button>
+            }
+            else
+            {
+        <button type="button" class="IndexDefaultBtn" onclick="boardCallBoardPostView(0,'@preID','')">
+            <i class="glyphicon glyphicon-menu-left"></i>@_Language.Get("이전 게시글")
+        </button>
+            }
+            @if (nextID == 0)
+            {
+        <button type="button" class="IndexDefaultBtn" title="@_Language.Get("다음 게시글이 존재하지 않습니다")" onclick='javascript: alert("@_Language.Get("다음 게시글이 존재하지 않습니다")");'>
+            @_Language.Get("다음 게시글")<i class="glyphicon glyphicon-menu-right"></i>
+        </button>
+            }
+            else
+            {
+        <button type="button" class="IndexDefaultBtn" onclick="boardCallBoardPostView(0,'@nextID','')">
+            @_Language.Get("다음 게시글")<i class="glyphicon glyphicon-menu-right"></i>
+        </button>
+            }
+        </div>
+        <div class="indexRightBtnWrap">
+            <button type="button" class="IndexDefaultBtn" onclick="boardCallPostListWithPage()">
+                <i class="fa fa-list-ul"></i>@_Language.Get("목록")
+            </button>
+            @if (isManager && !Model.ViewApproval)
+            {
+        <button type="button" class="IndexDefaultBtn" onclick="boardApprovalBoardPost(@Model.ID)">
+            <i class="glyphicon glyphicon-check"></i>>@_Language.Get("승인")
+        </button>
+            }
+            @*메뉴에 수정권한 & 게시판이 아닌 게시글에 대한 수정권한 : 수정권한 있는 메니져 또는 내글이고 수정권한이 있을때*@
+            @if (menuAuth[1] && boardAuths[1])
+            {
+        <button type="button" class="IndexDefaultBtn" onclick="boardEditBoardPost(0,'@Model.ID')">
+            <i class="glyphicon glyphicon-pencil"></i>@_Language.Get("수정")
+        </button>
+            }
+            @*메뉴에 삭제권한 & 게시판이 아닌 게시글에 대한 삭제권한 : 삭제권한 있는 메니져 또는 내글이고 삭제권한이 있을때*@
+            @if (menuAuth[2] && boardAuths[2])
+            {
+        <button type="button" class="IndexDefaultBtn" onclick="boardDeleteBoardPost(@Model.ID)">
+            <i class="glyphicon glyphicon-trash"></i>@_Language.Get("삭제")
+        </button>
+            }
+
+            @*메뉴에 생성권한 & 게시판에 대한 생성권한 & UseReply & treeLevel 5뎁스까지만 & 공지(최상위 글)은 답글금지 *@
+            @if (menuAuth[0] && boardAuths[0] && useReply && (Model.TreeLevel + 1) < 6 && !Model.TopLocation)
+            {
+        <button type="button" class="IndexDefaultBtn" onclick="boardCreateBoardPost(0,'@Model.ID')">
+            <i class="fa fa-reply fa-rotate-180"></i>@_Language.Get("답글")
+        </button>
+            }
+        <button type="button" class="IndexDefaultBtn" onclick="boardDocumentDownloadPDF('Landscape')">PDF[@_Language.Get("가로")]<i class="glyphicon glyphicon-download-alt" style="margin:0 0 0 6px"></i></button>
+        <button type="button" class="IndexDefaultBtn" onclick="boardDocumentDownloadPDF('Portrait')">PDF[@_Language.Get("세로")]<i class="glyphicon glyphicon-download-alt" style="margin:0 0 0 6px"></i></button>
+
+        </div>
+    </div>
+    <div class="PostViewContent">
+        @if (useAttachments)
+        {
+            @*첨부파일 재사용*@
+            @Html.Action("SharedUIAttachment", "SharedUI", new { caller = "Board", id = 0, longID = Model.ID })
+            @*caller : 호출한곳 Board  , id = int 타입의 ID, longID = long 타입의 ID*@
+        }
+
+        <div class="PostViewMainText">
+            @Html.Raw(Model.PostContent)
+        </div>
+
+        @{
+            var files = Model.BoardAttachment.Where(m => m.IncludeContent).OrderBy(m => m.ID).ToList();
+        }
+        @if (files.Count() > 0)
+        {
+            <div style="width:100%;">
+                @foreach (var item in files)
+                {
+                    string[] chkStr = item.FileName.Split('.');
+                    if (chkStr[1].ToLower() == "mp4")
+                    {
+                        <div style="margin-top:10px;">
+                            <label for="boardPostAmount_@item.ID">[ @item.FileName ] Width :</label>
+                            <input type="text" id="boardPostAmount_@item.ID" readonly style="border:0; color:#f6931f; font-weight:bold;width:20px;">
+                            <span>%</span>
+                        </div>
+                        <div id="boardPostSlider_@item.ID" style="width:300px;margin-bottom:10px;"></div>
+
+                        <div id="boardPostPlayer_@item.ID" style="width:100%;"></div>
+                        <script>
+                        $(function () {
+                            $("#boardPostSlider_"+"@item.ID").slider({
+                                value: 30,
+                                min: 10,
+                                max: 100,
+                                step: 5,
+                                slide: function (event, ui) {
+                                    $("#boardPostAmount_"+"@item.ID").val(ui.value);
+                                    $('#boardPostPlayer_'+"@item.ID").css('width', ui.value + '%');
+                                }
+                            });
+                            $("#boardPostAmount_" + "@item.ID").val(30);
+                        });
+
+                            jwplayer('boardPostPlayer_'+@item.ID).setup({
+                                file: '@item.FilePath',
+                                title: '@item.FileName',
+                                width: '30%',
+                                autostart: false,
+                                logo: {
+                                    file: '/Content/Images/logo.png'
+                                },
+                                mute: false,
+                                repeat: false,
+                                skin: {
+                                    name: "six"
+                                },
+                                aspectratio: '4:3'
+
+                            });
+                        </script>
+                    }
+                    else
+                    {
+                        <div style="margin-top:10px;">
+                            <label for="boardPostAmount_@item.ID">[ @item.FileName ] Width :</label>
+                            <input type="text" id="boardPostAmount_@item.ID" readonly style="border:0; color:#f6931f; font-weight:bold;width:20px;">
+                            <span>%</span>
+                        </div>
+                        <div id="boardPostSlider_@item.ID" style="width:300px;margin-bottom:10px;"></div>
+
+                        <div id="boardPostPlayer_@item.ID" style="width:30%;">
+                            <img src="@item.FilePath" style="width:100%;" />
+                        </div>
+
+                        <script>
+                        $(function () {
+                            $("#boardPostSlider_"+"@item.ID").slider({
+                                value: 30,
+                                min: 10,
+                                max: 100,
+                                step: 5,
+                                slide: function (event, ui) {
+                                    $("#boardPostAmount_"+"@item.ID").val(ui.value);
+                                    $('#boardPostPlayer_'+"@item.ID").css('width', ui.value + '%');
+                                }
+                            });
+                            $("#boardPostAmount_" + "@item.ID").val(30);
+                        });
+                        </script>
+                    }
+
+                }
+            </div>
+        }
+
+    </div>
+
+    @if (useComment)
+    {
+        @*댓글 재사용 게시판이용자는 누구나 자신의 글 작성/수정/삭제 가능 *@
+        @Html.Action("SharedUIComment", "SharedUI", new { caller = "Board", id = 0, longID = Model.ID })
+        @*caller : 호출한곳 Board  , id = int 타입의 ID, longID = long 타입의 ID*@
+    }
+    <div class="PostViewReply">
+        <table>
+            <tbody>
+                @if (!Model.TopLocation)
+                {
+                    @Html.Action("PostChildList", "Board", new { parentPostID = Model.ID, UseCategory = useCategory, UseAttachments = useAttachments, UseComment = useComment, ParentCategoryName = parentCategoryName, SearchingStr = "" })
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="PostViewBtn clearfix PostViewBtn2">
+        <div class="indexLeftBtnWrap">
+            @if (preID == 0)
+            {
+            <button type="button" class="IndexDefaultBtn" title="@_Language.Get("이전 게시글이 존재하지 않습니다")" onclick='javascript: alert("@_Language.Get("이전 게시글이 존재하지 않습니다")");'>
+                <i class="glyphicon glyphicon-menu-left"></i>@_Language.Get("이전 게시글")
+            </button>
+            }
+            else
+            {
+        <button type="button" class="IndexDefaultBtn" onclick="boardCallBoardPostView(0,'@preID','')">
+            <i class="glyphicon glyphicon-menu-left"></i>@_Language.Get("이전 게시글")
+        </button>
+            }
+            @if (nextID == 0)
+            {
+        <button type="button" class="IndexDefaultBtn" title="@_Language.Get("다음 게시글이 존재하지 않습니다")" onclick='javascript: alert("@_Language.Get("다음 게시글이 존재하지 않습니다")");'>
+            @_Language.Get("다음 게시글")<i class="glyphicon glyphicon-menu-right"></i>
+        </button>
+            }
+            else
+            {
+        <button type="button" class="IndexDefaultBtn" onclick="boardCallBoardPostView(0,'@nextID','')">
+            @_Language.Get("다음 게시글")<i class="glyphicon glyphicon-menu-right"></i>
+        </button>
+            }
+        </div>
+        <div class="indexRightBtnWrap">
+                <button type="button" class="IndexDefaultBtn" onclick="boardCallPostListWithPage()">
+                    <i class="fa fa-list-ul"></i>@_Language.Get("목록")
+                </button>
+            @if (isManager && !Model.ViewApproval)
+            {
+                <button type="button" class="IndexDefaultBtn" onclick="boardApprovalBoardPost(@Model.ID)">
+                    <i class="glyphicon glyphicon-check"></i>@_Language.Get("승인")
+                </button>
+            }
+            @*메뉴에 수정권한 & 게시판이 아닌 게시글에 대한 수정권한 : 수정권한 있는 메니져 또는 내글이고 수정권한이 있을때*@
+            @if (menuAuth[1] && boardAuths[1])
+            {
+                <button type="button" class="IndexDefaultBtn" onclick="boardEditBoardPost(0,'@Model.ID')">
+                    <i class="glyphicon glyphicon-pencil"></i>@_Language.Get("수정")
+                </button>
+            }
+            @*메뉴에 삭제권한 & 게시판이 아닌 게시글에 대한 삭제권한 : 삭제권한 있는 메니져 또는 내글이고 삭제권한이 있을때*@
+            @if (menuAuth[2] && boardAuths[2])
+            {
+                <button type="button" class="IndexDefaultBtn" onclick="boardDeleteBoardPost(@Model.ID)">
+                    <i class="glyphicon glyphicon-trash"></i>@_Language.Get("삭제")
+                </button>
+            }
+
+            @*메뉴에 생성권한 & 게시판에 대한 생성권한 & UseReply & treeLevel 5뎁스까지만 & 공지(최상위 글)은 답글금지 *@
+            @if (menuAuth[0] && boardAuths[0] && useReply && (Model.TreeLevel + 1) < 6 && !Model.TopLocation)
+            {
+                <button type="button" class="IndexDefaultBtn" onclick="boardCreateBoardPost(0,'@Model.ID')">
+                    <i class="fa fa-reply fa-rotate-180"></i>@_Language.Get("답글")
+                </button>
+            }
+
+            <button type="button" class="IndexDefaultBtn" onclick="boardDocumentDownloadPDF('Landscape')">PDF[@_Language.Get("가로")]<i class="glyphicon glyphicon-download-alt" style="margin:0 0 0 6px"></i></button>
+            <button type="button" class="IndexDefaultBtn" onclick="boardDocumentDownloadPDF('Portrait')">PDF[@_Language.Get("세로")]<i class="glyphicon glyphicon-download-alt" style="margin:0 0 0 6px"></i></button>
+        </div>
+    </div>
+
+    @*열람자/참여자 재사용*@
+    @if (useReadList && viewReadingListAuth)
+    {
+        @*첨부파일 재사용*@
+        @Html.Action("SharedUIReadingAccountList", "SharedUI", new { caller = "Board", id = 0, longID = Model.ID })
+        @*caller : 호출한곳 Board  , id = int 타입의 ID, longID = long 타입의 ID*@
+    }
+
+</div>

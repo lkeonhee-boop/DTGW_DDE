@@ -1,0 +1,1466 @@
+﻿@model NGI.Core.Models.WebMail
+@using NGI.Core.Models;
+@{
+    Layout = "~/Views/Shared/_UploadLayout.cshtml";
+    var oriMail = (NGI.Core.Models.WebMail)ViewBag.OriMail;
+    string sendType = (string)ViewBag.SendType;
+    string title = Model.Title;
+    long mailID = Model.ID;
+    if (sendType == "fw")
+    {
+        title = "FW: " + oriMail.Title;
+        mailID = oriMail.ID;
+    }
+
+    if (sendType == "re")
+    {
+        title = "RE: " + oriMail.Title;
+        mailID = oriMail.ID;
+    }
+
+    int capacityLimitPerCase = (Int32)ViewBag.CapacityLimitPerCase;
+}
+<link href="~/Scripts/autoComplete/dist/easy-autocomplete.css" rel="stylesheet" />
+<script src="~/Scripts/autoComplete/dist/jquery.easy-autocomplete.js"></script>
+
+<form name="webMailCreateFrm" id="webMailCreateFrm" action="/WebMail/ReCreateWebMail" method="POST" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    @if (sendType == "temp")
+    {
+        @Html.HiddenFor(m => m.ID)
+    }
+
+    @Html.HiddenFor(m => m.MailID)
+    @Html.HiddenFor(m => m.MailBoxID)
+    @Html.HiddenFor(m => m.Sends)
+    @Html.HiddenFor(m => m.SendName)
+    @Html.HiddenFor(m => m.MailPriority)
+    @Html.HiddenFor(m => m.IsBodyHtml)
+    @Html.HiddenFor(m => m.TextContent)
+    @Html.HiddenFor(m => m.IsSaveTemporary)
+    @Html.HiddenFor(m => m.IsReceive)
+    @Html.HiddenFor(m => m.IsWaste)
+    @Html.HiddenFor(m => m.IsDelete)
+    @Html.HiddenFor(m => m.IsOpen)
+    @Html.HiddenFor(m => m.MailSize)
+
+    <input type="hidden" name="oriMailID" value="@mailID" />
+    <input type="hidden" name="sendType" value="@sendType" />
+    <input type="hidden" name="isTempMail" id="webMailTempMail" value="false" />
+    <input type="hidden" name="exceptAttachs" id="webMailExceptAttachs" value="" />
+
+    <div class="CreateBoardPostWrap CreateWebMailWrap">
+        <div class="CreateBoardPostTop">
+            <div class="CreateBoardPostTitle">
+                <span>@_Language.Get("메일 작성")</span>
+            </div>
+            <div class="CreateBoardPostClose">
+                <button type="button" onclick="webMailCancelCreateMail()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="progress" style="height:3px;">
+            <div class="webMailprogress-bar" style="width:0%; height:3px; background:red;">
+            </div>
+        </div>
+        <div class="PostViewBtn clearfix">
+            <div class="indexRightBtnWrap CreatePostBtn">
+                <button type="button" class="IndexDefaultBtn" onclick="webMailReSaveTemporary()">
+                    <i class="glyphicon glyphicon-save-file"></i>@_Language.Get("양식저장")
+                </button>
+                <button type="button" class="IndexDefaultBtn" onclick="webMailReSaveTempWebMail()">
+                    <i class="fa fa-history"></i>@_Language.Get("임시저장")
+                </button>
+                <button type="button" class="IndexDefaultBtn" onclick="webMailReCallPreview()">
+                    <span class="CreatePostPriviewIcon">@_Language.Get("미리보기")</span>
+                </button>
+                <button type="button" class="IndexDefaultBtn" onclick="webMailReSendForm()">
+                    <span class="CreateMessageBtnIcon">@_Language.Get("전송")</span>
+                </button>
+                <button type="button" class="IndexDefaultBtn" onclick="webMailCancelCreateMail()">
+                    <i class="fa fa-ban"></i>@_Language.Get("취소")
+                </button>
+            </div>
+        </div>
+
+        <div class="CreateWebMailWrite">
+            <div class="CreateWebMailWriteTitle">
+                @_Language.Get("받는 사람")
+            </div>
+            <div class="CreateWebMailWriteInfo">
+                <div class="CreateWebMailWriteInputWrap clearfix">
+                    <div class="CreateWebMailWriteInputSubject">
+                        <input type="hidden" id="webMailHiddenMailAddress_receive" />
+                        <input type="text" id="webMailMailAddress_receive" autocomplete="off" onkeypress="if (event.keyCode == 13) { webMailReAddEmailAddress('receive'); return false;}" placeholder="@_Language.Get("받는사람 메일주소를 입력해 주세요") [Enter/Select]" />
+                    </div>
+
+                    <div id="existCheck_webMailAddressBook"></div>
+                    <input type="hidden" id="webMailAddressBookIDs0" value="" />
+                    <input type="hidden" id="webMailAddressBookIDs1" value="" />
+                    <input type="hidden" id="webMailAddressBookIDs2" value="" />
+                    <div class="CreateWebMailWriteBtn">
+                        @*<div class="CreateWebMailWriteChk">
+                                <input type="checkbox" id="111" name="">
+                                <label for="111" class="MailListChkUser CreateWebMail NS"><i class="glyphicon glyphicon-ok"></i><span>한명씩 발송</span></label>
+                            </div>*@
+                        <button type="button" class="IndexDefaultBtn2" onclick="webMailReceivesCallAddressBookSharedUI()">
+                            <i class="fa fa-address-book"></i>@_Language.Get("주소록")
+                        </button>
+                    </div>
+                </div>
+                <div class="CreateWebMailAdress" id="webMailAddressGridView_receive">
+                </div>
+            </div>
+        </div>
+        <div class="CreateWebMailWrite">
+            <div class="CreateWebMailWriteTitle">
+                @_Language.Get("참조")
+            </div>
+            <div class="CreateWebMailWriteInfo">
+                <div class="CreateWebMailWriteInputWrap clearfix">
+                    <div class="CreateWebMailWriteInput">
+                        <input type="hidden" id="webMailHiddenMailAddress_cc" />
+                        <input type="text" id="webMailMailAddress_cc" onkeypress="if (event.keyCode == 13) { webMailReAddEmailAddress('cc'); return false;}" placeholder="@_Language.Get("참조 메일주소를 입력해 주세요") [Enter/Select]"/>
+                    </div>
+                    <div id="existCheck_webMailAddressBookCC"></div>
+                    <input type="hidden" id="webMailAddressBookCCIDs0" value="" />
+                    <input type="hidden" id="webMailAddressBookCCIDs1" value="" />
+                    <input type="hidden" id="webMailAddressBookCCIDs2" value="" />
+                    <div class="CreateWebMailWriteBtn" style="">
+                        <button type="button" class="IndexDefaultBtn2" onclick="webMailccCallAddressBookSharedUI()">
+                            <i class="fa fa-address-book"></i>@_Language.Get("주소록")
+                        </button>
+                    </div>
+                </div>
+                <div class="CreateWebMailAdress" id="webMailAddressGridView_cc">
+                </div>
+            </div>
+        </div>
+        <div class="CreateWebMailWrite">
+            <div class="CreateWebMailWriteTitle">
+                @_Language.Get("숨은 참조")
+            </div>
+            <div class="CreateWebMailWriteInfo">
+                <div class="CreateWebMailWriteInputWrap clearfix">
+                    <div class="CreateWebMailWriteInput">
+                        <input type="hidden" id="webMailHiddenMailAddress_bcc" />
+                        <input type="text" id="webMailMailAddress_bcc" onkeypress="if (event.keyCode == 13) { webMailReAddEmailAddress('bcc'); return false;}" placeholder="@_Language.Get("숨은참조 메일주소를 입력해 주세요") [Enter/Select]" />
+                    </div>
+                    <div id="existCheck_webMailAddressBookBCC"></div>
+                    <input type="hidden" id="webMailAddressBookBCCIDs0" value="" />
+                    <input type="hidden" id="webMailAddressBookBCCIDs1" value="" />
+                    <input type="hidden" id="webMailAddressBookBCCIDs2" value="" />
+                    <div class="CreateWebMailWriteBtn" style="">
+                        <button type="button" class="IndexDefaultBtn2" onclick="webMailbccCallAddressBookSharedUI()">
+                            <i class="fa fa-address-book"></i>@_Language.Get("주소록")
+                        </button>
+                    </div>
+                </div>
+                <div class="CreateWebMailAdress" id="webMailAddressGridView_bcc">
+
+                </div>
+            </div>
+        </div>
+        <div class="CreateWebMailWriteSubject">
+            <div class="CreateWebMailWriteTitleSubject">
+                @_Language.Get("제목")
+            </div>
+            <div class="CreateWebMailWriteInfo">
+                <div class="CreateWebMailWriteInputSubjectWrap clearfix">
+                    <div class="CreateWebMailWriteInputSubject">
+                        <input type="text" name="Title" id="webMailTitle" value="@title" maxlength="200" placeholder="@_Language.Get("제목을 입력해 주세요")" onkeypress="if (event.keyCode == 13) {return false;}" />
+                    </div>
+                    <div class="CreateWebMailWriteBtnSubject">
+                        <div class="CreateWebMailWriteChk">
+                            <input type="checkbox" id="webMailPriority" onchange="createMailReChangeMailPriority()">
+                            <label for="webMailPriority" class="MailListChkStar CreateWebMail NS"><span>@_Language.Get("중요")</span></label>
+                        </div>
+                        <button type="button" class="IndexDefaultBtn2" onclick="webMailCallSaveDocumentSharedUI()">
+                            <i class="fa fa-history"></i>@_Language.Get("저장된 양식호출")
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @if (sendType != "re")
+        {
+            if ((sendType == "fw" && oriMail.WebMailAttachment.Count() > 0) || (sendType == "temp" && Model.WebMailAttachment.Count() > 0))
+            {
+                int fileCount = 0;
+                if (sendType == "fw")
+                {
+                    fileCount = oriMail.WebMailAttachment.Count();
+                }
+                else
+                {
+                    fileCount = Model.WebMailAttachment.Count();
+                }
+
+                <div class="PostViewAttach">
+                    <div class="AttachTitle clearfix">
+                        <div class="AttachTitleLeft">
+                            <span class="AttachTitleC"><i class="glyphicon glyphicon-paperclip"></i> @_Language.Get("이전 메일의 첨부파일") (<span id="webMailAttachmentCount">@fileCount</span>)</span>
+                        </div>
+                    </div>
+                    <div class="AttachGrid clearfix">
+                        @{
+                            List<WebMailAttachment> files = new List<WebMailAttachment>();
+                            if (sendType == "fw")
+                            {
+                                files = oriMail.WebMailAttachment.Where(m => !m.IsBigData).OrderBy(m => m.ID).ToList();
+                            }
+                            else
+                            {
+                                files = Model.WebMailAttachment.Where(m => !m.IsBigData).OrderBy(m => m.ID).ToList();
+                            }
+                        }
+
+                        @foreach (var file in files)
+                        {
+                            string fileName = file.FileName;
+                            string[] chk = fileName.Split('.');
+                            string iconImgStr = "txt2.png";
+                            switch (chk[1].ToLower())
+                            {
+                                case "csv":
+                                    iconImgStr = "csv2.png";
+                                    break;
+                                case "pdf":
+                                    iconImgStr = "pdf2.png";
+                                    break;
+                                case "xls":
+                                case "xlsx":
+                                    iconImgStr = "xls2.png";
+                                    break;
+                                case "doc":
+                                case "docx":
+                                    iconImgStr = "word2.png";
+                                    break;
+                                case "ppt":
+                                case "pptx":
+                                    iconImgStr = "ppt2.png";
+                                    break;
+                                case "hwp":
+                                    iconImgStr = "hwp2.png";
+                                    break;
+                                case "mp3":
+                                    iconImgStr = "mp32.png";
+                                    break;
+                                case "txt":
+                                    iconImgStr = "txt2.png";
+                                    break;
+                                case "mp4":
+                                    iconImgStr = "wmv2.png";
+                                    break;
+                                case "zip":
+                                    iconImgStr = "zip2.png";
+                                    break;
+                                case "jpg":
+                                case "jpeg":
+                                case "gif":
+                                case "png":
+                                case "bmp":
+                                    iconImgStr = fileName;
+                                    break;
+                            }
+
+                            int counter = 0;
+                            decimal number = (decimal)file.FileSize;
+                            while (Math.Round(number / 1024) >= 1)
+                            {
+                                number = number / 1024;
+                                counter++;
+                            }
+
+                            string[] suffixes = { "Bytes", "KB", "MB", "GB", "TB", "PB" };
+                            string fileSize = string.Format("{0:n1} {1}", number, suffixes[counter]);
+
+
+                            <div class="AttachDiv" id="webMailAttachment_@file.ID">
+                                <table>
+                                    <tr>
+                                        <td rowspan="2" scope="col" width="53px" class="tLeft AttachDivImg">
+                                            @if (chk[1].ToLower() == "jpg" || chk[1].ToLower() == "jpeg" || chk[1].ToLower() == "gif" || chk[1].ToLower() == "png" || chk[1].ToLower() == "bmp")
+                                            {
+                                                <img src="@file.FilePath" onerror="this.onerror=null;this.src='/Content/Images/Icon/image_attach.png';" />
+                                            }
+                                            else
+                                            {
+                                                <img src="/Content/Images/board/@iconImgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/image_attach.png';" />
+                                            }
+                                        </td>
+                                        <td scope="col" width="*" class="tLeft tdEllipsis tBottom" title="@file.FileName">
+                                            @file.FileName
+                                        </td>
+                                        <td rowspan="2" scope="col" width="30px">
+                                            @if (sendType == "fw")
+                                            {
+                                                <button type="button" class="AttachBtn" onclick="webMailReNonDisplay(@file.ID)"><i class="glyphicon glyphicon-remove"></i></button>
+                                            }
+                                            else
+                                            {
+                                                <button type="button" class="AttachBtn" onclick="webMailRemoveMailAttachment(@file.ID)"><i class="glyphicon glyphicon-remove"></i></button>
+                                            }
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="tLeft tdEllipsis tTop">
+                                            <span class="AttachDateC">@fileSize</span>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                        }
+                    </div>
+                </div>
+            }
+
+        }
+
+        <div class="EditPostEdit">
+            <div style="width:100%;height:506px;border:1px solid #6fc5bd;">
+                @Html.Action("SharedEditor", "SharedUI", new { widthStr = "100%", heightStr = "400px", idName = "webMailCreateMailContent", tagName = "Content", placeHolder = "", filePath = "WebMailTemp", intID = 0, longID = mailID })
+                @*widthStr : 100% , heightStr : 100%:wrap div 보다 106px 작게 , idName = form에서 사용하는 이름, tagName = Model 명칭, placeHolder : 최초표시값, filePath : 이미지파일 임시저장경로 *@
+                @*intID = 0, longID = 0 신규글  *@
+            </div>
+        </div>
+        <div class="CreatePostPriview clearfix" id="webMailContentFrameView" style="display:none;">
+            <div class="CreatePostPriviewContent" id="webMailPreview" style="">
+            </div>
+            <div class="indexRightBtnWrap CreatePostBtn" id="webMailPreviewCloseBtnWrap" style="display:block;">
+                <button type="button" class="IndexDefaultBtn" onclick="webMailReClosePreview()"><span class="CreatePostPriviewIcon">@_Language.Get("미리보기 닫기")</span></button>
+            </div>
+        </div>
+
+        @Html.Action("SharedUIReferenceRoom", "SharedUI", new { appName = "WebMail", isGallary = false })
+        @*isGallary : true/false 이미지 파일만 첨부가능 여부*@
+        @*appName :Board, BoardGallary, Message, Approval, WebMail //// 재사용을 위한 id 값 구성  *@
+
+        <div class="CreateAttach">
+            @Html.Action("SharedUIFileUploader", "SharedUI", new { idName = "webMailCreateMailFileUploader", capacityLimit = capacityLimitPerCase, fileExts = "", callBackFunction = "webMailSendWebMail", appName = "WebMail", callBackParemeter = true })
+            @*includeContent : true/false 본문에 이미지/동영상 포함여부 , idName = form에서 사용하는 이름, 첨부파일 허용용량 capacityLimit : int MB , capacityLimit = 0 은 무제한용량*@
+            @*fileExts = "image" 이미지파일만, callBackFunction 파일업로드 이후 호출될 함수, appName 파일업로드시 필요경로구성  *@
+            @*  추가 파라미터 : 글의 ID 값이 필요한 콜백함수를 호출할때  callBackParemeter = true*@
+        </div>
+        <div class="progress" style="height:3px; margin-top:20px;">
+            <div class="webMailprogress-bar" style="width:0%; height:3px; background:red;">
+            </div>
+        </div>
+        <div class="PostViewBtn clearfix">
+            <div class="indexRightBtnWrap CreatePostBtn">
+                <button type="button" class="IndexDefaultBtn" onclick="webMailReSaveTemporary()">
+                    <i class="glyphicon glyphicon-save-file"></i>@_Language.Get("양식저장")
+                </button>
+                <button type="button" class="IndexDefaultBtn" onclick="webMailReSaveTempWebMail()">
+                    <i class="fa fa-history"></i>@_Language.Get("임시저장")
+                </button>
+                <button type="button" class="IndexDefaultBtn" onclick="webMailReCallPreview()">
+                    <span class="CreatePostPriviewIcon">@_Language.Get("미리보기")</span>
+                </button>
+                <button type="button" class="IndexDefaultBtn" onclick="webMailReSendForm()">
+                    <span class="CreateMessageBtnIcon">@_Language.Get("전송")</span>
+                </button>
+                <input type="submit" id="webMailSendMailSubmitBtn" style="display:none;" />
+                <button type="button" class="IndexDefaultBtn" onclick="webMailCancelCreateMail()">
+                    <i class="fa fa-ban"></i>@_Language.Get("취소")
+                </button>
+            </div>
+        </div>
+    </div>
+
+</form>
+
+<script>
+     $(function () {
+        $('#webMailMailAddress_bcc').autocomplete({
+            source: function (reuqest, response) {
+                var phrase = $('#webMailMailAddress_bcc').val();
+
+                $.ajax({
+                    type: 'POST',
+                    url: '/WebMail/GetWebMailAddress',
+                    dataType: 'json',
+                    data: { phrase: phrase },
+                    success: function (data) {
+                        // 서버에서 json 데이터 response 후 목록 추가
+                        response(
+                            $.map(data, function (item) {
+                                var selectVal = item.AddressType + "/" + item.ID + "/" + item.Name + "/" + item.Email;
+
+                                var labelStr = item.Name + " [" + item.Email + "]";
+                                var chkStr = "@_Language.Get("수발신기록")";
+                                if (item.Company != chkStr && item.Company != "") {
+                                    labelStr = item.Name + " [" + item.Email + "] " + item.Company;
+                                }
+
+                                return {
+                                    label: labelStr,
+                                    value: selectVal//선택시 입력항목으로 들어가는 것
+                                }
+                            })
+                        );
+                    }
+                });
+            },
+            select: function (event, ui) {
+                $("#webMailHiddenMailAddress_bcc").val(ui.item.value);
+                $('#webMailMailAddress_bcc').val("");
+                webMailReAddEmailAddress("bcc");
+                return false;//webMailMailAddress_receive 입력값 초기화시 반드시 필요함
+            },
+            focus: function (event, ui) {
+                return false;
+            },
+            minLength: 1,
+            classes: {
+                'ui-autocomplete': 'highlight'
+            },
+            delay: 200,
+            position: { my: 'right top', at: 'right bottom' },
+            close: function (event) {
+            }
+        }).autocomplete("instance")._renderItem = function (ul, item) {
+            var chkText = item.label;
+            var findStr = $('#webMailMailAddress_bcc').val();
+            chkText = chkText.replace(findStr, "<span class='text-danger'>" + findStr + "</span>");
+
+            return $("<li>")    //기본 tag가 li로 되어 있음
+                .append("<div>" + chkText + "</div>")
+                .appendTo(ul);
+        };
+
+        $('#webMailMailAddress_cc').autocomplete({
+            source: function (reuqest, response) {
+                var phrase = $('#webMailMailAddress_cc').val();
+
+                $.ajax({
+                    type: 'POST',
+                    url: '/WebMail/GetWebMailAddress',
+                    dataType: 'json',
+                    data: { phrase: phrase },
+                    success: function (data) {
+                        // 서버에서 json 데이터 response 후 목록 추가
+                        response(
+                            $.map(data, function (item) {
+                                var selectVal = item.AddressType + "/" + item.ID + "/" + item.Name + "/" + item.Email;
+
+                                var labelStr = item.Name + " [" + item.Email + "]";
+                                var chkStr = "@_Language.Get("수발신기록")";
+                                if (item.Company != chkStr && item.Company != "") {
+                                    labelStr = item.Name + " [" + item.Email + "] " + item.Company;
+                                }
+
+                                return {
+                                    label: labelStr,
+                                    value: selectVal//선택시 입력항목으로 들어가는 것
+                                }
+                            })
+                        );
+                    }
+                });
+            },
+            select: function (event, ui) {
+                $("#webMailHiddenMailAddress_cc").val(ui.item.value);
+                $('#webMailMailAddress_cc').val("");
+                webMailReAddEmailAddress("cc");
+                return false;//webMailMailAddress_receive 입력값 초기화시 반드시 필요함
+            },
+            focus: function (event, ui) {
+                return false;
+            },
+            minLength: 1,
+            classes: {
+                'ui-autocomplete': 'highlight'
+            },
+            delay: 200,
+            position: { my: 'right top', at: 'right bottom' },
+            close: function (event) {
+            }
+        }).autocomplete("instance")._renderItem = function (ul, item) {
+            var chkText = item.label;
+            var findStr = $('#webMailMailAddress_cc').val();
+            chkText = chkText.replace(findStr, "<span class='text-danger'>" + findStr + "</span>");
+
+            return $("<li>")    //기본 tag가 li로 되어 있음
+                .append("<div>" + chkText + "</div>")
+                .appendTo(ul);
+        };
+
+
+        $('#webMailMailAddress_receive').autocomplete({
+            source: function (reuqest, response) {
+                var phrase = $('#webMailMailAddress_receive').val();
+
+                $.ajax({
+                    type: 'POST',
+                    url: '/WebMail/GetWebMailAddress',
+                    dataType: 'json',
+                    data: { phrase: phrase },
+                    success: function (data) {
+                        // 서버에서 json 데이터 response 후 목록 추가
+                        response(
+                            $.map(data, function (item) {
+                                var selectVal = item.AddressType + "/" + item.ID + "/" + item.Name + "/" + item.Email;
+
+                                var labelStr = item.Name + " [" + item.Email + "]";
+                                var chkStr = "@_Language.Get("수발신기록")";
+                                if (item.Company != chkStr && item.Company != "") {
+                                    labelStr = item.Name + " [" + item.Email + "] " + item.Company;
+                                }
+
+                                return {
+                                    label: labelStr,
+                                    value: selectVal//선택시 입력항목으로 들어가는 것
+                                }
+                            })
+                        );
+                    }
+                });
+            },
+            select: function (event, ui) {
+                $("#webMailHiddenMailAddress_receive").val(ui.item.value);
+                $('#webMailMailAddress_receive').val("");
+                webMailReAddEmailAddress('receive');
+                return false;//webMailMailAddress_receive 입력값 초기화시 반드시 필요함
+            },
+            focus: function (event, ui) {
+                return false;
+            },
+            minLength: 1,
+            classes: {
+                'ui-autocomplete': 'highlight'
+            },
+            delay: 200,
+            position: { my: 'right top', at: 'right bottom' },
+            close: function (event) {
+            }
+        }).autocomplete("instance")._renderItem = function (ul, item) {
+            var chkText = item.label;
+            var findStr = $('#webMailMailAddress_receive').val();
+            chkText = chkText.replace(findStr, "<span class='text-danger'>" + findStr + "</span>");
+
+            return $("<li>")    //기본 tag가 li로 되어 있음
+                .append("<div>" + chkText + "</div>")
+                .appendTo(ul);
+        };
+
+    });
+
+    function webMailReNonDisplay(fileID) {
+        if (!confirm("@_Language.Get("파일을 삭제하시겠습니까?") \n @_Language.Get("삭제하시는 경우 본 메일에는 해당파일이 첨부되지 않습니다")")) {
+            return false;
+        }
+
+        $('#webMailAttachment_' + fileID).css('display', 'none');
+
+        var countStr = $('#webMailAttachmentCount').text();
+        var count = parseInt(countStr);
+        if (count > 0) {
+            count = count - 1;
+            $('#webMailAttachmentCount').text(count);
+        }
+
+        var exceptAtt = $('#webMailExceptAttachs').val();
+        if (exceptAtt == "") {
+            $('#webMailExceptAttachs').val(fileID);
+        } else {
+            exceptAtt = exceptAtt + "," + fileID;
+            $('#webMailExceptAttachs').val(exceptAtt);
+        }
+    }
+
+    function webMailRemoveMailAttachment(fileID) {
+        if (!confirm("@_Language.Get("파일을 삭제하시겠습니까?")")) {
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { fileID: fileID },
+            url: "/WebMail/RemoveMailAttachment",
+            success: function (str) {
+                $('#loading').hide();
+                var countStr = $('#webMailAttachmentCount').text();
+                var count = parseInt(countStr);
+                if (count > 0) {
+                    count = count - 1;
+                    $('#webMailAttachmentCount').text(count);
+                }
+
+                $('#webMailAttachment_' + fileID).css('display', 'none');
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+</script>
+
+<script>
+
+    function webMailReAddEmailAddress(flag) {
+        //flag :receive, cc, bcc
+        var addDIV = "";
+        var emailAddress = "";
+        var className = "CreateWebMailAdressDiv";
+        var duChk = false;
+
+        var hiddenVal = $("#webMailHiddenMailAddress_" + flag).val();
+        if (hiddenVal != "") {
+            var arr = hiddenVal.split("/");
+            emailAddress = arr[3];
+            if (!validateEmail(emailAddress)) {
+                className = "CreateWebMailAdressDivInvaild";
+            }
+
+            var divID = emailAddress;
+            var reg2Ex = new RegExp("@@", "gi");
+            divID = divID.replace(reg2Ex, "_");
+            divID = divID.replace(/\./g, '_')
+            divID = flag + "_MailAddress_" + divID;
+            $('input[name="mailArrays_' + flag + '"]').each(function () {
+                var oriID = $(this).attr("divID");
+                if (oriID == divID) {
+                    duChk = true;
+                }
+            });
+
+            if (!duChk) {
+                addDIV = '<div id="' + divID + '" title="' + arr[3] + '" class="' + className + '"><span>' + arr[2] + ' &lt;' + arr[3] + '&gt;</span><input type="hidden" divID="' + divID + '" value="0,' + arr + '" name="mailArrays_' + flag + '"><button type="button" onclick="webMailRemoveReceiveAddress(&quot;' + divID + '&quot;)"><i class="fa fa-times"></i></button></div>';
+            }
+        } else {
+            var arr = $("#webMailMailAddress_" + flag).val();
+            if (arr != "") {
+                emailAddress = arr;
+                if (!validateEmail(emailAddress)) {
+                    className = "CreateWebMailAdressDivInvaild";
+                }
+                arr = "1," + arr;
+                var divID = emailAddress;
+                var reg2Ex = new RegExp("@@", "gi");
+                divID = divID.replace(reg2Ex, "_");
+                divID = divID.replace(/\./g, '_')
+                divID = flag + "_MailAddress_" + divID;
+                $('input[name="mailArrays_' + flag + '"]').each(function () {
+                    var oriID = $(this).attr("divID");
+                    if (oriID == divID) {
+                        duChk = true;
+                    }
+                });
+
+                if (!duChk) {
+                    addDIV = '<div id="' + divID + '" title="' + emailAddress + '" class="' + className + '"><span>' + emailAddress + '</span><input type="hidden" divID="' + divID + '" value="' + arr + '" name="mailArrays_' + flag + '"><button type="button" onclick="webMailRemoveReceiveAddress(&quot;' + divID + '&quot;)"><i class="fa fa-times"></i></button></div>';
+                }
+            }
+        }
+
+        $("#webMailMailAddress_" + flag).val("");
+        $("#webMailHiddenMailAddress_" + flag).val("");
+        if (!duChk) {
+            $('#webMailAddressGridView_' + flag).append(addDIV);
+        }
+        $("#webMailMailAddress_" + flag).focus();
+
+        //주소록을 위해서 ID 값을 넣어두고(자동완성을 이용한 경우), 주소록 창이 열려있는 경우 갱신[리스트 다시호출]처리 해야함
+        //emailAddress 를 이용해서 DB에서 사용중인 직원/주소록 ID값 얻어오기
+
+        if (hiddenVal != "" && !duChk) {
+            //0 조직도 ,8 키값,이름,이메일주소
+            var addressArr = hiddenVal.split("/");
+            //alert(addressArr);
+
+            switch (flag) {
+                case "receive":
+                    switch (addressArr[0]) {
+                        case "0":
+                            reData = $('#webMailAddressBookIDs0').val();
+                            var array = eval("[" + reData + "]");
+                            array.push(addressArr[1]);
+                            $('#webMailAddressBookIDs0').val(array);
+                            break;
+                        case "1":
+                            reData = $('#webMailAddressBookIDs1').val();
+                            var array = eval("[" + reData + "]");
+                            array.push(addressArr[1]);
+                            $('#webMailAddressBookIDs1').val(array);
+                            break;
+                        case "2":
+                            reData = $('#webMailAddressBookIDs2').val();
+                            var array = eval("[" + reData + "]");
+                            array.push(addressArr[1]);
+                            $('#webMailAddressBookIDs2').val(array);
+                            break;
+                    }
+                    break;
+                case "cc":
+                    switch (addressArr[0]) {
+                        case "0":
+                            reData = $('#webMailAddressBookCCIDs0').val();
+                            var array = eval("[" + reData + "]");
+                            array.push(addressArr[1]);
+                            $('#webMailAddressBookCCIDs0').val(array);
+                            break;
+                        case "1":
+                            reData = $('#webMailAddressBookCCIDs1').val();
+                            var array = eval("[" + reData + "]");
+                            array.push(addressArr[1]);
+                            $('#webMailAddressBookCCIDs1').val(array);
+                            break;
+                        case "2":
+                            reData = $('#webMailAddressBookCCIDs2').val();
+                            var array = eval("[" + reData + "]");
+                            array.push(addressArr[1]);
+                            $('#webMailAddressBookCCIDs2').val(array);
+                            break;
+                    }
+                    break;
+                case "bcc":
+                    switch (addressArr[0]) {
+                        case "0":
+                            reData = $('#webMailAddressBookBCCIDs0').val();
+                            var array = eval("[" + reData + "]");
+                            array.push(addressArr[1]);
+                            $('#webMailAddressBookBCCIDs0').val(array);
+                            break;
+                        case "1":
+                            reData = $('#webMailAddressBookBCCIDs1').val();
+                            var array = eval("[" + reData + "]");
+                            array.push(addressArr[1]);
+                            $('#webMailAddressBookBCCIDs1').val(array);
+                            break;
+                        case "2":
+                            reData = $('#webMailAddressBookBCCIDs2').val();
+                            var array = eval("[" + reData + "]");
+                            array.push(addressArr[1]);
+                            $('#webMailAddressBookBCCIDs2').val(array);
+                            break;
+                    }
+                    break;
+            }
+
+            //주소록 창이 열려있는 경우 갱신[리스트 다시호출]처리 해야함
+            //직원선택 창 오픈인지, 본인건지 확인
+            var chkHeight = $('#selectMemberWindow').height();
+            var chkOpen = false;
+            if (chkHeight == 0) {
+                chkOpen = false;
+            } else {
+                var useReturnName = $('#callReturnWindow').val();
+                switch (flag) {
+                    case "receive":
+                        if (useReturnName == "webMailAddressBook") {
+                            chkOpen = true;
+                        }
+                        break;
+                    case "cc":
+                        if (useReturnName == "webMailAddressBookCC") {
+                            chkOpen = true;
+                        }
+                        break;
+                    case "bcc":
+                        if (useReturnName == "webMailAddressBookBCC") {
+                            chkOpen = true;
+                        }
+                        break;
+                }
+
+            }
+
+            if (chkOpen) {
+                callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+            }
+
+        } else if (hiddenVal == "" && !duChk && emailAddress != "") {
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { emailAddress: emailAddress },
+                url: "/WebMail/GetAddressID",
+                success: function (str) {
+                    $('#loading').hide();
+                    //str 키값
+                    if (str != "0") {
+                        var returnArr = str.split(",");
+                        var reData;
+                        switch (flag) {
+                            case "receive":
+                                switch (returnArr[0]) {
+                                    case "0":
+                                        reData = $('#webMailAddressBookIDs0').val();
+                                        var array = eval("[" + reData + "]");
+                                        array.push(returnArr[1]);
+                                        $('#webMailAddressBookIDs0').val(array);
+                                        break;
+                                    case "1":
+                                        reData = $('#webMailAddressBookIDs1').val();
+                                        var array = eval("[" + reData + "]");
+                                        array.push(returnArr[1]);
+                                        $('#webMailAddressBookIDs1').val(array);
+                                        break;
+                                    case "2":
+                                        reData = $('#webMailAddressBookIDs2').val();
+                                        var array = eval("[" + reData + "]");
+                                        array.push(returnArr[1]);
+                                        $('#webMailAddressBookIDs2').val(array);
+                                        break;
+                                }
+                                break;
+                            case "cc":
+                                switch (returnArr[0]) {
+                                    case "0":
+                                        reData = $('#webMailAddressBookCCIDs0').val();
+                                        var array = eval("[" + reData + "]");
+                                        array.push(returnArr[1]);
+                                        $('#webMailAddressBookCCIDs0').val(array);
+                                        break;
+                                    case "1":
+                                        reData = $('#webMailAddressBookCCIDs1').val();
+                                        var array = eval("[" + reData + "]");
+                                        array.push(returnArr[1]);
+                                        $('#webMailAddressBookCCIDs1').val(array);
+                                        break;
+                                    case "2":
+                                        reData = $('#webMailAddressBookCCIDs2').val();
+                                        var array = eval("[" + reData + "]");
+                                        array.push(returnArr[1]);
+                                        $('#webMailAddressBookCCIDs2').val(array);
+                                        break;
+                                }
+                                break;
+                            case "bcc":
+                                switch (returnArr[0]) {
+                                    case "0":
+                                        reData = $('#webMailAddressBookBCCIDs0').val();
+                                        var array = eval("[" + reData + "]");
+                                        array.push(returnArr[1]);
+                                        $('#webMailAddressBookBCCIDs0').val(array);
+                                        break;
+                                    case "1":
+                                        reData = $('#webMailAddressBookBCCIDs1').val();
+                                        var array = eval("[" + reData + "]");
+                                        array.push(returnArr[1]);
+                                        $('#webMailAddressBookBCCIDs1').val(array);
+                                        break;
+                                    case "2":
+                                        reData = $('#webMailAddressBookBCCIDs2').val();
+                                        var array = eval("[" + reData + "]");
+                                        array.push(returnArr[1]);
+                                        $('#webMailAddressBookBCCIDs2').val(array);
+                                        break;
+                                }
+                                break;
+                        }
+
+                        //주소록 창이 열려있는 경우 갱신[리스트 다시호출]처리 해야함
+                        //직원선택 창 오픈인지, 본인건지 확인
+                        var chkHeight = $('#selectMemberWindow').height();
+                        var chkOpen = false;
+                        if (chkHeight == 0) {
+                            chkOpen = false;
+                        } else {
+                            var useReturnName = $('#callReturnWindow').val();
+                            switch (flag) {
+                                case "receive":
+                                    if (useReturnName == "webMailAddressBook") {
+                                        chkOpen = true;
+                                    }
+                                    break;
+                                case "cc":
+                                    if (useReturnName == "webMailAddressBookCC") {
+                                        chkOpen = true;
+                                    }
+                                    break;
+                                case "bcc":
+                                    if (useReturnName == "webMailAddressBookBCC") {
+                                        chkOpen = true;
+                                    }
+                                    break;
+                            }
+
+                        }
+
+                        if (chkOpen) {
+                            callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+                        }
+
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+
+        return false;
+    }
+</script>
+
+@*숨은참조주소 재구성 및 자동완성*@
+<script>
+  
+    @if(sendType == "temp"){
+    <text>
+    webMailResetBCCAddress();
+    </text>
+    }
+
+
+    function webMailResetBCCAddress() {
+        @if (!string.IsNullOrEmpty(Model.Bccs)) {
+                <text>
+                var reces = "@Model.Bccs";
+                var receiveArr = reces.split('/');
+
+                for (var i = 0; i < receiveArr.length; i++) {
+                    var chkArr = receiveArr[i].split(',');
+                    if (chkArr[0] == "1") {
+                        $("#webMailMailAddress_bcc").val(chkArr[1]);
+                        webMailReAddEmailAddress("bcc");
+                    } else {
+                        var selectVal = chkArr[1] + "/" + chkArr[2] + "/" + chkArr[3] + "/" + chkArr[4];
+                        $("#webMailHiddenMailAddress_bcc").val(selectVal);
+                        webMailReAddEmailAddress("bcc");
+                    }
+                }
+                </text>
+        }
+    }
+
+
+</script>
+
+@*참조주소 재구성 및 자동완성*@
+<script>
+  
+    @if(sendType == "temp"){
+    <text>
+    webMailResetCCAddress();
+    </text>
+    }
+
+
+    function webMailResetCCAddress() {
+        @if (!string.IsNullOrEmpty(Model.CCs)) {
+                <text>
+                var reces = "@Model.CCs";
+                var receiveArr = reces.split('/');
+
+                for (var i = 0; i < receiveArr.length; i++) {
+                    var chkArr = receiveArr[i].split(',');
+                    if (chkArr[0] == "1") {
+                        $("#webMailMailAddress_cc").val(chkArr[1]);
+                        webMailReAddEmailAddress("cc");
+                    } else {
+                        var selectVal = chkArr[1] + "/" + chkArr[2] + "/" + chkArr[3] + "/" + chkArr[4];
+                        $("#webMailHiddenMailAddress_cc").val(selectVal);
+                        webMailReAddEmailAddress("cc");
+                    }
+                }
+                </text>
+        }
+    }
+
+
+
+</script>
+
+@*받는사람주소 재구성 및 자동완성&수동완성*@
+<script>
+   
+    @if(sendType != "fw"){
+    <text>
+    webMailResetReceiveAddress();
+    </text>
+    }
+
+    function webMailAddEmailAddress(flag) {
+        //flag :receive, cc, bcc
+        var addDIV = "";
+        var emailAddress = "";
+        var className = "CreateWebMailAdressDiv";
+        var duChk = false;
+
+        var hiddenVal = $("#webMailHiddenMailAddress_"+flag).val();
+        if (hiddenVal != "") {
+            var arr = hiddenVal.split("/");
+            emailAddress = arr[3];
+            if (!validateEmail(emailAddress)) {
+                className = "CreateWebMailAdressDivInvaild";
+            }
+
+            var divID = emailAddress;
+            var reg2Ex = new RegExp("@@", "gi");
+            divID = divID.replace(reg2Ex, "_");
+            divID = divID.replace(/\./g,'_')
+            divID = flag+"_MailAddress_" + divID;
+            $('input[name="mailArrays_'+flag+'"]').each(function () {
+                var oriID = $(this).attr("divID");
+                if (oriID == divID) {
+                    duChk = true;
+                }
+            });
+
+            if (!duChk) {
+                addDIV = '<div id="'+divID+'" title="'+arr[3]+'" class="'+className+'"><span>'+arr[2]+' &lt;'+arr[3]+'&gt;</span><input type="hidden" divID="'+divID+'" value="0,'+arr+'" name="mailArrays_'+flag+'"><button type="button" onclick="webMailRemoveReceiveAddress(&quot;'+ divID +'&quot;)"><i class="fa fa-times"></i></button></div>';
+            }
+        } else {
+            var arr = $("#webMailMailAddress_" + flag).val();
+            if (arr != "") {
+                emailAddress = arr;
+                if (!validateEmail(emailAddress)) {
+                    className = "CreateWebMailAdressDivInvaild";
+                }
+                arr = "1," + arr;
+                var divID = emailAddress;
+                var reg2Ex = new RegExp("@@", "gi");
+                divID = divID.replace(reg2Ex, "_");
+                divID = divID.replace(/\./g,'_')
+                divID = flag+"_MailAddress_" + divID;
+                $('input[name="mailArrays_'+flag+'"]').each(function () {
+                    var oriID = $(this).attr("divID");
+                    if (oriID == divID) {
+                        duChk = true;
+                    }
+                });
+
+                if (!duChk) {
+                    addDIV = '<div id="'+divID+'" title="'+emailAddress+'" class="'+className+'"><span>'+emailAddress+'</span><input type="hidden" divID="'+divID+'" value="'+arr+'" name="mailArrays_'+flag+'"><button type="button" onclick="webMailRemoveReceiveAddress(&quot;'+ divID +'&quot;)"><i class="fa fa-times"></i></button></div>';
+                }
+            }
+        }
+
+        $("#webMailMailAddress_"+flag).val("");
+        $("#webMailHiddenMailAddress_" + flag).val("");
+        if (!duChk) {
+            $('#webMailAddressGridView_'+flag).append(addDIV);
+        }
+        $("#webMailMailAddress_" + flag).focus();
+
+        //주소록을 위해서 ID 값을 넣어두고(자동완성을 이용한 경우), 주소록 창이 열려있는 경우 갱신[리스트 다시호출]처리 해야함
+        //emailAddress 를 이용해서 DB에서 사용중인 직원/주소록 ID값 얻어오기
+
+        if (hiddenVal != "" && !duChk) {
+            //0 조직도 ,8 키값,이름,이메일주소
+            var addressArr = hiddenVal.split("/");
+            //alert(addressArr);
+
+            switch (flag) {
+                case "receive":
+                    switch (addressArr[0]) {
+                        case "0":
+                            reData = $('#webMailAddressBookIDs0').val();
+                            var array = eval("[" + reData + "]");
+                            array.push(addressArr[1]);
+                            $('#webMailAddressBookIDs0').val(array);
+                            break;
+                        case "1":
+                            reData = $('#webMailAddressBookIDs1').val();
+                            var array = eval("[" + reData + "]");
+                            array.push(addressArr[1]);
+                            $('#webMailAddressBookIDs1').val(array);
+                            break;
+                        case "2":
+                            reData = $('#webMailAddressBookIDs2').val();
+                            var array = eval("[" + reData + "]");
+                            array.push(addressArr[1]);
+                            $('#webMailAddressBookIDs2').val(array);
+                            break;
+                    }
+                    break;
+                case "cc":
+                    switch (addressArr[0]) {
+                        case "0":
+                            reData = $('#webMailAddressBookCCIDs0').val();
+                            var array = eval("[" + reData + "]");
+                            array.push(addressArr[1]);
+                            $('#webMailAddressBookCCIDs0').val(array);
+                            break;
+                        case "1":
+                            reData = $('#webMailAddressBookCCIDs1').val();
+                            var array = eval("[" + reData + "]");
+                            array.push(addressArr[1]);
+                            $('#webMailAddressBookCCIDs1').val(array);
+                            break;
+                        case "2":
+                            reData = $('#webMailAddressBookCCIDs2').val();
+                            var array = eval("[" + reData + "]");
+                            array.push(addressArr[1]);
+                            $('#webMailAddressBookCCIDs2').val(array);
+                            break;
+                    }
+                    break;
+                case "bcc":
+                    switch (addressArr[0]) {
+                        case "0":
+                            reData = $('#webMailAddressBookBCCIDs0').val();
+                            var array = eval("[" + reData + "]");
+                            array.push(addressArr[1]);
+                            $('#webMailAddressBookBCCIDs0').val(array);
+                            break;
+                        case "1":
+                            reData = $('#webMailAddressBookBCCIDs1').val();
+                            var array = eval("[" + reData + "]");
+                            array.push(addressArr[1]);
+                            $('#webMailAddressBookBCCIDs1').val(array);
+                            break;
+                        case "2":
+                            reData = $('#webMailAddressBookBCCIDs2').val();
+                            var array = eval("[" + reData + "]");
+                            array.push(addressArr[1]);
+                            $('#webMailAddressBookBCCIDs2').val(array);
+                            break;
+                    }
+                    break;
+            }
+
+            //주소록 창이 열려있는 경우 갱신[리스트 다시호출]처리 해야함
+            //직원선택 창 오픈인지, 본인건지 확인
+            var chkHeight = $('#selectMemberWindow').height();
+            var chkOpen = false;
+            if (chkHeight == 0) {
+                chkOpen = false;
+            } else {
+                var useReturnName = $('#callReturnWindow').val();
+                switch (flag) {
+                    case "receive":
+                        if (useReturnName == "webMailAddressBook") {
+                            chkOpen = true;
+                        }
+                        break;
+                    case "cc":
+                        if (useReturnName == "webMailAddressBookCC") {
+                            chkOpen = true;
+                        }
+                        break;
+                    case "bcc":
+                        if (useReturnName == "webMailAddressBookBCC") {
+                            chkOpen = true;
+                        }
+                        break;
+                }
+
+            }
+
+            if (chkOpen) {
+                callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+            }
+
+        } else if(hiddenVal == "" && !duChk && emailAddress != "") {
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { emailAddress: emailAddress },
+                url: "/WebMail/GetAddressID",
+                success: function (str) {
+                    $('#loading').hide();
+                    //str 키값
+                    if (str != "0") {
+                        var returnArr = str.split(",");
+                        var reData;
+                        switch (flag) {
+                            case "receive":
+                                switch (returnArr[0]) {
+                                    case "0":
+                                        reData = $('#webMailAddressBookIDs0').val();
+                                        var array = eval("[" + reData + "]");
+                                        array.push(returnArr[1]);
+                                        $('#webMailAddressBookIDs0').val(array);
+                                        break;
+                                    case "1":
+                                        reData = $('#webMailAddressBookIDs1').val();
+                                        var array = eval("[" + reData + "]");
+                                        array.push(returnArr[1]);
+                                        $('#webMailAddressBookIDs1').val(array);
+                                        break;
+                                    case "2":
+                                        reData = $('#webMailAddressBookIDs2').val();
+                                        var array = eval("[" + reData + "]");
+                                        array.push(returnArr[1]);
+                                        $('#webMailAddressBookIDs2').val(array);
+                                        break;
+                                }
+                                break;
+                            case "cc":
+                                switch (returnArr[0]) {
+                                    case "0":
+                                        reData = $('#webMailAddressBookCCIDs0').val();
+                                        var array = eval("[" + reData + "]");
+                                        array.push(returnArr[1]);
+                                        $('#webMailAddressBookCCIDs0').val(array);
+                                        break;
+                                    case "1":
+                                        reData = $('#webMailAddressBookCCIDs1').val();
+                                        var array = eval("[" + reData + "]");
+                                        array.push(returnArr[1]);
+                                        $('#webMailAddressBookCCIDs1').val(array);
+                                        break;
+                                    case "2":
+                                        reData = $('#webMailAddressBookCCIDs2').val();
+                                        var array = eval("[" + reData + "]");
+                                        array.push(returnArr[1]);
+                                        $('#webMailAddressBookCCIDs2').val(array);
+                                        break;
+                                }
+                                break;
+                            case "bcc":
+                                switch (returnArr[0]) {
+                                    case "0":
+                                        reData = $('#webMailAddressBookBCCIDs0').val();
+                                        var array = eval("[" + reData + "]");
+                                        array.push(returnArr[1]);
+                                        $('#webMailAddressBookBCCIDs0').val(array);
+                                        break;
+                                    case "1":
+                                        reData = $('#webMailAddressBookBCCIDs1').val();
+                                        var array = eval("[" + reData + "]");
+                                        array.push(returnArr[1]);
+                                        $('#webMailAddressBookBCCIDs1').val(array);
+                                        break;
+                                    case "2":
+                                        reData = $('#webMailAddressBookBCCIDs2').val();
+                                        var array = eval("[" + reData + "]");
+                                        array.push(returnArr[1]);
+                                        $('#webMailAddressBookBCCIDs2').val(array);
+                                        break;
+                                }
+                                break;
+                        }
+
+                        //주소록 창이 열려있는 경우 갱신[리스트 다시호출]처리 해야함
+                        //직원선택 창 오픈인지, 본인건지 확인
+                        var chkHeight = $('#selectMemberWindow').height();
+                        var chkOpen = false;
+                        if (chkHeight == 0) {
+                            chkOpen = false;
+                        } else {
+                            var useReturnName = $('#callReturnWindow').val();
+                            switch (flag) {
+                                case "receive":
+                                    if (useReturnName == "webMailAddressBook") {
+                                        chkOpen = true;
+                                    }
+                                    break;
+                                case "cc":
+                                    if (useReturnName == "webMailAddressBookCC") {
+                                        chkOpen = true;
+                                    }
+                                    break;
+                                case "bcc":
+                                    if (useReturnName == "webMailAddressBookBCC") {
+                                        chkOpen = true;
+                                    }
+                                    break;
+                            }
+
+                        }
+
+                        if (chkOpen) {
+                            callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+                        }
+
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+
+        return false;
+    }
+
+    function webMailResetReceiveAddress() {
+        @if (sendType == "re")
+        {
+            var sendEmail = oriMail.Sends;
+            <text>
+
+            $("#webMailMailAddress_receive").val("@sendEmail");
+            webMailReAddEmailAddress("receive");
+            </text>
+        }
+        else {
+            if (!string.IsNullOrEmpty(Model.Receives)) {
+                <text>
+        var reces = "@Model.Receives";
+        var receiveArr = reces.split('/');
+
+        for (var i = 0; i < receiveArr.length; i++) {
+            var chkArr = receiveArr[i].split(',');
+            if (chkArr[0] == "1") {
+                $("#webMailMailAddress_receive").val(chkArr[1]);
+                webMailReAddEmailAddress("receive");
+            } else {
+                var selectVal = chkArr[1] + "/" + chkArr[2] + "/" + chkArr[3] + "/" + chkArr[4];
+                $("#webMailHiddenMailAddress_receive").val(selectVal);
+                webMailReAddEmailAddress("receive");
+            }
+        }
+                </text>
+            }
+
+        }
+    }
+
+</script>
+
+@section scripts{
+    <script src="~/Scripts/jquery.form.min.js"></script>
+    <script>
+        function createMailReChangeMailPriority() {
+            if ($('#webMailPriority').prop('checked')) {
+                $('#MailPriority').val(2);
+            } else {
+                $('#MailPriority').val(0);
+            }
+        }
+
+        function webMailReSaveTempWebMail() {
+            $('#webMailTempMail').val(true);
+
+            var data = CKEDITOR.instances['webMailCreateMailContent'].getData();
+            var checkString = data.replace(/<br\s*[\/]?>/gi, '');
+            checkString = checkString.replace(/&nbsp;/gi, '');
+            checkString = checkString.replace(/\s/g, '');
+
+            $('#webMailCreateMailContent').val(data);
+
+            $('#webMailSendMailSubmitBtn').click();
+        }
+
+        function webMailReSendForm() {
+            var title = $('#webMailTitle').val();
+            if (title == "") {
+               alert("@_Language.Get("제목을 입력해 주세요")");
+                $('#webMailTitle').focus();
+                return false;
+            }
+
+            var data = CKEDITOR.instances['webMailCreateMailContent'].getData();
+            var checkString = data.replace(/<br\s*[\/]?>/gi, '');
+            checkString = checkString.replace(/&nbsp;/gi, '');
+            checkString = checkString.replace(/\s/g, '')
+            if (checkString == "") {
+               alert("@_Language.Get("내용을 입력해 주세요")");
+                return false;
+            }
+
+            //받는사람 체크해야함
+
+            var chkReceive = $('#webMailAddressGridView_receive input[name="mailArrays_receive"]').length;
+            if (chkReceive == 0) {
+               alert("@_Language.Get("받는사람 주소가 없습니다")");
+                return false;
+            }
+
+            if ($(".CreateWebMailAdressDivInvaild").length) {
+                alert("@_Language.Get("잘못된 메일주소 형식이 존재합니다")");
+                return false;
+            }
+
+            $('#webMailCreateMailContent').val(data);
+
+            $('#webMailSendMailSubmitBtn').click();
+
+        }
+
+        (function () {
+            var bar = $('.webMailprogress-bar');
+
+            $('#webMailCreateFrm').ajaxForm({
+                beforeSend: function () {
+                    var percentValue = '0%';
+                    bar.width(percentValue);
+                },
+                uploadProgress: function (event, position, total, percentComplete) {
+                    var percentValue = percentComplete + '%';
+                    bar.width(percentValue);
+                },
+                success: function (json) {
+                    var percentValue = '100%';
+                    bar.width(percentValue);
+                },
+                complete: function (xhr) {
+                }
+            });
+
+        })();
+
+
+        function show(e) {
+            alert(e.value);
+        }
+
+
+    </script>
+}
+
+@{
+    AjaxOptions ajaxCreateWebMailReSaveTemporaryOpts = new AjaxOptions
+    {
+        UpdateTargetId = "webMailReSaveTemporaryView",
+        Url = "/WebMail/SaveTemporary",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+@using (Ajax.BeginForm(ajaxCreateWebMailReSaveTemporaryOpts))
+{
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="saveTemporaryTitle" id="webMailSaveTemporaryTitle" value="" />
+    <textarea name="saveTemporaryContents" id="webMailSaveTemporaryContents" style="display:none;"></textarea>
+    <input type="submit" id="webMailSaveTemporarySubmitBtn" style="display:none;" />
+}
+
+<div id="webMailReSaveTemporaryView">
+</div>
+
+<script>
+        function webMailReSaveTemporary() {
+            var title = $('#webMailTitle').val();
+            if (title == "") {
+               alert("@_Language.Get("제목을 입력해 주세요")");
+                $('#webMailTitle').focus();
+                return false;
+            }
+
+            var data = CKEDITOR.instances['webMailCreateMailContent'].getData();
+            var checkString = data.replace(/<br\s*[\/]?>/gi, '');
+            checkString = checkString.replace(/&nbsp;/gi, '');
+            checkString = checkString.replace(/\s/g, '')
+            if (checkString == "") {
+                alert("@_Language.Get("내용을 입력해 주세요")");
+                return false;
+            }
+
+            $('#webMailSaveTemporaryTitle').val(title);
+            $('#webMailSaveTemporaryContents').val(data);
+            $('#webMailSaveTemporarySubmitBtn').click();
+        }
+
+        function webMailReCallPreview() {
+            var html = CKEDITOR.instances['webMailCreateMailContent'].getData();
+            $('#webMailPreview').html(html);
+            $('#webMailContentFrameView').css('display', 'block');
+            $('#webMailPreviewCloseBtnWrap').css('display', 'block');
+        }
+
+        function webMailReClosePreview() {
+            $('#webMailPreview').html("");
+            $('#webMailPreviewCloseBtnWrap').css('display', 'none');
+            $('#webMailContentFrameView').css('display', 'none');
+        }
+</script>
+
+

@@ -1,0 +1,267 @@
+﻿@model NGI.Core.Models.CompanyMailType
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    AccountMail am = (AccountMail)ViewBag.AccountMail;
+    var accountEmail = (string)ViewBag.AccountEmail;
+}
+
+<div class="AnotherMailAccountWrap">
+    <div class="AccountMailTop">
+        <i class="glyphicon glyphicon-cog"></i> @_Language.Get("기본설정")
+    </div>
+    <table class="DefaultTbl TblFixed MailBoxManagerListWrap">
+        <colgroup>
+            <col style="width:*" />
+            <col style="width:34%" />
+            <col style="width:26%" />
+            <col style="width:108px" />
+        </colgroup>
+        <thead>
+            <tr>
+                <th>@_Language.Get("계정")</th>
+                <th>@_Language.Get("메일주소")</th>
+                <th>@_Language.Get("비밀번호")</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody class="AccountMailTbody2">
+            <tr>
+                <td class="">
+                    <div class="AccountMailTbodyDefaultLogo">
+                        <span class="AccountMailTbodyLogo @Model.LogoClass"></span>
+                        <span class="AccountMailTbodyLogoText">@Model.Name</span>
+                    </div>
+                </td>
+                <td class="tCenter">@accountEmail</td>
+                <td class="AccountMailTbodyTdAleft tTop">
+                    <div class="AccountMailTbodyInputWrap">
+                        <input type="password" placeholder="@_Language.Get("비밀번호")" class="AccountMailTbodyInput" id="webMailAccountMailPassword" />
+                    </div>
+                    <div class="">
+                        @if (string.IsNullOrEmpty(am.Password))
+                        {
+                        <span class="text-danger">@_Language.Get("계정에 대한 설정값이 없습니다")</span>
+                        }
+                    </div>
+                </td>
+                <td>
+                    <div class="AccountMailTbodyBtn">
+                        <button type="button" class="IndexDefaultBtn2" onclick="webMailCreateEditMailAccountPassword()">@_Language.Get("저장")</button>
+                        <button type="button" class="IndexDefaultBtn2" onclick="webMailResetMailAccountPassword()">@_Language.Get("취소")</button>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    @*<div class="AccountMailTop">
+            <i class="fa fa-plus-square"></i> 추가계정
+        </div>
+        <table class="DefaultTbl TblFixed MailBoxManagerListWrap">
+            <colgroup>
+                <col style="width:*" />
+                <col style="width:28%" />
+                <col style="width:17%" />
+                <col style="width:15%" />
+                <col style="width:108px" />
+            </colgroup>
+            <thead>
+                <tr>
+                    <th>계정</th>
+                    <th>메일주소</th>
+                    <th>비밀번호</th>
+                    <th>받는 위치</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody class="AccountMailTbody">
+                <tr>
+                    <td>
+                        <div class="DefaultBodyTextChk">
+                            <input type="checkbox" id="aa11" />
+                            <label for="aa11" class="NS">
+                                <span class="DefaultBodyTextChkbox"></span>
+                                <span class="AccountMailTbodyLogo AccountMailTbodyLogo2"></span>
+                                <span class="AccountMailTbodyLogoText">엔지아이테크</span>
+                            </label>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="AccountMailTbodyInputWrap">
+                            <input type="text" placeholder="메일주소" class="AccountMailTbodyInputMail" />
+                            <span>&#64;ngitech.co.kr</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="AccountMailTbodyInputWrap">
+                            <input type="text" placeholder="비밀번호" class="AccountMailTbodyInput" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="AccountMailTbodyInputWrap">
+                            <select class="AccountMailTbodyInput">
+                                <option>받은 메일함</option>
+                                <option>테스트 메일함</option>
+                            </select>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="AccountMailTbodyBtn">
+                            <button type="button" class="IndexDefaultBtn2">저장</button>
+                            <button type="button" class="IndexDefaultBtn2">취소</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="DefaultBodyTextChk">
+                            <input type="checkbox" id="aa11" />
+                            <label for="aa11" class="NS">
+                                <span class="DefaultBodyTextChkbox"></span>
+                                <span class="AccountMailTbodyLogo AccountMailTbodyLogo3"></span>
+                                <span class="AccountMailTbodyLogoText">네이버</span>
+                            </label>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="AccountMailTbodyInputWrap">
+                            <input type="text" placeholder="메일주소" class="AccountMailTbodyInputMail" />
+                            <span>&#64;naver.com</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="AccountMailTbodyInputWrap">
+                            <input type="text" placeholder="비밀번호" class="AccountMailTbodyInput" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="AccountMailTbodyInputWrap">
+                            <select class="AccountMailTbodyInput">
+                                <option>받은 메일함</option>
+                                <option>테스트 메일함</option>
+                            </select>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="AccountMailTbodyBtn">
+                            <button type="button" class="IndexDefaultBtn2">저장</button>
+                            <button type="button" class="IndexDefaultBtn2">취소</button>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <div class="DefaultBodyTextChk">
+                            <input type="checkbox" id="aa11" />
+                            <label for="aa11" class="NS">
+                                <span class="DefaultBodyTextChkbox"></span>
+                                <span class="AccountMailTbodyLogo AccountMailTbodyLogo4"></span>
+                                <span class="AccountMailTbodyLogoText">구글</span>
+                            </label>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="AccountMailTbodyInputWrap">
+                            <input type="text" placeholder="메일주소" class="AccountMailTbodyInputMail" />
+                            <span>&#64;gmail.com</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="AccountMailTbodyInputWrap">
+                            <input type="text" placeholder="비밀번호" class="AccountMailTbodyInput" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="AccountMailTbodyInputWrap">
+                            <select class="AccountMailTbodyInput">
+                                <option>받은 메일함</option>
+                                <option>테스트 메일함</option>
+                            </select>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="AccountMailTbodyBtn">
+                            <button type="button" class="IndexDefaultBtn2">저장</button>
+                            <button type="button" class="IndexDefaultBtn2">취소</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="DefaultBodyTextChk">
+                            <input type="checkbox" id="aa11" />
+                            <label for="aa11" class="NS">
+                                <span class="DefaultBodyTextChkbox"></span>
+                                <span class="AccountMailTbodyLogo AccountMailTbodyLogo5"></span>
+                                <span class="AccountMailTbodyLogoText">다음</span>
+                            </label>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="AccountMailTbodyInputWrap">
+                            <input type="text" placeholder="메일주소" class="AccountMailTbodyInputMail" />
+                            <span>&#64;hamail.net</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="AccountMailTbodyInputWrap">
+                            <input type="text" placeholder="비밀번호" class="AccountMailTbodyInput" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="AccountMailTbodyInputWrap">
+                            <select class="AccountMailTbodyInput">
+                                <option>받은 메일함</option>
+                                <option>테스트 메일함</option>
+                            </select>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="AccountMailTbodyBtn">
+                            <button type="button" class="IndexDefaultBtn2">저장</button>
+                            <button type="button" class="IndexDefaultBtn2">취소</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="DefaultBodyTextChk">
+                            <input type="checkbox" id="aa11" />
+                            <label for="aa11" class="NS">
+                                <span class="DefaultBodyTextChkbox"></span>
+                                <span class="AccountMailTbodyLogo AccountMailTbodyLogo6"></span>
+                                <span class="AccountMailTbodyLogoText">네이트</span>
+                            </label>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="AccountMailTbodyInputWrap">
+                            <input type="text" placeholder="메일주소" class="AccountMailTbodyInputMail" />
+                            <span>&#64;nate.com</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="AccountMailTbodyInputWrap">
+                            <input type="text" placeholder="비밀번호" class="AccountMailTbodyInput" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="AccountMailTbodyInputWrap">
+                            <select class="AccountMailTbodyInput">
+                                <option>받은 메일함</option>
+                                <option>테스트 메일함</option>
+                            </select>
+                        </div>
+                    </td>
+                    <td class="">
+                        <div class="AccountMailTbodyBtn">
+                            <button type="button" class="IndexDefaultBtn2">저장</button>
+                            <button type="button" class="IndexDefaultBtn2">취소</button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>*@
+</div>

@@ -1,0 +1,144 @@
+﻿@model IEnumerable<NGI.Core.Models.Menu>
+@using NGI.Core.Models;
+
+@{
+    Layout = null;
+
+    List<GroupMenuAuth> groupAuths = (List<GroupMenuAuth>)ViewBag.AuthMenus;
+
+    string idKey = "";
+    List<bool> ChildExistChkList = (List<bool>)ViewBag.ChildExistChkList;
+    int i = 0;
+}
+@foreach (var item in Model)
+{
+    bool chkAuth = false;
+    if (item.ClickType)
+    {
+        if (groupAuths != null)
+        {
+            chkAuth = groupAuths.Where(m => m.MenuID == item.ID).Any();
+        }
+    }
+    else
+    {
+        chkAuth = true;
+    }
+
+    if (chkAuth)
+    {
+        idKey = "topMenuList_" + item.ID;
+        string chkChild = "display:none;";
+        string spacer = "display:none;";
+        var existChild = ChildExistChkList[i];
+        if (existChild)
+        {
+            chkChild = "display:block;";
+            spacer = "display:block;";
+        }
+
+
+        string useImg = "icon_license_use.png";
+        //클릭하는거, 안하는거 구분
+        if (item.ClickType)
+        {
+            useImg = "icon_license_use.png";
+        }
+        else
+        {
+            useImg = "icon_folder.png";
+        }
+
+        <table>
+            <tr>
+                <td class="OrganizationTreeIcon">
+                    <div id="imgOpen_@idKey" style="display:none;">
+                        <a href="/Menu/SubMenuList?menuID=@item.ID" id="view_@idKey" data-ajax-update="#@idKey" data-ajax-mode="replace" data-ajax-loading="#loading" data-ajax="true" data-ajax-begin="changeMenuTreeAllow('@idKey','0')">
+                            <img id="plusImg_@idKey" src="~/Content/Images/tree/tree_arrow01.png" alt="">
+                        </a>
+                    </div>
+                    <div id="imgClose_@idKey" style="@chkChild">
+                        <a href="/Menu/Clear" id="clear_@idKey" data-ajax-update="#@idKey" data-ajax-mode="replace" data-ajax-loading="#loading" data-ajax="true" data-ajax-begin="changeMenuTreeAllow('@idKey','1')">
+                            <img id="minusImg_@idKey" src="~/Content/Images/tree/tree_arrow02.png" alt="">
+                        </a>
+                    </div>
+                    <div id="spacer_@idKey" style="width:16px;@spacer">
+                    </div>
+                </td>
+                <td>
+                    <table>
+                        @if (item.ClickType)
+                        {
+                            if (item.ID != 16)
+                            {
+                                string menuLink = "/" + item.ControllerName + "/" + item.ActionName;
+
+                                HttpCookie mdioptionCookie = System.Web.HttpContext.Current.Request.Cookies["_mdioption"];
+
+                                if (mdioptionCookie == null)
+                                {
+                                    <tr class="OrganizationTreeFolder OrganizationTreeFolder1">
+                                        <td class="folder" valign="top"><img src="/Content/Images/tree/@useImg" /> </td>
+                                        <td class="OrganizationTreeMenu">
+                                            @_Language.Get(item.MenuName)
+                                        </td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    var mdioption = mdioptionCookie.Value;
+                                    if (mdioption == "1")
+                                    {
+                                        <tr class="OrganizationTreeFolder OrganizationTreeFolder1" onclick="createWindow('@item.ID','@menuLink', '@item.MenuName')">
+                                            <td class="folder" valign="top"><img src="/Content/Images/tree/@useImg" /> </td>
+                                            <td class="OrganizationTreeMenu">
+                                                @_Language.Get(item.MenuName)
+                                            </td>
+                                        </tr>
+                                    }
+                                    else
+                                    {
+                                        <tr class="OrganizationTreeFolder OrganizationTreeFolder1" onclick="window.location='@menuLink'">
+                                            <td class="folder" valign="top"><img src="/Content/Images/tree/@useImg" /> </td>
+                                            <td class="OrganizationTreeMenu">
+                                                @_Language.Get(item.MenuName)
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                <tr class="OrganizationTreeFolder OrganizationTreeFolder1">
+                                    <td class="folder" valign="top"><img src="/Content/Images/tree/@useImg" /> </td>
+                                    <td class="OrganizationTreeMenu">
+                                        <a href="http://voc.ngitech.co.kr/Help" target="_blank">
+                                            @_Language.Get(item.MenuName)
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+
+
+                        }
+                        else
+                        {
+                            <tr class="OrganizationTreeFolder OrganizationTreeFolder1">
+                                <td class="folder" valign="top"><img src="/Content/Images/tree/@useImg" /> </td>
+                                <td class="OrganizationTreeMenu">
+                                    @_Language.Get(item.MenuName)
+                                </td>
+                            </tr>
+                        }
+
+                    </table>
+                </td>
+            </tr>
+        </table>
+        <div class="OrganizationTreeNextDepth" id="@idKey">
+            @Html.Action("SubMenuList", "Menu", new { menuID = item.ID })
+        </div>
+    }
+
+    i = i + 1;
+}

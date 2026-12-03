@@ -1,0 +1,117 @@
+﻿
+@{
+    Layout = null;
+}
+
+    <div class="EditExpenseCardWrap">
+        <div class="dCreateTop  clearfix">
+            <div class="dCreateTitle ">
+                <span>개인납부</span>
+            </div>
+            <div class="dCreateClose ">
+                <button type="button" class="dCreateCloseBtn" onclick="">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="EditExpenseCardContent">
+            <div class="EditExpenseCardInfo">
+                <div class="lHeight30">
+                    <i class="fa fa-list DefaultIcon"></i>내역
+                </div>
+                <div class="TbListBox">
+                    <table class="TblDefault">
+                        <colgroup>
+                            <col width="*" />
+                            <col width="10%" />
+                            <col width="14%" />
+                            <col width="14%" />
+                            <col width="14%" />
+                            <col width="23%" />
+                            <col width="5%" />
+                        </colgroup>
+                        <thead>
+                            <tr class="TbListBoxTHeadTR">
+                                <th>
+                                    <span>@_Language.Get("카드번호")</span>
+                                </th>
+                                <th>
+                                    <span> @_Language.Get("사용일시")</span>
+                                </th>
+                                <th>
+                                    <span>@_Language.Get("공급가")</span>
+                                </th>
+                                <th>
+                                    <span>@_Language.Get("부가세")</span>
+                                </th>
+                                <th>
+                                    <span>@_Language.Get("합계")</span>
+                                </th>
+                                <th>
+                                    <span>@_Language.Get("가맹점")</span>
+                                </th>
+                                <th>
+                                    <span>@_Language.Get("삭제")</span>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="TbListBoxTBodyTR tHover">
+                                <td class="tLeft">
+                                    1234-5678-9123-4567
+                                </td>
+                                <td>
+                                    2020-00-00<br />
+                                    00:00:00
+                                </td>
+                                <td>
+                                    454,546
+                                </td>
+                                <td>
+                                    45,454
+                                </td>
+                                <td>
+                                    500,000
+                                </td>
+                                <td>
+                                    스타벅스
+                                </td>
+                                <td>
+                                    <button type="button" class="dCreateCloseBtn"><i class="glyphicon glyphicon-trash"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+
+            <div class="EditExpenseCardIntput">
+                <table class="TblDefault">
+                    <tr class="MyScheduleTblTr">
+                        <th>
+                            <span class="fa fa-pencil"></span>사유
+                            <span class="asterisk-danger">*</span>
+                        </th>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <td>
+                            <div class="clearfix">
+                                <div class="MyScheduleInputFull">
+                                    <input type="text" value="">
+                                </div>
+                            </div>
+                            <div class="MyScheduleInputErrText">
+                                <span class="text-danger">필수입력값입니다</span>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="EditExpenseCardBtn">
+            <button type="button" class="IndexDefaultBtn">등록</button>
+            <button type="button" class="IndexDefaultBtn">취소</button>
+        </div>
+    </div>

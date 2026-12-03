@@ -1,0 +1,490 @@
+﻿@model NGI.Core.Models.Board
+@{
+    Layout = null;
+
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+    string imgStr = "icon_gallery_notUse.png";
+
+}
+
+@if (Model != null)
+{
+    if (Model.BoardType)
+    {
+        imgStr = "icon_license_notUse.png";
+        if (Model.StateFlag)
+        {
+            imgStr = "icon_license_use.png";
+        }
+    }
+    else
+    {
+        if (Model.StateFlag)
+        {
+            imgStr = "icon_gallery_use.png";
+        }
+    }
+
+    var option = Model.BoardOption.FirstOrDefault();
+    <div class="BoardInfomationWrap clearfix">
+        <div class="BoardInfomationWrapMenuTitle">
+            <span class="BoardInfomationWrapMenuTitleIcon"><img src="~/Content/Images/tree/@imgStr" /></span><span style="font-weight:bold;">@Model.BoardName [@Model.BoardTypeStr]</span>
+            @if (!Model.BoardType)
+            {
+        <span style="margin-left:5px;">@_Language.Get("갤러리게시판은 답글 사용불가")</span>
+            }
+        </div>
+        <div class="BoardInfomationLeft">
+            <div class="BoardInfomationTopTitle">
+                <span>@_Language.Get("권한")</span>
+            </div>
+            <div class="BoardInfomationContentWrap" style="height:Calc(100% - 22px);">
+                <div class="BoardInfomationContent1">
+                    <div class="BoardInfomationContentTitleWrap clearfix">
+                        <div class="BoardInfomationTbTitle">
+                            <span class="glyphicon glyphicon-user"></span>@_Language.Get("게시판 및 권한")
+                        </div>
+                        <div class="BoardInfomationTbMark">
+                            <span class="BoardInfomationTbMark3 BoardInfomationTbMark4">@_Language.Get("권한없음")</span>
+                        </div>
+                        <div class="BoardInfomationTbMark">
+                            <span class="BoardInfomationTbMark3">@_Language.Get("권한있음")</span>
+                        </div>
+                        <div class="BoardInfomationTbMark">
+                            <span class="BoardInfomationTbMark2">@_Language.Get("사용중지")</span>
+                        </div>
+                        <div class="BoardInfomationTbMark">
+                            <span class="BoardInfomationTbMark1">@_Language.Get("사용중")</span>
+                        </div>
+                    </div>
+                    <div class="BoardInfomationContentSelect">
+                        <div class="BoardInfomationTbSelect">
+                            @{
+                                string chk1 = "";
+                                string chk2 = "checked";
+                                string useAllChk1 = "";
+                                string useAllChk2 = "";
+                                string useAllChk3 = "";
+                                if (option.AllUse)
+                                {
+                                    chk1 = "checked";
+                                    chk2 = "";
+                                    if (option.CreateAuth)
+                                    {
+                                        useAllChk1 = "checked";
+                                    }
+                                    if (option.UpdateAuth)
+                                    {
+                                        useAllChk2 = "checked";
+                                    }
+                                    if (option.DeleteAuth)
+                                    {
+                                        useAllChk3 = "checked";
+                                    }
+                                }
+                            }
+                            <table>
+                                <tr>
+                                    <td scope="col" width="45%">
+                                        <span class="BoardInfomationTbHeadLine">
+                                            <label class="RadioHead">
+                                                <input type="radio" value="1" @chk1 id="boardManagerUseAccountAll" name="boardManagerUseAccount" onchange="boardManagerChangeAccountAuth()">
+                                                <span class="Radiochkmark"></span>
+                                                @_Language.Get("전체직원") [@_Language.Get("본인글 권한")]
+                                            </label>
+                                        </span>
+                                    </td>
+                                    <td colspan="2">
+                                        @{
+                                            string allAccountAuthDisabled = "disabled";
+                                            if (menuAuth[1])
+                                            {
+                                                allAccountAuthDisabled = "";
+                                            }
+                                        }
+                                        <div class="BoardInfomationContentSelectHeadChk">
+                                            <input type="checkbox" id="boardManagerAllAccountAuth1" name="boardManagerAllAccountAuth" value="true" @useAllChk1 onchange="boardManagerChangeAllAccountAuth()" @allAccountAuthDisabled />
+                                            <label for="boardManagerAllAccountAuth1" class="NS">write</label>
+                                            <input type="checkbox" id="boardManagerAllAccountAuth2" name="boardManagerAllAccountAuth" value="true" @useAllChk2 onchange="boardManagerChangeAllAccountAuth()" @allAccountAuthDisabled />
+                                            <label for="boardManagerAllAccountAuth2" class="NS">update</label>
+                                            <input type="checkbox" id="boardManagerAllAccountAuth3" name="boardManagerAllAccountAuth" value="true" @useAllChk3 onchange="boardManagerChangeAllAccountAuth()" @allAccountAuthDisabled />
+                                            <label for="boardManagerAllAccountAuth3" class="NS">delete</label>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td scope="col" colspan="2" width="*">
+                                        <span class="BoardInfomationTbHeadLine">
+                                            <label class="RadioHead" style="width:160px;">
+                                                <input type="radio" value="1" @chk2 id="boardManagerUseAccountPart" name="boardManagerUseAccount" onchange="boardManagerChangeAccountAuth()">
+                                                <span class="Radiochkmark"></span>
+                                                @_Language.Get("선택 직원만") [@_Language.Get("본인글 권한")]
+                                            </label>
+                                        </span>
+                                    </td>
+                                    <td scope="col" width="20%" class="tRight">
+                                        <div id="existCheck_boardManagerUseAccount"></div>
+                                        @if (menuAuth[1])
+                                        {
+                                    <button type="button" class="IndexDefaultBtn2" onclick="callUseAccountSharedUI()">@_Language.Get("직원 추가")</button>
+                                        }
+
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="BoardInfomationContent1List">
+                        <div class="BoardInfomationTbList clearfix" id="boardInformationUseAccountView">
+                            @Html.Action("BoardInformationUseAccountView", "BoardManager", new { boardID = Model.ID })
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="BoardInfomationContent2">
+
+
+                    <div class="BoardInfomationContentTitleWrap">
+                        <div class="BoardInfomationTbTitle">
+                            @*<span class="glyphicon glyphicon-user"></span>*@<span class="glyphicon glyphicon-cog"></span>@_Language.Get("게시판 관리자 선택 및 권한")
+                        </div>
+                        <div class="BoardInfomationTbMark">
+                            <span class="BoardInfomationTbMark2">@_Language.Get("사용중지")</span>
+                        </div>
+                        <div class="BoardInfomationTbMark">
+                            <span class="BoardInfomationTbMark1">@_Language.Get("사용중")</span>
+                        </div>
+                    </div>
+
+                    <div class="BoardInfomationContentSelect2">
+                        <div class="BoardInfomationTbSelect">
+                            <table>
+                                <tr>
+                                    <td scope="col" width="24%">
+                                        @{
+                                            string useManagerChk = "";
+                                            if (option.UseManager)
+                                            {
+                                                useManagerChk = "checked";
+                                            }
+
+                                            string managerApprovalChk = "";
+                                            if (option.ManagerApproval)
+                                            {
+                                                managerApprovalChk = "checked";
+                                            }
+
+                                            string managerDeleteChk = "";
+                                            if (option.ManagerDelete)
+                                            {
+                                                managerDeleteChk = "checked";
+                                            }
+
+                                            string managerEditChk = "";
+                                            if (option.ManagerEdit)
+                                            {
+                                                managerEditChk = "checked";
+                                            }
+                                        }
+                                        <span class="BoardInfomationTbHeadChk">
+                                            <input type="checkbox" name="" id="boardManagerBoardManagerUseCheck" @useManagerChk value="true" onchange="boardManagerUseManagerAuth()" />
+                                            <label for="boardManagerBoardManagerUseCheck">
+                                                <span class="BoardInfomationTbHeadLine2">
+                                                    @_Language.Get("관리자")
+                                                </span>
+                                                <span class="BoardInfomationTbHeadChkBox"> </span>
+                                            </label>
+                                        </span>
+                                    </td>
+                                    <td scope="col" width="*">
+                                        @{
+                                            string managerAuthDisabled = "disabled";
+                                            if (menuAuth[1])
+                                            {
+                                                managerAuthDisabled = "";
+                                            }
+                                        }
+                                        <div class="BoardInfomationContentSelectHeadChk">
+                                            <input type="checkbox" id="boardManagerPreApprovalToManager" @managerApprovalChk name="boardManagerBoardManagerAuth" value="true" onchange="boardManagerChangeManagerAuth()" @managerAuthDisabled />
+                                            <label for="boardManagerPreApprovalToManager" class="NS">@_Language.Get("게시글 승인")</label>
+                                            <input type="checkbox" id="boardManagerManagerToEdit" @managerEditChk name="boardManagerBoardManagerAuth" value="true" onchange="boardManagerChangeManagerAuth()" @managerAuthDisabled />
+                                            <label for="boardManagerManagerToEdit" class="NS">@_Language.Get("게시글 수정")</label>
+                                            <input type="checkbox" id="boardManagerManagerToDelete" @managerDeleteChk name="boardManagerBoardManagerAuth" value="true" onchange="boardManagerChangeManagerAuth()" @managerAuthDisabled />
+                                            <label for="boardManagerManagerToDelete" class="NS">@_Language.Get("게시글 삭제")</label>
+                                        </div>
+                                    </td>
+                                    <td scope="col" width="15%" class="tRight BoardManagerAddTd">
+                                        <div id="existCheck_boardManagerUseManager"></div>
+                                        @if (menuAuth[1])
+                                        {
+                                    <button type="button" class="IndexDefaultBtn2" onclick="callBoardManagerAuthSharedUI()">@_Language.Get("추가")</button>
+                                        }
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="BoardInfomationContent2List">
+                        <div class="BoardInfomationTbList" id="boardInformationBoardManagerView">
+                            @Html.Action("BoardInformationBoardManagerView", "BoardManager", new { boardID = Model.ID })
+                        </div>
+                    </div>
+                </div>
+            </div>         
+        </div>
+        <div class="BoardInfomationRight">
+            <div class="BoardInfomationTopTitle">
+                <span>@_Language.Get("옵션")</span>
+            </div>
+            <div class="BoardInfomationContentWrap" style="height:Calc(100% - 22px);">
+                <div class="BoardInfomationContent3">
+
+                    <div class="BoardInfomationContentTitleWrap" style="width:100%">
+                        @{
+                            string useCategoryChk = "";
+                            if (option.UseCategory)
+                            {
+                                useCategoryChk = "checked";
+                            }
+
+                            //갤러리게시판인 경우 답글
+
+                        }
+                        <div class="BoardInfomationTbTitle">                            
+                            <span class="BoardInfomationTbHeadChk">
+                                <input type="checkbox" name="" id="boardManagerUseCategory" @useCategoryChk value="true" onchange="boardManagerUseCategory()" />
+                                <label for="boardManagerUseCategory">
+                                    <span class="glyphicon glyphicon-tags"></span>@_Language.Get("게시글 분류 사용")
+                                    <span class="BoardInfomationTbHeadChkBox"> </span>
+                                </label>
+                            </span>
+                        </div>
+                        <div class="BoardInfomationTbMark">
+                            @if (menuAuth[1])
+                            {
+                            <button type="button" class="IndexDefaultBtn2" onclick="boardManagerEditBoardCategory()">@_Language.Get("분류 수정")</button>
+                            }
+                        </div>
+                        <div class="BoardInfomationTbMark">
+                            @if (menuAuth[1])
+                            {
+                            <button type="button" class="IndexDefaultBtn2" onclick="boardManagerCreateBoardCategory()">@_Language.Get("분류 추가")</button>
+                            }
+                        </div>
+                        <div class="BoardInfomationTbMark">
+                            <span class="glyphicon glyphicon-tag glyphicon-tag_notUse"></span>@_Language.Get("사용중지")
+                        </div>
+                        <div class="BoardInfomationTbMark">
+                            <span class="glyphicon glyphicon-tag glyphicon-tag_Use"></span>@_Language.Get("사용중")
+                        </div>
+
+                    </div>
+
+                    <div class="BoardInfomationContent3List">
+                        <input type="hidden" id="boardManagerBoardCategoryID" value="" />
+                        <div class="BoardInfomationTbList" id="boardInformationBoardCategoryView">
+                            @Html.Action("BoardInformationBoardCategoryView", "BoardManager", new { boardID = Model.ID })
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="BoardInfomationContent4">
+                    <div class="BoardInfomationContentTitleWrap">
+                        @{
+                            string useReadingStr = "";
+                            if (option.UseReading)
+                            {
+                                useReadingStr = "checked";
+                            }
+                        }
+                        <div class="BoardInfomationTbTitle">                            
+                            <span class="BoardInfomationTbHeadChk">
+                                <input type="checkbox" name="" id="boardManagerUseReadingList" @useReadingStr value="true" onchange="boardManagerUseReadingList()" />
+                                <label for="boardManagerUseReadingList">
+                                    <span class="glyphicon glyphicon-eye-open"></span>@_Language.Get("게시글 열람자 리스트 표시여부")
+                                    <span class="BoardInfomationTbHeadChkBox"> </span>
+                                </label>
+                            </span>
+                        </div>
+                        <div class="BoardInfomationTbMark">
+                            <span class="BoardInfomationTbMark2">@_Language.Get("사용중지")</span>
+                        </div>
+                        <div class="BoardInfomationTbMark">
+                            <span class="BoardInfomationTbMark1">@_Language.Get("사용중")</span>
+                        </div>
+                    </div>
+
+                    <div class="BoardInfomationContentSelect2">
+                        <div class="BoardInfomationTbSelect">
+                            <table>
+                                <tr>
+                                    <td scope="col" width="70%">
+                                        @{
+                                            string useReadingListAllChk = "";
+                                            string useReadingListPartChk = "checked";
+                                            if (option.ViewAll)
+                                            {
+                                                useReadingListAllChk = "checked";
+                                                useReadingListPartChk = "";
+                                            }
+
+                                            if (!option.UseReading)
+                                            {
+                                                useReadingListAllChk = "";
+                                                useReadingListPartChk = "";
+                                            }
+                                        }
+                                        <span class="BoardInfomationTbHeadLine">
+                                            <label class="RadioHead">
+                                                <input type="radio" value="true" name="boardManagerUseReadingView" @useReadingListAllChk id="boardManagerUseReadingViewAll" onchange="boardManagerUseReadingAllOrNot()">
+                                                <span class="Radiochkmark"></span>
+                                                @_Language.Get("전체 직원 열람")
+                                            </label>
+                                            <label class="RadioHead">
+                                                <input type="radio" value="false" name="boardManagerUseReadingView" @useReadingListPartChk id="boardManagerUseReadingViewAccount" onchange="boardManagerUseReadingAllOrNot()">
+                                                <span class="Radiochkmark"></span>
+                                                @_Language.Get("선택 직원만 열람")
+                                            </label>
+                                        </span>
+                                    </td>
+
+                                    <td scope="col" width="*" class="tRight">
+                                        <div id="existCheck_boardManagerUseReadingList"></div>
+                                        @if (menuAuth[1])
+                                        {
+                                    <button type="button" class="IndexDefaultBtn2" onclick="callUseReadingSharedUI()">@_Language.Get("직원 추가")</button>
+                                        }
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="BoardInfomationContent4List">
+                        <div class="BoardInfomationTbList" id="boardInformationUseReadingListView">
+                            @Html.Action("BoardInformationUseReadingListView", "BoardManager", new { boardID = Model.ID })
+                        </div>
+                    </div>
+
+                    <div class="BoardInfomationContentSelect3">
+                        <div class="BoardInfomationTbSelect">
+                            <table class="BoardInfomationOptionLastTb">
+                                <tr>
+                                    <td scope="col" width="20%">
+                                        <span class="BoardInfomationTbHeadLine2">
+                                            <i class="fa fa-reply"></i>@_Language.Get("답글 사용")
+                                        </span>
+                                    </td>
+                                    <td scope="col" width="30%" class="tRight">
+                                        @{
+                                            string replyChk1 = "";
+                                            string replyChk2 = "checked";
+                                            if (option.UseReply)
+                                            {
+                                                replyChk1 = "checked";
+                                                replyChk2 = "";
+                                            }
+
+                                            //갤러리 = 답글 사용못함
+                                            string useReplyDisabled = "disabled";
+                                            if (Model.BoardType)
+                                            {
+                                                useReplyDisabled = "";
+                                            }
+                                        }
+                                        <div class="BoardInfomationOptionLastTbUse BoardInfomationOptionLastTbUse1">
+                                            <label>
+                                                <input type="radio" value="true" name="boardManagerUseReply" id="boardManagerUseReplyYes" @replyChk1 onchange="boardManagerChangeUseReply()" @useReplyDisabled />
+                                                <span class="BoardInfomationOptionLastTbUsechk">@_Language.Get("예")</span>
+                                            </label>
+                                            <label>
+                                                <input type="radio" value="false" name="boardManagerUseReply" id="boardManagerUseReplyNo" @replyChk2 onchange="boardManagerChangeUseReply()" @useReplyDisabled />
+                                                <span class="BoardInfomationOptionLastTbUsechk">@_Language.Get("아니오")</span>
+                                            </label>
+                                        </div>
+                                    </td>
+                                    <td scope="col" width="20%">
+                                        <span class="BoardInfomationTbHeadLine2 ">
+                                            <i class="fa fa-commenting"></i>@_Language.Get("댓글 사용")
+                                        </span>
+                                    </td>
+                                    <td scope="col" width="30%" class="tRight">
+                                        @{
+                                            string commentChk1 = "";
+                                            string commentChk2 = "checked";
+                                            if (option.UseComment)
+                                            {
+                                                commentChk1 = "checked";
+                                                commentChk2 = "";
+                                            }
+                                        }
+                                        <div class="BoardInfomationOptionLastTbUse ">
+                                            <label>
+                                                <input type="radio" value="true" name="boardManagerUseComment" id="boardManagerUseCommentYes" @commentChk1 onchange="boardManagerChangeUseComment()" />
+                                                <span class="BoardInfomationOptionLastTbUsechk">@_Language.Get("예")</span>
+                                            </label>
+                                            <label>
+                                                <input type="radio" value="false" name="boardManagerUseComment" id="boardManagerUseCommentNo" @commentChk2 onchange="boardManagerChangeUseComment()" />
+                                                <span class="BoardInfomationOptionLastTbUsechk">@_Language.Get("아니오")</span>
+                                            </label>
+                                        </div>
+                                    </td>
+
+                                </tr>
+                                <tr>
+                                    <td scope="col" width="26%">
+                                        @{
+                                            string useAttachmentChk = "";
+                                            string useAttachmentDisable = "disabled";
+                                            if (option.UseAttachments)
+                                            {
+                                                useAttachmentChk = "checked";
+                                                useAttachmentDisable = "";
+                                            }
+
+                                            if (!menuAuth[1])
+                                            {
+                                                useAttachmentDisable = "disabled";
+                                            }
+                                        }
+                                                       
+                                            <span class="BoardInfomationTbHeadChk">
+                                                <input type="checkbox" name="" disabled id="boardManagerUseAttachment" @useAttachmentChk value="true" onchange="boardManagerChangeUseAttachment()" />
+                                                <label for="boardManagerUseAttachment">
+                                                    <span class="BoardInfomationTbHeadLine2 ">
+                                                        <span class="glyphicon glyphicon-paperclip"></span>@_Language.Get("첨부 파일")
+
+                                                    </span>
+                                                        <span class="BoardInfomationTbHeadChkBox"></span>
+                                                </label>
+                                            </span>
+
+                                    </td>
+                                    <td colspan="3" scope="col" width="*" class="tRight">
+                                        <span>@_Language.Get("용량제한")</span><span><input type="text" onkeypress="return (event.charCode == 8 || event.charCode == 0) ? null : (event.charCode >= 48 && event.charCode <= 57)" onblur="boardManagerChangeCapacityLimit()" id="boardManagerCapacityLimit" @useAttachmentDisable value="@option.CapacityLimit" /></span><span>MB</span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+}
+else
+{
+    <div class="EmptyListPage">
+        <div class="EmptyListPageIcon">
+        </div>
+        <div class="EmptyListPageTitle">
+            Empty List
+        </div>
+    </div>
+}

@@ -1,0 +1,351 @@
+﻿
+
+
+/*SurveyList*/
+
+
+.SurveyListWrap {
+	width: 280px;
+}
+
+.SurveyListTreeWrap {
+	padding: 2px 0 10px 0;
+}
+
+.SurveyListTreeListDepth {
+	padding-left: 12px;
+}
+
+.SurveyListTreeWrap .folder .fa-hourglass {
+	font-size: 14px;
+	margin-left: 2px;
+	color: #6a88ae;
+}
+
+.SurveyListTreeWrap .folder .fa-hourglass-end {
+	font-size: 14px;
+	margin-left: 2px;
+	color: #dc3545;
+}
+
+.SurveyListTreeWrap .glyphicon-user {
+	color: #5f5f61;
+	font-size: 14px;
+	top: 3px;
+	margin-right: 2px;
+}
+
+.SurveyListTreeWrap .SurveyListTreeWrap td {
+	line-height: 21px;
+}
+
+.SurveyListTreeWrap .folder .fa-list-ol, .SurveyListTreeWrap .folder .fa-comments {
+	font-size: 14px;
+	color: #929292;
+	margin-left: 2px;
+}
+
+/*SurveyInfomation*/
+
+
+.SurveyInfomationWrap {
+	width: 100%;
+	height: 100%;
+	padding: 0px;
+}
+
+.SurveyInfomationTbl {
+	width: 100%;
+	height: 100%;
+}
+
+/*설문지 제목, 기간*/
+.SurveyInfomationTitle {
+	width: 100%;
+	height: 40px;
+	padding: 0 0px 10px 2px;
+	border-bottom: 1px solid #d1d1d1;
+}
+
+.SurveyInfomationTitleRight {
+	float: right;
+}
+
+.SurveyInfomationTitleText {
+	float: left;
+	margin-right: 10px;
+	line-height: 30px;
+}
+
+.SurveyInfomationTitleBtn {
+	float: left;
+	width: auto;
+}
+
+.SurveyInfomationTerm {
+	height: 50px;
+	padding: 0 2px;
+	border-bottom: 1px solid #d1d1d1;
+	margin-bottom: 10px;
+}
+
+	.SurveyInfomationTerm td {
+		vertical-align: middle;
+	}
+
+.SurveyInfomationTermDate {
+	margin-right: 10px;
+}
+
+.SurveyInfomationDetailWrap {
+	height: Calc(100% - 100px);
+	overflow-y: auto;
+	overflow-x: hidden;
+}
+/*left, right 레이아웃*/
+.SurveyInfomationLeft {
+	width: 50%;
+	height: 100%;
+	float: left;
+	border-right: 1px solid #d1d1d1;
+	padding-right: 10px;
+}
+
+.SurveyInfomationRight {
+	width: 50%;
+	height: 100%;
+	float: left;
+	padding-left: 10px;
+}
+
+.SurveyInfomationTd1 {
+	width: 100%;
+	height: 30%;
+	padding: 0px;
+}
+
+.SurveyInfomationTd2 {
+	width: 100%;
+	height: 70%;
+	padding: 16px 0 0 0;
+}
+
+.SurveyInfomationTd3 {
+	width: 100%;
+	height: 50%;
+	padding: 0 0 4px 0;
+}
+/*.SurveyInfomationTd4 {
+	width: 100%;
+	height: 27%;
+	padding: 0 0 8px 0
+}*/
+.SurveyInfomationTd5 {
+	width: 100%;
+	height: 50%;
+	padding: 4px 0 0 0;
+}
+/*첨부파일, 컨텐츠*/
+.SurveyInfomationAttachScroll {
+	width: 100%;
+	height: 100%;
+	overflow-x: hidden;
+	overflow-y: auto;
+	border-bottom: 1px solid #d1d1d1;
+	padding-top: 6px;
+}
+
+	.SurveyInfomationAttachScroll .AttachDiv {
+		width: 191px;
+	}
+
+.SurveyInfomationContentScroll {
+	width: 100%;
+	height: 100%;
+	overflow-x: auto;
+	overflow-y: auto;
+	border-top: 1px solid #d1d1d1;
+	border-bottom: 1px solid #d1d1d1;
+	padding: 10px;
+}
+	.SurveyInfomationContentScroll ul, .SurveyInfomationContentScroll ol {
+		margin: 1em !important;
+		padding-left: 40px !important;
+		padding-right: 40px !important;
+		line-height: 1.6;
+	}
+/*설문 대상, 참여자, 열람자 레이아웃*/
+
+
+.SurveyInfomationTblTitleTd {
+	padding: 2px 2px 0 2px;
+	height: 34px;
+	border-bottom: 1px solid #d1d1d1;
+}
+
+.SurveyInfomationTblSelectTd {
+	width: 100%;
+	padding: 6px 0;
+	height: 54px;
+}
+
+.SurveyInfomationTblListTd {
+	width: 100%;
+	height: Calc(100% - 88px);
+	border:1px solid #dadada;
+}
+
+/*.SurveyInfomationTblListTd2 {
+	width: 100%;
+	height: Calc(100% - 44px);
+	border:1px solid #dadada;
+}*/
+
+.SurveyInfomationListScroll {
+	width: 100%;
+	height: 100%;
+	overflow-x: hidden;
+	overflow-y: auto;
+	padding: 5px;
+}
+
+/*타이틀*/
+.SurveyInfomationTblTitle {
+	float: left;
+}
+
+.SurveyInfomationTblMark {
+	float: right;
+	margin-left: 6px;
+}
+
+.SurveyInfomationTblMark1 {
+	display: inline-block;
+	height: 16px;
+	padding-left: 20px;
+	background: url('../Images/tree/icon_user.png') 0 0px no-repeat;
+}
+
+.SurveyInfomationTblMark2 {
+	display: inline-block;
+	padding-left: 20px;
+	background: url('../Images/tree/icon_user_notUse.png') 0 0px no-repeat;
+}
+
+
+
+
+/*전체 직원, 선택직원만*/
+.SurveyInfomationTblSelect {
+	width: 100%;
+	line-height: 1;
+}
+
+	.SurveyInfomationTblSelect td {
+		height: 42px;
+		vertical-align: middle;
+		padding-left: 5px;
+	}
+
+.BoardInfomationTbHeadLine {
+	display: block;
+	border-left: 1px solid #d1d1d1;
+	padding-left: 8px;
+}
+
+
+.SurveyInfomationHeadLine {
+	display: block;
+	border-left: 1px solid #d1d1d1;
+	padding-left: 8px;
+}
+
+/*직원 리스트*/
+
+
+/*리스트 테이블 게시판 관리 동일 / 추가 부분*/
+
+.SurveyInfomationListDiv {
+	width: 186px;
+	float: left;
+	margin: 5px;
+	border:1px solid #dadada;
+	line-height: 1;
+}
+
+	.SurveyInfomationListDiv:hover {
+		background: #e5e5e5;
+	}
+
+
+.SurveyInfomationListDiv2 {
+	width: 186px;
+	float: left;
+	margin: 5px;
+	border:1px solid #dadada;
+	line-height: 1;
+}
+
+.SurveyInfomationListDiv2Not {
+	border: 1px dashed #212020;
+	background: #f8eceb;
+}
+/*.SurveyInfomationListDiv2Not:hover {
+		border: 1px dashed #212020;
+		background: #eee;
+	}*/
+.SurveyInfomationListDiv td, .SurveyInfomationListDiv2 td {
+	height: 25px;
+	vertical-align: middle;
+}
+
+.BoardInfomationTbListDivName2 {
+	max-width: 90%;
+}
+
+.BoardInfomationTbListDivLeft2 {
+	max-width: 90%;
+}
+
+
+
+/*아이콘*/
+.SurveyInfomationIcon {
+	font-size: 14px;
+	margin-right: 6px;
+	color: #5f5f61;
+	top: 2px;
+}
+
+.SurveyInfomationIcon2 {
+	font-size: 14px;
+	margin-right: 6px;
+	color: #7c9bbe;
+	top: 2px;
+}
+
+.SurveyInfomationIcon3 {
+	display: inline-block;
+	padding-left: 20px;
+	background: url('../Images/Icon/icon_anonymous.png') 0 0 no-repeat;
+}
+
+.SurveyInfomationIcon4 {
+	font-size: 14px;
+	margin-right: 6px;
+	color: #dc3545;
+	top: 2px;
+}
+
+.SurveyInfomationIcon5 {
+	display: inline-block;
+	padding-left: 22px;
+	background: url('../Images/Icon/icon_userGroup_b2.png') 0 center no-repeat;
+}
+
+.SurveyInfomationIcon6 {
+	font-size: 14px;
+	margin-right: 6px;
+	color: #929292;
+	top: 2px;
+}

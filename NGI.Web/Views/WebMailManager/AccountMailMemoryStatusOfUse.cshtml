@@ -1,0 +1,173 @@
+﻿@model NGI.Core.Models.AccountMail
+@{
+    Layout = null;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+    string disabled = "";
+    bool disabledBool = false;
+    if (!menuAuth[1])
+    {
+        disabled = "disabled";
+        disabledBool = true;
+    }
+}
+
+<div class="WebMailManagerWrap">
+    <div class="CreateTop">
+        <div class="CreateTitle">
+            <span>@_Language.Get("메일 용량 관리")</span>
+        </div>
+    </div>
+    <div class="WebMailManagerContentWrap">
+        <div class="WebMailManagerContent clearfix WebMailManagerContent1">
+            <div class="WebMailManagerContentTitle">
+                <span class="WebMailManagerContentTitleIcon">@_Language.Get("회사 메일 전체 용량")  (GB)</span>
+            </div>
+            <div class="WebMailManagerContentChart">
+                <div id="useCompanyMailStorage" style="width:200px;height:100px;"></div>
+            </div>
+            <div class="WebMailManagerContentText">
+                <div class="WebMailManagerContentTitle2">
+                    @_Language.Get("알림 설정")
+                </div>
+                <div class="WebMailManagerContentInput2">
+                    @_Language.Get("전체 용량의") <input type="number" @disabled id="webMailManagerCompanyNotificationCapacity" value="@ViewBag.CompanyNotificationCapacity" /> % @_Language.Get("초과 시 알림")
+                </div>
+                <div class="WebMailManagerContentBtn">
+                    @if (menuAuth[1])
+                    {
+                    <button type="button" class="IndexDefaultBtn" onclick="webMailManagerCompanyChangeNotificationCapacity()">@_Language.Get("저장")</button>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="WebMailManagerContent clearfix">
+            <div class="WebMailManagerContentTitle">
+                <i class="glyphicon glyphicon-user"></i>@ViewBag.AccountName @_Language.Get("님에게 할당된 웹메일 전체 용량") (GB)
+            </div>
+            <div class="WebMailManagerContentChart">
+                <div id="useAccountMailStorage" style="width:200px;height:100px;"></div>
+            </div>
+            <div class="WebMailManagerContentText">
+                @if (Model == null)
+                {
+                    <div class="WebMailManagerAlert">
+                        <table class="DefaultTbl">
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="WebMailManagerAlertIcon">
+                                            <span class="fa fa-exclamation-triangle"></span>
+                                        </div>
+                                        <div class="WebMailManagerAlertText">
+                                            @_Language.Get("웹 메일 계정이 설정되지 않았습니다")
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                }
+
+            <div class="WebMailManagerContentTitle2">
+                @_Language.Get("용량 설정")
+            </div>
+                <div class="WebMailManagerContentInput">
+                    @if (disabledBool || Model == null)
+                    {
+                        @Html.EditorFor(model => model.LimitedCapacity, new { htmlAttributes = new { @disabled } })
+                    }
+                    else
+                    {
+                        @Html.EditorFor(model => model.LimitedCapacity)
+                    }
+                    <span>GB</span>
+                </div>
+                <div class="WebMailManagerContentTitle2">
+                    @_Language.Get("알림 설정")
+                </div>
+                <div class="WebMailManagerContentInput2">
+                    @_Language.Get("전체 용량의") @if (disabledBool || Model == null)
+                    {@Html.EditorFor(model => model.NotificationCapacity, new { htmlAttributes = new { @disabled } })}
+                else
+                { @Html.EditorFor(model => model.NotificationCapacity)} % @_Language.Get("초과 시 알림")
+                </div>
+                <div class="WebMailManagerContentBtn">
+                    @if (menuAuth[1] && Model != null)
+                    {
+                    <button type="button" class="IndexDefaultBtn" onclick="webMailManagerChangeAccountMail()">@_Language.Get("저장")</button>
+                    <button type="button" class="IndexDefaultBtn" onclick="webMailManagerCancelAccountMail()">@_Language.Get("취소")</button>
+                    }
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<input type="hidden" id="webMailManagerOldCapacity" value="@Model.LimitedCapacity" />
+<input type="hidden" id="webMailManagerOldNotificationCapacity" value="@Model.NotificationCapacity" />
+
+<script src="~/Scripts/gageChart/justgage.js"></script>
+<script src="~/Scripts/gageChart/raphael-2.1.4.min.js"></script>
+
+<script>
+    $('#webMailManagerCompanyNotificationCapacity').keydown(function(e) {
+          if (e.keyCode === 190 || e.keyCode === 110) {
+            e.preventDefault();
+          }
+    });
+    $('#LimitedCapacity').keydown(function(e) {
+          if (e.keyCode === 190 || e.keyCode === 110) {
+            e.preventDefault();
+          }
+    });
+    $('#NotificationCapacity').keydown(function(e) {
+          if (e.keyCode === 190 || e.keyCode === 110) {
+            e.preventDefault();
+          }
+    });
+
+
+    var gg1 = new JustGage({
+        id: "useAccountMailStorage",
+        value: @ViewBag.UseStorage,
+        min: 0,
+        max: @ViewBag.MaxStorage,
+        label: "Byte",
+        humanFriendly: true,
+        pointer: true,
+        pointerOptions: {
+            toplength: 5,
+            bottomlength: -12,
+            bottomwidth: 3,
+            color: '#000'
+        },
+        gaugeWidthScale: 0.65,
+        startAnimationTime: 1000,
+        refreshAnimationTime: 1000,
+        counter: true
+    });
+
+    var gg2 = new JustGage({
+        id: "useCompanyMailStorage",
+        value: @ViewBag.UseCompanyStorage,
+        min: 0,
+        max: @ViewBag.MaxCompanyStorage,
+        label: "Byte",
+        humanFriendly: true,
+        pointer: true,
+        pointerOptions: {
+            toplength: 5,
+            bottomlength: -12,
+            bottomwidth: 3,
+            color: '#000'
+        },
+        gaugeWidthScale: 0.65,
+        startAnimationTime: 1000,
+        refreshAnimationTime: 1000,
+        counter: true
+    });
+
+
+</script>

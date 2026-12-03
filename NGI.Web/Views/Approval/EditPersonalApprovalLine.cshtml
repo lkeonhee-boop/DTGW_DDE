@@ -1,0 +1,131 @@
+﻿@model NGI.Core.Models.ApprovalLineManagement
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    AjaxOptions ajaxEditApprovalLineManagementOpts = new AjaxOptions
+    {
+        UpdateTargetId = "approvalPersonalLineView",
+        Url = "/Approval/EditPersonalApprovalLine",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+
+    Account account = (Account)ViewBag.Account;
+    string imgStr = "/Content/Images/Icon/profile.png";
+    if (account.AccountDetail.Count() > 0)
+    {
+        var accoutDetail = account.AccountDetail.FirstOrDefault();
+        if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+        {
+            imgStr = accoutDetail.ImagePath;
+        }
+    }
+}
+
+<div class="CreateApprovalLineWrap">
+    @using (Ajax.BeginForm(ajaxEditApprovalLineManagementOpts))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.ID)
+        @Html.HiddenFor(m => m.AccountID)
+
+        <div class="">
+            <table class="DefaultTbl">
+                <tbody>
+                    <tr class="MyScheduleTblTr">
+                        <th>
+                            <span class="CreateApprovalLineIcon">@Html.DisplayNameFor(model => model.Name)</span>
+                        </th>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <td>
+                            <div class="MyScheduleInputFull">
+                                @Html.EditorFor(model => model.Name, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "25" } })
+                            </div>
+                            <div class="MyScheduleInputErrText">
+                                @Html.ValidationMessageFor(model => model.Name, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="CreateMessageUserTop clearfix" id="personalApprovalLineAccountsView">
+            <div class="CreateMessageUserLeft">
+                <i class="glyphicon glyphicon-user"></i>@_Language.Get("결재")
+            </div>
+            <div class="CreateMessageUserRight">
+                <div id="existCheck_approvalLineSet"></div>
+                <button type="button" class="IndexDefaultBtn" onclick="apporvalAddApprovalLineSet()"><span class="CreateMessageUserBtnIcon1">@_Language.Get("직원 추가")</span></button>
+                <button type="button" class="IndexDefaultBtn" onclick="apporvalDeleteAllApprovalLineSet()"><span class="glyphicon glyphicon-trash"></span>@_Language.Get("전체 삭제")</button>
+            </div>
+        </div>
+        <div class="CreateApprovalLineUserListDivDefault">
+            <table class="DefaultTbl TblFixed CreateApprovalLineUserListTb">
+                <tbody>
+                    <tr>
+                        <td scope="col" width="30px" class="tCenter">
+                            1
+                        </td>
+                        <td scope="col" width="50px">
+                            <div class="PostInfomationBodyImg">
+                                <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                            </div>
+                        </td>
+                        <td scope="col" width="*">
+                            <table class="TblFixed DefaultTbl">
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <div class="CreateMessageUserListDivName">
+                                                @account.AccountName
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div class="BoardInfomationTbListDivLeft">
+                                                @account.Department.DepartmentName
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+
+        <div class="CreateApprovalLineUserListGrid clearfix" id="approvalPersonalAppLineWrap">
+            @Html.Action("ApprovalLineAccount", "Approval", new { approvalAccountIDs = ViewBag.AppLineAccounts, approvalTypes = ViewBag.ApprovalTypes })
+        </div>
+
+        <div class="CreateMessageUserTop clearfix">
+            <div class="CreateMessageUserLeft">
+                <i class="glyphicon glyphicon-user"></i>@_Language.Get("참조자")
+            </div>
+            <div class="CreateMessageUserRight">
+                <div id="existCheck_approvalRefLineSet"></div>
+                <button type="button" class="IndexDefaultBtn" onclick="apporvalAddRefApprovalLineSet()"><span class="CreateMessageUserBtnIcon1">@_Language.Get("직원 추가")</span></button>
+                <button type="button" class="IndexDefaultBtn" onclick="apporvalDeleteRefAllApprovalLineSet()"><span class="glyphicon glyphicon-trash"></span>@_Language.Get("전체 삭제")</button>
+            </div>
+        </div>
+
+        <div class="CreateMessageUserListGrid clearfix" id="approvalRefPersonalAppLineWrap">
+            @Html.Action("ApprovalRefLineAccount", "Approval", new { appLineRefAccounts = ViewBag.AppLineRefAccounts })
+        </div>
+
+        <div class="CreateApprovalLineBtnWrap">
+            <button class="IndexDefaultBtn" type="submit">
+                @_Language.Get("수정")
+            </button>
+            <button class="IndexDefaultBtn" type="button" onclick="approvalCallApprovalPersonalLineList()">
+                @_Language.Get("취소")
+            </button>
+        </div>
+    }
+
+</div>

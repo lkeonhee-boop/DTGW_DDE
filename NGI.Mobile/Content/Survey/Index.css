@@ -1,0 +1,471 @@
+﻿
+/*탭*/
+.SurveyTab {float: right;}
+.SurveyTab .nav-tabs {border-bottom: 0px;height: 100%;}
+.SurveyTab li, .SurveyTab li a {height: 100%;}
+.SurveyTab li {padding: 0 10px;}
+.SurveyTab li a {padding:10px;}
+.SurveyTab .nav-tabs .nav-link {
+	color: #495057;
+	border: none;
+}
+.SurveyTab .nav-tabs .nav-link:focus, .SurveyTab .nav-tabs .nav-link:hover, .SurveyTab .nav-tabs .nav-link.active {
+	border-bottom: 2px solid #5bc3b9;
+	color: #09a999;
+}
+.SurveyTab .nav-tabs .nav-link.active {
+	font-weight: bold;
+}
+.SurveyIndexListWrap {
+	padding-bottom:50px;
+}
+/*설문지 정보*/
+.SurveyInfomationTab {
+	padding:5px 0 0 0;
+}
+.SurveyInfoTop {
+	width:100%;
+	padding: 5px 5px 8px 5px;
+	border-bottom: 1px solid #eee;
+}
+.SurveyInfoState1 {
+	display: inline-block;
+	/*height: 24px;
+	line-height: 24px;*/
+	padding: 2px 8px;
+	border: 1px solid #d1d1d1;
+	border-radius: 3px;
+	color: #808080;
+}
+
+.SurveyInfoState2 {
+	display: inline-block;
+	/*height: 24px;
+	line-height: 24px;*/
+	padding: 2px 8px;
+	border: 1px solid #4cbeb3;
+	border-radius: 3px;
+	color: #09a999;
+}
+.SurveyInfoTitle {
+	font-size: 16px;
+	padding:10px 0px;
+	width:100%;
+}
+
+
+.SurveyInfoIcon2 {
+	font-size: 13px;
+	margin-right: 6px;
+	color: #7c9bbe;
+	top: 3px;
+}
+
+.SurveyInfoIcon1 {
+	display: inline-block;
+	padding-left: 20px;
+	margin-left:-2px;
+	background: url('../Images/Icon/icon_anonymous.png') 0 0px no-repeat;
+}
+.SurveyInfoDate {
+	width:100%;
+	padding-bottom: 4px;
+}
+.SurveyInfoDate span {
+	display: inline-block;
+	font-size: 1.2rem;
+	color: #808080;
+}
+.SurveyInfoDate i {
+	top:2px;
+}
+
+.SurveyMainText {
+	width: 100%;
+	min-height: 100px;
+	padding: 10px 5px 10px 5px;
+	overflow-x: auto;
+	word-break: break-word;
+}
+
+.SurveyInfoIcon3 {
+	font-size: 14px;
+	margin-right: 6px;
+	color: #5f5f61;
+	top: 2px;
+}
+.SurveyInfoIcon4 {
+	display: inline-block;
+	height: 14px;
+	padding-left: 20px;
+	background: url(../Images/Icon/icon_userGroup_b.png) 0 0px no-repeat;
+}
+	.SurveyInfoMark1 {
+	display: inline-block;
+	margin-top: 1px;
+	padding-left: 20px;
+	background: url('../Images/Icon/icon_user.png') 0 0 no-repeat;
+	margin-right: 6px;
+	height: 16px;
+	line-height: 16px;
+}
+
+.SurveyInfoMark2 {
+	display: inline-block;
+	margin-top: 1px;
+	padding-left: 20px;
+	background: url('../Images/Icon/icon_user_notUse.png') 0 0 no-repeat;
+	height: 16px;
+	line-height: 16px;
+}
+
+.SurveyInfoUserView {
+	width: 100%;
+	padding: 10px 5px;
+}
+
+.SurveyInfoUserViewGrid {
+	border: 1px solid #d1d1d1;
+	margin-top: 10px;
+	padding: 5px;
+	min-width:220px;
+	/*height: 140px;
+	overflow-x: hidden;
+	overflow-y: auto;*/
+}
+.SurveyInfoUserViewListDiv {
+	width: 200px;
+	float: left;
+	margin: 5px;
+	border: 1px solid #d1d1d1;
+	padding: 0 8px;
+}
+	.SurveyInfoUserViewListDiv td {
+		height: 25px;
+		padding: 1px 0;
+	}
+.SurveyInfoUserViewListDivNot {
+
+	border: 1px dashed #212020;
+	background: #f8eceb;
+}
+
+/*설문 참여*/
+.SurveyQuestionTab {
+	padding:10px 0;
+}
+.SurveyQAlert {
+	width: 100%;
+	border: 1px solid #dc3545;
+	border-radius: 3px;
+	background: #f8eceb;
+	padding:5px 10px;
+	font-size:0;
+	position:relative;
+}
+.SurveyQAlertIcon {
+	position:absolute;
+	top:50%;
+	left:8px;
+	margin-top:-11px;
+	width: 24px;
+	font-size: 16px;
+	color: #dc3545;
+}
+
+.SurveyQAlertText {
+	width:100%;
+	padding-left:24px;
+	display: inline-block;
+	font-size: 1.2rem;
+	padding-bottom:2px;
+}
+.SurveyQBtn {
+	border-top: 5px solid #edeef0;
+	border-bottom: 1px solid #ddd;
+	margin-top: 10px;
+	padding: 5px 0;
+	text-align: right;
+}
+.SurveyQState {
+	line-height: 30px;
+	height: 30px;
+	color: #09a999;
+	font-size: 1.2rem;
+}
+
+	.SurveyQState .glyphicon {
+		margin-right: 6px;
+	}
+
+
+.QListItemWrap {
+	display: table;
+	width: 100%;
+	margin-top: 10px;
+	table-layout: fixed;
+}
+
+.QListItem {
+	display: table-cell;
+	width: 55%;
+	vertical-align: top;
+	padding: 10px 5px;
+}
+.QListItemAnswer {
+	width: 100%;
+	padding: 10px 5px;
+}
+
+.QListChart {
+	display: table-cell;
+	width: 45%;
+	vertical-align: top;
+	padding: 10px 5px;
+}
+
+.QTitleWrap {
+	/*display: table;
+	table-layout:fixed;*/
+	width: 100%
+}
+.QIcon {
+	float:left;
+	width: 55px;
+	height: 20px;
+	padding-left: 20px;
+	background: url('../Images/Icon/icon_question.png') -3px 1px no-repeat;
+	color: #09a999;
+	line-height: 22px;
+	font-size: 1.4rem;
+	margin-right:5px;
+}
+.QTitle {
+	float: left;
+	width: calc(100% - 60px);
+	padding-top: 2px;
+	overflow: auto;
+}
+.QOptionWrap {
+	padding: 5px 0 0 60px;
+}
+.QOption {
+	padding: 7px 0;
+	margin-top: 2px;
+}
+.QOptionEtc {
+	margin-top: 2px;
+}
+.QOptionEtcInput {
+	padding: 2px 0;
+	display: inline-block;
+	width: 60%;
+	min-width: 150px;
+	margin-left: 5px;
+}
+
+	.QOptionEtcInput input {
+		background: #f1f9f8;
+		border: 1px solid #bcdbd8;
+		width: 100%;
+		height: 28px;
+		padding: 0 8px;
+		outline-color: #5bc3b9
+	}
+.QOptionAnswer {
+	padding-top:5px;
+}
+.QOptionAnswer textarea {
+	width: 100%;
+	height: 100px;
+	background: #f1f9f8;
+	border: 1px solid #bcdbd8;
+	padding: 10px;
+	outline-color: #5bc3b9
+}
+.QRadioHead {
+	display: inline-block;
+	position: relative;
+	padding-left: 24px;
+	cursor: pointer;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	margin-bottom: 0px;
+	word-break:break-word;
+}
+
+	/* Hide the browser's default radio button */
+	.QRadioHead input {
+		position: absolute;
+		opacity: 0;
+		cursor: pointer;
+	}
+
+	/* Create a custom radio button */
+	.QRadioHead .QRadiokmark {
+		position: absolute;
+		top: 3px;
+		left: 0;
+		height: 14px;
+		width: 14px;
+		background-color: #fff;
+		border-radius: 50%;
+		border: 1px solid #bdbec3;
+	}
+
+
+	/* When the radio button is checked, add a blue background */
+	.QRadioHead input:checked ~ .QRadiokmark {
+		background-color: #bdbec3;
+	}
+
+/* Create the indicator (the dot/circle - hidden when not checked) */
+.QRadiokmark:after {
+	content: "";
+	position: absolute;
+	display: none;
+}
+
+/* Show the indicator (dot/circle) when checked */
+.QRadioHead input:checked ~ .QRadiokmark:after {
+	display: block;
+}
+
+/* Style the indicator (dot/circle) */
+.QRadioHead .QRadiokmark:after {
+	top: 3px;
+	left: 3px;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: white;
+}
+/*설문 결과*/
+.SurveyResultTab {
+	padding:10px 0;
+}
+.ResultListItemWrap {
+	width: 100%;
+	padding-bottom: 10px;
+}
+.ResultA {
+	width: 100%;
+	padding:0 5px;
+}
+.ResultAIcon {
+	color: #09a999;
+	display: inline-block;
+	padding-left: 22px;
+	background: url(../Images/Icon/icon_answer.png) 0 1px no-repeat;
+}
+.ResultAGrid {
+	border: 1px solid #d1d1d1;
+	margin-top: 10px;
+	padding: 5px;
+	width:100%;
+	overflow-x:auto;
+}
+
+.ResultAEtcDiv {
+	width: 400px;
+	float: left;
+	border: 1px solid #d1d1d1;
+	margin: 5px;
+	padding: 0 8px;
+}
+
+	.ResultAEtcDiv td {
+		height: 25px;
+		padding: 1px 0;
+	}
+
+.ResultADivText {
+	float: left;
+	max-width: 50%;
+}
+
+.ResultADiv {
+	width: 260px;
+	float: left;
+	border: 1px solid #d1d1d1;
+	margin: 5px;
+	padding: 0 8px;
+}
+	.ResultADiv td {
+		height: 38px;
+		word-break: break-all;
+	}
+
+.ResultAEssayDiv {
+	padding: 10px 0;
+	border-bottom: 1px solid #eee;
+}
+.ResultAEssayDiv td {
+	height: 26px;
+	word-break: break-word;
+	padding: 0 5px;
+}
+
+.ResultQOption {
+	word-break:break-word;
+	margin-bottom: 2px;
+	padding: 6px 5px 6px 10px;
+}
+	
+	.ResultQOptionEtc {
+		word-break: break-word;
+		margin-bottom: 2px;
+		padding: 0 4px 0 10px;
+	}
+.ResultQOptionSelect {
+	background: #f7f8f9;
+	border-left: 2px solid #5bc3b9;
+}
+.ResultQOptionEtc {
+	
+}
+/* 모바일 */
+@media all and (max-width:700px) {
+	.QListItemWrap, .QListItem, QListChart {
+			display: block;
+			width: 100%;
+		}
+
+	.QListItemWrap {
+		border-color: #d1d1d1;
+	}
+
+	.QListItem {
+		border-bottom: 1px dashed #eee;
+	}
+
+		.QIcon, .QTitle {
+			width: 100%;
+		}
+
+			.QIcon:after {
+				content: ".";
+			}
+
+		.QTitle {
+			padding: 12px 0 0 5px;
+		}
+
+		.QOptionWrap {
+			padding: 5px 0 0 5px;
+		}
+	
+	}
+
+	@media all and (max-width:480px) {
+		div .SurveyInfoUserViewMark {
+			float: left;
+			margin-top: 6px;
+		}
+
+		div .SurveyInfoNum {
+			float: left;
+		}
+	}

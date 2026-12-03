@@ -1,0 +1,99 @@
+﻿
+@{
+    ViewBag.Title = _Language.Get("사업부별문서");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+}
+
+<script>
+	var head = $('head').html();
+	$('head').append("<link href='/Content/Board/Index.css' rel='stylesheet' />");//유저 목록
+	$('head').append("<link href='/Content/Board/PostView.css' rel='stylesheet' />");//작성
+    $('head').append("<link href='/Content/Approval/Index.css' rel='stylesheet' />");//작성
+    $('head').append("<link href='/Content/Approval/SelectDocumentType.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/WebMail/MailConfig.css' rel='stylesheet' />"); //설정,탭
+	$('head').append("<link href='/Content/Message/CreateMessage.css' rel='stylesheet' />");//유저 리스트, 참조자
+    $('head').append("<link href='/Content/Approval/ApprovalCustom.css' rel='stylesheet' />"); //드림타워 문서
+    $('head').append("<link href='/Content/ApprovalLink/SharedComponent.css' rel='stylesheet' />"); //댓글
+    $('head').append("<link href='/Content/AccountManager/CreateEditAccount.css' rel='stylesheet' />");
+
+    @if (UIWidth == "1400px") {
+    <text>
+    //$('head').append("<link href='/Content/WebMail/SDIAddCss.css' rel='stylesheet' />");
+    </text>
+    }
+</script>
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">
+        <div class="indexWrapSection1 clearfix">
+            <div class="DefaultTabTline" style="display:none;">
+                <ul class="nav nav-tabs" role="tablist">
+                    <li class="nav-item">
+                        <a onclick="expApprovalChangeTabView(0)" class="nav-link active show cursorP" data-toggle="tab">@_Language.Get("결재 진행 문서함")</a>
+                    </li>
+                    <li class="nav-item">
+                        <a onclick="expApprovalChangeTabView(1)" class="nav-link cursorP" data-toggle="tab">@_Language.Get("전체문서")</a>
+                    </li>
+                </ul>
+            </div>
+            @if (UIWidth == "1400px")
+            {
+                //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+                <div class="windowTitle">
+                    @_Language.Get("사업부별 문서")
+                </div>
+            }
+        </div>
+        <div class="indexWrapSection2 clearfix" id="expApprovalTabView">
+            @Html.Action("ApprovedTab", "ExpApproval")
+        </div>
+    </div>
+</div>
+<form id="approvalDownloadZipFile" action="/Approval/DownloadZipFile" method="POST">
+    <input type="hidden" name="docID" id="approvalZipUseID" value="" />
+    <input type="submit" id="approvalDownloadZipSubmitBtn" style="display:none;" />
+</form>
+
+<form id="approvalDownloadFile" action="/Approval/Download" method="POST">
+    <input type="hidden" name="fileID" id="approvalAttachmentID" value="" />
+    <input type="submit" id="approvalDownloadSubmitBtn" style="display:none;" />
+</form>
+
+<script>
+    function approvalDownloadZip(docID) {
+        $('#approvalZipUseID').val(docID);
+        $('#approvalDownloadZipSubmitBtn').click();
+    }
+
+    function approvalDownloadAttachment(fileID) {
+        $('#approvalAttachmentID').val(fileID);
+        $('#approvalDownloadSubmitBtn').click();
+    }
+    function expApprovalChangeTabView(flag) {
+        //flag : 0 소속 직원, 1 문서보관함 현황
+        var url = "/ExpApproval/ApprovedTab";
+        switch (flag) {
+            case 0:
+                url = "/ExpApproval/ApprovalTab";
+                break;
+            case 1:
+                url = "/ExpApproval/ApprovedTab";
+                break;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: url,
+            success: function (str) {
+                $('#expApprovalTabView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+	}
+</script>

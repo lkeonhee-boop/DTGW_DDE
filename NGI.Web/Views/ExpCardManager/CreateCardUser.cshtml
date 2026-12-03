@@ -1,0 +1,291 @@
+﻿@model NGI.Core.ViewModels.ExpCardUserVM
+@using NGI.Core.Models;
+@{
+    Layout = null;
+
+    AjaxOptions ajaxCreateExpCardUserOpts = new AjaxOptions
+    {
+        UpdateTargetId = "ExpCardUserListView",
+        Url = "/ExpCardManager/CreateCardUser",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+
+    var item = (ExpCard)ViewBag.Card;
+
+    var toDay = DateTime.Now;
+
+    //사용자 작성자 금일 기준으로 설정값을 체크하고, 없으면 미설정 표시
+    var user = item.ExpCardUser.Where(m => m.UserType == 1 && m.ExpCardUsePeriod.Where(p => p.StartDate <= toDay && p.EndDate >= toDay).Any()).FirstOrDefault();
+    int writeID = 0;
+    if (user != null) {
+        writeID = user.ID + 1;
+    }
+    var writer = item.ExpCardUser.Where(m => m.ID == writeID).FirstOrDefault();
+    string userName = _Language.Get("선택");
+    string writerName = _Language.Get("선택");
+    string startDateStr = "";
+    string endDateStr = "";
+
+
+    string calStartDate = toDay.ToString("yyyy-MM-dd");
+    string calEndDate = toDay.AddMonths(2).ToString("yyyy-MM-dd");
+    if (user != null)
+    {
+        userName = user.Account.AccountName;
+        var useDate = user.ExpCardUsePeriod.FirstOrDefault();
+        if (useDate != null)
+        {
+            startDateStr = useDate.StartDate.ToString("yyyy-MM-dd");
+            endDateStr = useDate.EndDate.ToString("yyyy-MM-dd");
+
+            if (Model.StartDate.Year.ToString() != "1")
+            {
+                calStartDate = Model.StartDate.ToString("yyyy-MM-dd");
+            }
+            else
+            {
+                calStartDate = useDate.EndDate.AddDays(1).ToString("yyyy-MM-dd");
+            }
+
+            if (Model.EndDate.Year.ToString() != "1")
+            {
+                calEndDate = Model.EndDate.ToString("yyyy-MM-dd");
+            }
+            else
+            {
+                calEndDate = useDate.EndDate.AddMonths(2).ToString("yyyy-MM-dd");
+            }
+        }
+    }
+    else {
+        if (Model.StartDate.Year.ToString() != "1")
+        {
+            calStartDate = Model.StartDate.ToString("yyyy-MM-dd");
+        }
+
+        if (Model.EndDate.Year.ToString() != "1")
+        {
+            calEndDate = Model.EndDate.ToString("yyyy-MM-dd");
+        }
+    }
+
+
+
+    if (writer != null)
+    {
+        writerName = writer.Account.AccountName;
+    }
+
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+
+
+}
+<link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+
+@using (Ajax.BeginForm(ajaxCreateExpCardUserOpts))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.ExpCardID)
+
+    <div class="CreateCardUserWrap">
+        <div class="dCreateTop  clearfix">
+            <div class="dCreateTitle ">
+                <span>@_Language.Get("카드사용자 등록")</span>
+
+            </div>
+            <div class="dCreateClose ">
+                <button type="button" class="dCreateCloseBtn" onclick="expCardManagerCallExpCardUserList()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="CreateCardUserArea">
+            <div class="CreateCardUserTitle">
+                <span class="fa fa-user DefaultIcon"></span>@_Language.Get("현재사용자")
+            </div>
+            <div class="CreateCardUserContent">
+                <table class="DefaultTbl ">
+                    <colgroup>
+                        <col width="35%" />
+                        <col width="35%" />
+                        <col width="30%" />
+                    </colgroup>
+                    <tbody>
+                        <tr class="MyScheduleTblTr">
+                            <th>
+                                <span class="fa fa-id-card"></span>@_Language.Get("현재사용자")
+                            </th>
+                            <th>
+                                <span class="fa fa-id-card"></span>@_Language.Get("현재작성자")
+                            </th>
+                            <th>
+                                <span class="fa fa-calendar"></span>@_Language.Get("사용시작일") ~ @_Language.Get("사용종료일")
+                            </th>
+                        </tr>
+                        <tr class="MyScheduleTblTr">
+                            <td>
+                                <div class="clearfix">
+                                    <div class="ExpCardUserInfoBox">
+                                        @userName
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="clearfix">
+                                    <div class="ExpCardUserInfoBox">
+                                        @writerName
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="clearfix">
+                                    <div class="ExpCardUserInfoBox">
+                                        @startDateStr ~ @endDateStr
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="CreateCardUserTitle2">
+                <span class="fa fa-user-plus DefaultIcon"></span>@_Language.Get("신규사용자")
+            </div>
+            <div class="CreateCardUserContent">
+                <table class="DefaultTbl">
+                    <colgroup>
+                        <col width="35%" />
+                        <col width="35%" />
+                        <col width="30%" />
+                    </colgroup>
+                    <tbody>
+                        <tr class="MyScheduleTblTr">
+                            <th>
+                                <span class="fa fa-id-card"></span>@_Language.Get("사용자")
+                                <span class="asterisk-danger">*</span>
+                            </th>
+                            <th>
+                                <span class="fa fa-id-card"></span>@_Language.Get("작성자")
+                                <span class="asterisk-danger">*</span>
+                                <div class="DefaultBodyTextChk CreateCardUserContentChk">
+                                    @{
+                                        var chkStr = "";
+                                        if (Model.SameAccount)
+                                        {
+                                            chkStr = "checked";
+                                        }
+
+                                    }
+                                    <input type="checkbox" class="DefaultBodyTextChkbox" id="expCardManagerSameAccount" name="SameAccount" value="true" @chkStr onchange="expCardManagerChangeSameAccount()"/>
+                                    <label for="expCardManagerSameAccount">
+                                        <span class="DefaultBodyTextChkbox"></span>
+                                        <span class="DefaultBodyTextChkboxText">
+                                            @_Language.Get("사용자와 동일")
+                                        </span>
+                                    </label>
+                                </div>
+                            </th>
+                            <th>
+                                <span class="fa fa-calendar"></span>@_Language.Get("사용시작일") ~ @_Language.Get("사용종료일")
+                                <span class="asterisk-danger">*</span>
+                            </th>
+                        </tr>
+                        <tr class="MyScheduleTblTr">
+                            <td>
+                                <div class="clearfix CreateStandRemarkInputWrap">
+                                    <div class="CreateStandRemarkInput">
+                                        <input type="text" value="@Model.UserName" name="UserName" id="expSharedUI_cardUserName" readonly>
+                                        <input type="hidden" value="@Model.UserID" name="UserID" id="expSharedUI_cardUserID">
+                                    </div>
+                                    <div class="CreateStandRemarkInputBtn">
+                                        <button type="button" onclick="expCardManagerSelectAccount('cardUserID')">@_Language.Get("등록")</button>
+                                    </div>
+                                </div>
+                                <div class="MyScheduleInputErrText">
+                                    @Html.ValidationMessageFor(model => model.UserName, "", new { @class = "text-danger" })
+                                </div>
+                            </td>
+                            <td>
+                                <div class="clearfix CreateStandRemarkInputWrap">
+                                    <div class="CreateStandRemarkInput">
+                                        <input type="text" value="@Model.WriterName" name="WriterName" id="expSharedUI_cardWriterName" readonly>
+                                        <input type="hidden" value="@Model.WriterID" name="WriterID" id="expSharedUI_cardWriterID">
+                                    </div>
+                                    <div class="CreateStandRemarkInputBtn">
+                                        <button type="button" id="expCardUserWriterSelectBtn" onclick="expCardManagerSelectAccount('cardWriterID')" disabled>@_Language.Get("등록")</button>
+                                    </div>
+                                </div>
+                                <div class="MyScheduleInputErrText">
+                                    @Html.ValidationMessageFor(model => model.WriterName, "", new { @class = "text-danger" })
+                                </div>
+                            </td>
+                            <td>
+                                <div class="clearfix">
+                                    <div class="IndexControllCalendar" style="position: relative;">
+                                        <input id="expCardUserStartDate" name="StartDate" value="@calStartDate" type="text" class="date-picker" style="text-align:center;" onkeypress="if(event.keyCode==13){return false;}" autocomplete="off">
+                                        <label for="expCardUserStartDate">
+                                            <span class="glyphicon glyphicon-calendar"></span>
+                                        </label>
+                                    </div>
+                                    <div class="IndexControllCalendarText">
+                                        ~
+                                    </div>
+                                    <div class="IndexControllCalendar" style="position: relative;">
+                                        <input id="expCardUserEndDate" name="EndDate" value="@calEndDate" type="text" class="date-picker" style="text-align:center;" onkeypress="if(event.keyCode==13){return false;}" autocomplete="off">
+                                        <label for="expCardUserEndDate">
+                                            <span class="glyphicon glyphicon-calendar"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="MyScheduleInputErrText">
+                                    @Html.ValidationMessageFor(model => model.StartDate, "", new { @class = "text-danger" })
+                                    @Html.ValidationMessageFor(model => model.EndDate, "", new { @class = "text-danger" })
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+        <div class="CreateCardUserBtn">
+            <button type="submit" class="IndexDefaultBtn">@_Language.Get("수정")</button>
+            <button type="button" class="IndexDefaultBtn" onclick="expCardManagerCallExpCardUserList()">@_Language.Get("취소")</button>
+        </div>
+    </div>
+
+}
+
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+
+<script>
+    $(function () {
+        $("#expCardUserStartDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            maxDate: '@calEndDate',
+            date: '@calStartDate'
+        });
+
+        $("#expCardUserEndDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            minDate: '@calStartDate',
+            date: '@calEndDate'
+        });
+
+        $("#expCardUserStartDate").on("dp.change", function (e) {
+            $('#expCardUserEndDate').data("DateTimePicker").minDate(e.date);
+        });
+        $("#expCardUserEndDate").on("dp.change", function (e) {
+            $('#expCardUserStartDate').data("DateTimePicker").maxDate(e.date);
+        });
+    });
+</script>

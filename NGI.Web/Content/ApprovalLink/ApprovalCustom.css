@@ -1,0 +1,353 @@
+﻿.CustomDocManagerWrap {
+	padding: 5px 5px 10px 5px;
+}
+
+.Custom1ListWrap {
+	margin-top: 6px;
+}
+
+.Custom1SubListWrap {
+	margin-top: 5px;
+}
+
+.CustomListTdText {
+	width: calc(100% - 30px);
+	float: left;
+	padding: 5px 0;
+}
+
+.CustomListTdTextTrBg1 {
+	background: #f3f3f3; /*법인*/
+}
+
+.CustomListTdTextTrBg2 {
+	background: #f4fcfb; /*법인형개인*/
+}
+
+.CustomListTdTextTrBg3 {
+	background: #f1f4f9; /*합계*/
+}
+
+.CustomListTdInput {
+	width: 100%;
+	height: 30px;
+	padding: 0 8px;
+	border:1px solid #dadada;
+}
+
+.CustomListTdDate {
+	position: relative;
+}
+
+.CustomListTdDateInput {
+	width: 100%;
+	height: 30px;
+	border:1px solid #dadada;
+	padding-left: 5px;
+	padding-right: 22px;
+}
+
+.CustomListTdDateLabel {
+	position: absolute;
+	right: 1px;
+	top: 0;
+	cursor: pointer;
+	line-height: 30px;
+	width: 22px;
+	text-align: center;
+	color: #b5b7c3;
+}
+
+.CustomListMark {
+	font-size: 0;
+	padding: 2px 4px 0 0;
+}
+
+	.CustomListMark span {
+		font-size: 12px;
+		display: inline-block;
+		margin-left: 10px;
+		height: 26px;
+		line-height: 24px;
+		padding: 0 8px;
+		border-radius: 3px;
+	}
+
+.CustomListMark1 {
+	background: #f3f3f3;
+	border:1px solid #dadada;
+}
+
+.CustomListMark2 {
+	background: #f4fcfb;
+	border: 1px solid #d2efeb;
+}
+
+	.CustomListMark2 i {
+		color: #5bc3b9;
+		margin-right: 6px;
+	}
+
+.CustomDocSelect {
+	width: 100px;
+	border:1px solid #dadada;
+	border-radius: 5px;
+	height: 30px;
+	padding-left: 6px;
+}
+/*경비기안서(출장)*/
+.CustomDoc2TopInputWrap {
+	background: #fefefe;
+	border:1px solid #dadada;
+	padding: 5px 10px 5px 14px;
+	margin-bottom: 10px;
+}
+
+	.CustomDoc2TopInputWrap td {
+		height: 40px;
+	}
+
+	.CustomDoc2TopInputWrap input, .CustomDoc2TopInputWrap .IndexControllCalendar label {
+		border-radius: 0px;
+		height: 30px;
+	}
+/*구매처등록*/
+.CustomDoc4Wrap {
+	background: #fefefe;
+	border:1px solid #dadada;
+	padding: 15px 5px 20px 5px;
+	margin-bottom: 16px;
+}
+
+	.CustomDoc4Wrap th, .CustomDoc4Wrap td {
+		padding-left: 20px;
+		padding-right: 20px;
+	}
+
+	.CustomDoc4Wrap td {
+		height: 34px;
+		vertical-align: top;
+	}
+
+.CustomDoc4TextBox {
+	width: 100%;
+	height: 32px;
+	line-height: 30px;
+	padding-left: 8px;
+	border:1px solid #dadada;
+	background: #fefefe;
+}
+
+
+.CustomDoc4Text {
+	width: 78%;
+}
+
+.CustomDoc4TextBoxBtn {
+	float: right;
+	height: 100%;
+}
+
+	.CustomDoc4TextBoxBtn button {
+		height: 100%;
+		border: solid #d1d1d1;
+		border-width: 0px 0px 0px 1px;
+		padding: 0 15px;
+		background: none;
+	}
+
+		.CustomDoc4TextBoxBtn button:hover {
+			background: #e5e5e5;
+		}
+
+.CustomDocTb th {
+	background: #bbb;
+	border-color: #eee;
+	color: #000;
+}
+
+
+/*결제현황 대쉬보드*/
+.DashBoardBoxWrap {
+	width: 100%;
+	min-height: 100%;
+	background: #f4f4f4;
+	padding: 15px;
+}
+
+.DashBoardBox {
+	padding: 6px 15px 10px 15px;
+	background: #fff;
+	border:1px solid #dadada;
+	box-shadow: 0px 2px 8px 0 rgba(191,191,191,0.2);
+	margin-bottom: 16px;
+	/*min-height:200px;*/
+}
+
+.DashBoardTHead {
+	padding-right: 16px;
+}
+
+.DashBoardTBody {
+	height: 260px;
+	overflow-x: hidden;
+	overflow-y: scroll;
+}
+
+.DashBoardChart {
+	min-height: 250px;
+	padding-top: 10px;
+}
+
+.DashBoardTop {
+	height: 36px;
+}
+
+.DashBoardTitle {
+	float: left;
+	line-height: 36px;
+}
+
+.DashBoardCount {
+	float: left;
+	margin: 8px 0px 0px 6px;
+}
+
+.DashBoardMore {
+	float: right;
+	line-height: 36px;
+	cursor: pointer;
+}
+
+	.DashBoardMore i {
+		color: #b5b7c3;
+		margin-left: 6px;
+		font-size: 12px;
+	}
+
+	.DashBoardMore:hover {
+		color: #09a999;
+	}
+
+		.DashBoardMore:hover i {
+			color: #5bc3b9;
+		}
+
+.DashBoardCount span {
+	display: inline-block;
+	min-width: 16px;
+	padding: 4px 6px;
+	line-height: 1;
+	text-align: center;
+	border-radius: 12px;
+	background: #5bc3b9;
+	font-size: 12px;
+	color: #fff;
+}
+
+/*문서 간격 수정*/
+
+.CustomDocViewBtn {
+	padding: 0 0 5px 0;
+}
+
+.CustomDocViewTitle {
+	margin-top: 5px;
+	padding: 0 5px 10px 5px;
+	border-bottom:1px solid #dadada;
+	margin-bottom: 10px;
+}
+
+.CreateCustomDocTitle {
+	padding: 5px 5px 5px 10px;
+	border: 1px solid #5bc3b9;
+	background: #fff;
+}
+
+	.CreateCustomDocTitle input {
+		border: none;
+		background: none;
+		width: calc(100% - 22px);
+		margin-left: 2px;
+		padding-left: 4px;
+		height: 30px;
+		outline: none;
+	}
+
+.CustomDocTbListBox {
+	border-top: 5px solid #ddd
+}
+
+.CustomDocViewPostEdit {
+	margin-bottom: 5px;
+	padding: 0 5px;
+}
+
+
+.CustomTHeadTRNoLine {
+	height: 30px;
+	background: #bbb;
+}
+
+	.CustomTHeadTRNoLine th {
+		text-align: center;
+		word-break: break-word;
+		padding: 0 8px;
+	}
+
+
+.CustomTHeadTR {
+	height: 30px;
+	border-bottom:1px solid #dadada;
+	background: #bbb;
+}
+
+	.CustomTHeadTR th {
+		text-align: center;
+		word-break: break-word;
+		padding: 0 8px;
+	}
+
+
+
+.CustomTBodyTRNoLine {
+	height: 42px;
+}
+
+	.CustomTBodyTRNoLine > td {
+		text-align: center;
+		vertical-align: middle;
+		padding: 4px 10px;
+		word-break: break-word
+	}
+
+.CustomTBodyTR {
+	height: 42px;
+	border-bottom: 1px solid #dadada;
+}
+
+	.CustomTBodyTR > td {
+		text-align: center;
+		vertical-align: middle;
+		padding: 4px 10px;
+		word-break: break-word
+	}
+
+.TbListBoxTFootTRNoLine {
+	height: 30px;
+}
+
+	.TbListBoxTFootTRNoLine > td {
+		text-align: center;
+		vertical-align: middle;
+		padding: 4px 10px;
+		word-break: break-word
+	}
+
+.CustomTbBg {
+	background: #bbb;
+}
+
+.bBottomA {
+	border-bottom: 2px solid #aaa;
+}

@@ -1,0 +1,43 @@
+﻿@model NGI.Core.Models.ExpSeparation
+@{
+    Layout = null;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+}
+
+@if (Model != null)
+{
+    <div class="SeparationViewTop clearfix">
+        <div class="fLeft lHeight30">
+            <i class="fa fa-list-ul DefaultIcon"></i> @_Language.Get("분개유형") : @Model.Name
+        </div>
+        <div class="fRight">
+            @if (menuAuth[0])
+            {
+                <button type="button" class="IndexDefaultBtn" onclick="separationCreateExpSeparateStandRemark()"><i class="glyphicon glyphicon-edit"></i>@_Language.Get("등록")</button>
+            }
+            @if (menuAuth[1])
+            {
+                <button type="button" class="IndexDefaultBtn" onclick="separationEditExpSeparateStandRemark()"><i class="glyphicon glyphicon-pencil"></i>@_Language.Get("수정")</button>
+            }
+            @if (menuAuth[2])
+            {
+                <button type="button" class="IndexDefaultBtn" onclick="separationDeleteExpSeparateStandRemark()"><i class="glyphicon glyphicon-trash"></i>@_Language.Get("삭제")</button>
+            }
+        </div>
+    </div>
+    <div class="SeparationSubListWrap" id="SeparationSubListView">
+        @Html.Action("SeparationSubList", "ExpSeparationManager", new { separationID = ViewBag.SeparationID })
+    </div>
+}
+else
+{
+    <div class="EmptyListPage">
+        <div class="EmptyListPageIcon">
+        </div>
+        <div class="EmptyListPageTitle">
+            @_Language.Get("선택된 프로젝트가 없습니다")
+        </div>
+    </div>
+}
+

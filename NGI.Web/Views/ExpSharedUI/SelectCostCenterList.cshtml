@@ -1,0 +1,120 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.ExpCostCenter>
+@using PagedList.Mvc;
+@{
+    Layout = null;
+    string searchingStr = (string)ViewBag.SearchStr;
+}
+
+<div class="TbListInfo clearfix">
+    <div class="TbListInfoSearch">
+        @if (!string.IsNullOrEmpty(searchingStr))
+        {
+            <span class="">
+                <span class="glyphicon glyphicon-search"></span>
+            </span>
+            <span class="">
+                @_Language.Get("조회 결과"):
+                <span> @ViewBag.totalCount </span>
+                @_Language.Get("개")
+            </span>
+            <span>
+                @_Language.Get("조회 단어"):
+                <span class="SearchList">
+                    @searchingStr
+                </span>
+            </span>
+        }
+    </div>
+    <div class="TbListInfoPage">
+        <span>
+            Total :
+            <span> @ViewBag.totalCount </span>
+        </span>
+        <span>
+            [
+            <span>@ViewBag.page</span>
+            page /
+            <span>@ViewBag.MaxPage</span>
+            page ]
+        </span>
+    </div>
+</div>
+<div class="TbListBox">
+    <table class="TblDefault">
+        <colgroup>
+            <col width="20%" />
+            <col width="20%" />
+            <col width="20%" />
+            <col width="20%" />
+            <col width="20%" />
+        </colgroup>
+        <thead>
+            <tr class="TbListBoxTHeadTR">
+                <th>
+                    @*@_Language.Get("사업장")*@
+                    Business Unit
+                </th>
+                <th>
+                    @*@_Language.Get("사업부")*@
+                    Business Area
+                </th>
+                <th>
+                    @*@_Language.Get("사업본부")*@
+                    Division
+                </th>
+                <th>
+                    Code
+                </th>
+                <th>
+                    Name
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                string idKey = "expSharedUISelectCostCenterList_" + item.ID;
+
+                string chkName = item.Name.Replace("'","`");
+
+                <tr class="TbListBoxTBodyTR tHover cursorP" name="expSharedUISelectCostCenterList" id="classWrap_@idKey" onclick="expSharedUISelectCostCenterCallBackFunction('@item.ID','@chkName','@item.DTBUSINESSUNIT')">
+                    <td class="tCenter">
+                        @item.DTBUSINESSUNIT
+                    </td>
+                    <td class="tCenter">
+                        @item.DTBUSINESSAREA
+                    </td>
+                    <td class="tCenter">
+                        @item.DTDIVISION
+                    </td>
+                    <td class="tCenter">
+                        @item.CostCode
+                    </td>
+                    <td class="tCenter">
+                        @if (!string.IsNullOrEmpty(searchingStr))
+                        {
+                            <span>@Html.Raw(chkName.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+                        }
+                        else
+                        {
+                            <span>@chkName</span>
+                        }
+                    </td>
+                </tr>
+            }
+
+        </tbody>
+    </table>
+</div>
+<div class="pageRap" style="width:100%;text-align:center;margin:25px 0px 0px 0px;padding:0px;">
+    @Html.PagedListPager(Model, page => Url.Action("SelectCostCenterList", new { page, caller = ViewBag.Caller, bArea = ViewBag.bArea, searchStr = ViewBag.SearchStr, corpID = ViewBag.CorpID }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "SelectCostCenterListView", LoadingElementId = "loading" }))
+</div>
+
+<script>
+    var costCenterID = $('#expSharedUI_' + '@ViewBag.Caller').val();//custom1DocCostCenter_1_12
+    if (costCenterID != null && costCenterID != "0") {
+        var viewIdentity = "expSharedUISelectCostCenterList_" + costCenterID;
+        $("[name=expSharedUISelectCostCenterList]").removeClass("TbListBoxTBodyTRSelect");
+        $("#classWrap_" + viewIdentity).addClass("TbListBoxTBodyTRSelect");
+    }
+</script>

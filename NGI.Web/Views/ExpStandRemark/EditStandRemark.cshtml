@@ -1,0 +1,402 @@
+﻿@model NGI.Core.ViewModels.ExpStandRemarkVM
+@using NGI.Core.Models;
+
+@{
+    Layout = null;
+    AjaxOptions ajaxCreateExpStandRemarkOpts = new AjaxOptions
+    {
+        UpdateTargetId = "StandRemarkListView",
+        Url = "/ExpStandRemark/EditStandRemark",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+
+    var corLists = (List<ApprovalCorporation>)ViewBag.CorLists;
+    var selectCorIDs = (List<int>)ViewBag.CorporationIDs;
+}
+
+@using (Ajax.BeginForm(ajaxCreateExpStandRemarkOpts))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.ExpStandRemarkID)
+    @Html.HiddenFor(m => m.ExpCompanyID)
+    @Html.HiddenFor(m => m.ExpStandRemarkCID)
+    @Html.HiddenFor(m => m.ExpStandRemarkDID)
+    @Html.HiddenFor(m => m.ExpStandRemarkVID)
+
+    <div class="CreateStandRemarkWrap">
+        <div class="dCreateTop  clearfix">
+            <div class="dCreateTitle ">
+                <span>@_Language.Get("수정")</span>
+            </div>
+            <div class="dCreateClose ">
+                <button type="button" class="dCreateCloseBtn" onclick="expStandRemarkPageWithCallStandRemarkList()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="CreateStandRemarkArea">
+            <table class="DefaultTbl ">
+                <colgroup>
+                    <col width="25%" />
+                    <col width="25%" />
+                    <col width="25%" />
+                    <col width="25%" />
+                </colgroup>
+                <tbody>
+                    <tr class="MyScheduleTblTr">
+                        <th colspan="2">
+                            <span class="fa fa-building"></span>@_Language.Get("법인")
+                            <span class="asterisk-danger">*</span>
+                        </th>
+                        <th colspan="2">
+                            <span class="fa fa-id-card"></span>@_Language.Get("표준적요명")
+                            <span class="asterisk-danger">*</span>
+                        </th>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <td colspan="2">
+                            <div class="clearfix">
+                                <div class="MyScheduleInputFull">
+                                    <input type="text" disabled value="@ViewBag.CorName" />
+                                    <select id="expSharedUICompanyID" style="display:none;">
+                                        <option selected value="@Model.ExpCompanyID">@ViewBag.CorName</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="MyScheduleInputErrText">
+                            </div>
+                        </td>
+                        <td colspan="2">
+                            <div class="clearfix">
+                                <div class="MyScheduleInputFull">
+                                    @Html.EditorFor(model => model.Name, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                                </div>
+                            </div>
+                            <div class="MyScheduleInputErrText">
+                                @Html.ValidationMessageFor(model => model.Name, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <th colspan="2">
+                            <span class="fa fa-globe "></span>@_Language.Get("표준적요명_표시언어")
+                            <span class="asterisk-danger">*</span>
+                        </th>
+                        <th colspan="2">
+                            <span class="fa fa-info-circle "></span>@_Language.Get("차변계정과목")
+                            <span class="asterisk-danger">*</span>
+                        </th>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <td colspan="2">
+                            <div class="clearfix">
+                                <div class="MyScheduleInputFull">
+                                    @Html.EditorFor(model => model.NameEng, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                                </div>
+                            </div>
+                            <div class="MyScheduleInputErrText">
+                                @Html.ValidationMessageFor(model => model.NameEng, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                        <td colspan="2">
+                            <div class="clearfix CreateStandRemarkInputWrap">
+                                <div class="CreateStandRemarkInput">
+                                    <input type="text" value="@Model.ExpStandRemarkC" name="ExpStandRemarkC" id="expStandRemark_standMarkC" readonly>
+                                    <input type="hidden" value="@Model.ExpStandRemarkCCode" name="ExpStandRemarkCCode" id="expStandRemarkCharCode_standMarkC">
+                                </div>
+                                <div class="CreateStandRemarkInputBtn">
+                                    <button type="button" onclick="expStandRemarkSelectExtAccount('standMarkC')">@_Language.Get("등록")</button>
+                                </div>
+                            </div>
+                            <div class="MyScheduleInputErrText">
+                                @Html.ValidationMessageFor(model => model.ExpStandRemarkC, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <th colspan="2">
+                            <span class="fa fa-info-circle"></span>@_Language.Get("대변계정과목")
+                            <span class="asterisk-danger">*</span>
+                        </th>
+                        <th colspan="2">
+                            <span class="fa fa-info-circle"></span>@_Language.Get("부가세계정과목")
+                            <span class="asterisk-danger">*</span>
+                        </th>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <td colspan="2">
+                            <div class="clearfix CreateStandRemarkInputWrap">
+                                <div class="CreateStandRemarkInput">
+                                    <input type="text" value="@Model.ExpStandRemarkD" name="ExpStandRemarkD" id="expStandRemark_standMarkD" readonly>
+                                    <input type="hidden" value="@Model.ExpStandRemarkDCode" name="ExpStandRemarkDCode" id="expStandRemarkCharCode_standMarkD">
+                                </div>
+                                <div class="CreateStandRemarkInputBtn">
+                                    <button type="button" onclick="expStandRemarkSelectExtAccount('standMarkD')">@_Language.Get("등록")</button>
+                                </div>
+                            </div>
+                            <div class="MyScheduleInputErrText">
+                                @Html.ValidationMessageFor(model => model.ExpStandRemarkD, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                        <td colspan="2">
+                            <div class="clearfix CreateStandRemarkInputWrap">
+                                <div class="CreateStandRemarkInput">
+                                    <input type="text" value="@Model.ExpStandRemarkV" name="ExpStandRemarkV" id="expStandRemark_standMarkV" readonly>
+                                    <input type="hidden" value="@Model.ExpStandRemarkVCode" name="ExpStandRemarkVCode" id="expStandRemarkCharCode_standMarkV">
+                                </div>
+                                <div class="CreateStandRemarkInputBtn">
+                                    <button type="button" onclick="expStandRemarkSelectExtAccount('standMarkV')">@_Language.Get("등록")</button>
+                                </div>
+                            </div>
+                            <div class="MyScheduleInputErrText">
+                                @Html.ValidationMessageFor(model => model.ExpStandRemarkV, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <th>
+                            <span class="glyphicon glyphicon-ok"></span>@_Language.Get("결의서일반")
+                        </th>
+                        <th>
+                            <span class="glyphicon glyphicon-ok"></span>@_Language.Get("결의서카드")
+                        </th>
+                        <th>
+                            <span class="glyphicon glyphicon-ok"></span>@_Language.Get("결의서출장")
+                        </th>
+                        <th>
+                            <span class="glyphicon glyphicon-ok"></span>@_Language.Get("결의계산서")
+                        </th>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <td>
+                            @{
+                                string useExp1 = "";
+                                string useExp2 = "checked";
+                                if (Model.UseExp)
+                                {
+                                    useExp1 = "checked";
+                                    useExp2 = "";
+                                }
+
+                                string useCard1 = "";
+                                string useCard2 = "checked";
+                                if (Model.UseCard)
+                                {
+                                    useCard1 = "checked";
+                                    useCard2 = "";
+                                }
+
+                                string useTrip1 = "";
+                                string useTrip2 = "checked";
+                                if (Model.UseTrip)
+                                {
+                                    useTrip1 = "checked";
+                                    useTrip2 = "";
+                                }
+
+                                string useTax1 = "";
+                                string useTax2 = "checked";
+                                if (Model.UseTax)
+                                {
+                                    useTax1 = "checked";
+                                    useTax2 = "";
+                                }
+
+                                string usePre1 = "";
+                                string usePre2 = "checked";
+                                if (Model.UsePre)
+                                {
+                                    usePre1 = "checked";
+                                    usePre2 = "";
+                                }
+
+                                string useYn1 = "";
+                                string useYn2 = "checked";
+                                if (Model.UseYn)
+                                {
+                                    useYn1 = "checked";
+                                    useYn2 = "";
+                                }
+                            }
+                            <div class="MyScheduleChk">
+                                <input type="radio" id="expStandRemarkUseExpYes" value="true" name="UseExp" @useExp1>
+                                <label for="expStandRemarkUseExpYes" class="NS MyScheduleChkLabel">
+                                    <span class=""><i class="glyphicon glyphicon-ok"></i>@_Language.Get("사용")</span>
+                                </label>
+                            </div>
+                            <div class="MyScheduleChk">
+                                <input type="radio" id="expStandRemarkUseExpNo" value="false" name="UseExp" @useExp2>
+                                <label for="expStandRemarkUseExpNo" class="NS MyScheduleChkLabel">
+                                    <span class=""><i class="glyphicon glyphicon-ban-circle"></i>@_Language.Get("미사용")</span>
+                                </label>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="MyScheduleChk">
+                                <input type="radio" id="expStandRemarkUseCardYes" value="true" name="UseCard" @useCard1>
+                                <label for="expStandRemarkUseCardYes" class="NS MyScheduleChkLabel">
+                                    <span class=""><i class="glyphicon glyphicon-ok"></i>@_Language.Get("사용")</span>
+                                </label>
+                            </div>
+                            <div class="MyScheduleChk">
+                                <input type="radio" id="expStandRemarkUseCardNo" value="false" name="UseCard" @useCard2>
+                                <label for="expStandRemarkUseCardNo" class="NS MyScheduleChkLabel">
+                                    <span class=""><i class="glyphicon glyphicon-ban-circle"></i>@_Language.Get("미사용")</span>
+                                </label>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="MyScheduleChk">
+                                <input type="radio" id="expStandRemarkUseTripYes" value="true" name="UseTrip" @useTrip1>
+                                <label for="expStandRemarkUseTripYes" class="NS MyScheduleChkLabel">
+                                    <span class=""><i class="glyphicon glyphicon-ok"></i>@_Language.Get("사용")</span>
+                                </label>
+                            </div>
+                            <div class="MyScheduleChk">
+                                <input type="radio" id="expStandRemarkUseTripNo" value="false" name="UseTrip" @useTrip2>
+                                <label for="expStandRemarkUseTripNo" class="NS MyScheduleChkLabel">
+                                    <span class=""><i class="glyphicon glyphicon-ban-circle"></i>@_Language.Get("미사용")</span>
+                                </label>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="MyScheduleChk">
+                                <input type="radio" id="expStandRemarkUseTaxYes" value="true" name="UseTax" @useTax1>
+                                <label for="expStandRemarkUseTaxYes" class="NS MyScheduleChkLabel">
+                                    <span class=""><i class="glyphicon glyphicon-ok"></i>@_Language.Get("사용")</span>
+                                </label>
+                            </div>
+                            <div class="MyScheduleChk">
+                                <input type="radio" id="expStandRemarkUseTaxNo" value="false" name="UseTax" @useTax2>
+                                <label for="expStandRemarkUseTaxNo" class="NS MyScheduleChkLabel">
+                                    <span class=""><i class="glyphicon glyphicon-ban-circle"></i>@_Language.Get("미사용")</span>
+                                </label>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <th colspan="1">
+                            <span class="glyphicon glyphicon-ok "></span>@_Language.Get("선급금")
+                        </th>
+                        <th colspan="1">
+                            <span class="glyphicon glyphicon-ok "></span>@_Language.Get("사용여부")
+                        </th>
+                        <th colspan="1">
+                            <span class="fa fa-percent"></span>@_Language.Get("부가세율")
+                            <span class="asterisk-danger">*</span>
+                        </th>
+                        <th colspan="1">
+                            <span class="fa fa-info-circle"></span>@_Language.Get("부가세그룹")
+                            <span class="asterisk-danger">*</span>
+                        </th>
+                    </tr>
+                    <tr class="MyScheduleTblTr">
+                        <td colspan="1">
+                            <div class="MyScheduleChk">
+                                <input type="radio" id="expStandRemarkUsePreYes" value="true" name="UsePre" @usePre1>
+                                <label for="expStandRemarkUsePreYes" class="NS MyScheduleChkLabel">
+                                    <span class=""><i class="glyphicon glyphicon-ok"></i>@_Language.Get("사용")</span>
+                                </label>
+                            </div>
+                            <div class="MyScheduleChk">
+                                <input type="radio" id="expStandRemarkUsePreNo" value="false" name="UsePre" @usePre2>
+                                <label for="expStandRemarkUsePreNo" class="NS MyScheduleChkLabel">
+                                    <span class=""><i class="glyphicon glyphicon-ban-circle"></i>@_Language.Get("미사용")</span>
+                                </label>
+                            </div>
+                        </td>
+
+                        <td colspan="1">
+                            <div class="MyScheduleChk">
+                                <input type="radio" id="expStandRemarkUseYnYes" value="true" name="UseYn" @useYn1>
+                                <label for="expStandRemarkUseYnYes" class="NS MyScheduleChkLabel">
+                                    <span class=""><i class="glyphicon glyphicon-ok"></i>@_Language.Get("사용중")</span>
+                                </label>
+                            </div>
+                            <div class="MyScheduleChk">
+                                <input type="radio" id="expStandRemarkUseYnNo" value="false" name="UseYn" @useYn2>
+                                <label for="expStandRemarkUseYnNo" class="NS MyScheduleChkLabel">
+                                    <span class=""><i class="glyphicon glyphicon-ban-circle"></i>@_Language.Get("미사용")</span>
+                                </label>
+                            </div>
+                        </td>
+                        <td colspan="1">
+                            <div class="clearfix">
+                                <div class="MyScheduleInputFull">
+                                    <input type="number" value="@Model.VatRate" id="expStandRemarkVatRate" name="VatRate" step="0.01" />
+                                </div>
+                            </div>
+                            <div class="MyScheduleInputErrText">
+                                @Html.ValidationMessageFor(model => model.VatRate, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                        <td colspan="1">
+                            <div class="clearfix">
+                                <div class="MyScheduleInputFull">
+                                    @Html.DropDownList("ExpVatCategoryID", (IEnumerable<SelectListItem>)ViewBag.ExpVatCategoryList)
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+					<tr class="MyScheduleTblTr">
+						<th colspan="2">
+							<span class="glyphicon glyphicon-ok"></span>@_Language.Get("적요 선택")
+							<span class="asterisk-danger">*</span>
+						</th>
+						<th colspan="2">
+							<span class="fa fa-info-circle "></span>@_Language.Get("적요분류")
+							<span class="asterisk-danger">*</span>
+						</th>
+					</tr>
+					<tr class="MyScheduleTblTr">
+						<td colspan="2">
+							<div class="clearfix">
+								@foreach (var item in corLists)
+								{
+									string idKey = "corporation_" + item.ID;
+									string chkStr = "";
+									if (selectCorIDs != null)
+									{
+										var chk = selectCorIDs.Where(m => m == item.ID).Any();
+										if (chk)
+										{
+											chkStr = "checked";
+										}
+									}
+
+									<div class="MyScheduleChk">
+										<input type="checkbox" id="@idKey" value="@item.ID" name="corporationIDs" @chkStr>
+										<label for="@idKey" class="NS MyScheduleChkLabel mBottom5" style="padding:0 12px;">
+											<span class=""><i class="glyphicon glyphicon-ok"></i>@item.Name</span>
+										</label>
+									</div>
+								}
+							</div>
+							<div class="MyScheduleInputErrText">
+								@Html.ValidationMessageFor(model => model.UseTrip, "", new { @class = "text-danger" })
+							</div>
+						</td>
+						<td colspan="2">
+							<div class="clearfix">
+                                <div class="MyScheduleInputFull">
+                                    @Html.DropDownList("ExpStandRemarkCategoryID", (IEnumerable<SelectListItem>)ViewBag.StandCategoryList)
+                                </div>
+							</div>
+						</td>
+					</tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="CreateStandRemarkBtn">
+            <button class="IndexDefaultBtn" type="submit">
+                @_Language.Get("수정")
+            </button>
+            <button type="button" class="IndexDefaultBtn" onclick="expStandRemarkPageWithCallStandRemarkList()">
+                @_Language.Get("취소")
+            </button>
+        </div>
+    </div>
+}
+

@@ -1,0 +1,236 @@
+﻿@{
+    ViewBag.Title = _Language.Get("월마감관리");
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+
+    var toDay = DateTime.Now;
+    int next3Year = toDay.AddYears(3).Year;
+    int next2Year = toDay.AddYears(2).Year;
+    int nextYear = toDay.AddYears(1).Year;
+    int curYear = toDay.Year;
+    int beforeYear = toDay.AddYears(-1).Year;
+    int before2Year = toDay.AddYears(-2).Year;
+    int before3Year = toDay.AddYears(-3).Year;
+
+    AjaxOptions ajaxMonthDueDateManageListViewOpts = new AjaxOptions
+    {
+        UpdateTargetId = "monthDeadLineListView",
+        Url = "/MonthDueDateManage/MonthDueDateManageList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+    var createStr = "disabled";
+}
+
+<script>
+    var head = $('head').html();
+    $('head').append("<link href='/Content/MonthDeadLine/Index.css' rel='stylesheet' />");
+</script>
+
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">
+        <div class="indexWrapSection1 clearfix">
+            @if (UIWidth == "1400px")
+            {
+                //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+                <div class="windowTitle">
+                    @_Language.Get("지급요청일관리")
+                </div>
+            }
+
+            <div class="indexLeftAuthWrap">
+                @if (menuAuth[0])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>write</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>write</button>
+                }
+
+                @if (menuAuth[1])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>update</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>update</button>
+                }
+
+                @if (menuAuth[2])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>delete</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>delete</button>
+                }
+            </div>
+
+            @using (Ajax.BeginForm(ajaxMonthDueDateManageListViewOpts))
+            {
+                <div class="indexRightBtnWrap">
+                    <button type="submit" class="IndexDefaultBtn" id="monthDeadLineSubmitBtn">
+                        <i class="glyphicon glyphicon-refresh"></i>@_Language.Get("조회")
+                    </button>
+                </div>
+                <div class="indexRightBtnWrap">
+                    <div class="IndexFilteringYearDIV">
+                        @if (menuAuth[0]) { createStr = ""; }
+                        @_Language.Get("대상연도") :
+                        <select class="CustomListTdInput YearSelect SelectCenter" @createStr name="selectedYear" id="deadLineSelectedYear" onchange="monthDeadLineCreateDeadLineAuto()">
+                            <option value="@next3Year">@next3Year</option>
+                            <option value="@next2Year">@next2Year</option>
+                            <option value="@nextYear">@nextYear</option>
+                            <option selected value="@curYear">@curYear</option>
+                            <option value="@beforeYear">@beforeYear</option>                            
+                        </select>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="indexWrapSection2" id="monthDeadLineListView" >
+            @Html.Action("MonthDueDateManageList", "MonthDueDateManage", new { selectedYear = curYear})
+        </div>
+    </div>
+</div>
+
+<script>
+
+    function monthDeadLineCallMonthDeadLineStatusByYear() {
+        $("#monthDeadLineSubmitBtn").click();
+    }
+
+    function monthDeadLineCreateDeadLineAuto() {
+
+        var selectYear = $("#deadLineSelectedYear").val();
+          $.ajax({
+            type: "POST",
+            cache: false,
+            data: { selectYear: selectYear},
+              url: "/MonthDueDateManage/CreateDueDateManage",
+            success: function (str) {
+                monthDeadLineCallMonthDeadLineStatusByYear();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function monthDeadLineEditDeadLine(pNm,idKey,mdID) {
+        if (!confirm("@_Language.Get("지급요청일을 변경하시겠습니까?")")) {
+            var oldDate = $("#" + pNm + '_' + idKey).val();
+            $("#deadLineDate" + pNm + '_' + idKey).val(oldDate);
+
+            monthDeadLineCallMonthDeadLineStatusByYear();
+            return false;
+        }
+        var dueDate = $("#deadLineDate" + pNm + '_' + idKey).val();
+
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { mdID: mdID, pID: pNm, dueDate: dueDate},
+             url: "/MonthDueDateManage/EditDueDate",
+            success: function (str) {
+                monthDeadLineCallMonthDeadLineStatusByYear();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function monthDeadLineDelete(idKey, mdID) {
+
+        if (!confirm("@_Language.Get("지급요청일을 삭제하시겠습니까?")")) {
+
+            monthDeadLineCallMonthDeadLineStatusByYear();
+            return false;
+        }
+
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { mdID: mdID },
+            url: "/MonthDueDateManage/DeleteDueDate",
+            success: function (str) {
+                monthDeadLineCallMonthDeadLineStatusByYear();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+
+    function setMonthDeadline(pID, idKey, date, mdID) {
+        //alert(idKey);
+        if (confirm("@_Language.Get("지급요청일을 설정하시겠습니까?")")) {
+            $("#deadLineDate" + pID + "_" + idKey).val(date);
+
+            var dueDate = $("#deadLineDate" + pID + "_" + idKey).val();
+
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { mdID: mdID, pID: pID, dueDate: dueDate },
+                url: "/MonthDueDateManage/EditDueDate",
+                success: function (str) {
+                    monthDeadLineCallMonthDeadLineStatusByYear();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+
+
+
+            setTimeout(function () { $("#deadLineDate_" + idKey).focus(); }, 500);
+
+
+        }
+    }
+
+    function monthDeadLineChangeDate(pID,idKey, mdID) {
+        var dueDate = $("#deadLineDate" + pID + "_" + idKey).val();
+
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { mdID: mdID, pID: pID, dueDate: dueDate },
+            url: "/MonthDueDateManage/EditDueDate",
+            success: function (str) {
+                monthDeadLineCallMonthDeadLineStatusByYear();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function dueDateUseYn(mdID, pVal) {       
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { mdID: mdID, useYn :pVal },
+            url: "/MonthDueDateManage/DueDateUseYn",
+            success: function (str) {
+                monthDeadLineCallMonthDeadLineStatusByYear();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+</script>

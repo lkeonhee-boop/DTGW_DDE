@@ -1,0 +1,81 @@
+﻿@model IEnumerable<NGI.Core.ViewModels.StatusHistoryVM>
+@{
+    Layout = null;
+}
+<div class="SharedUIWindowWrap">
+    <div class="SharedUIWindowTop">
+        <div class="SharedUIWindowTitleWrap SharedUIWindowCursorMove">
+            <div class="SharedUIWindowTitle" style="height: 48px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;width:540px; ">
+                <span class="SharedUIWindowTitleText"><i class="fa fa-history mRight5"></i>@_Language.Get("히스토리")</span>
+            </div>
+        </div>
+        <div class="SharedUIWindowBtnWrap">
+            <button type="button" class="SharedUIWindowCloseBtn" onclick="layerCloseMain()">
+                <span class="glyphicon glyphicon-remove"></span>
+            </button>
+        </div>
+    </div>
+    <div class="SharedUIWindowContentWrap clearfix">
+        <div class="SharedUIWindowContent pBottom10">
+            <div class="HistoryTimeLineWrap">
+                <table class="w-100">
+                    <tr class="HistoryTimeLineTopTR">
+                        <td class="HistoryTimeLineTop">
+                        </td>
+                        <td width="*">
+                        </td>
+                        <td class="HistoryTimeLineBoxRightMargin">
+                        </td>
+                    </tr>
+
+                    @foreach (var item in Model)
+                    {
+
+                        string isCurrentCss = "";
+                        //if (item.ID == Model.FirstOrDefault().id)
+                        //{
+                        //    isCurrentCss = "border:1px solid red;";
+                        //}
+
+                        <tr class="HistoryTimeLineMiddleTR">
+                            <td class="HistoryTimeLineMiddle">
+                            </td>
+                            <td width="*">
+                                <div class="HistoryTimeLineBoxWrap" style="@isCurrentCss">
+                                    <div class="w-100 HistoryTimeLineBoxHeight">
+                                        <div class="fLeft HistoryTimeLineBoxHeight">
+                                            @item.RegDate.ToString("yyyy.MM.dd HH:mm")
+                                        </div>
+                                        <div class="fRight HistoryTimeLineBoxHeight">
+                                            @item.AccountName
+                                        </div>
+                                    </div>
+                                    <div class="w-100 HistoryTimeLineBoxHeight titleBold mTop10">
+                                        @item.ChangeDataStr
+                                    </div>
+                                    <div class="w-100 HistoryTimeLineBoxHeight">
+                                        @_Language.Get("변경 전") [ @item.PreData ] => @_Language.Get("변경 후") [ @item.NextData ]
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="HistoryTimeLineBoxRightMargin">
+                            </td>
+                        </tr>
+                        <tr class="HistoryTimeLineBottomTR">
+                            <td class="HistoryTimeLineBottom">
+                            </td>
+                            <td width="*">
+                            </td>
+                            <td class="HistoryTimeLineBoxRightMargin">
+                            </td>
+                        </tr>
+                    }
+
+
+                </table>
+
+            </div>
+        </div>
+
+    </div>
+</div>

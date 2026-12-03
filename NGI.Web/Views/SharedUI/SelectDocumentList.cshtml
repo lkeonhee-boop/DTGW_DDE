@@ -1,0 +1,167 @@
+﻿@using NGI.Core.Models;
+@{
+    Layout = null;
+
+    string idKey = "";
+    string searchingStr = (string)ViewBag.SearchStr;
+
+    List<BoardPost> posts = (List<BoardPost>)ViewBag.Posts;
+    List<Message> messages = (List<Message>)ViewBag.Messages;
+    List<NGI.Core.Models.WebMail> mails = (List<NGI.Core.Models.WebMail>)ViewBag.Mails;
+    int totalCount = 0;
+
+    //게시글로 저장된 양식 체크
+    if (posts != null)
+    {
+        totalCount = posts.Count();
+    }
+
+    if (messages != null)
+    {
+        totalCount = totalCount + messages.Count();
+    }
+
+    if (mails != null)
+    {
+        totalCount = totalCount + mails.Count();
+    }
+
+    //추후에 추가되는 쪽지,웹메일,전자결재 양식들도 카운트에 합산 시킨다.
+    //docType , 0: 없음 1:게시판 > 2:쪽지 > 3:웹메일 > 4:전자결재문서 <<<< 모두 long 타입설계 할것
+    int docType = 0;
+
+}
+
+<div class="SelectDocumentListWrap">
+    <table class="SelectDocumentListTbl">
+        <tr>
+            <td class="SelectDocumentListTblTd">
+                @if (totalCount == 0)
+                {
+                    <div class="EmptyListList">
+                        <div class="EmptyListListIcon">
+                        </div>
+                        <div class="EmptyListListTitle">
+                            @_Language.Get("존재하는 양식이 없습니다")
+                        </div>
+                    </div>
+                }
+
+                @if (posts != null)
+                {
+                    foreach (var item in posts)
+                    {
+                        //OrganizationTreeSelect
+                        //docType , 0: 없음 1:게시판 > 2:쪽지 > 3:웹메일 > 4:전자결재문서 <<<< 모두 long 타입설계 할것
+                        docType = 1;
+                        idKey = "sharedUISelectBoardDocumentList_" + item.ID;
+
+                        <div class="SelectDocumentListMenu">
+                            <table>
+                                <tr>
+                                    <td>
+                                        <table>
+                                            <tr class="OrganizationTreeFolder OrganizationTreeFolder1" name="sharedUISelectDocumentListSelect" id="classWrap_@idKey" onclick="sharedUISelectDocumentListSelect('@item.ID','@idKey','@docType')">
+                                                <td class="folder" style="padding-top:2px;">
+                                                    <span class="glyphicon glyphicon-edit"></span>
+                                                </td>
+                                                <td class="OrganizationTreeMenu">
+                                                    @if (!string.IsNullOrEmpty(searchingStr))
+                                                    {
+                                                        @Html.Raw(item.Title.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                                                    }
+                                                    else
+                                                    {
+                                                        @item.Title
+                                                    }
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    }
+                }
+
+                @if (messages.Count() > 0)
+                {
+                    foreach (var item in messages)
+                    {
+                        //OrganizationTreeSelect
+                        //docType , 0: 없음 1:게시판 > 2:쪽지 > 3:웹메일 > 4:전자결재문서 <<<< 모두 long 타입설계 할것
+                        docType = 2;
+                        idKey = "sharedUISelectMessageDocumentList_" + item.ID;
+
+                        <div class="SelectDocumentListMenu">
+                            <table>
+                                <tr>
+                                    <td>
+                                        <table>
+                                            <tr class="OrganizationTreeFolder OrganizationTreeFolder1" name="sharedUISelectDocumentListSelect" id="classWrap_@idKey" onclick="sharedUISelectDocumentListSelect('@item.ID','@idKey','@docType')">
+                                                <td class="folder" style="padding-top:2px;">
+                                                    <span class="glyphicon glyphicon-edit"></span>
+                                                </td>
+                                                <td class="OrganizationTreeMenu">
+                                                    @_Language.Get("쪽지양식")_@item.ID
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    }
+                }
+
+                @if (mails.Count() > 0)
+                {
+                    foreach (var item in mails)
+                    {
+                        //OrganizationTreeSelect
+                        //docType , 0: 없음 1:게시판 > 2:쪽지 > 3:웹메일 > 4:전자결재문서 <<<< 모두 long 타입설계 할것
+                        docType = 3;
+                        idKey = "sharedUISelectWebMailDocumentList_" + item.ID;
+
+                        <div class="SelectDocumentListMenu">
+                            <table>
+                                <tr>
+                                    <td>
+                                        <table>
+                                            <tr class="OrganizationTreeFolder OrganizationTreeFolder1" name="sharedUISelectDocumentListSelect" id="classWrap_@idKey" onclick="sharedUISelectDocumentListSelect('@item.ID','@idKey','@docType')">
+                                                <td class="folder" style="padding-top:2px;">
+                                                    <span class="glyphicon glyphicon-edit"></span>
+                                                </td>
+                                                <td class="OrganizationTreeMenu">
+                                                    @if (!string.IsNullOrEmpty(searchingStr))
+                                                    {
+                                                        @Html.Raw(item.Title.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                                                    }
+                                                    else
+                                                    {
+                                                        @item.Title
+                                                    }
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    }
+
+                }
+            </td>
+        </tr>
+    </table>
+</div>
+
+<script>
+    var docID = $('#sharedUISelectDocID').val();
+    if (docID != null && docID != "0") {
+        var viewIdentity = "sharedUISelectBoardDocumentList_" + docID;
+        $("[name=sharedUISelectDocumentListSelect]").removeClass();
+        $("[name=sharedUISelectDocumentListSelect]").addClass("OrganizationTreeFolder OrganizationTreeFolder1");
+        $("#classWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+    }
+</script>

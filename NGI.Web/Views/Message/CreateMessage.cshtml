@@ -1,0 +1,222 @@
+﻿@model NGI.Core.Models.Message
+
+@{
+    Layout = "~/Views/Shared/_UploadLayout.cshtml";
+
+}
+
+<form name="messageCreateFrm" id="messageCreateFrm" action="/Message/CreateMessage" method="POST" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.AccountID)
+    @Html.HiddenFor(m => m.SaveTemporary)
+    @Html.HiddenFor(m => m.IsDelete)
+
+    <input type="hidden" name="receiveIDs" id="messageReceiveIDs" value="@ViewBag.ReceiveIDs" />
+
+
+    <div class="CreateMessageWrap">
+        <div class="CreateMessageTop clearfix">
+            <div class="CreateTitle CreateMessageTitle">
+                <span>@_Language.Get("쪽지 작성")</span>
+            </div>
+            <div class="CreateCloseBtn CreateMessageClose">
+                <button type="button" onclick="messageCallMessageBox()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="CreateMessageUser">
+            <div class="CreateMessageUserTop clearfix">
+                <div class="CreateMessageUserLeft">
+                    <i class="glyphicon glyphicon-user"></i>@_Language.Get("받는 사람")
+                </div>
+                <div class="CreateMessageUserRight">
+                    <div id="existCheck_messageSendAccount"></div>
+                    <button type="button" class="IndexDefaultBtn" onclick="messageSelectAllAccount()"><span class="CreateMessageUserBtnIcon1">@_Language.Get("전체 직원 추가")</span></button>
+                    <button type="button" class="IndexDefaultBtn" onclick="messageAddSendAccount()"><span class="CreateMessageUserBtnIcon2">@_Language.Get("직원 추가")</span></button>
+                    <button type="button" class="IndexDefaultBtn" onclick="messageDeleteSendAccountAll()"><span class="glyphicon glyphicon-trash"></span>@_Language.Get("전체 삭제")</button>
+                </div>
+            </div>
+            <div class="CreateMessageUserListGrid clearfix" id="messageReceiveAccountsView">
+                @Html.Action("ReceiveAccountsView", "Message", new { messageSendAccountID = ViewBag.MessageSendAccountID, allAccount = false })
+            </div>
+        </div>
+
+        <div class="CreateMessageEditTitle clearfix">
+            <div class="CreateMessageEditTitleText">
+                <span class="">@_Language.Get("쪽지 내용 작성")</span>
+            </div>
+            <div class="indexRightBtnWrap ">
+                <button type="button" class="IndexDefaultBtn" onclick="messageCallSaveDocumentSharedUI()"><i class="fa fa-history"></i>@_Language.Get("저장된 양식호출")</button>
+            </div>
+
+        </div>
+
+        <div class="CreatePostEdit">
+            <div style="width:100%;height:506px;border:1px solid #6fc5bd;">
+                @Html.Action("SharedEditor", "SharedUI", new { widthStr = "100%", heightStr = "400px", idName = "messageCreateMessageContent", tagName = "Content", placeHolder = "", filePath = "MessageTemp", intID = 0, longID = 0 })
+                @*widthStr : 100% , heightStr : 100%:wrap div 보다 106px 작게 , idName = form에서 사용하는 이름, tagName = Model 명칭, placeHolder : 최초표시값, filePath : 이미지파일 임시저장경로 *@
+                @*intID = 0, longID = 0 신규글  *@
+            </div>
+        </div>
+
+        <div class="CreatePostPriview clearfix" id="messageContentFrameView" style="display:none;">
+            <div class="CreatePostPriviewContent" id="messageContentView" style="">
+            </div>
+            <div class="indexRightBtnWrap CreatePostBtn" id="messagePreviewCloseBtnWrap">
+                <button type="button" class="IndexDefaultBtn" onclick="messageClosePreview()"><span class="CreatePostPriviewIcon">@_Language.Get("미리보기 닫기")</span></button>
+            </div>
+        </div>
+
+        @Html.Action("SharedUIReferenceRoom", "SharedUI", new { appName = "Message", isGallary = false })
+        @*isGallary : true/false 이미지 파일만 첨부가능 여부*@
+        @*appName :Board, BoardGallary, Message, Approval, Mail //// 재사용을 위한 id 값 구성  *@
+
+
+        <div class="CreateAttach">
+            @Html.Action("SharedUIFileUploader", "SharedUI", new { idName = "messageCreateMessageFileUploader", capacityLimit = 50, fileExts = "", callBackFunction = "messageCallPush", appName = "Message", callBackParemeter = true })
+            @*includeContent : true/false 본문에 이미지/동영상 포함여부 , idName = form에서 사용하는 이름, 첨부파일 허용용량 capacityLimit : int MB , capacityLimit = 0 은 무제한용량*@
+            @*fileExts = "image" 이미지파일만, callBackFunction 파일업로드 이후 호출될 함수, appName 파일업로드시 필요경로구성  *@
+            @*  추가 파라미터 : 글의 ID 값이 필요한 콜백함수를 호출할때  callBackParemeter = true*@
+        </div>
+
+
+        <div class="progress" style="height:3px; margin-top:20px;">
+            <div class="progress-bar" style="width:0%; height:3px; background:red;">
+            </div>
+        </div>
+
+        <div class="PostViewBtn clearfix">
+            <div class="indexRightBtnWrap CreatePostBtn">
+                <button type="button" class="IndexDefaultBtn" onclick="messageSaveTemporary()">
+                    <i class="fa fa-history"></i>@_Language.Get("양식저장")
+                </button>
+                <button type="button" class="IndexDefaultBtn" onclick="messageCallPreview()">
+                    <span class="CreatePostPriviewIcon">@_Language.Get("미리보기")</span>
+                </button>
+
+                <button type="button" class="IndexDefaultBtn" onclick="messageSendForm()">
+                    <span class="CreateMessageBtnIcon">@_Language.Get("전송")</span>
+                </button>
+
+                <input type="submit" id="messageSubmitBtn" style="display:none;" />
+                <button type="button" class="IndexDefaultBtn" onclick="messageCallMessageBox()">
+                    <i class="fa fa-ban"></i>@_Language.Get("취소")
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+</form>
+
+
+
+@section scripts{
+    <script src="~/Scripts/jquery.form.min.js"></script>
+
+    <script>
+        function messageSendForm() {
+
+            var data = CKEDITOR.instances['messageCreateMessageContent'].getData();
+            var checkString = data.replace(/<br\s*[\/]?>/gi, '');
+            checkString = checkString.replace(/&nbsp;/gi, '');
+            checkString = checkString.replace(/\s/g, '')
+            if (checkString == "") {
+                alert("@_Language.Get("내용을 입력해 주세요")");
+                return false;
+            }
+
+            var totalCheckboxes = $('input[name="messageSendAccountID"]:checked').length;
+
+                if (totalCheckboxes == 0 || totalCheckboxes == "") {
+                    alert("@_Language.Get("쪽지를 받는사람을 선택하세요")");
+                    return false;
+                }
+
+            $('#messageCreateMessageContent').val(data);
+            $('#messageSubmitBtn').click();
+
+        }
+        (function () {
+            var bar = $('.progress-bar');
+
+            $('#messageCreateFrm').ajaxForm({
+                beforeSend: function () {
+                    var percentValue = '0%';
+                    bar.width(percentValue);
+                },
+                uploadProgress: function (event, position, total, percentComplete) {
+                    var percentValue = percentComplete + '%';
+                    bar.width(percentValue);
+                },
+                success: function (json) {
+                    var percentValue = '100%';
+                    bar.width(percentValue);
+                },
+                complete: function (xhr) {
+                }
+            });
+
+        })();
+
+
+        function show(e) {
+            alert(e.value);
+        }
+    </script>
+}
+
+
+
+
+@{
+    AjaxOptions ajaxCreateMessageSaveTemporaryOpts = new AjaxOptions
+    {
+        UpdateTargetId = "messageSaveTemporaryView",
+        Url = "/Message/SaveTemporary",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+@using (Ajax.BeginForm(ajaxCreateMessageSaveTemporaryOpts))
+{
+    @Html.AntiForgeryToken()
+    <textarea name="saveTemporaryContents" id="messageSaveTemporaryContents" style="display:none;"></textarea>
+    <input type="submit" id="messageSaveTemporarySubmitBtn" style="display:none;" />
+}
+
+<div id="messageSaveTemporaryView">
+</div>
+
+
+<script>
+    function messageSaveTemporary() {
+
+        var data = CKEDITOR.instances['messageCreateMessageContent'].getData();
+        var checkString = data.replace(/<br\s*[\/]?>/gi, '');
+        checkString = checkString.replace(/&nbsp;/gi, '');
+        checkString = checkString.replace(/\s/g, '')
+        if (checkString == "") {
+            alert("@_Language.Get("내용을 입력해 주세요")");
+            return false;
+        }
+
+        $('#messageSaveTemporaryContents').val(data);
+        $('#messageSaveTemporarySubmitBtn').click();
+    }
+
+    function messageCallPreview() {
+        var html = CKEDITOR.instances['messageCreateMessageContent'].getData();
+        $('#messageContentView').html(html);
+        $('#messageContentFrameView').css('display', 'block');
+        $('#messagePreviewCloseBtnWrap').css('display', 'block');
+    }
+
+    function messageClosePreview() {
+        $('#messageContentView').html("");
+        $('#messagePreviewCloseBtnWrap').css('display', 'none');
+        $('#messageContentFrameView').css('display', 'none');
+    }
+</script>

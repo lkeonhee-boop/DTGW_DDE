@@ -1,0 +1,482 @@
+﻿
+/*메뉴*/
+
+.MessageBoxListWrap {
+    width: 270px;
+    height: 100%;
+    padding-top: 2px;
+}
+
+.MessageBoxListBtnWrap {
+    height: 48px;
+    width: 100%;
+}
+
+.MessageBoxListMenuWrap {
+    margin-top: 10px;
+}
+
+.MessageBoxListBtn {
+    width: 100%;
+    height: 48px;
+    border-radius: 12px;
+    border:1px solid #dadada;
+    background: none;
+}
+
+
+.BoardListMenu {
+    height: 48px;
+    line-height: 48px;
+    max-width: 270px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+    padding-right: 10px;
+}
+
+    .BoardListMenu:hover {
+        background: #f4f4f4;
+    }
+
+        .BoardListMenu:hover .MessageBoxListIcon {
+            color: #000;
+        }
+
+
+
+.BoardListMenuSelect {
+    background: #f7f8f9;
+    border-left: 2px solid #5bc3b9;
+}
+
+    .BoardListMenuSelect .MessageBoxListIcon {
+        color: #09a999;
+        font-weight: bold;
+    }
+
+    .BoardListMenuSelect:hover {
+        background: #f8fdfd;
+    }
+
+        .BoardListMenuSelect:hover .MessageBoxListIcon {
+            color: #09a999;
+        }
+
+
+
+
+/*아이콘*/
+
+
+.MessageBoxListIcon {
+    display: inline-block;
+    background: url('../Images/Icon/icon_message.png') no-repeat;
+    color: #666;
+}
+
+.MessageBoxListBtnIcon {
+    background-position: 0 0px;
+    padding-left: 28px;
+}
+
+.MessageBoxListBtn:hover {
+    background: #f8fdfd;
+    border: 1px solid #5bc3b9;
+}
+
+    .MessageBoxListBtn:hover .MessageBoxListBtnIcon {
+        background-position: 0 -41px;
+        color: #5bc3b9;
+        font-weight: bold;
+    }
+
+.BoardListMenu .MessageBoxListIcon {
+    margin-left: 26px;
+}
+
+.MessageBoxListMenuIcon1 {
+    background-position: 0 -66px;
+    padding-left: 40px;
+}
+
+.MessageBoxListMenuIcon2 {
+    background-position: 0 -108px;
+    padding-left: 40px;
+}
+
+.MessageBoxListMenuIcon3 {
+    background-position: 0 -150px;
+    padding-left: 40px;
+}
+
+
+.MessageBoxReceiveIcon {
+    display: inline-block;
+    padding-left: 32px;
+    background: url('../Images/Icon/icon_message.png') 0 -122px no-repeat;
+}
+
+.MessageBoxSendIcon {
+    display: inline-block;
+    padding-left: 32px;
+    background: url('../Images/Icon/icon_message.png') 0 -164px no-repeat;
+}
+
+.MessageBoxAllIcon {
+    display: inline-block;
+    padding-left: 24px;
+    background: url('../Images/Icon/icon_message.png') 0 -80px no-repeat;
+}
+/*리스트 체크박스*/
+.MessageBoxReceiveHeadChk input {
+    display: none;
+}
+
+.MessageBoxReceiveHeadChk label {
+    padding: 0 6px;
+    height: 26px;
+    /*width: 100%;*/
+    cursor: pointer;
+    background: #fff;
+    border:1px solid #dadada;
+    border-radius: 2px;
+    margin-bottom: 0;
+    font-weight: bold;
+    line-height: 24px;
+}
+
+.MessageBoxReceiveHeadChk input:checked + label {
+    background: #fff;
+    color: #dc3545;
+    border: 1px solid #dc3545;
+    font-weight: bold;
+    margin-bottom: 0;
+}
+
+.MessageBoxReceiveHeadChk input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+}
+
+.MessageBoxReceiveBodyChk {
+    height: 18px;
+}
+
+    .MessageBoxReceiveBodyChk input {
+        display: none;
+    }
+
+        .MessageBoxReceiveBodyChk input + label {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border-radius: 2px;
+            border:1px solid #dadada;
+            background: #fff;
+            cursor: pointer;
+            font-size: 10px;
+        }
+
+
+        .MessageBoxReceiveBodyChk input:checked + label {
+            display: inline-block;
+            border: 1px solid #929292;
+            width: 18px;
+            height: 18px;
+            background: #e5e5e5 url('../Images/Icon/btn_chk2.png') 0px 0px no-repeat;
+        }
+
+
+
+
+.MessageBoxAllWrap {
+    padding-top: 3px;
+    width: 100%;
+    height: 100%;
+}
+
+.MessageViewWrap {
+    padding: 6px 8px 0px 0px;
+}
+
+.MessageViewUser {
+    margin-bottom: 22px;
+}
+
+.MessageViewUserDiv {
+    width: 262px;
+    /*height: 50px;*/
+    float: left;
+    border:1px solid #dadada;
+    margin: 5px;
+    padding-right: 8px;
+}
+
+.MessageBoxAllUserDiv {
+    width: 207px; /*전체쪽지함, 받은사람 읽기 전 사이즈*/
+    /*height: 50px;*/
+    float: left;
+    border:1px solid #dadada;
+    margin: 5px;
+    padding-right: 8px;
+}
+
+    .MessageViewUserDiv td, .MessageBoxAllUserDiv td {
+        height: 25px;
+        padding: 1px 0;
+    }
+
+.MessageViewUserDivRead {
+    border: 1px dashed #212020;
+    background: #f8eceb;
+}
+
+
+
+
+
+
+
+.MessageBoxAllContentWrap {
+    width: 100%;
+    height: Calc(100% - 105px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 16px 10px 0 0;
+}
+
+.MessageBoxAllDiv {
+    flex-flow: row wrap;
+    width: 100%;
+    margin-bottom: 40px !important;
+}
+
+.MessageBoxAllProfile {
+    width: 60px;
+}
+
+.MessageBoxAllProfileImg {
+    width: 48px;
+    height: 48px;
+    margin: 3px auto 8px auto;
+    border-radius: 50%;
+    background: #808080;
+    line-height: 48px;
+    text-align: center;
+}
+
+    .MessageBoxAllProfileImg img {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        vertical-align: top;
+    }
+
+.MessageBoxAllProfileText {
+    width: 58px;
+    text-align: center;
+}
+
+.MessageBoxAllCotainer {
+    margin-top: 0px;
+    /*margin-bottom: ;*/
+    margin-left: 10px;
+    border-radius: 5px;
+    background-color: #fff;
+    border:1px solid #dadada;
+    padding: 20px;
+    position: relative;
+    max-width: 80%;
+    min-width: 452px;
+    min-height: 100px;
+}
+
+.MessageBoxAllCotainerSend {
+    margin-top: 0px;
+    /*margin-bottom: ;*/
+    margin-right: 10px;
+    border-radius: 5px;
+    background-color: #fafafa;
+    border:1px solid #dadada;
+    padding: 20px;
+    position: relative;
+    max-width: 80%;
+    min-width: 512px;
+    min-height: 100px;
+}
+
+.MessageBoxAllCotainerText {
+    overflow-x: auto;
+    overflow-y: auto;
+    width: 100%;
+    max-height: 420px;
+    padding-bottom: 10px;
+}
+
+.MessageBoxAllAttach {
+    margin-top: 10px;
+}
+
+
+.MessageBoxAllDate {
+    width: 100%;
+    padding-left: 72px;
+    margin-top: 4px;
+}
+
+.MessageBoxAllDateSend {
+    width: 100%;
+    margin-top: 4px;
+    margin-right: 10px;
+    text-align: right;
+}
+
+    .MessageBoxAllDate span, .MessageBoxAllDateSend span {
+        font-size: 11px;
+        color: #808080;
+        padding-right: 9px;
+        display: inline-block;
+        background: url('../Images/Icon/icon_bar.png') right 2px no-repeat;
+    }
+
+.MessageBoxAllDateText {
+    margin-left: 5px;
+}
+
+.MessageBoxAllDeleteBtn {
+    border: 1px solid transparent;
+    background: none;
+    color: #666666;
+    height: 22px;
+    padding: 0 4px;
+    margin-left: 2px;
+}
+
+    .MessageBoxAllDeleteBtn .glyphicon {
+        margin-right: 6px;
+        color: #b5b7c3;
+        font-size: 12px;
+        top: 2px;
+    }
+
+    .MessageBoxAllDeleteBtn:hover {
+        border:1px solid #dadada;
+        background: #e5e5e5;
+    }
+
+
+
+
+
+.MessageBoxAllCotainerBubble:before {
+    content: ' ';
+    position: absolute;
+    width: 0;
+    height: 0;
+    left: -20px;
+    right: auto;
+    top: 10px;
+    bottom: auto;
+    border: 10px solid;
+    border-color: transparent #d1d1d1 transparent transparent;
+}
+
+.MessageBoxAllCotainerBubble:after {
+    content: ' ';
+    position: absolute;
+    width: 0;
+    height: 0;
+    left: -18.5px;
+    right: auto;
+    top: 10px;
+    bottom: auto;
+    border: 10px solid;
+    border-color: transparent #fff transparent transparent;
+}
+
+
+.MessageBoxAllCotainerSendBubble:before {
+    content: ' ';
+    position: absolute;
+    width: 0;
+    height: 0;
+    left: auto;
+    right: -20px;
+    top: 10px;
+    bottom: auto;
+    border: 10px solid;
+    border-color: transparent transparent transparent #d1d1d1;
+}
+
+.MessageBoxAllCotainerSendBubble:after {
+    content: ' ';
+    position: absolute;
+    width: 0;
+    height: 0;
+    left: auto;
+    right: -18.5px;
+    top: 10px;
+    bottom: auto;
+    border: 10px solid;
+    border-color: transparent transparent transparent #fafafa;
+}
+
+
+
+
+
+.MessageBoxUserTitle {
+    padding: 6px 5px 0 5px;
+    padding-bottom: 10px;
+    position: relative;
+    /*cursor:pointer;
+	border:1px solid transparent;*/
+}
+
+    .MessageBoxUserTitle:hover {
+        /*background: #f8fdfd;
+		border:1px solid #dadada;*/
+    }
+
+
+.MessageBoxUserArrowIcon {
+    position: absolute;
+    right: 5px;
+    top: 10px;
+}
+
+.MessageBoxUserTitle .MessageBoxUserArrowIcon:before {
+    content: "\e080";
+    color: #d1d1d1;
+}
+
+.MessageBoxUserShow .MessageBoxUserArrowIcon:before {
+    content: "\e114";
+    color: #5bc3b9;
+}
+
+
+
+
+
+
+
+.MessageBoxAllDateLine {
+    border-top: 1px solid #d1d1d1;
+    width: 100%;
+    padding: 0px;
+    margin-bottom: 40px;
+    position: relative;
+}
+
+.MessageBoxAllDateLineText {
+    position: absolute;
+    top: -12px;
+    background: #fff;
+    color: #666;
+    padding: 4px 16px;
+    left: 50%;
+    transform: translateX(-50%);
+}

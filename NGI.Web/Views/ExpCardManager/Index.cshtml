@@ -1,0 +1,491 @@
+﻿
+@{
+    ViewBag.Title = _Language.Get("카드관리");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+    AjaxOptions expCardManagerListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "expCardManagerExpCardView",
+        Url = "/ExpCardManager/ExpCardView",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+<script>
+    var head = $('head').html();
+	$('head').append("<link href='/Content/ExpCardManager/Index.css' rel='stylesheet' />");
+	$('head').append("<link href='/Content/Schedule/Index.css' rel='stylesheet' />");//등록
+    $('head').append("<link href='/Content/ExpStandRemark/Index.css' rel='stylesheet' />");//등록
+</script>
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">
+        <div class="indexWrapSection1 clearfix">
+            @if (UIWidth == "1400px")
+            {
+                //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+                <div class="windowTitle">
+                    @_Language.Get("카드관리")
+                </div>
+            }
+
+            <div class="indexLeftAuthWrap" style="display:none;">
+                @if (menuAuth[0])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>write</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>write</button>
+                }
+
+                @if (menuAuth[1])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>update</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>update</button>
+                }
+
+                @if (menuAuth[2])
+                {
+                    <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>delete</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>delete</button>
+                }
+            </div>
+            <input type="hidden" id="expCardManagerCardID" value="@ViewBag.FirstCardID" />
+            <input type="hidden" id="expCardManagerCardUserID" value="" />
+
+            @using (Ajax.BeginForm(null, null, expCardManagerListOpts, new { id = "expCardManagerListFrm" }))
+            {
+                <input type="hidden" id="expCardManagerSorting" name="sorting" value="" />
+                <input type="hidden" id="expCardManagerPage" name="page" value="" />
+
+                <div class="indexLeftBtnWrap">
+                    <div class="IndexFilteringDIV">
+                        <input type="radio" id="expCardManagerUseAll" name="useType" value="all" checked onchange="expCardManagerCallExpCardView()" />
+                        <label for="expCardManagerUseAll" class="IndexFilteringFirst">
+                            <span>@_Language.Get("전체")</span>
+                        </label>
+                        <input type="radio" id="expCardManagerUseYes" name="useType" value="yes" onchange="expCardManagerCallExpCardView()" />
+                        <label for="expCardManagerUseYes">
+                            <span>@_Language.Get("사용")</span>
+
+                        </label>
+                        <input type="radio" id="expCardManagerUseNo" name="useType" value="no" onchange="expCardManagerCallExpCardView()" />
+                        <label for="expCardManagerUseNo" class="IndexFilteringlast">
+                            <span>@_Language.Get("미사용")</span>
+
+                        </label>
+                    </div>
+                </div>
+                <div class="indexRightBtnWrap">
+                    <button type="button" class="IndexDefaultBtn" onclick="expCardManagerCallExpCardView()">
+                        <i class="glyphicon glyphicon-refresh"></i>@_Language.Get("조회")
+                    </button>
+                    @if (menuAuth[1])
+                    {
+                        <button type="button" class="IndexDefaultBtn" onclick="expCardManagerEditCard()">
+                            <i class="glyphicon glyphicon-pencil"></i>@_Language.Get("수정")
+                        </button>
+                    }
+                </div>
+                <div class="indexRightBtnWrap">
+                    <div class="indexSearchBtnWrap">
+                        <div class="indexSearchBoxWrap">
+                            <input class="form-control" placeholder="@_Language.Get("카드번호"), @_Language.Get("소유주")" name="searchStr" type="text">
+                        </div>
+                        <div class="indexSearchIconWrap">
+                            <button type="submit" style="display:none;" id="expCardManagerExpCardViewSubmitBtn"></button>
+                            <button class="btn btn-default" type="button" onclick="expCardManagerCallExpCardView()">
+                                <span class="glyphicon glyphicon-search"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+
+        </div>
+        <input type="hidden" id="expCardManagerTempPage" value="" />
+        <div class="indexWrapSection2" id="expCardManagerExpCardView">
+            @Html.Action("ExpCardView", "ExpCardManager", new { useType = "all"})
+        </div>
+    </div>
+</div>
+<script>
+    function expCardManagerCallExpCardView() {
+        $('#expCardManagerPage').val("");
+        $('#expCardManagerExpCardViewSubmitBtn').click();
+    }
+
+    function expCardManagerPageWithCallStandRemarkList() {
+        var page = $('#expCardManagerTempPage').val();
+        $('#expCardManagerPage').val(page);
+        $('#expCardManagerExpCardViewSubmitBtn').click();
+    }
+
+    function expCardManagerCallExpCardUserList() {
+
+        var cardID = $('#expCardManagerCardID').val();
+
+        if (cardID == "") {
+            expCardManagerCallExpCardView();
+        } else {
+                $('#loading').show();
+            $.ajax({
+                type: "GET",
+                cache: false,
+                data: {cardID: cardID},
+                url: "/ExpCardManager/ExpCardUserList",
+                success: function (str) {
+                    $('#ExpCardUserListView').html(str);
+                    $('#loading').hide();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    $('#loading').hide();
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                }
+        });
+        }
+
+
+
+
+    }
+
+    function expCardManagerChangeSameAccount() {
+        if ($('#expCardManagerSameAccount').prop('checked')) {
+            $('#expSharedUI_cardWriterName').val("");
+            $('#expSharedUI_cardWriterID').val("");
+            $('#expCardUserWriterSelectBtn').attr('disabled', true);
+        } else {
+            $('#expCardUserWriterSelectBtn').attr('disabled', false);
+        }
+    }
+
+    function expCardManagerCreateCardUser(cardID) {
+        //2021-09-17 체크사항 추가 : 카드의 소유자사원명/지출거래처가 등록되지 않은 카드입니다.
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: {cardID: cardID},
+            url: "/ExpCardManager/CheckCreateCardUser",
+            success: function (str) {
+                if (str == "success") {
+
+                    $.ajax({
+                        type: "GET",
+                        cache: false,
+                        data: {cardID: cardID},
+                        url: "/ExpCardManager/CreateCardUser",
+                        success: function (str) {
+                            $('#ExpCardUserListView').html(str);
+                            $('#loading').hide();
+                        },
+                        error: function (jqXHR, textStatus, errorThrown) {
+                            $('#loading').hide();
+                            alert("@_Language.Get("에러가 발생하였습니다")");
+                        }
+                    });
+
+
+                } else {
+                    $('#loading').hide();
+                    alert(str);//카드의 소유자사원명/지출거래처가 등록되지 않은 카드입니다.
+                }
+
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function cardWriterID_receiveWindow(id,name) {
+        $('#expSharedUI_cardWriterName').val(name);
+        $('#expSharedUI_cardWriterID').val(id);
+        layerCloseMain();
+    }
+
+    function cardUserID_receiveWindow(id,name) {
+        $('#expSharedUI_cardUserName').val(name);
+        $('#expSharedUI_cardUserID').val(id);
+        layerCloseMain();
+    }
+
+    function cardAccountID_receiveWindow(id,name) {
+        $('#expSharedUI_cardAccountName').val(name);
+        $('#expSharedUI_cardAccountID').val(id);
+        layerCloseMain();
+    }
+
+    function expCardManagerSelectAccount(flag) {
+        layOutView();
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { caller: flag, corpID: 0 },//2021-05-19 추가개발시 직원변경선택에서 로직이 수정되어 corpID가 반드시 필요함
+            url: "/ExpSharedUI/SelectUser",
+            success: function (str) {
+                $('#popUpLayer1').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function cardCustomerID_receiveWindow(id,name) {
+        $('#expSharedUI_cardCustomerName').val(name);
+        $('#expSharedUI_cardCustomerID').val(id);
+        layerCloseMain();
+    }
+
+    function expCardManagerSelectCustomer(flag) {
+        layOutView();
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: {caller: flag},
+            url: "/ExpSharedUI/SelectTradingCompany",
+            success: function (str) {
+                $('#popUpLayer2').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function expCardManagerEditCard() {
+        var cardID = $('#expCardManagerCardID').val();
+
+        if (cardID == "0" || cardID == "") {
+            alert("@_Language.Get("수정할 카드정보를 선택하세요")");
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: {cardID: cardID},
+            url: "/ExpCardManager/EditCard",
+            success: function (str) {
+                $('#expCardManagerExpCardView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    function expCardManagerSelectCard(viewIdentity, expCardManagerCardID) {
+        if ($('#classWrap_' + viewIdentity).hasClass('TbListBoxTBodyTRSelect')) {
+            $('#expCardManagerCardID').val("");
+            $("[name=expCardManagerCardList]").removeClass("TbListBoxTBodyTRSelect");
+        } else {
+            $('#expCardManagerCardID').val(expCardManagerCardID);
+            $("[name=expCardManagerCardList]").removeClass("TbListBoxTBodyTRSelect");
+            $("#classWrap_" + viewIdentity).addClass("TbListBoxTBodyTRSelect");
+
+            expCardManagerCallExpCardUserList();
+        }
+        $('#expCardManagerCardUserID').val("");
+    }
+
+    function expCardManagerDeleteCardUser() {
+        var userID = $('#expCardManagerCardUserID').val();
+        if (userID == "0" || userID == "") {
+            alert("@_Language.Get("삭제할 카드 사용자정보를 선택하세요")");
+            return false;
+        }
+
+        if (!confirm("@_Language.Get("선택한 카드 사용자정보를 삭제하시겠습니까?")")) {
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { cardUserID: userID },
+            url: "/ExpCardManager/DeleteCardUser",
+            success: function (str) {
+                $('#loading').hide();
+                expCardManagerCallExpCardUserList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function expCardManagerSelectCardUser(viewIdentity, expCardManagerCardUserID) {
+        if ($('#classWrap_' + viewIdentity).hasClass('TbListBoxTBodyTRSelect')) {
+            $('#expCardManagerCardUserID').val("");
+            $("[name=expCardManagerCardUserList]").removeClass("TbListBoxTBodyTRSelect");
+        } else {
+            $('#expCardManagerCardUserID').val(expCardManagerCardUserID);
+            $("[name=expCardManagerCardUserList]").removeClass("TbListBoxTBodyTRSelect");
+            $("#classWrap_" + viewIdentity).addClass("TbListBoxTBodyTRSelect");
+        }
+    }
+
+    //sorting
+    function expCardManagerCardListChangeClass() {
+        var sort = $('#expCardManagerSorting').val();
+        $('[name=expCardManagerCardListSort]').removeClass();
+        $('[name=expCardManagerCardListSort]').addClass('Sorting');
+        switch (sort) {
+            case "expCardManagerCom":
+                $('#expCardManagerCom').removeClass('Sorting');
+                $('#expCardManagerCom').addClass('SortingUp');
+                break;
+            case "expCardManagerCom_desc":
+                $('#expCardManagerCom').removeClass('Sorting');
+                $('#expCardManagerCom').addClass('SortingDown');
+                break;
+            case "expCardManagerCardNo":
+                $('#expCardManagerCardNo').removeClass('Sorting');
+                $('#expCardManagerCardNo').addClass('SortingUp');
+                break;
+            case "expCardManagerCardNo_desc":
+                $('#expCardManagerCardNo').removeClass('Sorting');
+                $('#expCardManagerCardNo').addClass('SortingDown');
+                break;
+            case "expCardManagerOwner":
+                $('#expCardManagerOwner').removeClass('Sorting');
+                $('#expCardManagerOwner').addClass('SortingUp');
+                break;
+            case "expCardManagerOwner_desc":
+                $('#expCardManagerOwner').removeClass('Sorting');
+                $('#expCardManagerOwner').addClass('SortingDown');
+                break;
+            case "expCardManagerIssueDate":
+                $('#expCardManagerIssueDate').removeClass('Sorting');
+                $('#expCardManagerIssueDate').addClass('SortingUp');
+                break;
+            case "expCardManagerIssueDate_desc":
+                $('#expCardManagerIssueDate').removeClass('Sorting');
+                $('#expCardManagerIssueDate').addClass('SortingDown');
+                break;
+            case "expCardManagerValidity":
+                $('#expCardManagerValidity').removeClass('Sorting');
+                $('#expCardManagerValidity').addClass('SortingUp');
+                break;
+            case "expCardManagerValidity_desc":
+                $('#expCardManagerValidity').removeClass('Sorting');
+                $('#expCardManagerValidity').addClass('SortingDown');
+                break;
+            case "expCardManagerLimit":
+                $('#expCardManagerLimit').removeClass('Sorting');
+                $('#expCardManagerLimit').addClass('SortingUp');
+                break;
+            case "expCardManagerLimit_desc":
+                $('#expCardManagerLimit').removeClass('Sorting');
+                $('#expCardManagerLimit').addClass('SortingDown');
+                break;
+            case "expCardManagerAppDate":
+                $('#expCardManagerAppDate').removeClass('Sorting');
+                $('#expCardManagerAppDate').addClass('SortingUp');
+                break;
+            case "expCardManagerAppDate_desc":
+                $('#expCardManagerAppDate').removeClass('Sorting');
+                $('#expCardManagerAppDate').addClass('SortingDown');
+                break;
+        }
+    }
+
+    function expCardManagerCardListSort(sort) {
+        var chkClass = $('#' + sort).attr('class');
+        switch (sort) {
+            case "expCardManagerCom":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#expCardManagerSorting').val("expCardManagerCom");
+                } else if (chkClass == "SortingUp") {
+                    $('#expCardManagerSorting').val("expCardManagerCom_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#expCardManagerSorting').val("");
+                }
+                break;
+            case "expCardManagerCardNo":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#expCardManagerSorting').val("expCardManagerCardNo");
+                } else if (chkClass == "SortingUp") {
+                    $('#expCardManagerSorting').val("expCardManagerCardNo_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#expCardManagerSorting').val("");
+                }
+                break;
+            case "expCardManagerOwner":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#expCardManagerSorting').val("expCardManagerOwner");
+                } else if (chkClass == "SortingUp") {
+                    $('#expCardManagerSorting').val("expCardManagerOwner_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#expCardManagerSorting').val("");
+                }
+                break;
+            case "expCardManagerIssueDate":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#expCardManagerSorting').val("expCardManagerIssueDate");
+                } else if (chkClass == "SortingUp") {
+                    $('#expCardManagerSorting').val("expCardManagerIssueDate_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#expCardManagerSorting').val("");
+                }
+                break;
+            case "expCardManagerValidity":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#expCardManagerSorting').val("expCardManagerValidity");
+                } else if (chkClass == "SortingUp") {
+                    $('#expCardManagerSorting').val("expCardManagerValidity_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#expCardManagerSorting').val("");
+                }
+                break;
+            case "expCardManagerLimit":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#expCardManagerSorting').val("expCardManagerLimit");
+                } else if (chkClass == "SortingUp") {
+                    $('#expCardManagerSorting').val("expCardManagerLimit_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#expCardManagerSorting').val("");
+                }
+                break;
+            case "expCardManagerAppDate":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#expCardManagerSorting').val("expCardManagerAppDate");
+                } else if (chkClass == "SortingUp") {
+                    $('#expCardManagerSorting').val("expCardManagerAppDate_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#expCardManagerSorting').val("");
+                }
+                break;
+        }
+        expCardManagerCallExpCardView();
+    }
+
+
+</script>

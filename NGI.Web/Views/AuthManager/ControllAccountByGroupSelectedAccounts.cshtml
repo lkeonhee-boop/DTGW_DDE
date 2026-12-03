@@ -1,0 +1,36 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.Account>
+@using PagedList.Mvc;
+@{
+    Layout = null;
+}
+
+@foreach (var item in Model)
+{
+    string imgStr = "icon_user_notUse.png";
+    if (item.StateFlag)
+    {
+        imgStr = "icon_user.png";
+    }
+    <div accountID="@item.ID" parentID="sortableSelectedAccount" style="width:100%;height:35px;margin-bottom:5px;border:1px solid #ccc;">
+        <div class="portlet-header" style="float:left;width:12px;cursor:move;">
+            <div style="float:left;width:5px;height:35px;background-color:#58b6d3;">
+            </div>
+            <div style="float:left;width:5px;height:35px;background-color:#58b6d3;margin-left:2px;">
+            </div>
+        </div>
+        <div class="DefaultBodyChk ControlBoxChk">
+            <input type="checkbox" id="selectedAccountByGroup_@item.ID" name="selectedAccount" value="@item.ID" onchange="checkSelectedAccountAllOrNot()" />
+            <label for="selectedAccountByGroup_@item.ID"></label>
+        </div>
+        <div style="float:left;height:35px;padding:5px 0px 0px 3px;">
+            <img src="~/Content/Images/tree/@imgStr" />
+        </div>
+        <div style="width:Calc(100% - 60px);float:left;padding:7px 0px 0px 5px;text-overflow:ellipsis;white-space:nowrap;word-wrap:normal;overflow:hidden;">
+            @item.AccountName [@item.Email]
+        </div>
+    </div>
+}
+
+<div style="padding:10px 0 5px 0;text-align:center;">
+	@Html.PagedListPager(Model, page => Url.Action("ControllAccountByGroupSelectedAccounts", new { page, groupID = ViewBag.GroupID }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "sortableSelectedAccount", LoadingElementId = "loading" }))
+</div>

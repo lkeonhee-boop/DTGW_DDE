@@ -1,0 +1,389 @@
+﻿
+/*게시판 메뉴*/
+
+.BoardListWrap {
+	width: 100%;
+	height: 100%;
+	padding-top: 2px;
+}
+
+.BoardListMenu {
+	height: 48px;
+	line-height: 48px;
+	max-width: 270px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	cursor: pointer;
+	padding-right: 10px;
+}
+
+	.BoardListMenu .BoardListMenuIcon {
+		font-size: 16px;
+		color: #d1d1d1;
+		margin: 0 20px 0 24px;
+		position: relative;
+	}
+
+	.BoardListMenu .fa {
+		top: 1px;
+	}
+
+	.BoardListMenu .glyphicon {
+		top: 3px;
+	}
+
+	.BoardListMenu span {
+		color: #666;
+	}
+
+	.BoardListMenu:hover {
+		background: #f4f4f4;
+	}
+
+		.BoardListMenu:hover .BoardListMenuIcon {
+			color: #aaa;
+		}
+
+
+.BoardListMenuSelect {
+	background: #f7f8f9;
+	border-left: 2px solid #5bc3b9;
+}
+
+	.BoardListMenuSelect:hover {
+		background: #f8fdfd;
+	}
+
+	.BoardListMenuSelect .BoardListMenuIcon {
+		color: #5bc3b9;
+	}
+
+	.BoardListMenuSelect:hover .BoardListMenuIcon {
+		color: #09a999;
+	}
+
+	.BoardListMenuSelect span {
+		color: #09a999;
+		font-weight: bold;
+	}
+
+/*게시판 기본R*/
+.PostInfomationWrap {
+	width: 100%;
+	min-height: 100%;
+	position: relative;
+	padding-bottom: 60px;
+}
+
+.PostInfomationTopBtn {
+	height: 36px;
+}
+
+	.PostInfomationTopBtn .fa {
+		position: relative;
+		top: 1px;
+		color: #b5b7c3;
+		margin-right: 8px;
+		font-size: 14px;
+	}
+
+	.PostInfomationTopBtn .indexLeftBtnWrap, .PostInfomationTopBtn .indexRightBtnWrap {
+		padding-top: 0px;
+	}
+
+	.PostInfomationTopBtn select {
+		width: 200px;
+		height: 30px;
+		border: 0px;
+		border-radius: 5px;
+		padding-left: 6px;
+		-webkit-appearance: none; /* 네이티브 외형 감추기 */
+		-moz-appearance: none;
+		appearance: none;
+		background: url('../Images/Icon/Board/board_select.png') no-repeat 95% 48%; /* 화살표 모양의 이미지 */
+	}
+		/* IE 10, 11의 네이티브 화살표 숨기기 */
+
+		.PostInfomationTopBtn select::-ms-expand {
+			display: none;
+		}
+
+.PostInfomationChk {
+	margin-right: 8px;
+}
+
+	.PostInfomationChk input {
+		display: none;
+	}
+
+	.PostInfomationChk label {
+		height: 30px;
+		padding: 5px 10px 0 10px;
+		cursor: pointer;
+		background: #fff;
+		border: 1px solid #cecece;
+		margin-right: -5px;
+		font-weight: normal;
+		margin-bottom: 0px;
+		border-radius: 5px;
+	}
+
+	.PostInfomationChk input:checked + label {
+		background: #e4ebf2;
+		/*border: 1px solid #cecece;*/
+		font-weight: bold;
+	}
+
+
+
+
+
+
+.PostInfomationTop {
+	margin: 12px 4px 10px 4px;
+}
+
+	.PostInfomationTop:after {
+		content: "";
+		clear: both;
+		display: table;
+	}
+
+.PostInfomationTopTitle {
+	float: left;
+	padding-right: 10px;
+	max-width: 40%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+	.PostInfomationTopTitle .fa, .PostInfomationTopTitle .glyphicon {
+		color: #b5b7c3;
+		margin-right: 4px;
+		font-size: 14px;
+	}
+
+	.PostInfomationTopTitle .glyphicon {
+		top: 2px;
+	}
+
+.PostInfomationTopTitle {
+	/*display: inline-block;
+	margin-left: 6px;
+	padding-top: 2px;
+	font-weight: bold;*/
+}
+
+.PostInfomationTopSearch {
+	float: left;
+	/*padding-top: 2px;
+	padding-left: 8px;*/
+	max-width: 40%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+
+.PostInfomationTopSearcIcon {
+	border-left: 2px solid #d1d1d1;
+	padding: 0 4px 0 10px;
+}
+
+	.PostInfomationTopSearcIcon span {
+		color: #424244;
+		font-size: 10px;
+		top: 0px;
+	}
+
+
+.PostInfomationTopPage {
+	padding-top: 0px;
+	float: right;
+}
+
+/*테이블 시작*/
+.PostInfomationTb {
+	width: 100%;
+}
+
+.PostInfomationHeadTR {
+	height: 46px;
+	border-top: 5px solid #eee;
+	border-bottom:1px solid #dadada;
+}
+
+
+	.PostInfomationHeadTR th {
+		text-align: center;
+		vertical-align: middle;
+		padding: 0 0px;
+	}
+
+
+.PostInfomationBodyTR {
+	height: 50px;
+	border-bottom:1px solid #dadada;
+	cursor: pointer;
+}
+
+	.PostInfomationBodyTR > td {
+		text-align: center;
+		vertical-align: middle;
+		word-break: break-all;
+		padding: 0 10px;
+	}
+
+	.PostInfomationBodyTR:hover {
+		background: #e5e5e5;
+	}
+
+
+
+
+.PostInfomationHeadTR th span {
+}
+
+	/*.PostInfomationHeadTR th span.Sorting {
+		padding: 9px 22px 9px 8px;
+		display: inline-block;
+		cursor: pointer;
+		background: url('../Images/Icon/tb_icon01.png') no-repeat right 11px;
+	}
+
+	.PostInfomationHeadTR th span.SortingUp {
+		padding: 9px 22px 9px 8px;
+		cursor: pointer;
+		display: inline-block;
+		background: url('../Images/Icon/tb_icon01.png') no-repeat right -46px;
+	}
+
+	.PostInfomationHeadTR th span.SortingDown {
+		padding: 9px 22px 9px 8px;
+		cursor: pointer;
+		display: inline-block;
+		background: url('../Images/Icon/tb_icon01.png') no-repeat right -17px;
+	}*/
+
+.PostInfomationBodyTdTextOver {
+	max-width: 0px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.PostInfomationBodyTdTextOver .BoardTitle{font-weight:bold;}
+.PostInfomationBodyTdTextOver .BoardTitleRead{font-weight:normal;}
+
+.PostInfomationBodyNoticeIcon {
+	color: #5bc3b9;
+	font-size: 14px;
+	margin: 0 10px 0 14px;
+	top: 2px;
+}
+
+.PostInfomationBodyNoticeText {
+	display: inline-block;
+	font-weight: bold;
+	/*padding: 0 6px 0 42px;
+	background: url('../Images/Icon/Board/icon_notice.png?a=1') 12px 0px no-repeat;*/
+	max-width: 75%;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	vertical-align: middle;
+}
+
+.PostInfomationBodyCategory {
+	color: #388b83;
+}
+
+
+.PostInfomationBodyReply {
+	margin: 0 8px 0 10px;
+	font-size: 14px;
+	color: #5f5f61;
+}
+
+.PostInfomationBodyReplyNext {
+	margin-left: 26px;
+}
+
+.AddressBookBodyTREmpty {
+	height: 36px;
+	border-bottom:1px solid #dadada;
+}
+
+	.AddressBookBodyTREmpty td {
+		text-align: center;
+		vertical-align: middle;
+	}
+
+.AddressBookBodyTREmptyIcon {
+	font-size: 12px;
+	display: inline-block;
+	padding-left: 22px;
+	height: 20px;
+	background: url('../Images/Icon/empty.png') 0 1px no-repeat;
+	background-size: 16px;
+}
+
+
+td.tLeft {
+	text-align: left;
+}
+
+td.tCenter {
+	text-align: center;
+}
+
+td.tRight {
+	text-align: right;
+}
+
+/*리스트 이미지*/
+.PostInfomationBodyImgTb {
+	width: 100%;
+	height: 100%;
+}
+
+	.PostInfomationBodyImgTb, .PostInfomationBodyImgTb td {
+		table-layout: fixed;
+	}
+
+.PostInfomationBodyImgTr1 td {
+	padding-top: 5px;
+}
+
+	.PostInfomationBodyImgTr1 td:first-child {
+		padding-top: 0px;
+	}
+
+.PostInfomationBodyImgTdText {
+	max-width: calc(100%-60px);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.PostInfomationBodyImgTr2 td {
+	padding-bottom: 5px;
+}
+
+
+.PostInfomationBodyImg {
+	width: 32px;
+	height: 32px;
+	margin: 0 auto;
+	border-radius: 16px;
+	background: #808080;
+	text-align: center;
+	vertical-align: middle;
+}
+
+	.PostInfomationBodyImg img {
+		width: 32px;
+		height: 32px;
+		border-radius: 16px;
+	}

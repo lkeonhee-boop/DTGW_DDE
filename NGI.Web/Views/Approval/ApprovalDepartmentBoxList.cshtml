@@ -1,0 +1,25 @@
+﻿@model IEnumerable<NGI.Core.Models.ApprovalDepartmentBox>
+@{
+    Layout = null;
+}
+
+@*<div class="">
+    <div class="ApprovalBoxListMenu" id="approvalBox_partBoxHandle" name="mainDepthHandle" onclick="approvalSelectBoxWrap('partBox','0')">
+        <div class="ApprovalBoxListMenuText">
+            <span class="ApprovalBoxListMenuTextLeft DivEllipsis"><i class="fa fa-inbox MailBoxListMenuIcon"></i>@_Language.Get("부서 문서함")</span>
+            <i class="glyphicon ApprovalBoxListArrowIcon"></i>
+        </div>
+    </div>
+    <div class="ApprovalBoxListMenu2DepthWrap" id="approvalBox_partBox" name="mainDepthWrap" style="display:none;">
+        @foreach (var item in Model)
+        {
+            string idKey = "approvalDepartmentBox_" + item.ID;
+
+            <div class="ApprovalBoxListMenu2Depth" name="approvalBox" id="approvalBox_partBox_@item.ID" onclick="approvalSelectBox('partBox','@item.ID')">
+                <div class="ApprovalBoxListMenuText ">
+                    <i class="fa fa-file-text DefaultIconS"></i>@item.Name
+                </div>
+            </div>
+        }
+    </div>
+</div>*@

@@ -1,0 +1,221 @@
+﻿
+.CreateBoardPostWrap {
+}
+
+
+.CreateBoardPostTop {
+	height: 36px;
+	border-bottom: 1px solid #d1d1d1;
+}
+
+.CreateBoardPostTitle {
+	float: left;
+	margin-top: 6px;
+	padding-left: 2px;
+}
+
+	.CreateBoardPostTitle span {
+		font-weight: bold;
+		border-left: 2px solid #5f5f61;
+		padding-left: 10px;
+	}
+
+.CreateBoardPostClose {
+	float: right;
+	margin-top: 0px;
+	margin-right: 0px;
+}
+
+	.CreateBoardPostClose button {
+		width: 30px;
+		height: 30px;
+		background: #fff;
+		border: none;
+	}
+
+		.CreateBoardPostClose button:hover {
+			background: #e5e5e5;
+			border: 1px solid #f7f7f7;
+		}
+
+	.CreateBoardPostClose span {
+		font-size: 14px;
+		color: #5f5f61;
+		top: 2px;
+	}
+
+/*분류*/
+
+.CreatePostCategory {
+	margin-top: 20px;
+	padding: 0 5px
+}
+
+.CreatePostCategoryTitle .glyphicon {
+	margin-right: 8px;
+}
+
+.CreatePostCategoryGrid {
+	padding: 5px;
+	border:1px solid #dadada;
+	margin-top: 12px;
+}
+
+.CreatePostCategoryDiv {
+	margin: 5px;
+	height: 30px;
+	float: left;
+}
+
+
+
+/*제목*/
+.CreatePostTitle {
+	margin-top: 10px;
+	padding: 0 5px 12px 5px;
+	border-bottom:1px solid #dadada;
+	margin-bottom: 20px;
+}
+
+.CreatePostTitleWrite {
+	margin-top: 6px;
+	width: 70%;
+	float: left;
+	height: 30px;
+}
+
+.CreateGallaryTitleWrite {
+	width: 100%;
+}
+
+.CreatePostTitleWrite input {
+	width: calc(100% - 20px);
+	height: 100%;
+	border: 0px;
+	padding-left: 6px;
+}
+
+.CreatePostTitleIcon2 {
+	color: #b5b7c3;
+	margin-right: 4px;
+	font-size: 14px;
+	top: 2px;
+}
+
+.CreatePostTitle label {
+	padding: 0 20px;
+}
+
+.CreatePostTitleChkIcon {
+	display: inline-block;
+	height: 100%;
+	padding-left: 24px;
+	background: url('../Images/Icon/Board/icon_notice_b.png') 0 5px no-repeat;
+}
+/*에디터*/
+.CreatePostEdit {
+	margin-bottom: 32px;
+	padding: 0 5px;
+}
+
+.EditPostEdit {
+	margin-top: 20px;
+	margin-bottom: 32px;
+	padding: 0 5px;
+}
+/*미리보기*/
+.CreatePostPriview {
+	width: 100%;
+	border-top: 1px dashed #d1d1d1;
+	border-bottom: 1px dashed #d1d1d1;
+	padding: 10px;
+	margin-bottom: 16px;
+}
+
+.CreatePostPriviewContent {
+	width: 913px;
+	max-height: 500px;
+	overflow: auto;
+	margin: 0 auto 10px auto;
+}
+
+.CreatePostPriviewIcon {
+	display: inline-block;
+	height: 100%;
+	padding-left: 24px;
+	background: url('../Images/Icon/Board/icon_preview.png') 0 6px no-repeat;
+}
+
+.CreatePostPriview div {
+	padding: 6px;
+}
+.CreatePostPriview ul, .CreatePostPriview ol {
+	margin: 1em !important;
+	padding-left: 40px !important;
+	padding-right: 40px !important;
+	line-height: 1.6;
+}
+/*공통*/
+.CreatePostTitleIcon {
+	color: #b5b7c3;
+	margin-right: 6px;
+	font-size: 14px;
+	top: 3px;
+}
+
+.CreatePostBtn button {
+	padding: 0 20px;
+	line-height: 29px;
+}
+
+	.CreatePostBtn button .glyphicon-level-up {
+		top: 1px;
+		margin-right: 4px;
+	}
+
+.CreatePostchkDiv input {
+	display: none;
+}
+
+.CreatePostchkDiv label {
+	padding: 0 10px;
+	height: 30px;
+	/*width: 100%;*/
+	cursor: pointer;
+	background: #fff;
+	border:1px solid #dadada;
+	border-radius: 5px;
+	margin-bottom: 0;
+	font-weight: normal;
+	line-height: 29px;
+}
+
+.CreatePostchkDiv input:checked + label {
+	background: #e4ebf2;
+	font-weight: normal;
+}
+
+.CreatePostchkDivNotice input:checked + label {
+	color: #09a999;
+	border: 1px solid #4cbeb3;
+	background: #f8fdfd;
+	font-weight: bold;
+}
+
+	.CreatePostchkDivNotice input:checked + label .CreatePostTitleChkIcon {
+		background: url('../Images/Icon/Board/icon_notice.png') 0 5px no-repeat;
+	}
+/*버튼 아이콘*/
+.PostViewBtn .fa {
+	position: relative;
+	top: 1px;
+}
+
+/*갤러리 수정 추가*/
+
+.EditGallaryContent {
+	margin-bottom: 12px;
+	padding-bottom: 40px;
+	border-bottom:1px solid #dadada;
+}
+

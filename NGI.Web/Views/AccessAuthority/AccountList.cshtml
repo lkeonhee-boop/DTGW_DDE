@@ -1,0 +1,86 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.Account>
+@using PagedList.Mvc;
+@{
+    Layout = null;
+    string searchingStr = (string)ViewBag.SearchStr;
+    var toDay = DateTime.Now;
+}
+
+@foreach (var item in Model)
+{
+    string idKey = "accessAuthority_" + item.ID;
+
+    string imgStr = "/Content/Images/Icon/profile.png";
+    if (item.AccountDetail.Count() > 0)
+    {
+        var accoutDetail = item.AccountDetail.FirstOrDefault();
+        if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+        {
+            imgStr = accoutDetail.ImagePath + "?m=" + toDay.ToString("yyyyMMddHHmmss");
+        }
+    }
+
+    <!-- AccountListBoxSelect -->
+    <div class="AccountListBox" id="account_@idKey" name="accessAuthorityAccountList" onclick="accessAuthoritySelectAccount('@idKey','@item.ID')">
+        <table class="w-100 tFixed">
+            <colgroup>
+                <col width="32px" />
+                <col width="*" />
+                <col width="16px" />
+            </colgroup>
+            <tr>
+                <td>
+                    <div class="AccountListBoxImg">
+                        <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                    </div>
+                </td>
+                <td class="AccountListBoxUseInfo">
+                    <div class="DivEllipsis">
+                        @if (!string.IsNullOrEmpty(searchingStr))
+                        {
+                            <span>@Html.Raw(item.AccountName.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+                        }
+                        else
+                        {
+                            <span>@item.AccountName</span>
+                        }
+                    </div>
+                    <div class="DivEllipsis">@item.Department.DepartmentName</div>
+                </td>
+                <td>
+                    @if (item.StateFlag)
+                    {
+                        <img src="~/Content/Images/tree/icon_user.png" />
+                    }
+                    else
+                    {
+                        <img src="~/Content/Images/tree/icon_user_notUse.png" />
+                    }
+                </td>
+            </tr>
+        </table>
+    </div>
+
+}
+
+@if (Model.Count() == 0)
+{
+    <div class="EmptyListList">
+        <div class="EmptyListListIcon"></div>
+        <div class="EmptyListListTitle">
+            Empty List
+        </div>
+    </div>
+}
+
+<div class="pageRap" style="width:100%;text-align:center;margin:25px 0px 0px 0px;padding:0px;">
+    @Html.PagedListPager(Model, page => Url.Action("AccountList", new { page, searchStr = ViewBag.SearchStr }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "accessAuthorityAccountListView", LoadingElementId = "loading" }))
+</div>
+
+<script>
+    var accountID = $('#accessAuthorityAccountID').val();
+    if (accountID != "" && accountID != "0") {
+        var viewIdentity = "accessAuthority_" + accountID;
+        $("#account_" + viewIdentity).addClass("AccountListBoxSelect");
+    }
+</script>

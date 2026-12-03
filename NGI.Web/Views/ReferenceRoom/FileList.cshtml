@@ -1,0 +1,288 @@
+﻿@model IEnumerable<NGI.Core.Models.ShareFolder>
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    List<ShareFile> files = (List<ShareFile>)ViewBag.Files;
+    string searchingStr = (string)ViewBag.SearchStr;
+    int totalCount = Model.Count() + files.Count();
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    string styleStr = "height:Calc(100% - 116px);";
+    if (UIWidth == "1400px")
+    {
+        styleStr = "height:Calc(100% - 76px);";
+    }
+
+    string select1 = "";
+    string select2 = "";
+    string select3 = "";
+    string select4 = "";
+
+    if (ViewBag.Sort != null)
+    {
+        string sortStr = ViewBag.Sort;
+        switch (sortStr)
+        {
+            case "name":
+                select1 = "selected";
+                break;
+            case "name_desc":
+                select2 = "selected";
+                break;
+            case "regDate":
+                select3 = "selected";
+                break;
+            case "regDate_desc":
+                select4 = "selected";
+                break;
+        }
+    }
+}
+
+<div class="FileListWrap">
+    <div class="clearfix FileListTopBtn">
+        <div class="FileLisHeadChk" style="">
+            <input type="checkbox" id="FileListAllchkbox" onchange="checkAllFile()" />
+            <label for="FileListAllchkbox" class="NS">@_Language.Get("전체")</label>
+        </div>
+        <div class="FileListBtn">
+            <button type="button" class="IndexDefaultBtn" onclick="downloadZipFile()"><i class="fa fa-file-archive-o"></i>@_Language.Get("선택 파일") ZIP @_Language.Get("다운로드") [@_Language.Get("폴더제외")]</button>
+        </div>
+    </div>
+    <div class="FileListListTop">
+        <div class="FileListListTopSelect">
+            <label>@_Language.Get("정렬") : </label>
+            <select class="NoLineSelect" id="folderFileSelectSort" onchange="changeSortFolderFile()">
+                <option value="name" @select1>@_Language.Get("폴더명/파일명 오름차순")</option>
+                <option value="name_desc" @select2>@_Language.Get("폴더명/파일명 내림차순")</option>
+                <option value="regDate" @select3>@_Language.Get("생성일자 오름차순")</option>
+                <option value="regDate_desc" @select4>@_Language.Get("생성일자 내림차순")</option>
+            </select>
+        </div>
+        @if (!string.IsNullOrEmpty(searchingStr))
+        {
+    <div class="FileListListTopSearch DivEllipsis">
+        <span class="FileListListTopSearchIcon">
+            <span class="glyphicon glyphicon-search"></span>
+        </span>
+        <span class="">
+            @_Language.Get("조회 결과") :
+            <span> @totalCount</span>
+            @_Language.Get("개")
+        </span>
+        <span>
+            @_Language.Get("조회단어") :
+            <span class="SearchList">
+                @searchingStr
+            </span>
+        </span>
+    </div>
+        }
+
+        <div class="FileListListTopPage">
+            <span>
+                Total :
+                <span> @totalCount </span>
+            </span>
+        </div>
+    </div>
+    <div class="FileListList" style="@styleStr">
+
+        @foreach (var item in Model)
+        {
+            var idKey = "shareFolder_" + item.ID;
+
+            var idChk = "folderFile_" + item.ID + "_0";
+
+            <div class="FileListListDiv">
+                <table class="DefaultTbl TblFixed">
+                    <tr>
+                        <td rowspan="2" scope="col" width="36px" class="tMiddle FileListListDivTd">
+                            <div class="LoginAccountsListDivChk">
+                                <input type="checkbox" name="folderFileCheck" id="@idChk" value="@item.ID" onchange="checkFileAllOrNot()" />
+                                <label for="@idChk" class="NS">
+                                    <span class="LoginAccountsListDivChkBox"></span>
+                                </label>
+                            </div>
+                        </td>
+                        <td rowspan="2" scope="col" width="48px">
+                            <div class="FileListListDivImg" ondblclick="getFolderPathView('@item.ID', '@item.ParentID', '@idKey')">
+                                <img src="~/Content/Images/board/big_file.png?a=1" />
+                            </div>
+                        </td>
+                        <td scope="col" width="*" class="tMiddle">
+                            <div class="FileListListDivText1 DivEllipsis">
+                                @if (!string.IsNullOrEmpty(searchingStr))
+                                {
+                                    <span>@Html.Raw(item.Name.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+                                }
+                                else
+                                {
+                                    <span>@item.Name</span>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td scope="col" width="*" class="tMiddle ">
+                            <div class="FileListListDivText2 DivEllipsis">
+                                @item.RegDate
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        }
+
+
+        @foreach (var item in files)
+        {
+            var idChk = "folderFile_" + item.FolderID + "_" + item.ID;
+
+            string fileName = item.FileName;
+            string[] chk = fileName.Split('.');
+            string iconImgStr = "txt2.png";
+            switch (chk[1].ToLower())
+            {
+                case "csv":
+                    iconImgStr = "csv2.png";
+                    break;
+                case "pdf":
+                    iconImgStr = "pdf2.png";
+                    break;
+                case "xls":
+                case "xlsx":
+                    iconImgStr = "xls2.png";
+                    break;
+                case "doc":
+                case "docx":
+                    iconImgStr = "word2.png";
+                    break;
+                case "ppt":
+                case "pptx":
+                    iconImgStr = "ppt2.png";
+                    break;
+                case "hwp":
+                    iconImgStr = "hwp2.png";
+                    break;
+                case "mp3":
+                    iconImgStr = "mp32.png";
+                    break;
+                case "txt":
+                    iconImgStr = "txt2.png";
+                    break;
+                case "mp4":
+                    iconImgStr = "wmv2.png";
+                    break;
+                case "zip":
+                    iconImgStr = "zip2.png";
+                    break;
+                case "jpg":
+                case "jpeg":
+                case "gif":
+                case "png":
+                case "bmp":
+                    iconImgStr = fileName;
+                    break;
+            }
+
+            int counter = 0;
+            decimal number = (decimal)item.FileSize;
+            while (Math.Round(number / 1024) >= 1)
+            {
+                number = number / 1024;
+                counter++;
+            }
+
+            string[] suffixes = { "Bytes", "KB", "MB", "GB", "TB", "PB" };
+            string fileSize = string.Format("{0:n1} {1}", number, suffixes[counter]);
+
+            <div class="FileListListDiv">
+                <table class="DefaultTbl TblFixed">
+                    <tr>
+                        <td rowspan="2" scope="col" width="36px" class="tMiddle FileListListDivTd">
+                            <div class="LoginAccountsListDivChk">
+                                <input type="checkbox" name="folderFileCheck" id="@idChk" value="@item.ID" onchange="checkFileAllOrNot()" />
+                                <label for="@idChk" class="NS">
+                                    <span class="LoginAccountsListDivChkBox"></span>
+                                </label>
+                            </div>
+                        </td>
+                        <td rowspan="2" scope="col" width="48px">
+                            <div class="FileListListDivImg">
+                                @if (chk[1].ToLower() == "jpg" || chk[1].ToLower() == "jpeg" || chk[1].ToLower() == "gif" || chk[1].ToLower() == "png" || chk[1].ToLower() == "bmp")
+                                {
+                                    <img src="@item.FilePath" onerror="this.onerror=null;this.src='/Content/Images/Icon/image_attach.png';" />
+                                }
+                                else
+                                {
+                                    <img src="/Content/Images/board/@iconImgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/image_attach.png';" />
+                                }
+                            </div>
+                        </td>
+                        <td scope="col" width="*" class="tMiddle">
+                            <div class="FileListListDivText1 DivEllipsis">
+                                @if (!string.IsNullOrEmpty(searchingStr))
+                                {
+                                    <span>@Html.Raw(item.FileName.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+                                }
+                                else
+                                {
+                                    <span>@item.FileName</span>
+                                }
+                            </div>
+                        </td>
+                        <td scope="col" width="20%" rowspan="2" class="tMiddle tRight">
+                            <div class="FileListListDivBtnDiv">
+                                <button type="button" class="FileListListDivBtn" onclick="downloadFile(@item.ID)"><i class="glyphicon glyphicon-download-alt FileListListDivBtnIcon"></i>@_Language.Get("다운로드")</button>
+                            </div>
+
+                        </td>
+                    </tr>
+                    <tr>
+                        <td scope="col" width="*" class="tMiddle ">
+                            @*<div class="FileListListDivText2 FileListListDivBarIcon DivEllipsis">
+                                @_Language.Get("업로드 직원") : @item.Account.AccountName
+                            </div>*@
+                            <div class="FileListListDivText3 FileListListDivBarIcon DivEllipsis">
+                                @item.RegDate
+                            </div>
+                            <div class="FileListListDivText3 DivEllipsis">
+                                @fileSize
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        }
+
+        @if (totalCount == 0)
+        {
+            <div class="EmptyListPage">
+                <div class="EmptyListPageIcon"></div>
+                <div class="EmptyListPageTitle">
+                    Empty List
+                </div>
+            </div>
+        }
+    </div>
+    @if (UIWidth != "1400px")
+    {
+        <div class="FileListFooterBtn ReferenceRoomBtnDiv">
+            <div class="FileListBtn">
+                <button type="button" class="IndexDefaultBtn ReferenceRoomBtn" onclick="shareFileSelectWindow()"><span class="FileListBtnIcon">@_Language.Get("파일 첨부")</span></button>
+            </div>
+            <div class="FileListBtn">
+                <label>@_Language.Get("선택 파일 첨부위치") : </label>
+                <select class="NoLineSelect" id="shareFileSelectWindow" style="width:300px;">
+                    <option value="Approval">@_Language.Get("전자결재 작성")</option>
+                    <option value="WebMail">@_Language.Get("웹메일 작성")</option>
+                    <option value="Board">@_Language.Get("일반 게시글 작성/수정")</option>
+                    <option value="BoardGallary">@_Language.Get("갤러리 게시글 작성/수정") [@_Language.Get("이미지")/MP4 @_Language.Get("파일만")]</option>
+                    <option value="Message">@_Language.Get("쪽지 작성")</option>
+                </select>
+            </div>
+        </div>
+    }
+
+</div>

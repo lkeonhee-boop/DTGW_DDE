@@ -1,0 +1,98 @@
+﻿@model IEnumerable<NGI.Core.Models.Department>
+@{
+    Layout = null;
+    string useType = (string)ViewBag.UseType;
+    string viewType = (string)ViewBag.ViewType;
+    string returnVal = (string)ViewBag.ReturnVal;
+
+    //string idKey = returnVal+"organization_0_0";
+    List<bool> childCheckDepartment = (List<bool>)ViewBag.ChildCheckDepartment;
+    int i = 0;
+    string idKey = "";
+}
+
+<div id="hiddenDivOrganization" style="display:none;">
+</div>
+
+@foreach (var item in Model)
+{
+    string chkChild = "display:none;";
+    string spacer = "display:block;";
+
+    var existChild = childCheckDepartment[i];
+
+    int childAccount = 0;
+    if (viewType == "Account")
+    {
+        if (useType == "All")
+        {
+            childAccount = item.Account.Count();
+        }
+        else
+        {
+            childAccount = item.Account.Where(m => m.StateFlag).Count();
+        }
+    }
+
+    if (existChild || childAccount > 0)
+    {
+        spacer = "display:none;";
+        chkChild = "display:block;";
+    }
+
+    idKey = returnVal + "_organization_" + item.ID + "_0";
+
+    string iconImage = "icon_userGroup_notUse.png";
+    if (item.StateFlag)
+    {
+        iconImage = "icon_userGroup.png";
+    }
+
+    <table>
+        <tr>
+            <td class="OrganizationTreeIcon">
+                <div id="imgOpen_@idKey" style="@chkChild">
+                    <a href="/SharedUI/Clear" onclick="javascript:callOrganizationAccountTree('@useType','@viewType','@returnVal','@item.ID','@idKey');" id="view_@idKey" data-ajax-update="#hiddenDivOrganization" data-ajax-mode="replace" data-ajax-loading="#loading" data-ajax="true" data-ajax-begin="changeOrganizationTreeAllow('@idKey','0')">
+                        <img id="plusImg_@idKey" src="~/Content/Images/tree/tree_arrow01.png" alt="">
+                    </a>
+                </div>
+                <div id="imgClose_@idKey" style="display:none;">
+                    <a href="/SharedUI/Clear" id="clear_@idKey" data-ajax-update="#@idKey" data-ajax-mode="replace" data-ajax-loading="#loading" data-ajax="true" data-ajax-begin="changeOrganizationTreeAllow('@idKey','1')">
+                        <img id="minusImg_@idKey" src="~/Content/Images/tree/tree_arrow02.png" alt="">
+                    </a>
+                </div>
+                <div id="spacer_@idKey" style="width:16px;@spacer">
+                </div>
+            </td>
+            <td>
+                <table>
+                    <tr class="OrganizationTreeFolder OrganizationTreeFolder1" name="organizationListSelect_@returnVal" id="classWrap_@idKey" onclick="sendOrganizationTree('@item.ID','0','@idKey','@returnVal')">
+                        <td class="folder"><img src="~/Content/Images/tree/@iconImage" /> </td>
+                        <td class="OrganizationTreeMenu">
+                            <span>@item.DepartmentName</span>
+                            @if (item.IsFixed)
+                            {
+                                <span class="text-danger" style="margin-left:5px;">[ @_Language.Get("고정부서") ]</span>
+                            }
+
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+    <div class="OrganizationTreeNextDepth" id="@idKey">
+    </div>
+
+    i = i + 1;
+}
+
+
+<script>
+    var viewIdentity = $('#select_'+'@returnVal').val();
+        if (viewIdentity != "") {
+            $("[name=organizationListSelect_"+"@returnVal"+"]").removeClass();
+            $("[name=organizationListSelect_"+"@returnVal"+"]").addClass("OrganizationTreeFolder OrganizationTreeFolder1");
+            $("#classWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+        }
+</script>

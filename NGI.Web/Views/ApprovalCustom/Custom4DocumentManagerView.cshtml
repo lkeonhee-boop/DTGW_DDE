@@ -1,0 +1,473 @@
+﻿@model NGI.Core.Models.ExpVendorTemp
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    List<ExpCurrency> currencies = (List<ExpCurrency>)ViewBag.Currencies;
+    List<ExpVendGroup> vendGroup = (List<ExpVendGroup>)ViewBag.VendGroup;
+    List<ExpRetailGroup> retailGroup = (List<ExpRetailGroup>)ViewBag.RetailGroup;
+    List<ExpBankGroup> bankGroup = (List<ExpBankGroup>)ViewBag.BankGroup;
+
+    //잠금규칙
+    //0:신규 = 공급업체 => 메서드에서 처리했음
+    //2:변경 = 구매처그룹, 국내/국외 잠금
+    //1:중지 = 공급업체-사유 만 제외 하고 모두 잠금
+
+    string changeDisabled = "";
+    string endDisabled = "";
+    string displayed = "";
+    if (Model.InputType == 1) {
+        changeDisabled = "disabled";
+    }
+
+    if (Model.InputType == 1) {
+        endDisabled = "disabled";
+    }
+    if (Model.InputType == 0)
+    {
+        displayed = "display:none;";
+    }
+
+    //사업자등록번호 : 신규-국외, 변경/중지
+    string bizNoDisabled = "";
+    if ((Model.InputType == 0 && Model.DomesticCheck == 0) || Model.InputType == 1 || Model.InputType == 2) {
+        bizNoDisabled = "disabled";
+    }
+
+}
+<div class="CustomDoc4Wrap">
+    <table class="DefaultTbl TblFixed ">
+        <colgroup>
+            <col width="50%">
+            <col width="50%">
+        </colgroup>
+        <tbody>
+            <tr class="MyScheduleTblTr">
+                <th>
+                    <span class="glyphicon glyphicon-ok"></span>@_Language.Get("신청구분")
+                    <span class="asterisk-danger">*</span>
+                </th>
+                <th>
+                    <div style="@displayed">
+                        <span class="fa fa-building"></span>@_Language.Get("공급업체")
+                        <span class="asterisk-danger">*</span>
+                    </div>
+                </th>
+            </tr>
+            <tr class="">
+                <td>
+                    <div class="clearfix">
+                        @{
+                            //신청구분 신규:0 , 변경:2 , 중지:1
+                            string chk1 = "";
+                            string chk2 = "";
+                            string chk3 = "";
+                            switch (Model.InputType)
+                            {
+                                case 0:
+                                    chk1 = "checked";
+                                    chk2 = "";
+                                    chk3 = "";
+                                    break;
+                                case 1:
+                                    chk1 = "";
+                                    chk2 = "";
+                                    chk3 = "checked";
+                                    break;
+                                case 2:
+                                    chk1 = "";
+                                    chk2 = "checked";
+                                    chk3 = "";
+                                    break;
+                            }
+                        }
+                        <div class="MyScheduleChk">
+                            <input type="radio" id="custom4InputTypeNew" value="0" name="custom4DocInputType" @chk1 onchange="approvalCustom4ChangeInputType(@Model.ID)">
+                            <label for="custom4InputTypeNew" class="NS MyScheduleChkLabel">
+                                <span class=""><i class="glyphicon glyphicon-plus"></i>@_Language.Get("신규")</span>
+                            </label>
+                        </div>
+                        <div class="MyScheduleChk">
+                            <input type="radio" id="custom4InputTypeUpdate" value="2" name="custom4DocInputType" @chk2 onchange="approvalCustom4ChangeInputType(@Model.ID)">
+                            <label for="custom4InputTypeUpdate" class="NS MyScheduleChkLabel">
+                                <span class=""><i class="fa fa-exchange"></i>@_Language.Get("변경")</span>
+                            </label>
+                        </div>
+                        <div class="MyScheduleChk">
+                            <input type="radio" id="custom4InputTypeStop" value="1" name="custom4DocInputType" @chk3 onchange="approvalCustom4ChangeInputType(@Model.ID)">
+                            <label for="custom4InputTypeStop" class="NS MyScheduleChkLabel">
+                                <span class=""><i class="glyphicon glyphicon-ban-circle"></i>@_Language.Get("거래중지")</span>
+                            </label>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <div style="@displayed">
+                        <div class="clearfix CustomDoc4TextBox">
+                            <div class="fLeft CustomDoc4Text DivEllipsis">
+                                <span id="customDoc4CustomerName">@ViewBag.CustName</span>
+                            </div>
+                            <div class="CustomDoc4TextBoxBtn">
+                                @{
+                                    string disabledStr = "";
+                                    if (Model.InputType == 0)
+                                    {
+                                        disabledStr = "disabled";
+                                    }
+                                }
+                                <input type="hidden" id="expSharedUI_customDoc4CustomerID" value="@Model.CustomerID" />
+                                <button type="button" id="custom4DocCustName" @disabledStr onclick="approvalCustom4SelectCustomer('customDoc4CustomerID')">@_Language.Get("선택")</button>
+                            </div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+			<tr class="MyScheduleTblTr">
+				<th>
+					<span class="fa fa-info-circle"></span>@_Language.Get("사유")
+					<span class="asterisk-danger">*</span>
+				</th>
+				<th>
+					<span class="glyphicon glyphicon-ok"></span>@_Language.Get("국내")/@_Language.Get("국외")
+					<span class="asterisk-danger">*</span>
+				</th>
+			</tr>
+			<tr class="">
+				<td>
+					<div class="MyScheduleInputFull">
+						<input type="text" value="@Model.InputText" id="custom4DocInputText" onchange="approvalCustom4ChangeInputText(@Model.ID)" onkeypress="if(event.keyCode==13){return false;}" autocomplete="new-password">
+					</div>
+				</td>
+				<td>
+					<div class="clearfix">
+						@{
+							var doChk1 = "checked";
+							var doChk2 = "";
+							if (Model.DomesticCheck == 0)
+							{
+								doChk1 = "";
+								doChk2 = "checked";
+							}
+						}
+						<div class="MyScheduleChk">
+							<input type="radio" id="custom4DomesticCheck1" value="1" name="custom4DomesticCheck" @doChk1 onchange="approvalCustom4ChangeDomesticCheck(@Model.ID)" @changeDisabled>
+							<label for="custom4DomesticCheck1" class="NS MyScheduleChkLabel">
+								<span class=""><i class="glyphicon glyphicon-home"></i>@_Language.Get("국내")</span>
+							</label>
+						</div>
+						<div class="MyScheduleChk">
+							<input type="radio" id="custom4DomesticCheck2" value="0" name="custom4DomesticCheck" @doChk2 onchange="approvalCustom4ChangeDomesticCheck(@Model.ID)" @changeDisabled>
+							<label for="custom4DomesticCheck2" class="NS MyScheduleChkLabel">
+								<span class=""><i class="glyphicon glyphicon-globe"></i>@_Language.Get("국외")</span>
+							</label>
+						</div>
+					</div>
+				</td>
+			</tr>
+			<tr class="MyScheduleTblTr">
+				<th>
+					<span class="fa fa-info-circle"></span>@_Language.Get("구매처그룹")
+					<span class="asterisk-danger">*</span>
+				</th>
+				<th>
+					<span class="fa fa-info-circle"></span>Retail Group
+				</th>
+			</tr>
+            <tr class="">
+                <td>
+                    <div class="MyScheduleInputFull">
+                        @{ 
+                            var disabledRetailGroupID = "";
+                            int q = 1;
+                        }
+                        <select id="custom4DocVendGroupID" onchange="approvalCustom4ChangeVendGroupID(@Model.ID)" @changeDisabled>
+                            @foreach (var vg in vendGroup)
+                            {
+                                string selectedStr1 = "";
+                                if (q == 1 && !vg.RetailCheck)
+                                {
+                                    disabledRetailGroupID = "disabled";
+                                }
+
+                                if (vg.ID == Model.VendGroupID)
+                                {
+                                    selectedStr1 = "selected";
+                                    if (vg.RetailCheck) {
+                                        disabledRetailGroupID = "";
+                                    }
+                                }
+
+                                <option value="@vg.ID" retailChk="@vg.RetailCheck.ToString()" @selectedStr1>@vg.Name</option>
+
+                                q = 1 + q;
+                            }
+                        </select>
+                    </div>
+                </td>
+				<td>
+					<div class="MyScheduleInputFull">
+                        @{
+                            if (Model.InputType == 1)
+                            {
+                                disabledRetailGroupID = "disabled";
+                            }
+                         }
+                        <select id="custom4DocRetailGroupID" onchange="approvalCustom4ChangeRetailGroupID(@Model.ID)" @disabledRetailGroupID>
+                            @foreach (var rg in retailGroup)
+                            {
+                                string selectedStr2 = "";
+                                if (rg.ID == Model.RetailGroupID)
+                                {
+                                    selectedStr2 = "selected";
+                                }
+
+                                <option value="@rg.ID" @selectedStr2>@rg.Description</option>
+                            }
+                        </select>
+					</div>
+				</td>
+            </tr>
+            <tr class="MyScheduleTblTr">
+                <th>
+                    <span class="fa fa-building"></span>@_Language.Get("회사명")
+                    <span class="asterisk-danger">*</span>
+                </th>
+                <th>
+                    <span class="fa fa-user"></span>@_Language.Get("대표자명")
+                    <span class="asterisk-danger">*</span>
+                </th>
+            </tr>
+            <tr class="">
+                <td>
+                    <div class="MyScheduleInputFull">
+                        <input type="text" id="custom4DocVendorName" value="@Model.VendorName" onchange="approvalCustom4ChangeText('@Model.ID','custom4DocVendorName')" maxlength="50" onkeypress="if(event.keyCode==13){return false;}" @endDisabled autocomplete="new-password">
+                    </div>
+                </td>
+                <td>
+                    <div class="MyScheduleInputFull">
+                        <input type="text" id="custom4DocRepresentName" value="@Model.RepresentName" onchange="approvalCustom4ChangeText('@Model.ID','custom4DocRepresentName')" maxlength="30" onkeypress="if(event.keyCode==13){return false;}" @endDisabled autocomplete="new-password">
+                    </div>
+                </td>
+            </tr>
+            <tr class="MyScheduleTblTr">
+                <th>
+                    <span class="fa fa-info-circle"></span>@_Language.Get("사업자등록번호")
+                    <span class="asterisk-danger">*</span>
+                </th>
+                <th>
+                    <span class="glyphicon glyphicon-phone-alt"></span>@_Language.Get("전화번호")
+                </th>
+            </tr>
+            <tr class="">
+                <td>
+                    <div class="MyScheduleInputFull">
+                        <input type="text" id="custom4DocBizReqno" value="@Model.BizReqno" onchange="approvalCustom4ChangeText('@Model.ID','custom4DocBizReqno')" onkeypress="if(event.keyCode==13){return false;}" maxlength="12" @bizNoDisabled autocomplete="new-password">
+                    </div>
+                </td>
+                <td>
+                    <div class="MyScheduleInputFull">
+                        <input type="text" id="custom4DocPhoneNo" value="@Model.PhoneNo" onchange="approvalCustom4ChangeText('@Model.ID','custom4DocPhoneNo')" maxlength="20" onkeypress="if(event.keyCode==13){return false;}" @endDisabled autocomplete="new-password">
+                    </div>
+                </td>
+            </tr>
+            <tr class="MyScheduleTblTr">
+                <th>
+                    <span class="fa fa-info-circle"></span>@_Language.Get("팩스번호")
+                </th>
+                <th>
+                    <span class="glyphicon glyphicon-phone"></span>@_Language.Get("휴대전화")
+                </th>
+            </tr>
+            <tr class="">
+                <td>
+                    <div class="MyScheduleInputFull">
+                        <input type="text" id="custom4DocFaxNo" value="@Model.FaxNo" onchange="approvalCustom4ChangeText('@Model.ID','custom4DocFaxNo')" maxlength="20" onkeypress="if(event.keyCode==13){return false;}" @endDisabled autocomplete="new-password">
+                    </div>
+                </td>
+                <td>
+                    <div class="MyScheduleInputFull">
+                        <input type="text" id="custom4DocMobileNo" value="@Model.MobileNo" maxlength="20" autocomplete="new-password" onchange="approvalCustom4ChangeText('@Model.ID','custom4DocMobileNo')" onkeypress="if(event.keyCode==13){return false;}" @endDisabled>
+                    </div>
+                </td>
+            </tr>
+            <tr class="MyScheduleTblTr">
+                <th>
+                    <span class="fa fa-won"></span>@_Language.Get("거래통화")
+                    <span class="asterisk-danger">*</span>
+                </th>
+                <th>
+                    <span class="fa fa-envelope"></span>E-Mail
+                </th>
+            </tr>
+            <tr class="">
+                <td>
+                    <div class="MyScheduleInputFull">
+                        <div class="MyScheduleInputFull">
+                            <select id="custom4DocCurrencyID" onchange="approvalCustom4ChangeCurrencyID(@Model.ID)" @endDisabled>
+                                @foreach (var cur in currencies)
+                                {
+                                    string selectedStr2 = "";
+                                    if (cur.ID == Model.CurrencyID)
+                                    {
+                                        selectedStr2 = "selected";
+                                    }
+                                    <option value="@cur.ID" @selectedStr2>@cur.Code</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <div class="MyScheduleInputFull">
+                        <input type="text" id="custom4DocEmail" value="@Model.Email" maxlength="80" onchange="approvalCustom4ChangeText('@Model.ID','custom4DocEmail')" onkeypress="if(event.keyCode==13){return false;}" @endDisabled autocomplete="new-password">
+                    </div>
+                </td>
+            </tr>
+			<tr class="MyScheduleTblTr">
+				<th>
+					<span class="fa fa-map-marker"></span>@_Language.Get("우편번호")
+				</th>
+				<th>
+					<span class="glyphicon glyphicon-home"></span>@_Language.Get("주소")
+				</th>
+			</tr>
+			<tr class="">
+				<td>
+					<div class="CustomDocZipCodeInput">
+						<input type="text" id="custom4DocZipCode" value="@Model.ZipCode" readonly  autocomplete="new-password">
+					</div>
+					<div class="CustomDocZipCodeBtn">
+						<button type="button" onclick="approvalCustom4DaumPostCode(@Model.ID)"><i class="glyphicon glyphicon-search"></i></button>
+					</div>
+				</td>
+				<td>
+					<div class="MyScheduleInputFull">
+						<input type="text" id="custom4DocAddressText" value="@Model.AddressText" maxlength="125" onchange="approvalCustom4ChangeText('@Model.ID','custom4DocAddressText')" onkeypress="if(event.keyCode==13){return false;}" @endDisabled autocomplete="new-password">
+					</div>
+				</td>
+			</tr>
+            <tr class="MyScheduleTblTr">
+                <th>
+                    <span class="fa fa-university"></span>@_Language.Get("은행그룹")
+                </th>
+                <th>
+                    <span class="fa fa-info-circle"></span>Swift Code
+                </th>
+            </tr>
+            <tr class="">
+                <td>
+                    <div class="MyScheduleInputFull">
+                        <select id="custom4DocBankgroupID" onchange="approvalCustom4ChangeBankgroupID(@Model.ID)" @endDisabled>
+                            @{
+                                string selectedStr3 = "";
+                                string selectedStr4 = "";
+                                if (Model.BankgroupID == 0)
+                                {
+                                    selectedStr3 = "selected";
+                                }
+                            }
+                            <option value="0" @selectedStr3>@_Language.Get("선택")</option>
+                            @foreach (var bg in bankGroup)
+                            {
+                                selectedStr4 = "";
+                                if (bg.ID == Model.BankgroupID)
+                                {
+                                    selectedStr4 = "selected";
+                                }
+                                <option value="@bg.ID" @selectedStr4>@bg.Name</option>
+                            }
+                        </select>
+                    </div>
+                </td>
+                <td>
+                    <div class="MyScheduleInputFull">
+                        <input type="text" id="custom4DocSwiftNo" value="@Model.SwiftNo" maxlength="20" onchange="approvalCustom4ChangeText('@Model.ID','custom4DocSwiftNo')" onkeypress="if(event.keyCode==13){return false;}" @endDisabled autocomplete="new-password">
+                    </div>
+                </td>
+            </tr>
+            <tr class="MyScheduleTblTr">
+                <th>
+                    <span class="fa fa-won"></span>@_Language.Get("은행통화")
+                </th>
+                <th>
+                    <span class="fa fa-user"></span>@_Language.Get("예금주")
+                </th>
+            </tr>
+            <tr class="">
+                <td>
+                    <div class="MyScheduleInputFull">
+                        <div class="MyScheduleInputFull">
+                            <select id="custom4DocBankCurrencyID" onchange="approvalCustom4ChangeBankCurrencyID(@Model.ID)" @endDisabled>
+                                @{
+                                    string selectedStr5 = "";
+                                    string selectedStr6 = "";
+                                    if (Model.BankCurrencyID == 0 || Model.BankCurrencyID == null)
+                                    {
+                                        selectedStr5 = "selected";
+                                    }
+                                }
+                                <option value="0" @selectedStr5>@_Language.Get("선택")</option>
+                                @foreach (var cur in currencies)
+                                {
+                                    selectedStr6 = "";
+                                    if (cur.ID == Model.BankCurrencyID)
+                                    {
+                                        selectedStr6 = "selected";
+                                    }
+                                    <option value="@cur.ID" @selectedStr6>@cur.Code</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <div class="MyScheduleInputFull">
+                        <input type="text" id="custom4DocBankAccountOwner" value="@Model.BankAccountOwner" onchange="approvalCustom4ChangeText('@Model.ID','custom4DocBankAccountOwner')" onkeypress="if(event.keyCode==13){return false;}" @endDisabled autocomplete="new-password">
+                    </div>
+                </td>
+            </tr>
+            <tr class="MyScheduleTblTr">
+                <th>
+                    <span class="fa fa-money"></span>@_Language.Get("계좌번호")
+                </th>
+                <th>
+                    <span class="fa fa-info-circle"></span>IBAN
+                </th>
+            </tr>
+            <tr class="">
+                <td>
+                    <div class="MyScheduleInputFull">
+                        @{
+                            var AccountNum = "";
+                            try
+                            {
+                                AccountNum = Encrypts.DecryptByAES256(Model.AccountNum);
+                            }
+                            catch
+                            {
+                                AccountNum = Model.AccountNum;
+                            }
+                        }
+                        <input type="text" id="custom4DocAccountNum" value="@AccountNum" maxlength="70" onchange="approvalCustom4ChangeText('@Model.ID','custom4DocAccountNum')" onkeypress="if(event.keyCode==13){return false;}" @endDisabled autocomplete="new-password">
+                    </div>
+                </td>
+                <td>
+                    <div class="MyScheduleInputFull">
+                        <input type="text" id="custom4DocBankIban" value="@Model.BankIban" maxlength="70" onchange="approvalCustom4ChangeText('@Model.ID','custom4DocBankIban')" onkeypress="if(event.keyCode==13){return false;}" @endDisabled autocomplete="new-password">
+                    </div>
+                </td>
+            </tr>
+			<tr class="MyScheduleTblTr">
+				<th colspan="2">
+					<span class="glyphicon glyphicon-home"></span>@_Language.Get("은행주소")
+				</th>
+			</tr>
+			<tr class="">
+				<td colspan="2">
+					<div class="MyScheduleInputFull">
+						<input type="text" id="custom4DocBankAddress" value="@Model.BankAddress" maxlength="125" onchange="approvalCustom4ChangeText('@Model.ID','custom4DocBankAddress')" onkeypress="if(event.keyCode==13){return false;}" @endDisabled autocomplete="new-password">
+					</div>
+				</td>
+			</tr>
+        </tbody>
+    </table>
+</div>

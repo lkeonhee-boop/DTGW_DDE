@@ -1,0 +1,593 @@
+﻿
+@{
+    Layout = null;
+
+    var toDay = DateTime.Now;
+    string startDayStr = toDay.AddMonths(-1).ToString("yyyy-MM-dd");
+    string endDayStr = toDay.ToString("yyyy-MM-dd");
+    string url = "/Approval/ApprovalDocumentList";
+    if(ViewBag.BoxType == "refference")
+    {
+        url = "/Approval/ApprovalDocumentRefferenceList";
+    }
+    AjaxOptions approvalDocumentBoxOpts = new AjaxOptions
+    {
+        UpdateTargetId = "approvalDocumentListView",
+        Url = url,
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/moment/js/moment-locale-" + langF + ".js";
+
+
+    string boxType = (string)ViewBag.BoxType;
+
+}
+<link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+
+<div class="ApprovalDocumentListWrap">
+    @using (Ajax.BeginForm(null, null, approvalDocumentBoxOpts, new { id = "approvalDocumentListViewFrm" }))
+    {
+        <input type="hidden" name="boxType" id="approvalDocumentBoxBoxType" value="@ViewBag.BoxType" />
+        <input type="hidden" name="boxID" id="approvalDocumentBoxBoxID" value="@ViewBag.BoxID" />
+        <input type="hidden" name="sorting" id="approvalDocumentBoxSorting" value="" />
+        <input type="hidden" name="detailSearch" id="approvalDocumentBoxDetailSearch" value="false" />
+        <input type="hidden" name="page" id="approvalDocumentBoxPage" value="" />
+
+
+        if (ViewBag.BoxType == "refference")
+        {
+<div class="clearfix">
+    <div class="indexLeftBtnWrap">
+        <div class="IndexFilteringDIV">
+            <input type="radio" id="approvalDocumentList10" name="pageCount" value="10" checked onchange="approvalCallApprovalDocumentList()" />
+            <label for="approvalDocumentList10" class="IndexFilteringFirst">
+                <span>10</span>
+            </label>
+            <input type="radio" id="approvalDocumentList20" name="pageCount" value="20" onchange="approvalCallApprovalDocumentList()" />
+            <label for="approvalDocumentList20">
+                <span>20</span>
+            </label>
+            <input type="radio" id="approvalDocumentList50" name="pageCount" value="50" onchange="approvalCallApprovalDocumentList()" />
+            <label for="approvalDocumentList50" class="">
+                <span>50</span>
+            </label>
+            <input type="radio" id="approvalDocumentList100" name="pageCount" value="100" onchange="approvalCallApprovalDocumentList()" />
+            <label for="approvalDocumentList100" class="IndexFilteringlast">
+                <span>100</span>
+            </label>
+        </div>
+    </div>
+    <div class="indexRightBtnWrap">
+        <div class="ApprovalAllDocumentBoxSelect">
+            <label>@_Language.Get("사업부") :</label>
+            @Html.DropDownList("approvalCorporationID", (IEnumerable<SelectListItem>)ViewBag.CorporationLists, new { @class = "NoLineSelect", onchange = "approvalCallApprovalDocumentList()" })
+        </div>
+        <div class="ApprovalAllDocumentBoxSelect SelectLabelLine">
+            <label>@_Language.Get("부서") :</label>
+            @Html.DropDownList("approvalDepartmentID", (IEnumerable<SelectListItem>)ViewBag.DepartmentList, new { @class = "NoLineSelect", onchange = "approvalCallApprovalDocumentList()" })
+        </div>
+        <div class="ApprovalAllDocumentBoxSelect SelectLabelLine">
+            <label>@_Language.Get("문서서식") :</label>
+            @Html.DropDownList("approvalDocumentID", (IEnumerable<SelectListItem>)ViewBag.DocumentLists, new { @class = "NoLineSelect", onchange = "approvalCallApprovalDocumentList()" })
+        </div>
+    </div>
+    
+    
+</div>
+<div class="clearfix">
+    <div class="indexRightBtnWrap">
+        <button type="button" class="IndexDefaultBtn" onclick="approvalCallApprovalDocumentList()"><i class="glyphicon glyphicon-refresh"></i>@_Language.Get("조회")</button>
+        @if (ViewBag.BoxType == "myBox" || ViewBag.BoxType == "ing2" || ViewBag.BoxType == "refference" || ViewBag.BoxType == "end2")
+        {
+            <button type="button" class="IndexDefaultBtn" onclick="approvalDocumentDownloadExcel()">
+                <i class="glyphicon glyphicon-download-alt"></i>Excel
+            </button>
+        }
+
+    </div>
+    <div class="indexRightBtnWrap">
+        <div class="indexSearchBtnWrap2" style="width:auto;">
+            <div class="indexSearchBoxWrap" style="width:160px">
+                <input class="form-control" placeholder="@_Language.Get("제목"), @_Language.Get("내용")" id="approvalApprovalDucumentSearchStr" name="searchStr" type="text" onkeypress="if(event.keyCode==13){return false;}">
+            </div>
+            <div class="indexSearchIconWrap">
+                <button class="btn btn-default" type="submit" id="approvalDocumentListSubmitBtn" style="border-radius:0;border-right:0px;">
+                    <span class="glyphicon glyphicon-search"></span>
+                </button>
+            </div>
+        </div>
+        <div class="DefaultHeadChk WebMailBtnDivChk">
+            <input type="checkbox" id="approvalDocumentListDetailSearchBtn" onchange="approvalChangeDetailSearch()" />
+            <label for="approvalDocumentListDetailSearchBtn" class="NS">
+                <span><i class="glyphicon glyphicon-ok"></i>@_Language.Get("상세 검색")</span>
+            </label>
+        </div>
+    </div>
+    <div class="indexRightBtnWrap">
+        <div class="IndexFilteringDIV">
+            <input type="radio" id="approvalSecurityTypeAll" name="isSecurity" value="all" checked onchange="approvalCallApprovalDocumentList()" />
+            <label for="approvalSecurityTypeAll" class="IndexFilteringFirst">
+                <span>@_Language.Get("전체")</span>
+            </label>
+            <input type="radio" id="approvalSecurityTrue" name="isSecurity" value="0" onchange="approvalCallApprovalDocumentList()" />
+            <label for="approvalSecurityTrue">
+                <span>@_Language.Get("일반")</span>
+            </label>
+            <input type="radio" id="approvalSecurityFalse" name="isSecurity" value="1" onchange="approvalCallApprovalDocumentList()" />
+            <label for="approvalSecurityFalse">
+                <span>@_Language.Get("보안")</span>
+            </label>
+            <input type="radio" id="approvalSecuritysecret" name="isSecurity" value="2" onchange="approvalCallApprovalDocumentList()" />
+            <label for="approvalSecuritysecret" class="IndexFilteringlast">
+                <span>@_Language.Get("비밀")</span>
+            </label>
+        </div>
+    </div>
+    <div class="indexRightBtnWrap" style="padding-right:10px;">
+        <div class="IndexControllCalendar" style="position: relative;">
+            <input id="approvalDocumentListStartDate" name="startDateStr" value="" type="text" class="date-picker" style="text-align:center;" onkeypress="if(event.keyCode==13){return false;}" autocomplete="off">
+            <label for="approvalDocumentListStartDate">
+                <span class="glyphicon glyphicon-calendar"></span>
+            </label>
+        </div>
+        <div class="IndexControllCalendarText">
+            ~
+        </div>
+        <div class="IndexControllCalendar" style="position: relative;">
+            <input id="approvalDocumentListEndDate" name="endDateStr" value="" type="text" class="date-picker" style="text-align:center;" onkeypress="if(event.keyCode==13){return false;}" autocomplete="off">
+            <label for="approvalDocumentListEndDate">
+                <span class="glyphicon glyphicon-calendar"></span>
+            </label>
+        </div>
+    </div>
+</div>
+        }
+        else { 
+            <div class="clearfix">
+                <div class="indexLeftBtnWrap">
+                    <div class="IndexFilteringDIV">
+                        <input type="radio" id="approvalDocumentList10" name="pageCount" value="10" checked onchange="approvalCallApprovalDocumentList()" />
+                        <label for="approvalDocumentList10" class="IndexFilteringFirst">
+                            <span>10</span>
+                        </label>
+                        <input type="radio" id="approvalDocumentList20" name="pageCount" value="20" onchange="approvalCallApprovalDocumentList()" />
+                        <label for="approvalDocumentList20">
+                            <span>20</span>
+                        </label>
+                        <input type="radio" id="approvalDocumentList50" name="pageCount" value="50" onchange="approvalCallApprovalDocumentList()" />
+                        <label for="approvalDocumentList50" class="">
+                            <span>50</span>
+                        </label>
+                        <input type="radio" id="approvalDocumentList100" name="pageCount" value="100" onchange="approvalCallApprovalDocumentList()" />
+                        <label for="approvalDocumentList100" class="IndexFilteringlast">
+                            <span>100</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="indexRightBtnWrap">
+                    <button type="button" class="IndexDefaultBtn" onclick="approvalCallApprovalDocumentList()"><i class="glyphicon glyphicon-refresh"></i>@_Language.Get("조회")</button>
+                    @if (ViewBag.BoxType == "myBox" || ViewBag.BoxType == "ing2" || ViewBag.BoxType == "refference" || ViewBag.BoxType == "end2")
+                    {
+                        <button type="button" class="IndexDefaultBtn" onclick="approvalDocumentDownloadExcel()">
+                            <i class="glyphicon glyphicon-download-alt"></i>Excel
+                        </button>
+                    }
+
+                </div>
+                <div class="indexRightBtnWrap">
+                    <div class="indexSearchBtnWrap2" style="width:auto;">
+                        @if (ViewBag.BoxID == 0)
+                        {
+                            <div class="ApprovalAllDocumentBoxSelect SelectLabelLine" style="margin-right:10px;">
+                                <label>@_Language.Get("문서서식") :</label>
+                                @Html.DropDownList("approvalDocumentID", (IEnumerable<SelectListItem>)ViewBag.DocumentLists, new { @class = "NoLineSelect", onchange = "approvalCallApprovalDocumentList()" })
+                            </div>
+                        }
+                        else
+                        {
+                            <input type="hidden" id="approvalDocumentID" name="approvalDocumentID" value="0" />
+                        }
+                        <div class="indexSearchBoxWrap" style="width:160px">
+                            <input class="form-control" placeholder="@_Language.Get("제목"), @_Language.Get("내용")" id="approvalApprovalDucumentSearchStr" name="searchStr" type="text" onkeypress="if(event.keyCode==13){return false;}">
+                        </div>
+                        <div class="indexSearchIconWrap">
+                            <button class="btn btn-default" type="submit" id="approvalDocumentListSubmitBtn" style="border-radius:0;border-right:0px;">
+                                <span class="glyphicon glyphicon-search"></span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="DefaultHeadChk WebMailBtnDivChk">
+                        <input type="checkbox" id="approvalDocumentListDetailSearchBtn" onchange="approvalChangeDetailSearch()" />
+                        <label for="approvalDocumentListDetailSearchBtn" class="NS">
+                            <span><i class="glyphicon glyphicon-ok"></i>@_Language.Get("상세 검색")</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="indexRightBtnWrap">
+                    <div class="IndexFilteringDIV">
+                        <input type="radio" id="approvalSecurityTypeAll" name="isSecurity" value="all" checked onchange="approvalCallApprovalDocumentList()" />
+                        <label for="approvalSecurityTypeAll" class="IndexFilteringFirst">
+                            <span>@_Language.Get("전체")</span>
+                        </label>
+                        <input type="radio" id="approvalSecurityTrue" name="isSecurity" value="0" onchange="approvalCallApprovalDocumentList()" />
+                        <label for="approvalSecurityTrue">
+                            <span>@_Language.Get("일반")</span>
+                        </label>
+                        <input type="radio" id="approvalSecurityFalse" name="isSecurity" value="1" onchange="approvalCallApprovalDocumentList()" />
+                        <label for="approvalSecurityFalse">
+                            <span>@_Language.Get("보안")</span>
+                        </label>
+                        <input type="radio" id="approvalSecuritysecret" name="isSecurity" value="2" onchange="approvalCallApprovalDocumentList()" />
+                        <label for="approvalSecuritysecret" class="IndexFilteringlast">
+                            <span>@_Language.Get("비밀")</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        }
+
+
+		
+<div class="ApprovalDocSearchDetail clearfix" style="display:none;" id="approvalSearchDetailInputView">
+    <div class="indexRightBtnWrap ApprovalDocSearchDetailInput">
+        <input type="text" placeholder="@_Language.Get("작성자")" name="accountName" id="approvalDocumentListAccountName" />
+        <input type="text" placeholder="@_Language.Get("작성부서")" name="deptName" id="approvalDocumentListDocTypeName" />
+        <input type="text" placeholder="@_Language.Get("문서번호")" name="docNo" id="approvalDocumentListDocNo" />
+    </div>
+    @if (ViewBag.BoxType != "refference")
+    {
+    <div class="indexRightBtnWrap">
+        <div class="IndexControllCalendar" style="position: relative;">
+            <input id="approvalDocumentListStartDate" name="startDateStr" value="" type="text" class="date-picker" style="text-align:center;" onkeypress="if(event.keyCode==13){return false;}" autocomplete="off">
+            <label for="approvalDocumentListStartDate">
+                <span class="glyphicon glyphicon-calendar"></span>
+            </label>
+        </div>
+        <div class="IndexControllCalendarText">
+            ~
+        </div>
+        <div class="IndexControllCalendar" style="position: relative;">
+            <input id="approvalDocumentListEndDate" name="endDateStr" value="" type="text" class="date-picker" style="text-align:center;" onkeypress="if(event.keyCode==13){return false;}" autocomplete="off">
+            <label for="approvalDocumentListEndDate">
+                <span class="glyphicon glyphicon-calendar"></span>
+            </label>
+        </div>
+    </div>
+    }
+</div>
+    }
+    <input type="hidden" id="approvalDocumentBoxTempPage" value="" />
+    <input type="hidden" id="approvalSelectDocumentID" value="@ViewBag.DocID" />
+    @{
+
+        long docID = 0;
+        if (ViewBag.DocID != null)
+        {
+            docID = (long)ViewBag.DocID;
+        }
+
+        //추가개발건 : 2021-05-21 금액표시 승인/반려하기, 진행중인문서, 참조 문서, 결재완료문서
+        string amountViewCss = "";
+        if (docID == 0) {
+            if (ViewBag.BoxType == "myBox" || ViewBag.BoxType == "ing2" || ViewBag.BoxType == "refference" || ViewBag.BoxType == "end2") {
+                amountViewCss = "overflow-x:auto;";
+            }
+        }
+
+    }
+    <div class="" id="approvalDocumentListView" style="@amountViewCss">
+        @if (docID != 0)
+        {
+            if (ViewBag.BoxType == "end" || ViewBag.BoxType == "end2")
+            {
+                @Html.Action("ApprovedDocumentView", "Approval", new { docID = docID, callType = "approved" })
+            }
+            else
+            {
+                @Html.Action("ApprovalDocumentView", "Approval", new { docID = docID, boxType = ViewBag.BoxType })
+            }
+        }
+        else
+        {
+            //참조문서함의 정렬때문에 소스분기 처리 : 2021-08-09
+            if (boxType == "refference")
+            {
+                @Html.Action("ApprovalDocumentRefferenceList", "Approval", new { boxType = ViewBag.BoxType, boxID = ViewBag.BoxID, approvalDocumentID = 0, detailSearch = false, startDateStr = startDayStr,  endDateStr = endDayStr })
+            }
+            else { 
+                @Html.Action("ApprovalDocumentList", "Approval", new { boxType = ViewBag.BoxType, boxID = ViewBag.BoxID, approvalDocumentID = 0, detailSearch = false })
+            }
+        }
+    </div>
+</div>
+
+<script src="~/Scripts/moment/js/moment.min.js"></script>
+<script src="@langJsStr"></script>
+<script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
+<script>
+    function approvalChangeDetailSearch() {
+        if ($('#approvalDocumentListDetailSearchBtn').prop('checked')) {
+            $('#approvalSearchDetailInputView').css('display', 'block');
+            $('#approvalDocumentBoxDetailSearch').val(true);
+
+        } else {
+            $('#approvalSearchDetailInputView').css('display', 'none');
+            $('#approvalDocumentListStartDate').data("DateTimePicker").date('@startDayStr');
+            $('#approvalDocumentListEndDate').data("DateTimePicker").date('@endDayStr');
+            $('#approvalDocumentListAccountName').val('');
+            $('#approvalDocumentListDocTypeName').val('');
+            $('#approvalDocumentListDocNo').val('');
+            $('#approvalDocumentBoxDetailSearch').val(false);
+
+        }
+    }
+
+    function approvalDocumentDownloadExcel() {
+        var boxType = $('#approvalDocumentBoxBoxType').val();
+        var boxID = $('#approvalDocumentBoxBoxID').val();
+        var searchStr = $('#approvalApprovalDucumentSearchStr').val();
+        var detailSearch = $('#approvalDocumentBoxDetailSearch').val();
+        var startDateStr = $('#approvalDocumentListStartDate').val();
+        var endDateStr = $('#approvalDocumentListEndDate').val();
+        var accountName = $('#approvalDocumentListAccountName').val();
+        var docTypeName = $('#approvalDocumentListDocTypeName').val();
+        var docNo = $('#approvalDocumentListDocNo').val();
+        var sorting = $('#approvalDocumentBoxSorting').val();
+        var isSecurity = $('input[name=isSecurity]:checked').val();
+        var approvalDocumentID = $('#approvalDocumentID').val();
+
+        window.location.href = "/ExpSharedUI/ConvertorExcelDocument?boxType=" + boxType + "&boxID=" + boxID + "&searchStr=" + searchStr + "&detailSearch=" + detailSearch + "&startDateStr=" + startDateStr + "&endDateStr=" + endDateStr + "&accountName=" + accountName + "&docTypeName=" + docTypeName + "&docNo=" + docNo + "&sorting=" + sorting + "&isSecurity=" + isSecurity + "&approvalDocumentID=" + approvalDocumentID;
+    }
+
+    function approvalSelectApprovalDocument(docID) {
+
+        if (typeof approvalSendButtonOpen === "function") {
+            progressStep2();
+            approvalSendButtonOpen();
+        }
+
+        //ApprovalDocumentView, ApprovedDocumentView
+        $('#approvalSelectDocumentID').val(docID);
+        var boxType = $('#approvalDocumentBoxBoxType').val();
+        switch (boxType) {
+            case "end":
+            case "end2":
+            case "accountBox":
+            case "partBox":
+            case "comBox":
+                $('#loading').show();
+                $.ajax({
+                    type: "GET",
+                    cache: false,
+                    data: { docID: docID,callType: "approved" },
+                    url: "/Approval/ApprovedDocumentView",
+                    success: function (str) {
+                        $('#approvalDocumentListView').html(str);
+                        $('#loading').hide();
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                        $('#loading').hide();
+                    }
+                });
+                break;
+            default:
+                $('#loading').show();
+                $.ajax({
+                    type: "GET",
+                    cache: false,
+                    data: { docID: docID ,boxType: boxType},
+                    url: "/Approval/ApprovalDocumentView",
+                    success: function (str) {
+                        $('#approvalDocumentListView').html(str);
+                        $('#loading').hide();
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                        $('#loading').hide();
+                    }
+                });
+                break;
+        }
+
+
+
+    }
+
+     //게시글 sorting
+    function sortApprovalDocumentListChangeClass() {
+        var sort = $('#approvalDocumentBoxSorting').val();
+        $('[name=approvalBoxSort]').removeClass();
+        $('[name=approvalBoxSort]').addClass('Sorting');
+        switch (sort) {
+            case "docNo":
+                $('#approvalBoxSortDocNo').removeClass('Sorting');
+                $('#approvalBoxSortDocNo').addClass('SortingUp');
+                break;
+            case "docNo_desc":
+                $('#approvalBoxSortDocNo').removeClass('Sorting');
+                $('#approvalBoxSortDocNo').addClass('SortingDown');
+                break;
+            case "docType":
+                $('#approvalBoxSortDocType').removeClass('Sorting');
+                $('#approvalBoxSortDocType').addClass('SortingUp');
+                break;
+            case "docType_desc":
+                $('#approvalBoxSortDocType').removeClass('Sorting');
+                $('#approvalBoxSortDocType').addClass('SortingDown');
+                break;
+            case "title":
+                $('#approvalBoxSortTitle').removeClass('Sorting');
+                $('#approvalBoxSortTitle').addClass('SortingUp');
+                break;
+            case "title_desc":
+                $('#approvalBoxSortTitle').removeClass('Sorting');
+                $('#approvalBoxSortTitle').addClass('SortingDown');
+                break;
+            case "account":
+                $('#approvalBoxSortAccount').removeClass('Sorting');
+                $('#approvalBoxSortAccount').addClass('SortingUp');
+                break;
+            case "account_desc":
+                $('#approvalBoxSortAccount').removeClass('Sorting');
+                $('#approvalBoxSortAccount').addClass('SortingDown');
+                break;
+            case "dept":
+                $('#approvalBoxSortDept').removeClass('Sorting');
+                $('#approvalBoxSortDept').addClass('SortingUp');
+                break;
+            case "dept_desc":
+                $('#approvalBoxSortDept').removeClass('Sorting');
+                $('#approvalBoxSortDept').addClass('SortingDown');
+                break;
+            case "regDate":
+                $('#approvalBoxSortRegDate').removeClass('Sorting');
+                $('#approvalBoxSortRegDate').addClass('SortingUp');
+                break;
+            case "regDate_desc":
+                $('#approvalBoxSortRegDate').removeClass('Sorting');
+                $('#approvalBoxSortRegDate').addClass('SortingDown');
+                break;
+            case "appDate":
+                $('#approvalBoxSortAppDate').removeClass('Sorting');
+                $('#approvalBoxSortAppDate').addClass('SortingUp');
+                break;
+            case "appDate_desc":
+                $('#approvalBoxSortAppDate').removeClass('Sorting');
+                $('#approvalBoxSortAppDate').addClass('SortingDown');
+                break;
+            case "requestDate":
+                $('#approvalBoxSortRequestDate').removeClass('Sorting');
+                $('#approvalBoxSortRequestDate').addClass('SortingUp');
+                break;
+            case "requestDate_desc":
+                $('#approvalBoxSortRequestDate').removeClass('Sorting');
+                $('#approvalBoxSortRequestDate').addClass('SortingDown');
+                break;
+            case "amount":
+                $('#approvalBoxSortAmount').removeClass('Sorting');
+                $('#approvalBoxSortAmount').addClass('SortingUp');
+                break;
+            case "amount_desc":
+                $('#approvalBoxSortAmount').removeClass('Sorting');
+                $('#approvalBoxSortAmount').addClass('SortingDown');
+                break;
+        }
+    }
+
+    function approvalBoxSort(sort) {
+        var chkClass = $('#' + sort).attr('class');
+        switch (sort) {
+            case "approvalBoxSortDocNo":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalDocumentBoxSorting').val("docNo");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalDocumentBoxSorting').val("docNo_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalDocumentBoxSorting').val("");
+                }
+                break;
+            case "approvalBoxSortDocType":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalDocumentBoxSorting').val("docType");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalDocumentBoxSorting').val("docType_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalDocumentBoxSorting').val("");
+                }
+                break;
+            case "approvalBoxSortTitle":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalDocumentBoxSorting').val("title");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalDocumentBoxSorting').val("title_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalDocumentBoxSorting').val("");
+                }
+                break;
+            case "approvalBoxSortAccount":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalDocumentBoxSorting').val("account");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalDocumentBoxSorting').val("account_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalDocumentBoxSorting').val("");
+                }
+                break;
+            case "approvalBoxSortDept":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalDocumentBoxSorting').val("dept");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalDocumentBoxSorting').val("dept_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalDocumentBoxSorting').val("");
+                }
+                break;
+            case "approvalBoxSortRegDate":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalDocumentBoxSorting').val("regDate");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalDocumentBoxSorting').val("regDate_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalDocumentBoxSorting').val("");
+                }
+                break;
+            case "approvalBoxSortAppDate":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalDocumentBoxSorting').val("appDate");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalDocumentBoxSorting').val("appDate_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalDocumentBoxSorting').val("");
+                }
+                break;
+            case "approvalBoxSortRequestDate":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalDocumentBoxSorting').val("requestDate");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalDocumentBoxSorting').val("requestDate_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalDocumentBoxSorting').val("");
+                }
+                break;
+            case "approvalBoxSortAmount":
+                if (typeof (chkClass) == "undefined" || chkClass == "Sorting") {
+                    $('#approvalDocumentBoxSorting').val("amount");
+                } else if (chkClass == "SortingUp") {
+                    $('#approvalDocumentBoxSorting').val("amount_desc");
+                } else if (chkClass == "SortingDown") {
+                    $('#approvalDocumentBoxSorting').val("");
+                }
+                break;
+        }
+        approvalCallApprovalDocumentList();
+    }
+
+     $(function () {
+        $("#approvalDocumentListStartDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            maxDate: '@endDayStr',
+            date: '@startDayStr'
+        });
+
+        $("#approvalDocumentListEndDate").datetimepicker({
+            locale: 'kr',
+            format: 'YYYY-MM-DD',
+            minDate: '@startDayStr',
+            date: '@endDayStr'
+        });
+
+        $("#approvalDocumentListStartDate").on("dp.change", function (e) {
+            $('#approvalDocumentListEndDate').data("DateTimePicker").minDate(e.date);
+        });
+        $("#approvalDocumentListEndDate").on("dp.change", function (e) {
+            $('#approvalDocumentListStartDate').data("DateTimePicker").maxDate(e.date);
+        });
+    });
+</script>

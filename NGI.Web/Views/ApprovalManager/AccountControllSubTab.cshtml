@@ -1,0 +1,163 @@
+﻿@model NGI.Core.Models.ApprovalCorporation
+@{
+    Layout = null;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+	string searchStr = (string)ViewBag.SearchStr;
+}
+
+@if (Model != null)
+{
+    int[] useAccountIDs = new int[] { };
+    if (Model.ApprovalCorporationAccount.Count() > 0)
+    {
+        useAccountIDs = Model.ApprovalCorporationAccount.Select(m => m.AccountID).ToArray();
+    }
+
+    var members = Model.ApprovalCorporationAccount.OrderBy(m => m.Account.Position.OrderNo).ThenBy(m => m.Account.AccountName).ToList();
+    if (!string.IsNullOrEmpty(searchStr)) {
+        members = members.Where(m => (m.Account.EmpCd ?? string.Empty).Contains(searchStr) || m.Account.Department.DepartmentName.Contains(searchStr) || m.Account.AccountName.Contains(searchStr)).OrderBy(m => m.Account.Position.OrderNo).ThenBy(m => m.Account.AccountName).ToList();
+    }
+
+    <input type="hidden" id="approvalManagerAddAccountToCorporationIDs0" value="" />
+    <script>
+    var stringArray = @Html.Raw(Json.Encode(useAccountIDs));
+    $('#approvalManagerAddAccountToCorporationIDs0').val(stringArray);
+    </script>
+
+	<div class="AccountControllSubTabWrap">
+		<div class="AccountControllTop clearfix">
+			<div class="clearfix pBottom10">
+				<div class="indexRightBtnWrap mLeft10">
+					<button type="button" class="IndexDefaultBtn m-0" onclick="approvalManagerCallAccountControllSubTab()"><i class="glyphicon glyphicon-refresh"></i>@_Language.Get("조회")</button>
+				</div>
+				<div class="indexRightBtnWrap">
+						<div class="indexSearchBoxWrap" style="width:235px">
+							<input class="form-control" placeholder="@_Language.Get("사원번호"),@_Language.Get("직원명"),@_Language.Get("부서명")" value="@ViewBag.SearchStr" id="approvalManagerSearchStr" type="text" onkeypress="if (event.keyCode == 13) { approvalManagerCallAccountControllSubTab();}">
+						</div>
+						<div class="indexSearchIconWrap">
+							<button class="btn btn-default" type="button" onclick="approvalManagerCallAccountControllSubTab()">
+								<span class="glyphicon glyphicon-search"></span>
+							</button>
+						</div>
+				</div>
+			</div>
+			<div class="clearfix">
+				<div class="AccountControllTopLeft">
+					<div class="AccountControllTitle DivEllipsis">
+						<i class="fa fa-building DefaultIcon"></i>@if (Model.IsPriority)
+						{<span class="text-danger">[@_Language.Get("대표법인")]</span>}&nbsp;@Model.Name
+					</div>
+					<div class="AccountControllInfo">
+						<span>@_Language.Get("법인등록번호")&nbsp;:&nbsp;@Model.CorporationNo</span>
+						<span class="AccountControllInfoBar">@_Language.Get("사업자등록번호")&nbsp;:&nbsp;@Model.CompanyNo</span>
+					</div>
+				</div>
+				<div class="AccountControllTopRight">
+					<div id="existCheck_approvalManagerAddAccountToCorporation"></div>
+					@if (menuAuth[1])
+					{
+						@*<button type="button" class="IndexDefaultBtn" onclick="approvalManagerCorporationAccount('all')"><span class="CreateMessageUserBtnIcon2">@_Language.Get("전체 직원 추가")</span></button>*@
+						<button type="button" class="IndexDefaultBtn" onclick="approvalManagerAddAccountToCorporation()"><span class="CreateMessageUserBtnIcon1">@_Language.Get("직원 추가")</span></button>
+						<button type="button" class="IndexDefaultBtn" onclick="approvalManagerCorporationAccount('delete')"><span class="glyphicon glyphicon-trash"></span>@_Language.Get("전체 삭제")</button>
+					}
+				</div>
+			</div>
+			
+		</div>
+
+		<div class="CreateMessageUser AccountControllUser">
+			<div class="AccountControllAlert clearfix">
+				<table class="DefaultTbl">
+					<tbody>
+						<tr>
+							<td>
+								<div class="AccountControllAlertIcon">
+									<span class="fa fa-exclamation-triangle"></span>
+								</div>
+								<div class="AccountControllAlertText">
+									@_Language.Get("사업부에 소속되는 직원은 중복 소속이 가능합니다") [@_Language.Get("전자결재 문서 작성시 사업부")]
+								</div>
+							</td>
+
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<div class="AccountControllListGrid clearfix">
+				@foreach (var item in members)
+				{
+					string idKey = "approvalCorporationAccount_" + item.AccountID;
+					var account = item.Account;
+					string imgStr = "/Content/Images/Icon/profile.png";
+
+					if (account.AccountDetail.Count() > 0)
+					{
+						var accoutDetail = account.AccountDetail.FirstOrDefault();
+						if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+						{
+							imgStr = accoutDetail.ImagePath;
+						}
+					}
+
+					<div class="CreateMessageUserListDiv">
+						<table class="DefaultTbl TblFixed">
+							<tbody>
+								<tr>
+									<td scope="col" width="50px">
+										<div class="PostInfomationBodyImg">
+											<img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+										</div>
+									</td>
+									<td scope="col" width="*">
+										<table class="TblFixed DefaultTbl">
+											<tbody>
+												<tr>
+													<td>
+                                                        <div class="CreateMessageUserListDivName">
+                                                            @if (!string.IsNullOrEmpty(searchStr))
+                                                            {
+                                                                @Html.Raw(account.AccountName.Trim().Replace(searchStr, "<span class='text-danger'>" + searchStr + "</span>"))
+                                                            }
+                                                            else
+                                                            {
+                                                                @account.AccountName
+                                                            }
+                                                        </div>
+														@if (menuAuth[1])
+														{
+															<div class="BoardInfomationTbListDivRight">
+																<button type="button" class="CreateMessageUserListDivDletebtn" onclick="approvalManagerDeleteAccountToCorporation(@account.ID)"><span class="glyphicon glyphicon-trash"></span></button>
+															</div>
+														}
+													</td>
+												</tr>
+												<tr>
+													<td>
+														<div class="BoardInfomationTbListDivLeft">
+															@account.Department.DepartmentName
+														</div>
+													</td>
+												</tr>
+											</tbody>
+										</table>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				}
+
+
+			</div>
+		</div>
+	</div>
+}
+else
+{
+    <div class="EmptyListPage">
+        <div class="EmptyListPageIcon"></div>
+        <div class="EmptyListPageTitle">
+            @_Language.Get("등록된 법인이 없습니다")
+        </div>
+    </div>
+}

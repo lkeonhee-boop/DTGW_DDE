@@ -1,0 +1,291 @@
+﻿@model IEnumerable<NGI.Core.Models.WebMailBox>
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    List<WebMailTag> tags = (List<WebMailTag>)ViewBag.Tags;
+    int pCount = (Int32)ViewBag.PriorityCount;
+    string priorityStr = pCount.ToString();
+    if (pCount > 999)
+    {
+        priorityStr = "999+";
+    }
+
+    int nCount = (Int32)ViewBag.NotReadCount;
+    string nCountStr = nCount.ToString();
+    if (nCount > 999)
+    {
+        nCountStr = "999+";
+    }
+    var receiveBox = Model.Where(m => m.WebMailBoxType.IsCustom && m.ParentID == 0).FirstOrDefault();
+    int receiveCount = receiveBox.WebMail.Where(m => m.IsDelete == false && m.IsWaste == false && m.IsReceive && m.IsOpen == false).Count();
+    string newCountStr = receiveCount.ToString();
+    if (receiveCount > 999)
+    {
+        newCountStr = "999+";
+    }
+}
+<div class="MailBoxListWrap">
+    <div class="MailBoxListBtnWrap">
+        <button type="button" onclick="createWebMail()" class="MailBoxListBtn">
+            <span><i class="fa fa-envelope"></i>@_Language.Get("메일 작성")</span>
+        </button>
+    </div>
+    <div class="MailBoxListMenuWrap">
+        <div class="">
+            <div class="MailBoxListMenu">
+                <div class="MailBoxListMenuText">
+                    <i class="glyphicon glyphicon-flash MailBoxListMenuIcon"></i>@_Language.Get("빠른검색")
+                </div>
+            </div>
+            <div class="MailBoxListMenu2DepthWrap">
+                <div class="MailBoxListMenu2Depth clearfix" id="mailBox_important" name="mailBox" onclick="webMailSelectMailBox('important','0')">
+                    <div class="MailBoxListMenu2DepthClick">
+                        <div class="MailBoxListMenu2DepthText ">
+                            <i class="fa fa-star"></i>@_Language.Get("중요메일함")
+                        </div>
+                        <div class="MailBoxListMenuCount">
+                            @priorityStr
+                        </div>
+                    </div>
+                    @*<div class="MailBoxListMenu2DepthBtn">
+                            <button type="button" class="MailBoxListMenuBtn"><i class="glyphicon glyphicon-trash"></i></button>
+                        </div>*@
+                </div>
+                <div class="MailBoxListMenu2Depth clearfix" id="mailBox_notRead" name="mailBox" onclick="webMailSelectMailBox('notRead','0')">
+                    <div class="MailBoxListMenu2DepthClick">
+                        <div class="MailBoxListMenu2DepthText ">
+                            <i class="fa fa-envelope MailBoxListMenuIcon"></i>@_Language.Get("안읽은메일함")
+                        </div>
+                        <div class="MailBoxListMenuCount">
+                            @nCountStr
+                        </div>
+                    </div>
+                    @*<div class="MailBoxListMenu2DepthBtn">
+                            <button type="button" class="MailBoxListMenuBtn"><i class="glyphicon glyphicon-trash"></i></button>
+                        </div>*@
+                </div>
+                <div class="MailBoxListMenu2Depth clearfix MailBoxListMenuSelect" id="mailBox_receive1" name="mailBox" onclick="webMailSelectMailBox('receive1','@receiveBox.ID')">
+                    <div class="MailBoxListMenu2DepthClick">
+                        <div class="MailBoxListMenu2DepthText">
+                            <span class="MailBoxListIcon">@receiveBox.Name</span>
+                        </div>
+                        <div class="MailBoxListMenuCount">
+                            @newCountStr
+                        </div>
+                    </div>
+                    @*<div class="MailBoxListMenu2DepthBtn">
+                            <button type="button" class="MailBoxListMenuBtn"><i class="glyphicon glyphicon-trash"></i></button>
+                        </div>*@
+                </div>
+            </div>
+        </div>
+        <div class="">
+            <div class="MailBoxListMenu">
+                <div class="MailBoxListMenuText">
+                    <i class="fa fa-bookmark MailBoxListMenuIcon MailBoxListMenuIcon"></i>@_Language.Get("태그")
+                </div>
+            </div>
+            <div class="MailBoxListMenu2DepthWrap">
+                @if (tags != null)
+                {
+                    foreach (var tag in tags)
+                    {
+                        int tagCount = tag.WebMailTagMark.Where(m => m.WebMail.IsDelete == false && m.WebMail.IsWaste == false && m.WebMail.WebMailBox.Name != "스팸메일함").Count();
+                        string tagCountStr = tagCount.ToString();
+                        if (tagCount > 999)
+                        {
+                            tagCountStr = "999+";
+                        }
+                        <div class="MailBoxListMenu2Depth clearfix" id="mailBox_tag_@tag.ID" name="mailBox">
+                            <div class="MailBoxListMenu2DepthClick2" onclick="webMailSelectMailBox('tag','@tag.ID')">
+                                <div class="MailBoxListMenu2DepthText">
+                                    <i class="fa fa-bookmark MailBoxTagIconColor" style="color:@tag.TagColor;"></i>@tag.Name
+                                </div>
+                                <div class="MailBoxListMenuCount" onclick="webMailSelectMailBox('tag','@tag.ID')">
+                                    @tagCountStr
+                                </div>
+                            </div>
+                            <div class="MailBoxListMenu2DepthBtn">
+                                <button type="button" class="MailBoxListMenuBtn" onclick="webMailEditTag(@tag.ID)"><i class="glyphicon glyphicon-pencil"></i></button>
+                                <button type="button" class="MailBoxListMenuBtn" onclick="webMailDeleteTag(@tag.ID)"><i class="glyphicon glyphicon-remove"></i></button>
+                            </div>
+                        </div>
+                    }
+                }
+
+                <div class="MailBoxListMenu2DepthAddMenu">
+                    <button type="button" onclick="webMailCreateTag()"><i class="fa fa-plus MailBoxListMenuIcon"></i>@_Language.Get("태그 추가")</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="">
+            <div class="MailBoxListMenu">
+                <div class="MailBoxListMenuText">
+                    <i class="fa fa-inbox MailBoxListMenuIcon"></i>@_Language.Get("메일함")
+                </div>
+            </div>
+            <div class="MailBoxListMenu2DepthWrap">
+                <div class="MailBoxListMenu2Depth clearfix CursorP" id="mailBox_receive2" name="mailBox" onclick="webMailSelectMailBox('receive2','@receiveBox.ID')">
+                    <div class="MailBoxListMenu2DepthClick">
+                        <div class="MailBoxListMenu2DepthText ">
+                            <span class="MailBoxListIcon">@receiveBox.Name</span>
+                        </div>
+                        <div class="MailBoxListMenuCount">
+                            @newCountStr
+                        </div>
+                    </div>
+                    @*<div class="MailBoxListMenu2DepthBtn">
+                            <button type="button" class="MailBoxListMenuBtn"><i class="glyphicon glyphicon-trash"></i></button>
+                        </div>*@
+                </div>
+
+                <div class="MailBoxListMenu2DepthWrap">
+                    @{
+                        var childBoxes = Model.Where(m => m.ParentID == receiveBox.ID).OrderBy(m => m.OrderNo).ToList();
+                    }
+                    @foreach (var item in childBoxes)
+                    {
+                        int boxCount = item.WebMail.Where(m => m.IsDelete == false && m.IsWaste == false && m.IsOpen == false).Count();
+                        string boxCountStr = boxCount.ToString();
+                        if (boxCount > 999)
+                        {
+                            boxCountStr = "999+";
+                        }
+
+                        //MailBoxListMenuSelect
+
+                        <div class="MailBoxListMenu2Depth clearfix" id="mailBox_receive_@item.ID" name="mailBox">
+                            <div class="MailBoxListMenu2DepthClick2" onclick="webMailSelectMailBox('childBox','@item.ID')">
+                                <div class="MailBoxListMenu3DepthText">
+                                    @item.Name
+                                </div>
+                                <div class="MailBoxListMenuCount" onclick="webMailSelectMailBox('childBox','@item.ID')">
+                                    @boxCountStr
+                                </div>
+                            </div>
+                            <div class="MailBoxListMenu2DepthBtn">
+                                <button type="button" class="MailBoxListMenuBtn" onclick="webMailEditMailBox(@item.ID)"><i class="glyphicon glyphicon-pencil"></i></button>
+                                <button type="button" class="MailBoxListMenuBtn" onclick="webMailDeleteMailBox(@item.ID)"><i class="glyphicon glyphicon-remove"></i></button>
+                                @*<button type="button" class="MailBoxListMenuBtn"><i class="glyphicon glyphicon-trash"></i></button>*@
+                            </div>
+                        </div>
+                    }
+
+                    <div class="MailBoxListMenu2DepthAddMenu clearfix">
+                        <button type="button" style="padding: 0 8px 0 34px;" onclick="webMailCreateMailBox()"><i class="fa fa-plus MailBoxListMenuIcon"></i>@_Language.Get("메일함추가")</button>
+                    </div>
+                </div>
+                @{
+                    var fixBoxes = Model.Where(m => m.ParentID == 0 && m.WebMailBoxType.IsCustom == false).OrderBy(m => m.OrderNo).ToList();
+                }
+
+                @foreach (var item in fixBoxes)
+                {
+                    int boxCount = item.WebMail.Where(m => m.IsDelete == false && m.IsWaste == false).Count();
+                    if (item.Name == "휴지통")
+                    {
+                        boxCount = item.WebMail.Where(m => m.IsDelete == false && m.IsWaste == true).Count();
+                    }
+                    if (item.Name == "임시보관함")
+                    {
+                        boxCount = item.WebMail.Where(m => m.IsDelete == false && m.IsWaste == false && m.IsSaveTemporary == false).Count();
+                    }
+                    string boxCountStr = boxCount.ToString();
+                    if (boxCount > 999)
+                    {
+                        boxCountStr = "999+";
+                    }
+
+                    <div class="MailBoxListMenu2Depth clearfix CursorP" id="mailBox_mailBox_@item.ID" name="mailBox">
+                        <div class="MailBoxListMenu2DepthText " style="cursor:pointer;" onclick="webMailSelectMailBox('mailBox','@item.ID')">
+                            @switch (item.Name)
+                            {
+                                case "임시보관함":
+                                    <i class="fa fa-history MailBoxListMenuIcon"></i>@item.Name
+                                    break;
+                                case "보낸메일함":
+                                    <span class="MailBoxListIcon2">@item.Name</span>
+                                    break;
+                                case "예약메일함":
+                                    <i class="glyphicon glyphicon-time MailBoxListMenuIcon"></i>@item.Name
+                                    break;
+                                case "스팸메일함":
+                                    <i class="glyphicon glyphicon-ban-circle MailBoxListMenuIcon"></i>@item.Name
+                                    break;
+                                case "휴지통":
+                                    <i class="glyphicon glyphicon-trash MailBoxListMenuIcon"></i>@item.Name
+                                    break;
+                            }
+                        </div>
+                        <div class="MailBoxListMenuCount" onclick="webMailSelectMailBox('mailBox','@item.ID')">
+                            @boxCountStr
+                        </div>
+                        @if (item.Name == "휴지통")
+                        {
+                            <div class="MailBoxListMenu2DepthTextBtn">
+                                <button type="button" class="IndexDefaultBtn" onclick="webMailDeleteWeasteBox()">@_Language.Get("비우기")</button>
+                            </div>
+                        }
+                        else if (item.Name == "스팸메일함")
+                        {
+                            <div class="MailBoxListMenu2DepthBtn">
+                                <button type="button" class="MailBoxListMenuBtn" onclick="webMailDeleteSpamBox()"><i class="glyphicon glyphicon-trash"></i></button>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="">
+        <div class="MailBoxListMenu MailBoxListMenu2" id="mailBox_config" name="mailBox" onclick="webMailSelectMailBox('config','0')">
+            <div class="MailBoxListMenuText">
+                <i class="fa fa-gear"></i>@_Language.Get("웹메일 설정")
+            </div>
+        </div>
+    </div>
+    <div class="indexLeftAuthWrap" id="mailMemoryGageView" style="width:100%;height:100px;border-top:1px solid #eee">
+        @Html.Action("MailMemoryGageView", "WebMail")
+    </div>
+</div>
+
+<script>
+    var flag = $("#webMailBoxType").val();
+    var boxID = $("#webMailBoxID").val();
+    if (boxID != "" && flag != "") {
+        $("[name=mailBox]").removeClass();
+        $("[name=mailBox]").addClass("MailBoxListMenu2Depth clearfix");
+        $("#mailBox_config").removeClass();
+        $("#mailBox_config").addClass("MailBoxListMenu MailBoxListMenu2");
+
+        switch (flag) {
+            case "important":
+                $("#mailBox_important").addClass("MailBoxListMenuSelect");
+                break;
+            case "notRead":
+                $("#mailBox_notRead").addClass("MailBoxListMenuSelect");
+                break;
+            case "receive1":
+                $("#mailBox_receive1").addClass("MailBoxListMenuSelect");
+                break;
+            case "receive2":
+                $("#mailBox_receive2").addClass("MailBoxListMenuSelect");
+                break;
+            case "tag":
+                $("#mailBox_tag_"+boxID).addClass("MailBoxListMenuSelect");
+                break;
+            case "childBox":
+                $("#mailBox_receive_"+boxID).addClass("MailBoxListMenuSelect");
+                break;
+            case "mailBox":
+                $("#mailBox_mailBox_"+boxID).addClass("MailBoxListMenuSelect");
+                break;
+            case "config":
+                $("#mailBox_config").addClass("MailBoxListMenuSelect");
+                break;
+        }
+    }
+
+</script>

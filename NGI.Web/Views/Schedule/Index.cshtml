@@ -1,0 +1,321 @@
+﻿
+@{
+    ViewBag.Title = _Language.Get("스케쥴");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+    AjaxOptions scheduleMyScheduleViewOpts = new AjaxOptions
+    {
+        UpdateTargetId = "scheduleMyScheduleView",
+        Url = "/Schedule/MyScheduleList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+<script>
+    var head = $('head').html();
+	$('head').append("<link href='/Content/Schedule/Index.css' rel='stylesheet' />");    
+</script>
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">       
+    <div class="indexWrapSection1">
+        @if (UIWidth == "1400px")
+        {
+            //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+        <div class="windowTitle">
+            @_Language.Get("스케쥴")
+        </div>
+        }
+        <div class="indexLeftAuthWrap" style="display:none;">
+            @if (menuAuth[0])
+            {
+                <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>write</button>
+            }
+            else
+            {
+                <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>write</button>
+            }
+
+            @if (menuAuth[1])
+            {
+                <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>update</button>
+            }
+            else
+            {
+                <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>update</button>
+            }
+
+            @if (menuAuth[2])
+            {
+                <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>delete</button>
+            }
+            else
+            {
+                <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>delete</button>
+            }
+        </div>
+
+        @using (Ajax.BeginForm(null, null, scheduleMyScheduleViewOpts, new { id = "scheduleMyScheduleViewFrm" }))
+        {
+
+            <div class="indexLeftBtnWrap">
+                <div class=" IndexScheduleFiltering">
+                    <input type="radio" id="scheduleViewType0" name="scheduleViewType" checked value="0" onchange="scheduleCallMyScheduleView()" />
+                    <label for="scheduleViewType0" class="IndexScheduleFilteringChk1 NS">
+                        <span>@_Language.Get("전체")</span>
+                    </label>
+                    <input type="radio" id="scheduleViewType1" name="scheduleViewType" value="1" onchange="scheduleCallMyScheduleView()" />
+                    <label for="scheduleViewType1" class="IndexScheduleFilteringChk2 NS">
+                        <span>@_Language.Get("회사 공개")</span>
+                    </label>
+                    <input type="radio" id="scheduleViewType2" name="scheduleViewType" value="2" onchange="scheduleCallMyScheduleView()" />
+                    <label for="scheduleViewType2" class="IndexScheduleFilteringChk3 NS">
+                        <span>@_Language.Get("부서 공개")</span>
+                    </label>
+                    <input type="radio" id="scheduleViewType3" name="scheduleViewType" value="3" onchange="scheduleCallMyScheduleView()" />
+                    <label for="scheduleViewType3" class="IndexScheduleFilteringChk4 NS">
+                        <i class="glyphicon glyphicon-user"></i>
+                        <span>@_Language.Get("개인")</span>
+                    </label>
+                </div>
+            </div>
+            <div class="indexRightBtnWrap">
+                <button type="submit" class="IndexDefaultBtn" id="scheduleMyScheduleSubmitBtn"><i class="glyphicon glyphicon-refresh"></i>@_Language.Get("조회")</button>
+                @if (menuAuth[0])
+                {
+            <button type="button" class="IndexDefaultBtn" onclick="scheduleCallMySchedule()"><i class="glyphicon glyphicon-edit"></i>@_Language.Get("스케쥴 등록")</button>
+                }
+            </div>
+        }
+    </div>        
+    <div class="indexWrapSection2">
+        <div id="scheduleMyScheduleView" class="indexContentWrapFixed">
+            @Html.Action("MyScheduleList", "Schedule", new { scheduleViewType = 0 })
+        </div>
+    </div>
+    </div>
+</div>
+
+<script>
+    var scheduleCreateAuth = false;
+    var scheduleUpdateAuth = false;
+    var scheduleDeleteAuth = false;
+    @if (menuAuth[0]){
+    <text>
+    scheduleCreateAuth = true;
+    </text>
+    }
+
+    @if (menuAuth[1]){
+    <text>
+    scheduleUpdateAuth = true;
+    </text>
+    }
+
+    @if (menuAuth[2]){
+    <text>
+    scheduleDeleteAuth = true;
+    </text>
+    }
+
+    function scheduleCallMyScheduleView() {
+        $('#scheduleMyScheduleSubmitBtn').click();
+    }
+
+    function scheduleCallMySchedule(start, end) {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { startDate: start,endDate: end},
+            url: "/Schedule/MySchedule",
+            success: function (str) {
+                $('#scheduleWindow').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function closeMySchaduleWindow() {
+        $('#scheduleWindow').html("");
+        $('#scheduleCalendar').fullCalendar('refetchEvents');
+        $('#scheduleCalendar').fullCalendar('unselect');
+    }
+
+    function scheduleReloadCalendar(msg) {
+        $('#scheduleWindow').find('.field-validation-error').text('');
+        alert(msg);
+        $('#scheduleCalendar').fullCalendar('refetchEvents');
+        $('#scheduleCalendar').fullCalendar('unselect');
+    }
+
+    function scheduleCheckOpenType() {
+        if ($('#scheduleOpenType3').prop('checked')) {
+            $('#eventColorDefault').prop('checked', true);
+            $('input[name=EventColor]').attr("disabled",false);
+        } else {
+            $('#eventColorDefault').prop('checked', true);
+            $('input[name=EventColor]').attr("disabled",true);
+        }
+    }
+
+    function scheduleChangeAllDay() {
+        if ($('#scheduleAllDay').prop('checked')) {
+            var chkSDate = new Date($('#scheduleStartDate').val());
+            var chkEDate = new Date($('#scheduleEndDate').val());
+            chkSDate.setHours(0);
+            chkSDate.setMinutes(0);
+            chkSDate.setSeconds(1);
+            chkEDate.setDate(chkSDate.getDate());
+            chkEDate.setHours(23);
+            chkEDate.setMinutes(59);
+            chkEDate.setSeconds(59);
+            $('#scheduleStartDate').val(moment(chkSDate).format('YYYY-MM-DD HH:mm'));
+            $('#scheduleEndDate').val(moment(chkEDate).format('YYYY-MM-DD HH:mm'));
+        }
+    }
+
+    function scheduleCallMyScheduleCreate(start, end) {
+        if (!scheduleCreateAuth) {
+            alert("@_Language.Get("스케쥴 생성권한이 없습니다")");
+            return false;
+        }
+
+        var chkHeight = $('#scheduleWindow').height();
+        var chkEdit = false;
+        if ($('#scheduleWindow').find('#ID').val() > 0) {
+            chkEdit = true;
+        }
+
+        if (chkHeight > 0 && !chkEdit) {
+            var chkSdate = new Date(start);
+            var chkEdate = new Date(end);
+            if (chkSdate.getHours() == 0 && chkSdate.getMinutes() == 0 && chkSdate.getSeconds() == 0 && chkEdate.getHours() == 0 && chkEdate.getMinutes() == 0 && chkEdate.getSeconds() == 0) {
+                chkSdate.setSeconds(1);
+                chkEdate.setDate(chkEdate.getDate() - 1);
+                chkEdate.setHours(23);
+                chkEdate.setMinutes(59);
+                chkEdate.setSeconds(59);
+
+                if (chkSdate.getDate() == chkEdate.getDate()) {
+                    $('#scheduleAllDay').prop('checked', true)
+                } else {
+                    $('#scheduleAllDay').prop('checked', false)
+                }
+            } else {
+                $('#scheduleAllDay').prop('checked', false)
+            }
+
+            var returnStr1 = moment(chkSdate).format('YYYY-MM-DD HH:mm:ss');
+            var returnStr2 = moment(chkEdate).format('YYYY-MM-DD HH:mm:ss');
+
+            $("#scheduleStartDate").datetimepicker.date = returnStr1;
+            $("#scheduleEndDate").datetimepicker.date = returnStr2;
+
+            $('#scheduleStartDate').val(moment(chkSdate).format('YYYY-MM-DD HH:mm'));
+            $('#scheduleEndDate').val(moment(chkEdate).format('YYYY-MM-DD HH:mm'));
+            $('#scheduleEndDate').data("DateTimePicker").minDate(moment(chkSdate));
+            $('#scheduleStartDate').data("DateTimePicker").maxDate(moment(chkEdate));
+
+        } else {
+            var chkSdate = new Date(start);
+            var chkEdate = new Date(end);
+            if (chkSdate.getHours() == 0 && chkSdate.getMinutes() == 0 && chkSdate.getSeconds() == 0 && chkEdate.getHours() == 0 && chkEdate.getMinutes() == 0 && chkEdate.getSeconds() == 0) {
+                chkSdate.setSeconds(1);
+                chkEdate.setDate(chkEdate.getDate() - 1);
+                chkEdate.setHours(23);
+                chkEdate.setMinutes(59);
+                chkEdate.setSeconds(59);
+                start = moment(chkSdate).format('YYYY-MM-DD HH:mm');
+                end = moment(chkEdate).format('YYYY-MM-DD HH:mm');
+            }
+
+            scheduleCallMySchedule(start, end);
+        }
+    }
+
+    function scheduleCallMyScheduleEdit(reservationID,start, end) {
+        if (!scheduleUpdateAuth) {
+            alert("@_Language.Get("스케쥴 생성권한이 없습니다")");
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { reservationID: reservationID, startDate : start, endDate: end},
+            url: "/Schedule/MySchedule",
+            success: function (str) {
+                $('#loading').hide();
+                $('#scheduleWindow').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+
+    }
+
+    function scheduleCalculatorDate(start, end, allDay, id) {
+        if (allDay) {
+            var sDate = new Date(start);
+            var eDate = new Date(end);
+            if (end == "Invalid date") {
+                eDate = new Date(start);
+            }
+            eDate.setHours(23);
+            eDate.setMinutes(59);
+            eDate.setSeconds(59);
+            end = moment(eDate).format('YYYY-MM-DD HH:mm');
+        } else {
+            if (end == "Invalid date") {
+                var sDate = new Date(start);
+                sDate.setHours(sDate.getHours() + 1);
+                end = moment(sDate).format('YYYY-MM-DD HH:mm');
+            }
+        }
+
+        scheduleCallMyScheduleEdit(id, start, end);
+    }
+
+
+    function scheduleDeleteSchedule(reservationID) {
+        if (!scheduleDeleteAuth) {
+             alert("@_Language.Get("스케쥴 삭제권한이 없습니다")");
+            return false;
+        }
+
+        if (confirm("@_Language.Get("해당 스케쥴을 삭제하시겠습니까?")")) {
+            $('#loading').show();
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { reservationID: reservationID},
+                url: "/Schedule/DeleteSchedule",
+                success: function (str) {
+                    $('#loading').hide();
+                    if (str == "success") {
+                        $('#scheduleWindow').html("");
+                         scheduleReloadCalendar("@_Language.Get("스케쥴이 삭제되었습니다")");
+                    } else {
+                        alert("@_Language.Get("에러가 발생하였습니다")");
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+
+    }
+</script>

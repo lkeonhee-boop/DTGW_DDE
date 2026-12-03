@@ -1,0 +1,198 @@
+﻿
+.AccountManagerSearchBtn {
+	border-left:0;
+}
+
+
+.AccountManagerFilteringDIV {
+	float: left;
+	margin-right: 15px;
+}
+
+.AccountManagerFilteringDIV input {
+	display: none;
+}
+
+.AccountManagerFilteringDIV label {
+	height: 30px;
+	padding: 5px 10px 0 10px;
+	cursor: pointer;
+	background: #fff;
+	border: 1px solid #cecece;
+	margin-right: -5px;
+	font-weight: normal;
+	margin-bottom: 0px;
+}
+
+	.AccountManagerFilteringFirst {
+		border-radius: 5px 0px 0px 5px;
+	}
+.AccountManagerFilteringlast {
+	border-radius: 0px 5px 5px 0px;
+}
+.AccountManagerFilteringDIV input:checked + label {
+	background: #e4ebf2;
+	/*border: 1px solid #cecece;*/
+	font-weight: bold;
+}
+.AccountManagerFilteringDIV img {
+	margin:0px 2px 2px 0px;
+}
+
+.AccountManagerBtnWrap {
+	float: right;
+	margin-right: 5px;
+	padding-top: 6px;
+}
+.AccountManagerBtnWrapLast {
+	margin-right: 0px;
+}
+.AccountManagerBtnWrap button {
+	padding: 0 10px;
+	height: 30px;
+	margin: 0px 0 0 5px;
+	border-radius: 5px;
+}
+.AccountManagerBtnIcon1 span {
+	padding:6px 0 0 24px;
+	display:inline-block;
+	height:100%;
+	background: url('../Images/Icon/btn_add.png') 0 center no-repeat;
+}
+.AccountManagerBtnIcon2 span {
+	padding: 6px 0 0 22px;
+	display: inline-block;
+	height: 100%;
+	background: url('../Images/Icon/btn_edit.png') -2px center no-repeat;
+}
+
+.AccountManagerBtnWrap button:hover {
+	background: #e5e5e5;
+}
+
+
+
+/*.AccountSearchIconWrap button {
+	padding: 5px 10px;
+	border-radius: 0px 5px 5px 0px;
+	border: 1px solid #dadada;
+	border-left: 0px;
+}*/
+
+/*AccountInfomation*/
+.AccountInfomationWrap {
+	width: 100%;
+}
+
+.AccountInfomationTop {
+	margin:5px 4px 14px 4px;
+}
+
+	.AccountInfomationTop:after {
+		content: "";
+		clear: both;
+		display: table;
+	}
+.AccountInfomationTopTitle {
+	float:left;
+}
+.AccountInfomationTopTitleText {
+	display: inline-block;
+	margin-left: 6px;
+	padding-top: 2px;
+	font-weight: bold;
+}
+
+.AccountInfomationTopSearch {
+	float: left;
+	padding-top: 2px;
+	padding-left: 8px;
+}
+
+.AccountInfomationTopSearcIcon {
+	border-left: 2px solid #d1d1d1;
+	padding: 0 4px 0 10px;
+	
+}
+.AccountInfomationTopSearcIcon span {
+	color: #424244;
+	font-size:10px;
+}
+.AccountInfomationTopPage {
+	padding-top: 2px;
+	float: right;
+}
+
+
+.AccountInfomationTb {
+	width:100%;
+}
+
+.AccountInfomationHeadTR {
+	height: 36px;
+}
+
+.AccountInfomationHeadTR {
+	border-top: 2px solid #d1d1d1;
+	border-bottom: 1px solid #d1d1d1;
+}
+
+	.AccountInfomationHeadTR th {
+		text-align: center;
+		vertical-align: middle;
+		padding:0 10px;
+	}
+
+
+.AccountInfomationBodyTR {
+    height: 52px;
+    border-bottom:1px solid #dadada;
+    cursor: pointer;
+}
+
+.AccountInfomationBodyTR td {
+	text-align: center;
+	vertical-align: middle;
+	word-break: break-all;
+	padding:0 10px;
+}
+	.AccountInfomationBodyTR:hover {
+		background: #e5e5e5;
+	}
+
+.AccountInfomationBodyTRSelect {
+	background: #e4ebf2;
+}
+.AccountInfomationTbImg {
+	width: 32px;
+	height: 32px;
+	margin: 0 auto;
+	border-radius: 16px;
+	background: #808080;
+	text-align: center;
+	vertical-align: middle;
+}
+
+.AccountInfomationTbImg img {
+	width: 32px;
+	height: 32px;
+	border-radius: 16px;
+}
+.AccountInfomationBodyTREmpty {
+	height: 500px;
+	border-bottom:1px solid #dadada;
+}
+.AccountInfomationBodyTREmpty td {
+	text-align: center;
+	vertical-align: middle;
+}
+.AccountInfomationBodyTREmpty span {
+	font-size: 14px;
+	display: inline-block;
+	padding-left: 28px;
+	height:20px;
+	background: url('../Images/Icon/empty.png') 0 1px no-repeat;
+}
+
+
+

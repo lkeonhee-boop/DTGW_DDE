@@ -1,0 +1,77 @@
+﻿@model NGI.Core.Models.Account
+@{
+    Layout = null;
+    var toDay = DateTime.Now;
+    string imgStr = "/Content/Images/Icon/profile.png";
+    if (Model.AccountDetail.Count() > 0)
+    {
+        var accoutDetail = Model.AccountDetail.FirstOrDefault();
+        if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+        {
+            imgStr = accoutDetail.ImagePath + "?m=" + toDay.ToString("yyyyMMddHHmmss");
+        }
+    }
+
+}
+
+<div class="w-100 h-100">
+	<div class="AccessAuthorityTop clearfix">
+		<div class="AccessAuthorityTopUser">	
+			<div class="AccountListBoxImg float-left">
+				<img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';"/>
+			</div>					
+			<div class="AccessAuthorityUserName DivEllipsis">
+				[@Model.Department.DepartmentName] @Model.AccountName
+			</div>
+		</div>
+        <div class="AccessAuthorityTopSelect">
+            <label>@_Language.Get("보안등급") :</label>
+            @{
+                string securityLevel = ViewBag.SecurityLevel;
+                string securitySelected1 = "";
+                string securitySelected2 = "";
+                string securitySelected3 = "";
+                string securitySelected4 = "";
+                string securitySelected5 = "selected";
+                switch (securityLevel)
+                {
+                    case "SS":
+                        securitySelected1 = "selected";
+                        securitySelected5 = "";
+                        break;
+                    case "SC":
+                        securitySelected2 = "selected";
+                        securitySelected5 = "";
+                        break;
+                    case "AS":
+                        securitySelected3 = "selected";
+                        securitySelected5 = "";
+                        break;
+                    case "AC":
+                        securitySelected4 = "selected";
+                        securitySelected5 = "";
+                        break;
+                }
+            }
+
+            <input type="hidden" id="accessAuthorityBaseLevelVal" value="@ViewBag.SecurityLevel" />
+            <select id="accessAuthorityBaseLevel" onchange="accessAuthorityChangeAccessAuthorityLevel('@Model.ID', 'base')">
+                @*<option value="SS" @securitySelected1>SS</option>
+                <option value="SC" @securitySelected2>SC</option>*@
+                <option value="AS" @securitySelected3>AS</option>
+                <option value="AC" @securitySelected4>AC</option>
+                <option value="D" @securitySelected5>D</option>
+            </select>
+            <label class="mLeft5">AccessLevel :</label>
+            @Html.Action("AccessLevelView", "AccessAuthority", new { deptID = Model.DepartmentID, accountID = Model.ID })
+
+        </div>
+	</div>
+	<div class="AccessTree">
+		@Html.Action("DepartmentTreeView", "AccessAuthority")
+	</div>
+    <div class="AccessTreeSelectView" id="accessAuthorityPermissionAccessView">
+        @Html.Action("PermissionAccessView", "AccessAuthority", new { accountID = Model.ID })
+    </div>
+</div>
+

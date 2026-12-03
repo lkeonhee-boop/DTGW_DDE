@@ -1,0 +1,530 @@
+﻿@model IEnumerable<NGI.Core.Models.Account>
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    List<int> accountIDs = new List<int>();
+    int meID = (Int32)ViewBag.USERID;
+    accountIDs.Add(meID);
+    int[] accountIDArrays = new int[] { };
+    List<int> forceaccountIDs = new List<int>();
+    int[] forceaccountIDArrays = new int[] { };
+
+    foreach (var item in Model)
+    {
+        accountIDs.Add(item.ID);
+    }
+
+    accountIDArrays = accountIDs.ToArray();
+
+    int i = 1;
+
+    //필수 결재선 사람들
+    List<ApprovalForceAccount> approvalForces = new List<ApprovalForceAccount>();
+    if (ViewBag.ApprovalForces != null)
+    {
+        approvalForces = (List<ApprovalForceAccount>)ViewBag.ApprovalForces;
+    }
+    foreach (var item in approvalForces.OrderBy(m=>m.OrderNo))
+    {
+        //if (item.ApprovalType != 5 && item.AccountID != meID)
+        if (item.AccountID != meID)
+        {
+            forceaccountIDs.Add(item.AccountID);
+        }
+    }
+
+    forceaccountIDArrays = forceaccountIDs.ToArray();
+    //필수 결재완료자
+    var chkEndAccount = approvalForces.Where(m => m.ApprovalType == 5 && m.AccountID != meID).FirstOrDefault();
+
+    bool isPreForceApp = false;
+
+    int orderNo = 1;
+
+}
+
+<input type="hidden" name="approvalTypes" value="4" />
+<input type="hidden" name="isforce" value="0" />
+<input type="hidden" name="appLineAccounts" value="@meID" />
+<input type="hidden" id="approvalLineSettingIDs0" value="" />
+<input type="hidden" name="approvalParalleLine" id="approvalParalleLineMakeIDs0" value="" />
+<input type="hidden" name="approvalParalleGroup" id="approvalParalleGroupID" value="" />
+<input type="hidden" id="approvalParalleSelGroupID" value="" />
+<input type="hidden" name="approvalforceAccount" id="approvalforceAccount" value="" />
+<style>
+    .TreeListMenuLine2 {
+        float: left;
+        width: 12px;
+        cursor: move;
+        height: 22px;
+        padding: 0px 0px 0px 0px;
+        border: 1px solid #dc3545
+    }
+
+        .TreeListMenuLine2 div {
+            float: left;
+            width: 4px;
+            height: 100%;
+            background-color: #dc3545;
+            margin: 0 0px;
+        }
+
+            .TreeListMenuLine2 div:first-child {
+                margin-right: 2px;
+            }
+</style>
+<script>
+    var stringArray = @Html.Raw(Json.Encode(accountIDArrays));
+    $('#approvalLineSettingIDs0').val(stringArray);
+
+    var stringArray2 = @Html.Raw(Json.Encode(ViewBag.AppParalleAccounts));
+    $('#approvalParalleLineMakeIDs0').val(stringArray2);
+
+
+    var stringArray3 = @Html.Raw(Json.Encode(ViewBag.AppraralleGroups));
+    $('#approvalParalleGroupID').val(stringArray3);
+
+    var stringArray4 = @Html.Raw(Json.Encode(forceaccountIDArrays));
+    $('#approvalforceAccount').val(stringArray4);
+
+</script>
+
+
+@foreach (var account in Model)
+{
+    orderNo++;
+    //필수 결재완료자 인지 체크해서 맞으면, 표시하지 않고 하위에 따로 처리한다.
+
+    string imgStr = "/Content/Images/Icon/profile.png";
+    if (account.AccountDetail.Count() > 0)
+    {
+        var accoutDetail = account.AccountDetail.FirstOrDefault();
+        if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+        {
+            imgStr = accoutDetail.ImagePath;
+        }
+    }
+
+    int approvalType = 4;
+    int j = i - 1;
+    //  int j = i;
+
+    if (isPreForceApp)
+    {
+        j = i + 1;
+    }
+    if (ViewBag.ApprovalTypes != null)
+    {
+        int?[] approvalTypes = (int?[])ViewBag.ApprovalTypes;
+        if (approvalTypes != null)
+        {
+            //if (j < approvalTypes.Length)
+            //{
+            //    approvalType = (int)approvalTypes[j];
+            //}
+            if(Model.Count() < approvalTypes.Length)
+            {
+                approvalType = (int)approvalTypes[j+1];
+            }else
+            {
+                approvalType = (int)approvalTypes[j];
+            }
+        }
+    }
+
+    int isforce = 0;
+
+    if (ViewBag.AppIsForces != null)
+    {
+        int?[] isforces = (int?[])ViewBag.AppIsForces;
+        if (isforces != null)
+        {
+            //if (j < isforces.Length)
+            //{
+            //    isforce = (int)isforces[j];
+            //}
+            if (Model.Count() < isforces.Length)
+            {
+                isforce = (int)isforces[j+1];
+            }
+            else
+            {
+                isforce = (int)isforces[j];
+            }
+        }
+    }
+    //var chk = approvalForces.Where(m => m.AccountID == account.ID && m.ApprovalType == 5).Any();
+
+    //if (!chk)
+    var chk = false;
+    if ((Model.Count() == (orderNo-1) && chkEndAccount != null && isforce == 1) )
+    {
+        chk = true;
+    }
+
+    if (!chk)
+    {
+        //필수 합의/결재레코드가 있는지 확인
+
+        //  var afachk = approvalForces.Where(m => m.ApprovalType != 1 && m.AccountID == account.ID).FirstOrDefault();
+
+        //if(afachk != null)
+        //{
+
+        //}
+
+        <div accountID="@account.ID" oldIndexNo="@i" class="CreateApprovalLineUserListDiv" style=" width:355px;">
+            <table class="DefaultTbl TblFixed h-100">
+                <tbody>
+                    <tr>
+                        <td scope="col" width="12px" class="h-100">
+
+                            @if (isforce == 0)
+                            {
+                                <div class="portlet-header ui-sortable-handle TreeListMenuLine h-100">
+                                    <div></div>
+                                    <div></div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="ui-sortable-handle TreeListMenuLine h-100" style="cursor: no-drop;" id="ApprovalApprovalLineSortHandle_@account.ID">
+                                    <div></div>
+                                    <div></div>
+                                </div>
+                            }
+
+
+                        </td>
+                        <td scope="col" width="20px" class="tCenter">
+                            @i
+                        </td>
+                        @*@if (account.ApprovalForceAccount.Where(m => m.ApprovalType == 6 && m.AccountID == account.ID).Count() == 0)*@
+                        @if(approvalType != 6)
+                        {
+                            <td scope="col" width="32px">
+                                <div class="PostInfomationBodyImg">
+                                    <input type="hidden" name="appLineAccounts" value="@account.ID" />
+                                    <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                </div>
+                            </td>
+
+                            <td scope="col" width="*" style="padding-left:10px;">
+                                <table class="TblFixed DefaultTbl">
+                                    <tbody>
+                                        <tr>
+                                            <td class="tBottom tdEllipsis pBottom5">
+                                                @account.AccountName
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="tTop tdEllipsis pTop5">
+                                                @account.Department.DepartmentName
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </td>
+                        }
+                        else
+                        {
+                            var apaid = approvalForces.Where(m => m.ApprovalType == 6 && m.AccountID == account.ID).FirstOrDefault();
+
+                            //검토그룹
+
+                            <td scope="col" width="*" style="padding-left: 10px; cursor: pointer;" colspan="2" onclick="ApprovalCallParallelWrap('@apaid.ID', '@account.ID')">
+                                <table class="TblFixed DefaultTbl">
+                                    <tbody>
+                                        <tr>
+                                            <td rowspan="2" class="tdEllipsis" style="height:76px;">
+                                                <input type="hidden" name="appLineAccounts" value="@account.ID" />
+                                                @_Language.Get(@account.AccountName)
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </td>
+                        }
+                        <td scope="col" width="160px" class="">
+                            @{
+
+
+                                string chk1 = "checked";
+                                string chk2 = "";
+                                string chk3 = "";
+                                if (approvalType == 2)
+                                {
+                                    chk1 = "";
+                                    chk2 = "checked";
+                                    chk3 = "";
+                                }
+                                else if (approvalType == 4)
+                                {
+                                    chk1 = "checked";
+                                    chk2 = "";
+                                    chk3 = "";
+                                }
+                                else if (approvalType == 6)
+                                {
+                                    chk1 = "";
+                                    chk2 = "";
+                                    chk3 = "checked";
+                                }
+
+                                string idKey = "approvalLineSetApprovalType_" + account.ID + "_" + orderNo;
+                                string idKey1 = "approvalLineSetApprovalType1_" + account.ID + "_" + orderNo;
+                                string idKey2 = "approvalLineSetApprovalType2_" + account.ID + "_" + orderNo;
+                                string idKey3 = "approvalLineSetApprovalType3_" + account.ID + "_" + orderNo;
+
+                               
+
+                            }
+                            <div class="DefaultHeadChk CreateApprovalLineListChk">
+
+                                @*@if ((Model.Last().ID == account.ID && chkEndAccount == null))*@
+                                @if ((Model.Count() == (orderNo-1) && chkEndAccount == null))
+                                {
+                                    //if (account.ApprovalForceAccount.Where(m => m.ApprovalType == 6 && m.AccountID == account.ID).Count() > 0)
+                                    if(approvalType == 6)
+                                    {
+                                        <input type="hidden" name="isforce" value="1" />
+                                        <input type="hidden" name="approvalTypes" id="@idKey" value="6" />
+                                        <input type="radio" id="@idKey1" name="@idKey1" checked onchange="approvalApprovalLineMakeChangeApprovalType('@account.ID','@orderNo')">
+                                        <label for="@idKey1" class="NS">@_Language.Get("검토")</label>
+                                    }
+                                    else
+                                    {
+                                        //마지막 결재자이고, 필수 결재완료자가 없는 경우
+                                        <input type="hidden" name="isforce" value="@isforce" />
+                                        <input type="hidden" name="approvalTypes" id="@idKey" value="5" />
+                                        <input type="radio" id="@idKey1" name="@idKey1" checked onchange="approvalApprovalLineMakeChangeApprovalType('@account.ID','@orderNo')">
+                                        <label for="@idKey1" class="NS">@_Language.Get("최종결재")</label>
+                                    }
+
+                                }
+                                else
+                                {
+                                    //필수 합의 또는 필수 결재자인 경우 강제로 변경 처리
+
+                                    if (isforce==0)
+                                    {
+                                        if (Model.Last().ID != account.ID && approvalType == 5)
+                                        {
+                                            approvalType = 4;
+                                        }
+                                        <input type="hidden" name="isforce" value="0" />
+                                        <input type="hidden" name="approvalTypes" id="@idKey" value="@approvalType" />
+                                        <input type="radio" id="@idKey1" name="@idKey1" @chk1 onchange="approvalApprovalLineMakeChangeApprovalType('@account.ID','@orderNo')">
+                                        <label for="@idKey1" class="NS mBottom5 mTop5">@_Language.Get("결재")</label>
+                                        <input type="radio" id="@idKey2" name="@idKey1" @chk2 onchange="approvalApprovalLineMakeChangeApprovalType('@account.ID','@orderNo')">
+                                        <label for="@idKey2" class="NS mBottom5 mTop5">@_Language.Get("합의")</label>
+                                    }
+                                    else
+                                    {
+                                        //필수 합의/결재레코드가 있는지 확인
+
+                                        var afa = approvalForces.Where(m => m.ApprovalType != 1 && m.AccountID == account.ID).FirstOrDefault();
+                                        <input type="hidden" name="isforce" value="1" />
+                                        <input type="hidden" name="approvalTypes" id="@idKey" value="@afa.ApprovalType" />
+                                        if (afa.ApprovalType == 4)
+                                        {
+                                            <input type="radio" id="@idKey1" name="@idKey1" checked>
+                                            <label for="@idKey1" class="NS">@_Language.Get("결재")</label>
+                                        }
+                                        else if (afa.ApprovalType == 2)
+                                        {
+                                            <input type="radio" id="@idKey2" name="@idKey1" checked>
+                                            <label for="@idKey2" class="NS">@_Language.Get("합의")</label>
+                                        }
+                                        else
+                                        {
+                                            <input type="radio" id="@idKey3" name="@idKey1" checked>
+                                            <label for="@idKey3" class="NS">@_Language.Get("검토")</label>
+                                        }
+                                    }
+
+                                }
+                            </div>
+                        </td>
+                        <td scope="col" width="28px" class="tCenter">
+                            @if (isforce == 0)
+                            {
+                                <button type="button" class="CreateMessageUserListDivDletebtn" onclick="apporvalDeleteApprovalLineMake('@account.ID','@orderNo')"><span class="glyphicon glyphicon-trash"></span></button>
+                            }
+                            else
+                            {
+                                <i class="fa fa-asterisk MakeApprovalLineMarkIcon"></i>
+                            }
+
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+       
+
+        i = i + 1;
+    }
+    else
+    {
+        //결재타입을 찾아오려면 순서를 건너띄어야 한다! 그때 앞레코드에 건너띈것이 있는지 확인하는데 사용함, true이면 i+1로 결재타입을 찾아오게끔
+        isPreForceApp = true;
+    }
+}
+
+@if (chkEndAccount != null)
+{
+    var account = chkEndAccount.Account;
+    string imgStr = "/Content/Images/Icon/profile.png";
+    if (account.AccountDetail.Count() > 0)
+    {
+        var accoutDetail = account.AccountDetail.FirstOrDefault();
+        if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+        {
+            imgStr = accoutDetail.ImagePath;
+        }
+    }
+
+    <div accountID="@account.ID" oldIndexNo="@i" class="CreateApprovalLineUserListDiv" style="width:340px;">
+        <table class="DefaultTbl TblFixed h-100">
+            <tbody>
+                <tr>
+                    <td scope="col" width="12px" class="h-100">
+                        <div class="ui-sortable-handle TreeListMenuLine MakeApprovalLineNotMove h-100">
+                            <div></div>
+                            <div></div>
+                        </div>
+                    </td>
+                    <td scope="col" width="20px" class="tCenter">
+                        @i
+                    </td>
+                    <td scope="col" width="32px">
+                        <div class="PostInfomationBodyImg">
+                            <input type="hidden" name="appLineAccounts" value="@account.ID" />
+                            <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                        </div>
+                    </td>
+                    <td scope="col" width="*" style="padding-left:10px;">
+                        <table class="TblFixed DefaultTbl">
+                            <tbody>
+                                <tr>
+                                    <td class="tBottom tdEllipsis pBottom5">
+                                        @account.AccountName
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="tTop tdEllipsis pTop5">
+                                        @account.Department.DepartmentName
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                    <td scope="col" width="30%" class="TblFixed">
+                        @{
+                            string idKey = "approvalLineSetApprovalType_" + account.ID;
+                            string idKey1 = "approvalLineSetApprovalType1_" + account.ID;
+                            string idKey2 = "approvalLineSetApprovalType2_" + account.ID;
+                        }
+                        <div class="DefaultHeadChk CreateApprovalLineListChk">
+                            <input type="hidden" name="isforce" value="1" />
+                            <input type="hidden" name="approvalTypes" id="@idKey" value="5" />
+                            <input type="radio" id="@idKey1" name="approvalLineSetApprovalType1_@account.ID" checked>
+                            <label for="@idKey1" class="NS">@_Language.Get("최종결재")</label>
+                        </div>
+                    </td>
+                    <td scope="col" width="28px" class="tCenter">
+                        <i class="fa fa-asterisk MakeApprovalLineMarkIcon"></i>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+}
+
+
+
+<script>
+
+    $(function () {
+        $("#approvalMakeApprovalLineAccountView").sortable({
+            connectWith: ".CreateApprovalLineUserListDiv",
+            handle: ".portlet-header",
+            //cancel: ".ui-sortable-handle",
+            //placeholder: "portlet-placeholderMenu",
+
+            update: function (event, ui) {
+                
+                var newIDs = [];
+                var listElements = $("#approvalMakeApprovalLineAccountView").children('div');
+                for (var i = 0; i < listElements.length; i++) {
+                    var accountID = listElements[i].getAttribute("accountID");
+                    newIDs.push(accountID);
+                }
+                var strchk = newIDs.toString();
+                
+                if (strchk.indexOf($("#approvalforceAccount").val())<0) {
+                    alert("@_Language.Get("필수 결재자의") @_Language.Get("중간으로 결재순서를 변경할 수 없습니다")");
+                    $("#approvalMakeApprovalLineAccountView").sortable("cancel");
+                    return;
+                }
+
+                var approvalTypes = [];
+                $('input[name="approvalTypes"]').each(function () {
+                    var value = $(this).attr("value");
+                    approvalTypes.push(value);
+
+                });
+
+                var approvalTypesNew = [];
+                if (newIDs.length > approvalTypes.length) {
+                    for (var i = 0; i < newIDs.length; i++) {
+                        if (i > (approvalTypes.length - 1)) {
+                            approvalTypesNew.push(4);
+                        } else if (i == (approvalTypes.length - 1)) {
+                            approvalTypesNew.push(4);
+                        } else {
+                            approvalTypesNew.push(approvalTypes[i]);
+                        }
+                    }
+                }
+                if (newIDs.length < approvalTypes.length) {
+                    for (var i = 1; i < approvalTypes.length; i++)
+                    {
+                        approvalTypesNew.push(approvalTypes[i]);
+                    }
+                }
+
+                var appIsforce = [];
+                $('input[name="isforce"]').each(function () {
+                    var value = $(this).attr("value");
+                    appIsforce.push(value);
+
+                });
+
+                var appIsforceNew = [];
+                if (newIDs.length > appIsforce.length) {
+                    for (var i = 0; i < newIDs.length; i++) {
+                        if (i > (appIsforce.length - 1)) {
+                            appIsforceNew.push(0);
+                        } else if (i == (appIsforce.length - 1)) {
+                            appIsforceNew.push(0);
+                        } else {
+                            appIsforceNew.push(appIsforce[i]);
+                        }
+                    }
+                }
+                if (newIDs.length < appIsforce.length) {
+                    for (var i = 1; i < appIsforce.length; i++) {
+                        appIsforceNew.push(appIsforce[i]);
+                    }
+                }
+
+                approvalCallMakeApprovalLineAccount(newIDs, approvalTypesNew, appIsforceNew);
+            }
+        }).disableSelection();
+    });
+
+
+</script>

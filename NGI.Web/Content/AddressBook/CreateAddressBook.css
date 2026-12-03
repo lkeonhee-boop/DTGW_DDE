@@ -1,0 +1,180 @@
+﻿.CreateAddressBookWrap {
+	padding: 0 5px;
+}
+
+
+.CreateAddressBookTop {
+	height: 45px;
+	border-bottom: 1px solid #d1d1d1;
+}
+
+.CreateAddressBookTitle {
+	float: left;
+	margin-top: 12px;
+	padding-left: 2px;
+}
+
+	.CreateAddressBookTitle span {
+		font-weight: bold;
+		border-left: 2px solid #5f5f61;
+		padding-left: 10px;
+	}
+
+.CreateAddressBookClose {
+	float: right;
+	margin-top: 7px;
+	margin-right: 0px;
+}
+
+	.CreateAddressBookClose button {
+		width: 30px;
+		height: 30px;
+		background: #fff;
+		border: none;
+	}
+
+		.CreateAddressBookClose button:hover {
+			background: #e5e5e5;
+			border: 1px solid #f7f7f7;
+		}
+
+	.CreateAddressBookClose span {
+		font-size: 14px;
+		color: #5f5f61;
+		top: 2px;
+	}
+
+
+.CreateAddressBookArea {
+	padding:0 10px;
+}
+
+	.CreateAddressBookArea table {
+		width: 100%;
+	}
+.CreateAddressBookTbl1 {
+	margin-top:22px;
+}
+.CreateAddressBookTbl2 {
+	margin-top:40px;
+}
+/*공통*/
+.CreateAddressBookTblBasic tr th {
+	height: 28px;
+	vertical-align: middle;
+	padding: 0 10px;
+}
+
+.CreateAddressBookTblBasic tr td {
+	vertical-align: top;
+	height: 56px;
+	padding: 0 10px;
+}
+.CreateAddressBookAreaInput input, .CreateAddressBookAreaInput select {
+	width: 100%;
+	height: 32px;
+	padding-left: 8px;
+	border:1px solid #dadada;
+}
+
+/*에러메세지*/
+
+.CreateAddressBookAreaErrText {
+	margin-top: 2px;
+	height: 18px;
+}
+
+
+
+.CreateAddressBookAreaCode {
+	float: left;
+	width: calc( 100% - 32px );
+}
+
+	.CreateAddressBookAreaCode input {
+		width: 100%;
+	}
+
+.CreateAddressBookAreaCodeBtn {
+	float: right;
+	width: 32px;
+	height: 32px;
+}
+
+	.CreateAddressBookAreaCodeBtn button {
+		width: 100%;
+		height: 100%;
+		background: #fff;
+		border:1px solid #dadada;
+		border-left: 0px;
+	}
+
+		.CreateAddressBookAreaCodeBtn button:hover {
+			background: #e5e5e5;
+		}
+
+
+.CreateAddressBookBtnWrap {
+	text-align: right;
+	margin-top: 20px;
+	padding: 0 18px;
+}
+
+.CreateAddressBookBtn {
+	height: 26px;
+	padding: 0 6px;
+	border-radius: 3px;
+	border: none;
+	margin: 0 2px;
+}
+
+.CreateAddressBookBtn1 {
+	background: #5f5f61;
+	border: 1px solid #5f5f61;
+	color: #fff;
+}
+
+	.CreateAddressBookBtn1:hover {
+		background: #555557;
+	}
+
+.CreateAddressBookBtn2 {
+	background: #fff;
+	color: #000;
+	border: 1px solid #b7b7b7;
+}
+
+	.CreateAddressBookBtn2:hover {
+		background: #e5e5e5;
+		color: #000;
+	}
+/*아이콘*/
+.CreateAddressBookTblBasic th .glyphicon, .CreateAddressBookTblBasic th .fa {
+	display: inline-block;
+	padding:0 8px 0 2px;
+	color: #bdbec3;
+}
+.CreateAddressBookTblBasic th .glyphicon-user, .CreateAddressBookTblBasic th .glyphicon-phone {
+	padding-right:4px;
+}
+
+.CreateAddressBookTbIcon1 {
+	height: 16px;
+	padding-left: 24px;
+	display: inline-block;
+	background: url('../Images/Icon/icon_adressbook.png') 2px 2px no-repeat;
+}
+
+.CreateAddressBookTbIcon2 {
+	height: 16px;
+	padding-left: 25px;
+	display: inline-block;
+	background: url('../Images/Icon/icon_company.png') 2px 1px no-repeat;
+}
+
+.CreateAddressBookTbIcon3 {
+	height: 16px;
+	padding-left: 26px;
+	display: inline-block;
+	background: url('../Images/Icon/icon_userGroup_b.png') 2px 1px no-repeat;
+}

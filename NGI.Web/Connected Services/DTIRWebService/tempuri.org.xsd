@@ -1,0 +1,181 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:tns="http://tempuri.org" elementFormDefault="qualified" targetNamespace="http://tempuri.org" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="CreateVendor">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="_AccountNum" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_Address" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_BizReqNo" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_CreatedByBusinessArea" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_CreatedByEmpl" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_CurrencyCode" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_Dataarea" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_Email" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_FaxNo" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_IsCheckVATNum" type="xs:int" />
+        <xs:element minOccurs="0" name="_IsHold" type="xs:int" />
+        <xs:element minOccurs="0" name="_MobileNo" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_Name" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_Phone" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_ReasonOfRegistration" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_RepresentName" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_RetailGroup" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_VendGroup" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_ZipCode" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CreateVendorResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="result" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CreateVendorBankAccount">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="_AccountID" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_AccountNum" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_BankAccountOwner" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_BankCurrency" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_BankIBAN" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_Bankgroup" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_Dataarea" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_RegistrationNum" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_SWIFTNo" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_VendAccount" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CreateVendorBankAccountResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="result" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CreateEALedgerjournalTable">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="_CostCenter_Writer" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_Dataarea" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_EADocType" type="xs:int" />
+        <xs:element minOccurs="0" name="_EA_DocNo" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_Name" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_TotalRowCount" type="xs:int" />
+        <xs:element minOccurs="0" name="_Writer" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CreateEALedgerjournalTableResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="result" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CreateEALedgerjournalTrans">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="_AccountType" type="xs:int" />
+        <xs:element minOccurs="0" name="_BaseAmountCur" type="xs:decimal" />
+        <xs:element minOccurs="0" name="_BaseAmountMST" type="xs:decimal" />
+        <xs:element minOccurs="0" name="_CardNo" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_Costcenter" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_Credit_AccountNum" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_Credit_AmountCur" type="xs:decimal" />
+        <xs:element minOccurs="0" name="_Credit_AmountMST" type="xs:decimal" />
+        <xs:element minOccurs="0" name="_Credit_DueDate" type="xs:dateTime" />
+        <xs:element minOccurs="0" name="_Credit_Txt" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_CurrencyCode" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_Dataarea" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_Debit_AccountNum" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_Debit_AmountCur" type="xs:decimal" />
+        <xs:element minOccurs="0" name="_Debit_AmountMST" type="xs:decimal" />
+        <xs:element minOccurs="0" name="_Debit_MainAccount" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_Debit_PostingProfile" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_Debit_TXT" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_Debit_VATAccount" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_DocumentDate" type="xs:dateTime" />
+        <xs:element minOccurs="0" name="_EA_DocNo" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_EmployeeId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_ExchRate" type="xs:decimal" />
+        <xs:element minOccurs="0" name="_ExpenseType" type="xs:int" />
+        <xs:element minOccurs="0" name="_InvoiceId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_IsVAT" type="xs:int" />
+        <xs:element minOccurs="0" name="_LineNumber" type="xs:int" />
+        <xs:element minOccurs="0" name="_TaxNumber" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_TransDate" type="xs:dateTime" />
+        <xs:element minOccurs="0" name="_VATCategory" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_VAT_AmountCur" type="xs:decimal" />
+        <xs:element minOccurs="0" name="_VAT_AmountMST" type="xs:decimal" />
+        <xs:element minOccurs="0" name="_VAT_MainAccount" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_VAT_TXT" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CreateEALedgerjournalTransResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="result" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CreateLedgerjournal">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="_Approval" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_Dataarea" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_EA_DocNo" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_FinalApprovedEmplId" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CreateLedgerjournalResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="result" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CreateEAPaymentJournalApproval">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="_Approval" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_DataArea" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_EA_DocNo" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_JournalID" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_RequestKey" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CreateEAPaymentJournalApprovalResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="result" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CheckVendorAndBankAccount">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="_BankIBAN" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_BizReqno" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_CurrencyCode" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_Dataarea" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_IsCheckVATNum" type="xs:int" />
+        <xs:element minOccurs="0" name="_VendAccount" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_VendName" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_Vendorgroup" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CheckVendorAndBankAccountResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="result" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

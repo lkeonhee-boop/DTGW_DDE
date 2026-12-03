@@ -1,0 +1,200 @@
+﻿@model IEnumerable<NGI.Core.Models.ApprovalLineManagement>
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    Account account = (Account)ViewBag.Account;
+    string imgStr = "/Content/Images/Icon/profile.png";
+    if (account.AccountDetail.Count() > 0)
+    {
+        var accoutDetail = account.AccountDetail.FirstOrDefault();
+        if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+        {
+            imgStr = accoutDetail.ImagePath;
+        }
+    }
+
+    int customType = (int)ViewBag.CustomTypeID;
+
+    string notAppLineSetMessage = (string)ViewBag.NotAppLineSetMessage;
+    List<ApprovalCorporation> corpLists = (List<ApprovalCorporation>)ViewBag.CorporationLists;
+    int corporationID = (int)ViewBag.CorporationID;
+
+}
+<script>
+    $('#approvalDocumentCorporationID').val('@corporationID');
+</script>
+
+<div class="MakeApprovalLineWrap">
+    <div class="clearfix">
+        <div class="MakeApprovalLineTitle">
+            <span>@_Language.Get("결재선 설정")</span>
+        </div>
+        <div class="MakeApprovalLineSelect">
+            <select id="approvalLineManagementID" class="NoLineSelect" onchange="approvalSettingSaveApprovalLine()">
+                <option selected value="0">@_Language.Get("나의 결재선 선택")</option>
+                @foreach (var item in Model)
+                {
+                    <option value="@item.ID">@item.Name</option>
+                }
+            </select>
+        </div>
+        <div class="CreateDocumentInfoBoxSelect" style="float:right;">
+            <div class="CreateMessageUserLeft">
+                <i class="fa fa-building DefaultIcon"></i>@_Language.Get("사업부 선택") :
+                <select id="approvalSelectBusinessUnitID" class="NoLineSelect" style="padding-left: 20px;" onchange="approvalSettingBusinessUnit()">
+                    <option selected value="0" disabled>@_Language.Get("선택")</option>
+                    @foreach (var corp in corpLists)
+                    {
+                        var selectedStr = "";
+                        if (corp.ID == corporationID)
+                        {
+                            selectedStr = "selected";
+                        }
+                        <option value="@corp.ID" @selectedStr>@corp.Name</option>
+                    }
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="CreateMessageUserTop clearfix mt-0">
+        <div class="CreateMessageUserLeft">
+            <i class="glyphicon glyphicon-user"></i>@_Language.Get("결재")
+        </div>
+        <div class="CreateMessageUserRight">
+            <div id="existCheck_approvalLineSetting"></div>
+            <span class="MakeApprovalLineMark"><i class="fa fa-asterisk MakeApprovalLineMarkIcon"></i> @_Language.Get("필수")</span>
+            <button type="button" class="IndexDefaultBtn" onclick="apporvalAddApprovalLineMake()"><span class="CreateMessageUserBtnIcon1">@_Language.Get("결재선추가")</span></button>
+            @*//전체 삭제를 하려고 되돌리면 하단 참조부분 셋팅이 초기화되는 문제 발생 => 전체삭제 버튼 숨김처리*@
+            @*<button type="button" class="IndexDefaultBtn" onclick="apporvalDeleteAllApprovalLineMake()"><span class="glyphicon glyphicon-trash"></span>전체 삭제</button>*@
+        </div>
+    </div>
+    <div class="CreateApprovalLineUserListDivDefault">
+        <table class="DefaultTbl TblFixed CreateApprovalLineUserListTb">
+            <tbody>
+                <tr>
+                    <td scope="col" width="50px">
+                        <div class="PostInfomationBodyImg">
+                            <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                        </div>
+                    </td>
+                    <td scope="col" width="*">
+                        <table class="TblFixed DefaultTbl">
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="CreateMessageUserListDivName">
+                                            @account.AccountName
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="BoardInfomationTbListDivLeft">
+                                            @account.Department.DepartmentName
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="MakeApprovalLineUserListGrid clearfix" id="approvalMakeApprovalLineAccountView" style="height:200px;">
+        @Html.Action("MakeApprovalLineAccount", "Approval", new { docTypeID = ViewBag.DocTypeID, corporationID = corporationID, approvalAccountIDs = ViewBag.AppLineAccounts, approvalTypes = ViewBag.ApprovalTypes, appParalleAccounts= ViewBag.AppParalleAccounts, appParalleGroupIDs = ViewBag.AppraralleGroups, isforce = ViewBag.AppIsForces })
+    </div>
+    @*//검토그룹 *@
+
+    <div id="ApprovalParallelWrap">
+        @*검토그룹 조회내역*@
+    </div>
+
+    <div class="CreateMessageUserTop clearfix">
+        <div class="CreateMessageUserLeft">
+            <i class="glyphicon glyphicon-user"></i>@_Language.Get("참조자")
+        </div>
+        <div class="CreateMessageUserRight">
+            <div id="existCheck_approvalRefLineMake"></div>
+            <button type="button" class="IndexDefaultBtn" onclick="apporvalAddRefApprovalLineMake()"><span class="CreateMessageUserBtnIcon1">@_Language.Get("참조선추가")</span></button>
+            @*//전체 삭제를 하려고 되돌리면 상단 결재부분 셋팅이 초기화되는 문제 발생 => 전체삭제 버튼 숨김처리*@
+            @*<button type="button" class="IndexDefaultBtn" onclick="apporvalDeleteRefAllApprovalLineMake()"><span class="glyphicon glyphicon-trash"></span>전체 삭제</button>*@
+        </div>
+    </div>
+    <div class="CreateMessageUserListGrid clearfix" id="approvalMakeApprovalRefLineAccountView">
+        @Html.Action("MakeApprovalRefLineAccount", "Approval", new { appLineRefAccounts = ViewBag.AppLineRefAccounts })
+    </div>
+
+    <div class="clearfix MakeApprovalLineSave">
+        <div class="MakeApprovalLineSaveText">
+            @_Language.Get("현재 결재선 저장")
+        </div>
+        <div class="MakeApprovalLineSaveInput">
+            <input type="text" placeholder="@_Language.Get("결재라인명")" name="appLineName" id="approvalCreateDocumentAppLineName" />
+            <button type="button" class="IndexDefaultBtn" onclick="approvalPreCreateDocumentSubmit('save')">@_Language.Get("저장")</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function ApprovalCallParallelWrap(ealtID, groupID) {
+
+        if ($('#ApprovalApprovalLineSortHandle_' + ealtID).hasClass("TreeListMenuLine")) {
+
+            $("[id^=ApprovalApprovalLineSortHandle_]").removeClass("TreeListMenuLine2");
+            $("[id^=ApprovalApprovalLineSortHandle_]").addClass("TreeListMenuLine");
+            $('#ApprovalApprovalLineSortHandle_' + ealtID).removeClass("TreeListMenuLine");
+            $('#ApprovalApprovalLineSortHandle_' + ealtID).addClass("TreeListMenuLine2");
+
+            var chkApl = $("#approvalParalleLineMakeIDs0").val();
+
+            var array = eval("[" + chkApl + "]");
+
+            var grpIDs = $("#approvalParalleGroupID").val();
+
+            var array2 = eval("[" + grpIDs + "]");
+
+            //return false;
+            $('#loading').show();
+
+            var dtID = $('#approvalDocumentTypeID').val();
+            var corpID = $('#approvalDocumentCorporationID').val();
+            //alert('documentTypeID:' + dtID + ', corporationID:' + corpID + ', groupID: ' + ealtID + ', approvalParallelAccountIDs:' + array + ', appGroupIDs: ' + array2);
+
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { docTypeID: dtID, corporationID: corpID, groupID: groupID, approvalParallelAccountIDs: array, appGroupIDs: array2},
+                url: "/Approval/MakeApprovalParalleLineAccount",
+                success: function (str) {
+                    $('#ApprovalParallelWrap').css('display', 'block');
+                    $('#ApprovalParallelWrap').html(str);
+                    //$('#loading').hide();
+
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+
+           // $('#ApprovalParallelWrap').css('display', 'block');
+            $('#loading').hide();
+
+        } else {
+            //$("[id^=ApprovalApprovalLineSortHandle_]").removeClass("TreeListMenuLine");
+            //$("[id^=ApprovalApprovalLineSortHandle_]").addClass("TreeListMenuLine2");
+            $('#ApprovalApprovalLineSortHandle_' + ealtID).removeClass("TreeListMenuLine2");
+            $('#ApprovalApprovalLineSortHandle_' + ealtID).addClass("TreeListMenuLine");
+            $('#ApprovalParallelWrap').css('display', 'none');
+        }
+    }
+
+    @if (!string.IsNullOrEmpty(notAppLineSetMessage)) {
+        <Text>
+    alert("@notAppLineSetMessage");
+        </Text>
+    }
+</script>

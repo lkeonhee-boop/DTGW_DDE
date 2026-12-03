@@ -1,0 +1,980 @@
+﻿.ui-dialog-titlebar-minimize {
+	width: 20px !important;
+	height: 20px !important;
+	margin: 0 2px !important;
+}
+
+.ui-dialog-titlebar-maximize {
+	width: 20px !important;
+	height: 20px !important;
+	margin: 0 2px !important;
+}
+
+.ui-dialog-titlebar-collapse {
+	width: 20px !important;
+	height: 20px !important;
+	margin: 0 2px !important;
+}
+
+
+
+.ui-dialog-titlebar-close {
+	width: 20px !important;
+	height: 20px !important;
+	margin: 0 2px !important;
+	position: absolute;
+	right: .3em;
+	top: 50%;
+	width: 20px;
+	margin: -10px 0 0 0;
+	padding: 1px;
+	height: 20px;
+	background: #f6f6f6;
+	background-image: url(images/ui-icons_777777_256x240.png);
+	background-position: -95px -127px;
+	border: 1px solid #dadada;
+}
+
+.ui-dialog-titlebar-restore {
+	margin: 0 2px !important;
+	width: 20px !important;
+	height: 20px !important;
+}
+
+.ui-icon {
+	font-size: 14px !important;
+}
+
+
+.ui-widget-header {
+	border: 1px solid #3b3b3b !important;
+	background: #fff !important;
+	color: #000 !important;
+	border-bottom: 1px solid #3b3b3b !important;
+	font-weight: normal;
+	font-size: 14px !important;
+}
+
+#dialog-extend-fixed-container {
+	background: #d5d4d4 url(../Images/bgcolor.png) repeat;
+}
+
+.windowContainerHandleDiv {
+	position: absolute;
+	left: 10px;
+	width: 50px;
+	height: 43px;
+	margin-top: -55px;
+}
+
+.windowContainerHandleBtn {
+	/*border: 1px solid #800f0f;
+    padding: 8px 10px 5px 10px;
+    border-radius: 0px;*/
+	width: 100%;
+	height: 100%;
+	padding: 0;
+	border:1px solid #dadada;
+}
+
+.windowContainerHandleBtnSpan {
+	font-size: 20px;
+	color: #800f0f;
+}
+
+.windowContainerHandleBtnDown {
+	display: inline-block;
+	width: 100%;
+	height: 100%;
+	background: url('../Images/windowUpDown.png') center 0 no-repeat;
+}
+
+.windowContainerHandleBtnUp {
+	display: inline-block;
+	width: 100%;
+	height: 100%;
+	background: url('../Images/windowUpDown.png') center bottom no-repeat;
+}
+
+.ui-dialog {
+	padding: 0px;
+}
+
+.ui-corner-all {
+	border-radius: 0px;
+}
+
+
+.ui-widget.ui-widget-content {
+	border: 1px solid #3b3b3b;
+}
+
+.mdiMainWrap {
+	width: 100%;
+	height: 100%;
+	padding: 5px 0px;
+}
+
+
+.indexMainWrap {
+	width: 100%;
+	height: Calc(100% - 50px);
+	padding: 5px 15px;
+}
+
+.indexWrapTbl {
+	width: 100%;
+	height: 100%;
+}
+
+/*.indexWrapTbl td {
+        vertical-align: top;
+    }*/
+.indexWrapSection1, .indexWrapSection2 {
+	vertical-align: top;
+}
+
+.indexWrapSection1 {
+	height: 50px;
+	padding: 0px 0px 0px 0px;
+}
+
+.indexWrapSection2 {
+	border: 1px solid #dadada;
+	height: Calc(100% - 50px);
+}
+
+.indexWrapSection2Menu {
+	width: 300px;
+	height: 100%;
+	float: left;
+	border-right: 1px solid #dadada;
+	background: #fff;
+}
+
+.indexWrapSection2Contents {
+	width: Calc(100% - 300px);
+	height: 100%;
+	float: left;
+	/*border: solid #ccc;
+	border-width: 1px 1px 1px 0px;*/
+	background: #fff;
+}
+
+.indexRightBtnWrap {
+	height: 100%;
+	padding-top: 6px;
+	float: right;
+}
+
+
+.indexLeftBtnWrap {
+	height: 100%;
+	padding-top: 6px;
+	float: left;
+}
+
+.indexLeftAuthWrap {
+	height: 100%;
+	padding-top: 6px;
+	float: left;
+	margin-right: 10px;
+}
+.indexAuthText {
+	display: inline-block;
+	height: 30px;
+	border-radius: 2px;
+	line-height: 28px;
+	border: 1px solid #e87c87;
+	color: #e87c87;
+	border-radius: .25rem;
+	padding: 0 .75rem;
+}
+
+
+
+.indexSearchBtnWrap {
+	float: left;
+	width: 280px;
+}
+
+.indexSearchBtnWrap2 {
+	float: left;
+	width: 274px;
+}
+
+.indexSearchBoxWrap {
+	float: left;
+	width: 240px;
+}
+
+	.indexSearchBoxWrap input {
+		height: 30px;
+		border-radius: 0px;
+		border-right: 0px;
+		ime-mode: active;
+		border-radius: 5px 0px 0px 5px;
+	}
+
+.indexSearchIconWrap {
+	float: left;
+	margin-left: 0px;
+}
+
+	.indexSearchIconWrap button {
+		height: 30px;
+		padding: 5px 10px;
+		border-radius: 0px 5px 5px 0px;
+		border: 1px solid #dadada;
+	}
+
+.indexControllBtnWrap {
+	float: right;
+	margin-right: 7px;
+	padding-top: 6px;
+}
+
+	.indexControllBtnWrap button {
+		padding: 0 10px;
+		height: 30px;
+		margin: 0px 0 0 5px;
+		border-radius: 5px;
+	}
+
+
+.indexRadioBtnWrap {
+	padding: 5px 0px 0px 5px;
+}
+
+.indexListWrapAutoSlider {
+	width: 100%;
+	height: 100%;
+	overflow-y: auto;
+	padding: 10px;
+	overflow-x: auto;
+}
+
+.indexListWrapYAutoSlider {
+	width: 100%;
+	height: 100%;
+	overflow-y: auto;
+	padding: 10px;
+	overflow-x: hidden;
+}
+
+.indexContentWrapFixed {
+	width: 100%;
+	height: 100%;
+	padding: 10px;
+}
+
+
+.indexTextRadioBtnWrap {
+	padding: 0px 0px 0px 5px;
+}
+
+
+	.indexTextRadioBtnWrap input {
+		display: none;
+	}
+
+	.indexTextRadioBtnWrap label {
+		height: 30px;
+		padding: 6px 10px 0 10px;
+		cursor: pointer;
+		background: #fff;
+		border: 1px solid #dc3545;
+		border-radius: 2px;
+		margin-right: -5px;
+		font-weight: normal;
+		margin-bottom: 0px;
+		color: #dc3545;
+	}
+
+	.indexTextRadioBtnWrap input:checked + label {
+		background: #eaeaea;
+		/*border: 1px solid #cecece;*/
+		font-weight: bold;
+	}
+
+
+
+
+
+.OrganizationTreeIcon {
+	width: 16px;
+	vertical-align: middle;
+	padding-top: 2px;
+}
+
+.OrganizationTreeFolder .folder {
+	width: 15px;
+	padding-left: 2px;
+	vertical-align: top;
+}
+
+tr.OrganizationTreeFolder .OrganizationTreeMenu {
+	padding: 2px 5px 2px 4px;
+	word-break: break-all;
+	white-space: nowrap;
+	word-wrap: normal;
+}
+
+tr.OrganizationTreeFolder .OrganizationTreeMenu2 {
+	word-break: break-all;
+	white-space: nowrap;
+	word-wrap: normal;
+}
+
+.OrganizationTreeFolder {
+	cursor: pointer;
+	border-radius: 2px;
+	display: inline-block;
+	margin: 1px 0;
+	border: 1px solid #fcfcfc;
+	-moz-user-select: none; /* Firefox */
+	-ms-user-select: none; /* Internet Explorer */
+	-khtml-user-select: none; /* KHTML browsers (e.g. Konqueror) */
+	-webkit-user-select: none; /* Chrome, Safari, and Opera */
+	-webkit-touch-callout: none; /* Disable Android and iOS callouts*/
+}
+
+.OrganizationTreeFolder1 {
+	height: 22px;
+}
+
+	.OrganizationTreeFolder1:hover, .OrganizationTreeSelect {
+		background: #d9e3ef;
+		border: 1px solid #7c9bbe !important;
+		height: 22px;
+		width: auto;
+	}
+
+
+
+.OrganizationTreeFolder2:hover, .OrganizationTreeSelect2 {
+	height: 36px;
+	background: #d9e3ef;
+	border: 1px solid #7c9bbe !important;
+	width: auto;
+}
+
+.ShareOrganizationAccountImg {
+	width: 32px;
+	height: 32px;
+	margin: 0 auto;
+	border-radius: 16px;
+	background: #808080;
+	text-align: center;
+	vertical-align: middle;
+}
+
+	.ShareOrganizationAccountImg img {
+		width: 32px;
+		height: 32px;
+		border-radius: 16px;
+	}
+
+
+.OrganizationTreeP {
+	padding: 0px 5px 0px 10px;
+}
+
+.OrganizationTreeNextDepth {
+	margin-left: 18px;
+}
+
+.TreeListMenuLine {
+	float: left;
+	width: 12px;
+	cursor: move;
+	height: 22px;
+	padding: 0px 0px 0px 0px;
+	border: 1px solid #7c9bbe
+}
+
+	.TreeListMenuLine div {
+		float: left;
+		width: 4px;
+		height: 100%;
+		background-color: #58b6d3;
+		margin: 0 0px;
+	}
+
+		.TreeListMenuLine div:first-child {
+			margin-right: 2px;
+		}
+
+/*버튼*/
+
+
+.IndexDefaultBtnRight {
+	float: right;
+	margin: 6px 0 0 10px;
+}
+
+.IndexDefaultBtnLeft {
+	float: left;
+	margin: 6px 10px 0 0;
+}
+
+.IndexDefaultBtn {
+	padding: 0 10px;
+	height: 30px;
+	margin: 0 0 0 6px;
+	border-radius: 5px;
+	background-color: #fff;
+	border: 1px solid #dadada;
+	-moz-user-select: none; /* Firefox */
+	-ms-user-select: none; /* Internet Explorer */
+	-khtml-user-select: none; /* KHTML browsers (e.g. Konqueror) */
+	-webkit-user-select: none; /* Chrome, Safari, and Opera */
+	-webkit-touch-callout: none; /* Disable Android and iOS callouts*/
+}
+
+	.IndexDefaultBtn .fa {
+		color: #b5b7c3;
+		margin-right: 8px;
+		font-size: 14px;
+	}
+
+	.IndexDefaultBtn .glyphicon {
+		color: #b5b7c3;
+		margin-right: 8px;
+		font-size: 13px;
+		top: 2px;
+	}
+
+.IndexDefaultBtn2 .glyphicon, .IndexDefaultBtn2 .fa {
+	color: #b5b7c3;
+	margin-right: 6px;
+	font-size: 12px;
+	top: 1px;
+}
+
+.IndexDefaultBtn:hover, .IndexDefaultBtn2:hover {
+	background-color: #e5e5e5;
+}
+
+.IndexDefaultBtn2 {
+	padding: 0 6px;
+	height: 26px;
+	margin: 0 0 0 0;
+	border-radius: 3px;
+	background-color: #fff;
+	border:1px solid #dadada;
+	-moz-user-select: none; /* Firefox */
+	-ms-user-select: none; /* Internet Explorer */
+	-khtml-user-select: none; /* KHTML browsers (e.g. Konqueror) */
+	-webkit-user-select: none; /* Chrome, Safari, and Opera */
+	-webkit-touch-callout: none; /* Disable Android and iOS callouts*/
+}
+
+.IndexDefaultBtnC {
+	padding: 0 10px;
+	height: 30px;
+	margin: 0 0 0 6px;
+	border-radius: 5px;
+	background-color: #5f5f61;
+	border: 1px solid #5f5f61;
+	-moz-user-select: none; /* Firefox */
+	-ms-user-select: none; /* Internet Explorer */
+	-khtml-user-select: none; /* KHTML browsers (e.g. Konqueror) */
+	-webkit-user-select: none; /* Chrome, Safari, and Opera */
+	-webkit-touch-callout: none; /* Disable Android and iOS callouts*/
+	color: #fff;
+}
+
+.IndexDefaultBtn2C {
+	padding: 0 6px;
+	height: 26px;
+	margin: 0 0 0 0;
+	border-radius: 3px;
+	background-color: #5f5f61;
+	border: 1px solid #5f5f61;
+	-moz-user-select: none; /* Firefox */
+	-ms-user-select: none; /* Internet Explorer */
+	-khtml-user-select: none; /* KHTML browsers (e.g. Konqueror) */
+	-webkit-user-select: none; /* Chrome, Safari, and Opera */
+	-webkit-touch-callout: none; /* Disable Android and iOS callouts*/
+	color: #fff;
+}
+
+	.IndexDefaultBtnC:hover, .IndexDefaultBtn2C:hover {
+		background-color: #555557;
+	}
+
+.NS {
+	-moz-user-select: none; /* Firefox */
+	-ms-user-select: none; /* Internet Explorer */
+	-khtml-user-select: none; /* KHTML browsers (e.g. Konqueror) */
+	-webkit-user-select: none; /* Chrome, Safari, and Opera */
+	-webkit-touch-callout: none; /* Disable Android and iOS callouts*/
+}
+
+.asterisk-danger {
+	color: #ff0000;
+}
+
+.EmptyListPage {
+	padding-top: 180px;
+}
+
+.EmptyListPageIcon {
+	width: 160px;
+	height: 160px;
+	border-radius: 50%;
+	margin: 0 auto;
+	padding-top: 105px;
+	background: #e5e5e5 url('../Images/Icon/icon_empty2.png?a=1') center center no-repeat;
+}
+
+.EmptyListPageTitle {
+	width: 100%;
+	text-align: center;
+	margin: 20px auto 0 auto;
+	text-align: center;
+	font-size: 16px;
+	font-weight: 600;
+	color: #aaa;
+}
+
+.EmptyListList {
+	padding-top: 70px;
+}
+
+.EmptyListListIcon {
+	width: 100px;
+	height: 100px;
+	border-radius: 50%;
+	margin: 0 auto;
+	background: #e5e5e5 url('../Images/Icon/icon_empty2.png?a=1') center center no-repeat;
+	background-size: 56px 56px;
+}
+
+.EmptyListListTitle {
+	width: 100%;
+	text-align: center;
+	margin: 16px auto 0 auto;
+	text-align: center;
+	font-size: 14px;
+	font-weight: 600;
+	color: #aaa;
+}
+
+
+.DefaultBodyTREmpty {
+	height: 50px; /*AddressBookBodyTREmpty*/
+	border-bottom:1px solid #dadada;
+}
+
+	.DefaultBodyTREmpty td {
+		text-align: center;
+		vertical-align: middle;
+	}
+
+.DefaultBodyTREmptyIcon {
+	font-size: 12px;
+	display: inline-block;
+	padding-left: 22px;
+	height: 20px;
+	background: url('../Images/Icon/empty.png') 0 1px no-repeat;
+	background-size: 16px;
+}
+
+
+
+td.tLeft, th.tLeft {
+	text-align: left;
+}
+
+td.tCenter, th.tCenter {
+	text-align: center;
+}
+
+td.tRight, th.tRight {
+	text-align: right;
+}
+
+td.tTop, th.tTop {
+	vertical-align: top;
+}
+
+td.tMiddle, th.tMiddle {
+	vertical-align: middle;
+}
+
+td.tBottom, th.tBottom {
+	vertical-align: bottom;
+}
+
+
+.TblFixed {
+	table-layout: fixed;
+}
+
+.DefaultTbl {
+	width: 100%;
+}
+
+.tdEllipsis {
+	max-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.DivEllipsis {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/*Index라디오버튼*/
+
+.IndexFilteringDIV {
+	float: left;
+	margin-right: 15px;
+}
+
+	.IndexFilteringDIV input {
+		display: none;
+	}
+
+	.IndexFilteringDIV label {
+		height: 30px;
+		padding: 5px 10px 0 10px;
+		cursor: pointer;
+		background: #fff;
+		border: 1px solid #cecece;
+		margin-right: -6px;
+		font-weight: normal;
+		margin-bottom: 0px;
+	}
+
+.IndexFilteringFirst {
+	border-radius: 5px 0px 0px 5px;
+}
+
+.IndexFilteringlast {
+	border-radius: 0px 5px 5px 0px;
+}
+
+.IndexFilteringDIV input:checked + label {
+	background: #e4ebf2;
+	/*border: 1px solid #cecece;*/
+	font-weight: bold;
+}
+
+.IndexFilteringDIV img {
+	margin: 0px 2px 2px 0px;
+}
+
+
+
+
+
+.CreateTop {
+	height: 43px;
+	border-bottom: 1px solid #d1d1d1;
+}
+
+
+.CreateTitle {
+	float: left;
+	padding-left: 2px;
+}
+
+	.CreateTitle span {
+		font-weight: bold;
+		border-left: 2px solid #5f5f61;
+		padding-left: 10px;
+	}
+
+	.CreateTitle .fa {
+		font-size: 12px;
+		display: inline-block;
+		width: 16px;
+		text-align: center;
+		color: #5f5f61;
+		margin: 0 6px 0 0;
+	}
+
+.CreateCloseBtn {
+	float: right;
+	margin-right: 0px;
+}
+
+	.CreateCloseBtn button {
+		width: 30px;
+		height: 30px;
+		background: #fff;
+		border: none;
+	}
+
+		.CreateCloseBtn button:hover {
+			background: #e5e5e5;
+			border: 1px solid #f7f7f7;
+		}
+
+	.CreateCloseBtn span {
+		font-size: 14px;
+		color: #5f5f61;
+		top: 2px;
+	}
+
+.DefaultHeadChk input {
+	display: none;
+}
+
+.DefaultHeadChk label {
+	padding: 6px 8px;
+	min-height: 30px;
+	/*width: 100%;*/
+	cursor: pointer;
+	background: #fff;
+	border:1px solid #dadada;
+	border-radius: 5px;
+	margin-bottom: 0;
+	font-weight: normal;
+	line-height: 1.2;
+	text-align: center;
+	vertical-align: middle;
+}
+
+.DefaultHeadChk input:checked + label {
+	background: #fff;
+	color: #dc3545;
+	border: 1px solid #dc3545;
+	font-weight: bold;
+	margin-bottom: 0;
+}
+
+.DefaultHeadChk i {
+	margin-right: 6px;
+	color: #b5b7c3;
+}
+
+.DefaultHeadChk input:checked + label i {
+	color: #dc3545;
+}
+
+.DefaultBodyChk input {
+	display: none;
+}
+
+	.DefaultBodyChk input + label {
+		display: inline-block;
+		width: 18px;
+		height: 18px;
+		border-radius: 2px;
+		border:1px solid #dadada;
+		background: #fff;
+		cursor: pointer;
+		margin-bottom: 0px;
+		vertical-align: middle
+	}
+
+
+	.DefaultBodyChk input:checked + label {
+		border: 1px solid #929292;
+		background: #e5e5e5 url('../Images/Icon/btn_chk2.png') 0px 0px no-repeat;
+	}
+
+
+
+.DefaultBodyTextChk input {
+	display: none;
+}
+
+	.DefaultBodyTextChk input + label {
+		cursor: pointer;
+		margin-bottom: 0px;
+		vertical-align: middle;
+	}
+
+		.DefaultBodyTextChk input + label .DefaultBodyTextChkbox {
+			display: inline-block;
+			width: 18px;
+			height: 18px;
+			border-radius: 2px;
+			border:1px solid #dadada;
+			background: #fff;
+			vertical-align: middle;
+			margin-right: 6px;
+		}
+
+.DefaultBodyTextChkboxText {
+	vertical-align: middle;
+}
+
+
+.DefaultBodyTextChk input:checked + label .DefaultBodyTextChkbox {
+	border: 1px solid #929292;
+	background: #e5e5e5 url('../Images/Icon/btn_chk2.png') 0px 0px no-repeat;
+}
+
+.NoLineSelect {
+	width: 200px;
+	height: 30px;
+	border: 0px;
+	border-radius: 5px;
+	padding-left: 6px;
+	-webkit-appearance: none; /* 네이티브 외형 감추기 */
+	-moz-appearance: none;
+	appearance: none;
+	background: url('../Images/Icon/Board/board_select.png') 95% 48% no-repeat; /* 화살표 모양의 이미지 */
+	outline-color: #d1d1d1;
+}
+	/* IE 10, 11의 네이티브 화살표 숨기기 */
+
+	.NoLineSelect::-ms-expand {
+		display: none;
+	}
+
+
+
+.RadioHead {
+	display: inline-block;
+	position: relative;
+	padding-left: 20px;
+	cursor: pointer;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	margin-bottom: 0px;
+	margin-right: 10px;
+}
+
+	/* Hide the browser's default radio button */
+	.RadioHead input {
+		position: absolute;
+		opacity: 0;
+		cursor: pointer;
+	}
+
+	/* Create a custom radio button */
+	.RadioHead .Radiochkmark {
+		position: absolute;
+		top: 50%;
+		left: 0;
+		height: 14px;
+		width: 14px;
+		margin-top: -7px;
+		background-color: #fff;
+		border-radius: 50%;
+		border: 1px solid #bdbec3;
+	}
+
+
+	/* When the radio button is checked, add a blue background */
+	.RadioHead input:checked ~ .Radiochkmark {
+		background-color: #bdbec3;
+	}
+
+/* Create the indicator (the dot/circle - hidden when not checked) */
+.Radiochkmark:after {
+	content: "";
+	position: absolute;
+	display: none;
+}
+
+/* Show the indicator (dot/circle) when checked */
+.RadioHead input:checked ~ .Radiochkmark:after {
+	display: block;
+}
+
+/* Style the indicator (dot/circle) */
+.RadioHead .Radiochkmark:after {
+	top: 3px;
+	left: 3px;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: white;
+}
+
+.DefaultIcon {
+	font-size: 14px;
+	margin-right: 6px;
+	color: #b5b7c3;
+}
+
+.DefaultIconS {
+	font-size: 12px;
+	margin-right: 6px;
+	color: #b5b7c3;
+	top: 2px;
+}
+
+/*index 달력*/
+
+
+.IndexControllCalendar {
+	float: left;
+	margin-bottom: 0;
+	vertical-align: middle;
+}
+
+	.IndexControllCalendar input {
+		border: 1px solid #dadada;
+		height: 30px;
+		line-height: 28px;
+		padding: 0px 6px;
+		color: #000;
+		border-radius: 5px 0px 0px 5px;
+		width: 100px;
+		font-size: 12px;
+		border-right: 0px;
+		font-weight: bold;
+	}
+
+	.IndexControllCalendar label {
+		width: 30px;
+		height: 30px;
+		margin-left: -4px;
+		padding: 3px 0 0 1px;
+		text-align: center;
+		vertical-align: top;
+		border-radius: 0px 5px 5px 0px;
+		background-color: #fff;
+		border: 1px solid #dadada;
+		color: #b5b7c3;
+		font-size: 12px;
+		cursor: pointer;
+		border-left: 0px;
+		margin-bottom: 0px;
+	}
+
+
+		.IndexControllCalendar label:hover {
+			background: #e5e5e5;
+			color: #929292;
+		}
+
+	.IndexControllCalendar .glyphicon {
+		font-size: 14px;
+		top: 4px;
+	}
+
+.IndexControllCalendarText {
+	float: left;
+	margin: 6px 8px 0 8px;
+}
+
+.IndexControllCalendarBtn {
+	float: left;
+	margin: 0 10px 0 4px;
+}
+
+
+
+.IndexSection1_1 {
+	height: 86px;
+}
+
+.IndexSection2_1 {
+	height: calc(100% - 86px);
+	background:#fff;
+}

@@ -1,0 +1,69 @@
+﻿
+@{
+	ViewBag.Title = "감사로그";
+
+	string UIWidth = (string)ViewBag.UIWIDTH;
+}
+<script>
+	var head = $('head').html();
+	$('head').append("<link href='/Content/Audit/Index.css' rel='stylesheet' />");
+</script>
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+	<div class="indexWrapTbl" style="min-height:730px;">
+		<div class="indexWrapSection1 clearfix">
+			@*<div class="" style="margin-top:19px; float:left; margin-right:10px;">
+				<ul class="nav nav-tabs" role="tablist" style="border-bottom:0px;">
+					<li class="nav-item">
+						<a onclick="changeAuditTabView(0)" class="nav-link active show" style="cursor:pointer;" data-toggle="tab">직원별 감사로그</a>
+					</li>
+					<li class="nav-item">
+						<a onclick="changeAuditTabView(1)" class="nav-link" style="cursor:pointer;" data-toggle="tab">메뉴별 감사로그</a>
+					</li>
+				</ul>
+			</div>*@
+
+			@if (UIWidth == "1400px")
+			{
+				//상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+				<div class="windowTitleRight">
+						인터페이스관리
+				</div>
+			}
+		</div>
+		<div class="indexWrapSection2" id="auditAuditTabView">
+			@Html.Action("InterfaceList", "InterfaceManager")
+		</div>
+	</div>
+</div>
+
+<script>
+
+	function changeAuditTabView(flag) {
+		//flag : 0 그룹권한, 1 메뉴권한
+		var url = "/Audit/AuditAccountTab";
+		switch (flag) {
+			case 0:
+				url = "/Audit/AuditAccountTab";
+				break;
+			case 1:
+				url = "/Audit/AuditMenuTab";
+				break;
+		}
+
+		$('#loading').show();
+		$.ajax({
+			type: "GET",
+			cache: false,
+			url: url,
+			success: function (str) {
+				$('#auditAuditTabView').html(str);
+				$('#loading').hide();
+			},
+			error: function (jqXHR, textStatus, errorThrown) {
+				alert("에러입니다");
+				$('#loading').hide();
+			}
+		});
+	}
+</script>

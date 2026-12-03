@@ -1,0 +1,136 @@
+﻿@model PagedList.IPagedList<NGI.Core.Models.ServiceAudit>
+@using PagedList.Mvc;
+@using NGI.Common.Enums;
+
+@{
+    Layout = null;
+    string searchingStr = (string)ViewBag.SearchStr;
+}
+
+<div style="margin-bottom:5px;height:20px;margin-top:10px;">
+    <div style="float:left;">
+        <span>Total : <span>@ViewBag.totalCount</span> </span>
+        <span>
+            [
+            <span>@ViewBag.page</span>
+            page /
+            <span>@ViewBag.MaxPage</span>
+            page ]
+        </span>
+    </div>
+    <div style="float:right;">
+        <span>상세여부 : </span><span class="badge badge-primary" style="padding:4px;font-weight:normal;">상세내용있음</span> <span class="badge badge-danger" style="padding:4px;font-weight:normal;">상세내용없음</span>
+    </div>
+</div>
+
+<table class="table table-bordered">
+    <colgroup>
+        <col width="10%" />
+        <col width="20%" />
+        <col width="*" />
+        <col width="14%" />
+        <col width="12%" />
+        <col width="10%" />
+        <col width="7%" />
+        <col width="6%" />
+    </colgroup>
+    <thead>
+        <tr class="auditTR">
+            <th style="text-align:center;vertical-align:middle;">
+                <span class="AuditSorting" name="auditSort" onclick="auditListSort('auditAccountName')" id="auditAccountName">직원</span>
+            </th>
+            <th style="text-align:center;">
+                <span class="AuditSorting" name="auditSort" onclick="auditListSort('auditWhenDate')" id="auditWhenDate">일시</span>
+            </th>
+            <th style="text-align:center;">
+                <span class="AuditSorting" name="auditSort" onclick="auditListSort('auditWhereString')" id="auditWhereString">장소/메뉴</span>
+            </th>
+            <th style="text-align:center;">
+                <span class="AuditSorting" name="auditSort" onclick="auditListSort('auditDirectObject')" id="auditDirectObject">대상</span>
+            </th>
+            <th style="text-align:center;">
+                <span class="AuditSorting" name="auditSort" onclick="auditListSort('auditAct')" id="auditAct">행위</span>
+            </th>
+            <th style="text-align:center;">
+                <span class="AuditSorting" name="auditSort" onclick="auditListSort('auditIPAddress')" id="auditIPAddress">IP주소</span>
+            </th>
+            <th style="text-align:center;">
+                <span class="AuditSorting" name="auditSort" onclick="auditListSort('auditLogLevel')" id="auditLogLevel">레벨</span>
+            </th>
+            <th style="text-align:center;">
+                <span>상세</span>
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            var directObject = (ServiceDirectObject)item.DirectObject;
+            var act = (ServiceAct)item.Act;
+            <tr style="height:30px;">
+                <td style="text-align:center;">
+                    @if (!string.IsNullOrEmpty(searchingStr))
+                    {
+                        <span>@Html.Raw(item.Name.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+                    }
+                    else
+                    {
+                        <span>@item.Name</span>
+                    }
+                </td>
+                <td style="text-align:center;">
+                    <span>@item.WhenDate</span>
+                </td>
+                <td style="text-align:left;">
+                    @if (!string.IsNullOrEmpty(searchingStr))
+                    {
+                        <span>@Html.Raw(item.WhereString.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+                    }
+                    else
+                    {
+                        <span>@item.WhereString</span>
+                    }
+                </td>
+                <td style="text-align:left;">
+                    <span>@directObject</span>
+                </td>
+                <td style="text-align:center;">
+                    <span>@act</span>
+                </td>
+                <td style="text-align:center;">
+                    @if (!string.IsNullOrEmpty(searchingStr))
+                    {
+                        <span>@Html.Raw(item.IPAddress.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))</span>
+                    }
+                    else
+                    {
+                        <span>@item.IPAddress</span>
+                    }
+                </td>
+                <td style="text-align:center;">
+                    @item.LogLevel
+                </td>
+                <td style="text-align:center;">
+                    @if (item.ServiceAuditDetail.Count() > 0 && item.LogLevel > 1)
+                    {
+                        <span class="badge badge-primary" style="padding:4px;cursor:pointer;font-weight:normal;" onclick="callAuditDetail(@item.ID)">상세</span>
+                    }
+                    else
+                    {
+                        <span class="badge badge-danger" style="padding:4px;font-weight:normal;">없음</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div class="pageRap" style="width:100%;text-align:center;margin:0px 0px 0px 0px;padding:0px;">
+    @Html.PagedListPager(Model, page => Url.Action("AuditList", new { page, searchStr = ViewBag.SearchStr, act = ViewBag.Act, directObject = ViewBag.DirectObject, accountID = ViewBag.AccountID, menuID = ViewBag.MenuID, startDateStr = ViewBag.StartDateStr, endDateStr = ViewBag.EndDateStr, sorting = ViewBag.Sorting }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "AuditList", LoadingElementId = "loading" }))
+</div>
+
+<script>
+    if (typeof this["sortAuditListChangeClass"] != "undefined") {
+        sortAuditListChangeClass();
+    }
+</script>

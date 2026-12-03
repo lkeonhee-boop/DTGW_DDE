@@ -1,0 +1,85 @@
+﻿@model NGI.Core.Models.WebMailTag
+@{
+    Layout = null;
+    AjaxOptions ajaxCreateTagOpts = new AjaxOptions
+    {
+        UpdateTargetId = "popUpLayer3",
+        Url = "/WebMail/CreateTag",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+@using (Ajax.BeginForm(ajaxCreateTagOpts))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.AccountID)
+    string[] chk = { "#f60300", "#ff6301", "#ffc700", "#fff600", "#a7d210", "#0a8e00", "#5bc3b9", "#0093b2", "#0266ba", "#2c338d", "#713697", "#c6037e" };
+
+    <div class="SharedUIWindowWrap">
+    <div class="SharedUIWindowTop clearfix">
+        <div class="SharedUIWindowTitleWrap">
+            <div class="SharedUIWindowTitle">
+                <span class="fa fa-bookmark SharedUIWindowTitleIcon"></span><span class="SharedUIWindowTitleText">@_Language.Get("태그 추가")</span>
+            </div>
+        </div>
+        <div class="SharedUIWindowBtnWrap " style="">
+            <button type="button" class="SharedUIWindowCloseBtn" onclick="layerCloseMain()">
+                <span class="glyphicon glyphicon-remove"></span>
+            </button>
+        </div>
+    </div>
+    <div class="SharedUIWindowContentWrap">
+        <div class="MyScheduleContent clearfix">
+            <div class="CreateBoardArea" style="padding:0;">
+                <table class="DefaultTbl ">
+                    <tr class="">
+                        <th>
+                            <span class="fa fa-bookmark MailBoxListMenuIcon"></span>@Html.DisplayNameFor(model => model.Name)
+                        </th>
+                    </tr>
+                    <tr class="">
+                        <td>
+                            <div class="CreateBoardAreaInput">
+                                @Html.EditorFor(model => model.Name, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "20" }
+    })
+                            </div>
+                            <div class="CreateBoardAreaErrText">
+                                @Html.ValidationMessageFor(model => model.Name, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="">
+                        <th>
+                            <span class="glyphicon glyphicon-star MailBoxListMenuIcon"></span>@Html.DisplayNameFor(model => model.TagColor)
+                        </th>
+                    </tr>
+                    <tr class="">
+                        <td class="">
+                            @foreach (var item in chk)
+                            {
+                                string checkedStr = "";
+                                if (Model.TagColor == item)
+                                {
+                                    checkedStr = "checked";
+                                }
+                                <label class="MyScheduleRadioHead">
+                                    <input type="radio" value="@item" @checkedStr name="TagColor">
+                                    <span class="Radiochkmark"></span>
+                                    <span class="MailBoxTagIconColor12 CreateMailBoxTagIcon" style="color:@item;"><i class="fa fa-bookmark"></i></span>
+                                </label>
+                            }
+
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="MyScheduleContentBtnWrap">
+                <button type="submit" class="IndexDefaultBtn">@_Language.Get("등록")</button>
+                <button type="button" class="IndexDefaultBtn" onclick="layerCloseMain()">@_Language.Get("취소")</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+}

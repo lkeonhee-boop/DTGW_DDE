@@ -1,0 +1,85 @@
+﻿@model NGI.Core.Models.AccountGroup
+@{
+    Layout = null;
+    AjaxOptions ajaxCreateAccountGroupOpts = new AjaxOptions
+    {
+        UpdateTargetId = "authManageAccountGroupView",
+        Url = "/AuthManager/CreateAccountGroup",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+@using (Ajax.BeginForm(ajaxCreateAccountGroupOpts))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.FixedAuthority)
+    @Html.HiddenFor(m => m.IsAdmin)
+
+
+
+    <div class="CreateAccountGroupWrap">
+        <div class="CreateAccountGroupTop">
+            <div class="CreateAccountGroupTitle">
+                <span>@_Language.Get("그룹 추가")</span>
+            </div>
+            <div class="CreateAccountGroupClose">
+                <button type="button" onclick="authManageCallAccountGroupControllView()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="CreateAccountGroupArea">
+            <table>
+                <tbody>
+                    <tr>
+                        <th><span class="CreateAccountGroupC">*</span>>@Html.DisplayNameFor(model => model.AccountGroupName)</th>
+                    </tr>
+                    <tr>
+                        <td class="">
+                            <div class="CreateAccountGroupAreaInput">
+                                @Html.EditorFor(model => model.AccountGroupName, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                            </div>
+                            <div class="CreateAccountGroupAreaErrText">@Html.ValidationMessageFor(model => model.AccountGroupName, "", new { @class = "text-danger" })	 </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>@Html.DisplayNameFor(model => model.StateFlag)</th>
+                    </tr>
+                    <tr>
+                        <td class="">
+                            @{
+                                string chk1 = "";
+                                string chk2 = "checked";
+                                if (Model.StateFlag)
+                                {
+                                    chk1 = "checked";
+                                    chk2 = "";
+                                }
+                            }
+                            <div class="CreateAccountGroupUse">
+                                <label>
+                                    <input type="radio" value="true" name="StateFlag" @chk1 />
+                                    <span class="CreateAccountGroupUsechk">@_Language.Get("예")</span>
+                                </label>
+                                <label>
+                                    <input type="radio" value="false" name="StateFlag" @chk2 />
+                                    <span class="CreateAccountGroupUsechk">@_Language.Get("아니오")</span>
+                                </label>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="CreateAccountGroupBtnWrap">
+            <button class="CreateAccountGroupBtn CreateAccountGroupBtn1" type="submit">
+                @_Language.Get("추가")
+            </button>
+            <button class="CreateAccountGroupBtn CreateAccountGroupBtn2" type="button" onclick="authManageCallAccountGroupControllView()">
+                @_Language.Get("취소")
+            </button>
+        </div>
+    </div>
+
+
+}

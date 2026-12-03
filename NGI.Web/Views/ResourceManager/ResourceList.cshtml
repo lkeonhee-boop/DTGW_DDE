@@ -1,0 +1,104 @@
+﻿@model IEnumerable<NGI.Core.Models.ResourceTarget>
+@{
+    Layout = null;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+    int resourceTypeID = (Int32)ViewBag.ResourceTypeID;
+}
+
+<div id="resourceSoltableWrap_@resourceTypeID">
+    @foreach (var item in Model)
+    {
+        string useClass = "folderNotUse";
+        if (item.StateFlag)
+        {
+            useClass = "";
+        }
+
+        string idKey = "resourceResourceTypeList_" + item.ResourceTypeID + "_" + item.ID;
+
+        <table class="sortableResourceTarget" menuID="@item.ID">
+            <tr>
+                <td class="OrganizationTreeIcon">
+                    <div style="width:16px;">
+                    </div>
+                </td>
+                <td>
+                    <table class="">
+                        <tr>
+                            <td>
+                                <div class="portlet-header ui-sortable-handle TreeListMenuLine" style="">
+                                    <div></div>
+                                    <div></div>
+                                </div>
+                            </td>
+                            <td>
+                                <table>
+                                    <tr class="OrganizationTreeFolder OrganizationTreeFolder1" name="resourceManagerTreeSelect" id="classWrap_@idKey" onclick="resourceManagerGetResourceTypeInfoView('@item.ResourceTypeID','@item.ID','@idKey')">
+                                        <td class="OrganizationTreeMenu tdEllipsis @useClass" style="padding-left:6px;max-width:234px;padding-top:1px;">
+                                            @item.Name
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    }
+</div>
+
+<script>
+    var resourceTypeID = $('#resourceManagerResourceTypeID').val();
+    var resourceID = $('#resourceManagerResourceID').val();
+    if (resourceID != null && resourceID != "0") {
+        var viewIdentity = "resourceResourceTypeList_" + resourceTypeID + "_"+resourceID;
+        $("[name=resourceManagerTreeSelect]").removeClass();
+        $("[name=resourceManagerTreeSelect]").addClass("OrganizationTreeFolder OrganizationTreeFolder1");
+        $("#classWrap_" + viewIdentity).addClass("OrganizationTreeFolder OrganizationTreeFolder1 OrganizationTreeSelect");
+    }
+
+    var resourceManagerAuth = false;
+    @if (menuAuth[1]){
+    <Text>
+    resourceManagerAuth = true;
+    </Text>
+    }
+
+    $(function () {
+        $("#resourceSoltableWrap_@resourceTypeID").sortable({
+            connectWith: ".sortableResourceTarget",
+            handle: ".portlet-header",
+            //placeholder: "portlet-placeholderAddressGroup",
+            update: function (event, ui) {
+                if (resourceManagerAuth) {
+                    var currentID = ui.item.attr("menuID");
+                    var newOrderNo = ui.item.index() + 1;
+                    $('#loading').show();
+                    $.ajax({
+                        type: "POST",
+                        cache: false,
+                        data: { currentID: currentID, newOrderNo: newOrderNo },
+                        url: "/ResourceManager/ChangeSortingResource",
+                        success: function (str) {
+                            $('#loading').hide();
+                            resourceManagerCallResourceTypeInfomation();
+                        },
+                        error: function (jqXHR, textStatus, errorThrown) {
+                            alert("@_Language.Get("에러가 발생하였습니다")");
+                            $('#loading').hide();
+                        }
+                    });
+                } else {
+                    var target = "resourceResourceTypeList_"+"@resourceTypeID"+"_0";
+                    resourceManagerCallResourceList("@resourceTypeID",target);
+                    alert("@_Language.Get("수정권한이 없습니다")");
+                }
+
+            }
+        }).disableSelection();
+    });
+
+
+
+</script>

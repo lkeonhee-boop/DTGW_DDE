@@ -1,0 +1,101 @@
+﻿@model IEnumerable<NGI.Core.Models.SurveyAnswer>
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    bool isAnonymous = (bool)ViewBag.IsAnonymous;
+    SurveyExample se = (SurveyExample)ViewBag.SurveyExample;
+}
+
+<div class="">
+    <span class="ResultAIcon">@_Language.Get("설문 답변")</span>
+</div>
+<div class="ResultAGrid clearfix">
+    @foreach (var item in Model)
+    {
+        if (isAnonymous)
+        {
+            <div class="ResultAEtcDiv">
+                <table class="TblDefault TblFixed">
+                    <tbody>
+                        <tr>
+                            <td class="tLeft tTop tdEllipsis">
+                                @item.SubjectiveAnswer
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            var account = item.SurveyAccount.Account;
+            string userImgStr = "/Content/Images/Icon/profile.png";
+            if (!string.IsNullOrEmpty(account.AccountDetail.FirstOrDefault().ImagePath))
+            {
+                userImgStr = account.AccountDetail.FirstOrDefault().ImagePath;
+            }
+            if (item.SurveyExample.IsSubjectiveExample)
+            {
+                <!--기타 답변-->
+                <div class="ResultAEtcDiv">
+                    <table class="TblDefault TblFixed">
+                        <tbody>
+                            <tr>
+                                <td rowspan="2" scope="col" width="40px" class="tMiddle">
+                                    <div class="ProfileImg">
+                                        <img src="@userImgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                    </div>
+                                </td>
+                                <td scope="col" width="*" class="tLeft tBottom">
+                                    <div class="ResultADivText pRight5 DivEllipsis divisionLineR">
+                                        @account.AccountName
+                                    </div>
+                                    <div class="ResultADivText pLeft5 DivEllipsis">
+                                        @account.Department.DepartmentName
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="tLeft tTop tdEllipsis">
+                                    @item.SubjectiveAnswer
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <!--일반 객관식 답변-->
+                <div class="ResultADiv">
+                    <table class="TblDefault TblFixed">
+                        <tbody>
+                            <tr>
+                                <td scope="col" width="34px" class="tMiddle">
+                                    <div class="ProfileImg2">
+                                        <img src="@userImgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                    </div>
+                                </td>
+                                <td scope="col" width="*" class="tLeft tMiddle">
+                                    <div class="ResultADivText pRight5 DivEllipsis divisionLineR">
+                                        @account.AccountName
+                                    </div>
+                                    <div class="ResultADivText pLeft5 DivEllipsis">
+                                        @account.Department.DepartmentName
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+
+        }
+
+
+    }
+
+
+
+</div>

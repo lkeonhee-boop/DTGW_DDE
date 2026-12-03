@@ -1,0 +1,97 @@
+﻿@model IEnumerable<NGI.Core.Models.BoardPost>
+@{
+    Layout = null;
+    bool useCategory = (bool)ViewBag.UseCategory;
+    bool useAttachments = (bool)ViewBag.UseAttachments;
+    bool useComment = (bool)ViewBag.UseComment;
+    string parentCategoryName = (string)ViewBag.ParentCategoryName;
+    string searchingStr = (string)ViewBag.SearchingStr;
+}
+
+@foreach (var item in Model)
+{
+    var account = item.Account;
+    string imgStr = "/Content/Images/Icon/profile.png";
+    if (account.AccountDetail.Count() > 0)
+    {
+        var accoutDetail = account.AccountDetail.FirstOrDefault();
+        if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+        {
+            imgStr = accoutDetail.ImagePath;
+        }
+    }
+
+    string childMargin = "";
+    int margin = 26 * (item.TreeLevel - 1) + 10;
+    childMargin = "margin-left:" + margin.ToString() + "px;";
+
+    <tr class="PostInfomationBodyTR" onclick="boardCallBoardPostView('0','@item.ID','@searchingStr')">
+        @if (useCategory)
+        {
+            <td scope="col" width="10%" class="PostInfomationBodyTdTextOver">
+                <span class="PostInfomationBodyCategory">@parentCategoryName</span>
+            </td>
+        }
+        <td scope="col" width="*" class="tLeft PostInfomationBodyTdTitle PostInfomationBodyTdTextOver">
+            <span class="fa fa-reply fa-rotate-180 PostInfomationBodyReply" style="@childMargin"></span>
+            @if (!string.IsNullOrEmpty(searchingStr))
+            {
+                @Html.Raw(item.Title.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+            }
+            else
+            {
+                @item.Title
+            }
+
+            @if (useComment && item.BoardComment.Count() > 0)
+            {
+                <i class="fa fa-commenting" style="color: #4cbeb3;margin-left:10px;"></i> <span style="color: #4cbeb3;">[ @item.BoardComment.Count() ]</span>
+            }
+        </td>
+        <td scope="col" width="18%">
+            <table class="PostInfomationBodyImgTb">
+                <tr class="PostInfomationBodyImgTr1">
+                    <td rowspan="2" scope="col" width="48px">
+                        <div class="PostInfomationBodyImg">
+                            <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                        </div>
+                    </td>
+                    <td scope="col" width="*" class="tLeft">
+                        <div class="PostInfomationBodyImgTdText">@account.Department.DepartmentName</div>
+                    </td>
+                </tr>
+                <tr class="PostInfomationBodyImgTr2">
+                    <td class="tLeft">
+                        <div class="PostInfomationBodyImgTdText">
+                            @if (!string.IsNullOrEmpty(searchingStr))
+                            {
+                                @Html.Raw(account.AccountName.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                            }
+                            else
+                            {
+                                @account.AccountName
+                            }
+                        </div>
+
+                    </td>
+                </tr>
+            </table>
+        </td>
+        @if (useAttachments)
+        {
+            <td scope="col" width="10%">
+                @if (item.BoardAttachment.Count() > 0)
+                {
+                    <span class="glyphicon glyphicon-paperclip"></span>
+                }
+            </td>
+        }
+        <td scope="col" width="10%">
+            @item.RegDate.ToShortDateString()
+        </td>
+        <td scope="col" width="8%">
+            @item.BoardPostAccount.Count()
+        </td>
+    </tr>
+    @Html.Action("PostChildList", "Board", new { parentPostID = item.ID, UseCategory = useCategory, UseAttachments = useAttachments, UseComment = useComment, ParentCategoryName = parentCategoryName, SearchingStr = searchingStr })
+}

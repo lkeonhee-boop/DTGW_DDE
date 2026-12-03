@@ -1,0 +1,65 @@
+﻿.ExpCardViewWrap {
+	padding: 10px 12px 10px 12px;
+}
+
+.ExpCardListWrap {
+	min-height: 420px;
+}
+
+.ExpCardUserListWrap {
+	width: 100%;
+	padding: 12px 10px 10px 10px;
+	margin: 20px 0;
+	background: #fefefe;
+	border:1px solid #dadada;
+	/*max-height: 620px;
+	overflow-x: hidden;
+	overflow-y: auto;*/
+}
+
+/*.ExpCardUserListTitle {
+	padding: 2px 0 8px 4px
+}*/
+.ExpCardUserInfoBox {
+	width:100%;
+	height:32px;
+	line-height:30px;
+	padding-left:8px;
+	border:1px solid #dadada;
+	background:#fefefe;
+}
+.CreateCardUserWrap {
+	position:relative;
+	padding:0 5px 60px 5px;
+	margin-top:-8px;
+}
+.CreateCardUserArea {
+	padding:25px 20px 0 20px
+}
+.CreateCardUserBtn {
+	position: absolute;
+	right: 25px;
+	bottom: 10px
+}
+.CreateCardUserTitle {
+	padding: 0 0 10px 4px;
+}
+.CreateCardUserTitle2 {
+	padding: 0 0 10px 4px;
+	margin-top: 16px;
+}
+.CreateCardUserContent {
+	background: #f2f2f2;
+	border: 1px solid #ddd;
+	padding: 10px 0 2px 0;
+}
+	.CreateCardUserContent th, .CreateCardUserContent td {
+		padding: 0 15px;
+	}
+.CreateCardUserContentChk {
+	display: inline-block;
+	margin-left: 8px;
+}
+	.CreateCardUserContentChk label {
+		margin-top:-4px;
+	}

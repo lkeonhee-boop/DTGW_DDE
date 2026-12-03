@@ -1,0 +1,212 @@
+﻿/*AuditAccountTab*/
+
+.AuditAccountTabWrap {
+	width: 100%;
+	height: 100%;
+}
+.AuditAccountTabWrapTop {
+	width: 100%;
+	height: 50px;
+	padding-top: 4px;
+}
+.AuditAccountTabFilteringDIV {
+	float: left;
+	margin-left: 10px;
+}
+
+.AuditAccountTabFilteringDIV input {
+	display: none;
+}
+
+.AuditAccountTabFilteringDIV label {
+	height: 30px;
+	padding: 5px 10px 0 10px;
+	cursor: pointer;
+	background: #fff;
+	border: 1px solid #cecece;
+	margin-right: -5px;
+	font-weight: normal;
+	margin-bottom: 0px;
+}
+
+.AuditAccountTabFilteringFirst {
+	border-radius: 5px 0px 0px 5px;
+}
+
+.AuditAccountTabFilteringlast {
+	border-radius: 0px 5px 5px 0px;
+}
+
+.AuditAccountTabFilteringDIV input:checked + label {
+	background: #e4ebf2;
+	/*border: 1px solid #cecece;*/
+	font-weight: bold;
+}
+
+.AuditAccountTabFilteringDIV img {
+	margin: 0px 2px 2px 0px;
+}
+
+
+.AuditAccountTabDateWrap {
+	margin-right: 10px;
+}
+.AuditAccountTabDateText {
+	float: left;
+	margin: 0px 10px 0px 0px;
+	padding-top: 6px
+}
+.AuditAccountTabDateText2 {
+	float: left;
+	margin: 0px 7px 0px 7px;
+	padding-top: 5px;
+}
+.AuditAccountTabDate {
+	position: relative;
+	float: left;
+	width: 90px;
+	float:left;
+}
+	.AuditAccountTabDate input {
+		height: 30px;
+		text-align: center;
+	}
+	   
+.AuditAccountTabFilteringDIV2 {
+	float: left;
+	margin-right: 10px;
+}
+.AuditAccountTabSearch {
+	margin-right: 4px;
+}
+
+
+
+/*AuditMenuTab*/
+
+.AuditMenuTabWrap {
+	width: 100%;
+	height: 100%;
+}
+
+.AuditMenuTabWrapTop {
+	width: 100%;
+	height: 50px;
+	padding-top: 4px;
+}
+
+.AuditMenuTabFilteringDIV {
+	float: left;
+	margin-left: 10px;
+}
+
+	.AuditMenuTabFilteringDIV input {
+		display: none;
+	}
+
+	.AuditMenuTabFilteringDIV label {
+		height: 30px;
+		padding: 5px 10px 0 10px;
+		cursor: pointer;
+		background: #fff;
+		border: 1px solid #cecece;
+		margin-right: -5px;
+		font-weight: normal;
+		margin-bottom: 0px;
+	}
+
+.AuditMenuTabFilteringFirst {
+	border-radius: 5px 0px 0px 5px;
+}
+
+.AuditMenuTabFilteringlast {
+	border-radius: 0px 5px 5px 0px;
+}
+
+.AuditMenuTabFilteringDIV input:checked + label {
+	background: #e4ebf2;
+	/*border: 1px solid #cecece;*/
+	font-weight: bold;
+}
+
+.AuditMenuTabFilteringDIV img {
+	margin: 1px 6px 2px 0px;
+}
+
+
+.AuditMenuTabDateWrap {
+	margin-right: 10px;
+}
+
+.AuditMenuTabDateText {
+	float: left;
+	margin: 0px 10px 0px 0px;
+	padding-top: 6px
+}
+
+.AuditMenuTabDateText2 {
+	float: left;
+	margin: 0px 7px 0px 7px;
+	padding-top: 5px;
+}
+
+.AuditMenuTabDate {
+	position: relative;
+	float: left;
+	width: 90px;
+	float: left;
+}
+
+	.AuditMenuTabDate input {
+		height: 30px;
+		text-align: center;
+	}
+
+.AuditMenuTabFilteringDIV2 {
+	float: left;
+	margin-right: 10px;
+}
+
+.AuditMenuTabSearch {
+	margin-right: 4px;
+}
+
+
+.auditTR th {
+    padding: 0px !important;
+    vertical-align: middle !important;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+
+    .auditTR th span.AuditSorting {
+        margin-right: 1px;
+        cursor: pointer;
+        display: block;
+        height: 35px !important;
+        padding-top: 7px;
+        background: url('../Images/Icon/tb_icon01.png') no-repeat right 10px;
+    }
+
+    .auditTR th span.AuditSortingUp {
+        margin-right: 1px;
+        cursor: pointer;
+        display: block;
+        height: 35px !important;
+        padding-top: 7px;
+        background: url('../Images/Icon/tb_icon01.png') no-repeat right 0;
+        background-position: right -46px
+    }
+
+    .auditTR th span.AuditSortingDown {
+        margin-right: 1px;
+        cursor: pointer;
+        display: block;
+        padding-top: 7px;
+        height: 35px !important;
+        background: url('../Images/Icon/tb_icon01.png') no-repeat right 0;
+        background-position: right -18px
+    }

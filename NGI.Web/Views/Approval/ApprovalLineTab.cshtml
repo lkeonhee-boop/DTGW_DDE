@@ -1,0 +1,395 @@
+﻿
+@{
+    Layout = null;
+
+    AjaxOptions ApprovalPersonalLineOpts = new AjaxOptions
+    {
+        UpdateTargetId = "approvalPersonalLineView",
+        Url = "/Approval/ApprovalPersonalLineView",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+@using (Ajax.BeginForm(null, null, ApprovalPersonalLineOpts, new { id = "ApprovalPersonalLineFrm" }))
+{
+    <input type="hidden" name="approvalLineManagementID" id="approvalLineManagementID" value="@ViewBag.FirstID" />
+    <button type="submit" style="display:none;" id="approvalCallApprovalPersonalLineListSubmitBtn"></button>
+
+}
+
+<div class="ApprovalLineTabWrap">
+    <div class="clearfix MailListTopBtn">
+        <div class="indexRightBtnWrap">
+            <button type="button" class="IndexDefaultBtn" onclick="approvalCreatePersonalApprovalLine()"><i class="fa fa-plus"></i>@_Language.Get("결재선 추가")</button>
+            <button type="button" class="IndexDefaultBtn" onclick="approvalEditPersonalApprovalLine()"><i class="glyphicon glyphicon-pencil"></i>@_Language.Get("결재선 수정")</button>
+            <button type="button" class="IndexDefaultBtn" onclick="approvalDeletePersonalApprovalLine()"><i class="glyphicon glyphicon-trash"></i>@_Language.Get("결재선 삭제")</button>
+        </div>
+    </div>
+
+    <div class="ApprovalLineTab">
+        <div class="AutoFilterWrap clearfix">
+            <div class="indexWrapSection2Menu">
+                <div class="indexListWrapAutoSlider" id="approvalPersonalLineList">
+                    @Html.Action("ApprovalPersonalLineList", "Approval")
+                </div>
+            </div>
+
+            <div class="indexWrapSection2Contents">
+                <div class="indexListWrapAutoSlider" id="approvalPersonalLineView">
+                    @Html.Action("ApprovalPersonalLineView", "Approval", new { approvalLineManagementID = ViewBag.FirstID })
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+
+    function approvalCallApprovalPersonalLineList() {
+        $('#approvalCallApprovalPersonalLineListSubmitBtn').click();
+    }
+
+    function approvalCallApprovalPersonalLineView() {
+        var approvalID = $('#approvalPersonalLineID').val();
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { approvalID: approvalID },
+            url: "/Approval/ApprovalPersonalLineView",
+            success: function (str) {
+                $('#ApprovalPersonalLineView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function approvalCreatePersonalApprovalLine() {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/Approval/CreatePersonalApprovalLine",
+            success: function (str) {
+                $('#approvalPersonalLineView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+               alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function approvalCallApprovalPersonalLineListWithApprovalPersonalLineView(approvalLineManagementID) {
+        $("#approvalLineManagementID").val(approvalLineManagementID);
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            url: "/Approval/ApprovalPersonalLineList",
+            success: function (str) {
+                $('#loading').hide();
+                $('#approvalPersonalLineList').html(str);
+                approvalCallApprovalPersonalLineList();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+
+
+
+    }
+
+    function approvalEditPersonalApprovalLine() {
+        var approvalLineManagementID = $("#approvalLineManagementID").val();
+
+        if (approvalLineManagementID == "" || approvalLineManagementID == "0") {
+            alert("@_Language.Get("수정할 자신의 결재라인을 선택하세요")");
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: {approvalLineManagementID:approvalLineManagementID},
+            url: "/Approval/EditPersonalApprovalLine",
+            success: function (str) {
+                $('#approvalPersonalLineView').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function approvalDeletePersonalApprovalLine() {
+        var approvalLineManagementID = $('#approvalLineManagementID').val();
+        if (approvalLineManagementID == "" || approvalLineManagementID == "0") {
+            alert("@_Language.Get("삭제할 자신의 결재라인을 선택하세요")");
+            return false;
+        }
+
+        if (!confirm("@_Language.Get("선택한 결재라인을 삭제하시겠습니까?")")) {
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: {approvalLineManagementID: approvalLineManagementID },
+            url: "/Approval/DeletePersonalApprovalLine",
+            success: function (str) {
+                $('#loading').hide();
+                approvalCallApprovalPersonalLineListWithApprovalPersonalLineView(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function approvalApprovalLineSetChangeApprovalType(accountID) {
+        if ($('#approvalLineSetApprovalType1_' + accountID).prop('checked')) {
+            $("#approvalLineSetApprovalType_" + accountID).val(4);
+        } else {
+            $("#approvalLineSetApprovalType_" + accountID).val(2);
+        }
+
+
+    }
+
+    //결재라인 전체삭제
+    function apporvalDeleteAllApprovalLineSet() {
+        var array = [];
+        approvalCallApprovalLineAccount(array, array);
+
+        //직원선택 창 오픈인지, 본인건지 확인
+        var chkHeight = $('#selectMemberWindow').height();
+        var chkOpen = false;
+        if (chkHeight == 0) {
+            chkOpen = false;
+        } else {
+            var useReturnName = $('#callReturnWindow').val();
+            if (useReturnName == "approvalLineSet") {
+                chkOpen = true;
+            }
+        }
+
+        if (chkOpen) {
+            callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+        }
+
+    }
+
+    function apporvalDeleteApprovalLineSet(accountID) {
+
+        var array = [];
+        var chkInt = 0;
+        var delAccountIndexNo = -1;
+        $('input[name="appLineAccounts"]').each(function () {
+            var value = $(this).attr("value");
+            if (value != accountID) {
+                array.push(value);
+            } else {
+                delAccountIndexNo = chkInt;
+            }
+
+            chkInt = chkInt + 1;
+        });
+
+
+        var approvalTypes = [];
+        chkInt = 0;
+        $('input[name="approvalTypes"]').each(function () {
+            var value = $(this).attr("value");
+            if (delAccountIndexNo != chkInt) {
+                approvalTypes.push(value);
+            }
+            chkInt = chkInt + 1;
+        });
+
+        approvalCallApprovalLineAccount(array, approvalTypes);
+
+        //직원선택 창 오픈인지, 본인건지 확인
+        var chkHeight = $('#selectMemberWindow').height();
+        var chkOpen = false;
+        if (chkHeight == 0) {
+            chkOpen = false;
+        } else {
+            var useReturnName = $('#callReturnWindow').val();
+            if (useReturnName == "approvalLineSet") {
+                chkOpen = true;
+            }
+        }
+
+        if (chkOpen) {
+            callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+        }
+    }
+
+
+
+    //receive function
+    function approvalLineSet_receiveWindow(flag, accountIDs) {
+        //flag : 0:조직도 , 1:개인주소록, 2:공유주소록
+        //직원리스트를 받아서 사용하는 곳에서 DB정보 갱신
+        var array = eval("[" + accountIDs + "]");
+        
+        var approvalTypes = [];
+        $('input[name="approvalTypes"]').each(function () {
+            var value = $(this).attr("value");
+            approvalTypes.push(value);
+        });
+
+        var approvalTypesNew = [];
+        if (array.length != approvalTypes.length) {
+            for (var i = 0; i < array.length; i++) {
+                if (i > (approvalTypes.length - 1)) {
+                    approvalTypesNew.push(4);
+                } else if (i == (approvalTypes.length - 1)) {
+                    approvalTypesNew.push(4);
+                } else {
+                    approvalTypesNew.push(approvalTypes[i]);
+                }
+            }
+        }
+
+        approvalCallApprovalLineAccount(array,approvalTypesNew);
+
+    }
+
+    function approvalCallApprovalLineAccount(approvalAccountIDs, approvalTypes) {
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { approvalAccountIDs: approvalAccountIDs , approvalTypes: approvalTypes},
+            url: "/Approval/ApprovalLineAccount",
+            success: function (str) {
+                $('#loading').hide();                
+                $('#approvalPersonalAppLineWrap').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function apporvalAddApprovalLineSet() {
+        @*@Html.Action("SelectAccountWindow", "SharedUI", new { viewTypeSharedUI = "true,false,false", returnWindow = "boardManagerUseAccount" , returnManuName = "게시판 사용자선택" })*@
+        @*viewTypeSharedUI[true/false,true/false,true/false] : 텝(임직원,개인,공유)을 보이는 방법*@
+        @*returnWindow + "_receiveWindow(flag, accountIDs[배열-전체선택시 필요])"*@
+        //이미 열려있는 경우, 다른 사용으로 열려 있는 경우, 닫혀있는 경우
+        //창 열기/닫기 함수 site.js openSelectMemberWindow(viewTypeSharedUI,returnWindow,returnManuName), closeSelectMemberWindow()        
+        var viewTypeSharedUI = "true,false,false";//직원 사용,개인주소록 사용안함, 공유주소록 사용안함
+        var returnWindow = "approvalLineSet";
+        var returnManuName = "@_Language.Get("결재라인 선택")";
+        openSelectMemberWindow(viewTypeSharedUI, returnWindow, returnManuName);
+
+    }
+
+
+    function apporvalDeleteApprovalRefLineSet(accountID) {
+        var array = [];
+        $('input[name="appLineRefAccounts"]').each(function () {
+            var value = $(this).attr("value");
+            if (value != accountID) {
+                array.push(value);
+            }
+        });
+        approvalRefLineSet_receiveWindow('', array);
+        //직원선택 창 오픈인지, 본인건지 확인
+        var chkHeight = $('#selectMemberWindow').height();
+        var chkOpen = false;
+        if (chkHeight == 0) {
+            chkOpen = false;
+        } else {
+            var useReturnName = $('#callReturnWindow').val();
+            if (useReturnName == "approvalRefLineSet") {
+                chkOpen = true;
+            }
+        }
+
+        if (chkOpen) {
+            callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+        }
+    }
+
+    function apporvalDeleteRefAllApprovalLineSet() {
+        var array = [];
+        approvalRefLineSet_receiveWindow('', array);
+
+        //직원선택 창 오픈인지, 본인건지 확인
+        var chkHeight = $('#selectMemberWindow').height();
+        var chkOpen = false;
+        if (chkHeight == 0) {
+            chkOpen = false;
+        } else {
+            var useReturnName = $('#callReturnWindow').val();
+            if (useReturnName == "approvalRefLineSet") {
+                chkOpen = true;
+            }
+        }
+
+        if (chkOpen) {
+            callSelectAccountList();//선택한 직원을 선택한 경우 => 직원선택이 열려있는 경우 갱신처리
+        }
+    }
+
+    function approvalRefLineSet_receiveWindow(flag, accountIDs) {
+        //flag : 0:조직도 , 1:개인주소록, 2:공유주소록
+        //직원리스트를 받아서 사용하는 곳에서 DB정보 갱신
+        var array = eval("[" + accountIDs + "]");
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { appLineRefAccounts: array },
+            url: "/Approval/ApprovalRefLineAccount",
+            success: function (str) {
+                $('#loading').hide();
+                $('#approvalRefPersonalAppLineWrap').html(str);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+    }
+
+    function apporvalAddRefApprovalLineSet() {
+
+        var viewTypeSharedUI = "true,false,false";//직원 사용,개인주소록 사용안함, 공유주소록 사용안함
+        var returnWindow = "approvalRefLineSet";
+        var returnManuName = "@_Language.Get("참조자 선택")";
+        openSelectMemberWindow(viewTypeSharedUI, returnWindow, returnManuName);
+    }
+
+
+    function approvalSelectLineManagementList(approvalLineManagementID,viewIdentity) {
+        $("#approvalLineManagementID").val(approvalLineManagementID);
+
+        $("[name=approvalLineManagementList]").removeClass('OrganizationTreeSelect');
+        $("#classWrap_" + viewIdentity).addClass("OrganizationTreeSelect");
+
+        approvalCallApprovalPersonalLineList();
+    }
+</script>

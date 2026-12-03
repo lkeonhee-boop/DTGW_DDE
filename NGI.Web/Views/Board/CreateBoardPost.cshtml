@@ -1,0 +1,280 @@
+﻿@model NGI.Core.Models.BoardPost
+@using NGI.Core.Models;
+@{
+    Layout = "~/Views/Shared/_UploadLayout.cshtml";
+    var option = (BoardOption)ViewBag.Option;
+    bool useCategory = option.UseCategory;
+    bool useApproval = option.ManagerApproval;
+    bool useAttachment = option.UseAttachments;
+    int capacityLimit = option.CapacityLimit;
+    bool isManager = (bool)ViewBag.IsManager;
+
+    int parentCategoryID = 0;
+    if (Model.ParentID != 0 && ViewBag.ParentCategoryID != null)
+    {
+        parentCategoryID = (int)ViewBag.ParentCategoryID;
+    }
+}
+<form name="boardPostCreateFrm" id="boardPostCreateFrm" action="/Board/CreateBoardPost" method="POST" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.AccountID)
+    @Html.HiddenFor(m => m.BoardID)
+    @Html.HiddenFor(m => m.ViewApproval)
+    @Html.HiddenFor(m => m.RegDate)
+    @Html.HiddenFor(m => m.UpdateDate)
+    @Html.HiddenFor(m => m.SaveTemporary)
+    @Html.HiddenFor(m => m.ParentID)
+    @Html.HiddenFor(m => m.TreeLevel)
+    @Html.HiddenFor(m => m.DirectLine)
+
+    <input type="hidden" name="parentCategoryID" value="@parentCategoryID" />
+
+    <div class="CreateBoardPostWrap">
+        <div class="CreateBoardPostTop">
+            <div class="CreateBoardPostTitle">
+                <span>@_Language.Get("게시글 등록")</span>
+            </div>
+            <div class="CreateBoardPostClose">
+                <button type="button" onclick="boardCallPostList()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        @if (useCategory)
+        {
+            List<BoardCategory> categories = (List<BoardCategory>)ViewBag.BoardCategoryLists;
+            string chkCategory = "";
+            int categoryI = 1;
+            <div class="CreatePostCategory">
+                <div class="CreatePostCategoryTitle">
+                    <i class="glyphicon glyphicon-tags CreatePostTitleIcon"></i>@_Language.Get("게시글 분류")
+                </div>
+                <div class="CreatePostCategoryGrid clearfix">
+                    @foreach (var item in categories)
+                    {
+                        if (parentCategoryID == item.ID || categoryI == 1)
+                        {
+                            chkCategory = "checked";
+                        }
+                        else
+                        {
+                            chkCategory = "";
+                        }
+                        <div class="CreatePostCategoryDiv CreatePostchkDiv">
+                            <input type="radio" value="@item.ID" name="boardCategoryID" id="CreatePostCategoryChk_@item.ID" @chkCategory />
+                            <label for="CreatePostCategoryChk_@item.ID" class="NS">
+                                <i class="glyphicon glyphicon-tag CreatePostTitleIcon"></i>@item.BoardCategoryName
+                            </label>
+                        </div>
+                        categoryI = categoryI + 1;
+                    }
+
+                </div>
+            </div>
+        }
+        <div class="CreatePostTitle clearfix">
+            <div class="CreatePostTitleWrite">
+                <i class="glyphicon glyphicon-edit CreatePostTitleIcon2"></i>@Html.EditorFor(model => model.Title, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50", @placeholder = _Language.Get("제목을 입력해 주세요") } })
+            </div>
+            <div class="indexRightBtnWrap CreatePostBtn">
+                <button type="button" class="IndexDefaultBtn" onclick="callUseSaveDocumentSharedUI()"><i class="fa fa-history"></i>@_Language.Get("저장된 양식호출")</button>
+            </div>
+            <div class="indexRightBtnWrap CreatePostchkDiv CreatePostchkDivNotice">
+                @{
+                    string chkNotice = "";
+                    if (Model.TopLocation)
+                    {
+                        chkNotice = "checked";
+                    }
+                }
+                <input type="checkbox" value="true" name="TopLocation" id="CreatePostNoticeChk" @chkNotice />
+                @if (Model.ParentID == 0)
+                {
+                    <label for="CreatePostNoticeChk" class="NS">
+                        <span class="CreatePostTitleChkIcon">@_Language.Get("공지")</span>
+                    </label>
+                }
+
+            </div>
+        </div>
+        <div class="CreatePostEdit">
+            <div style="width:100%;height:506px;border:1px solid #6fc5bd;">
+                @Html.Action("SharedEditor", "SharedUI", new { widthStr = "100%", heightStr = "400px", idName = "boardCreatePostContent", tagName = "PostContent", placeHolder = "", filePath = "BoardTemp", intID = 0, longID = 0 })
+                @*widthStr : 100% , heightStr : 100%:wrap div 보다 106px 작게 , idName = form에서 사용하는 이름, placeHolder : 최초표시값, filePath : 이미지파일 임시저장경로 *@
+                @*intID = 0, longID = 0 신규글  *@
+            </div>
+        </div>
+
+        <div class="CreatePostPriview clearfix" id="postContentFrameView" style="display:none;">
+            <div class="CreatePostPriviewContent" id="postContentView" style="">
+            </div>
+            <div class="indexRightBtnWrap CreatePostBtn" id="previewCloseBtnWrap" style="display:none;">
+                <button type="button" class="IndexDefaultBtn" onclick="boardPostClosePreview()"><span class="CreatePostPriviewIcon">@_Language.Get("미리보기 닫기")</span></button>
+            </div>
+        </div>
+
+        @if (useAttachment)
+        {
+            @Html.Action("SharedUIReferenceRoom", "SharedUI", new { appName = "Board", isGallary = false })
+            @*isGallary : true/false 이미지 파일만 첨부가능 여부*@
+            @*appName :Board, BoardGallary, Message, Approval, Mail 재사용을 위한 id 값 구성  *@
+
+            <div class="CreateAttach">
+                @Html.Action("SharedUIFileUploader", "SharedUI", new { idName = "boardCreatePostFileUploader", capacityLimit = capacityLimit, fileExts = "", callBackFunction = "boardCallPush", appName = "Board", callBackParemeter = true })
+                @*includeContent : true/false 본문에 이미지/동영상 포함여부 , idName = form에서 사용하는 이름, 첨부파일 허용용량 capacityLimit : int MB , capacityLimit = 0 은 무제한용량*@
+                @*fileExts = "image" 이미지파일만, callBackFunction 파일업로드 이후 호출될 함수, appName 파일업로드시 필요경로구성  *@
+                @*  추가 파라미터 : 글의 ID 값이 필요한 콜백함수를 호출할때  callBackParemeter = true*@
+            </div>
+        }
+
+        <div class="progress" style="height:3px; margin-top:20px;">
+            <div class="progress-bar" style="width:0%; height:3px; background:red;">
+            </div>
+        </div>
+
+        <div class="PostViewBtn clearfix">
+            <div class="indexRightBtnWrap CreatePostBtn">
+                <button type="button" class="IndexDefaultBtn" onclick="boardSaveTemporary()">
+                    <i class="fa fa-history"></i>@_Language.Get("양식저장")
+                </button>
+                <button type="button" class="IndexDefaultBtn" onclick="boardCallPreview()">
+                    <span class="CreatePostPriviewIcon">@_Language.Get("미리보기")</span>
+                </button>
+                @if (useApproval && !isManager)
+                {
+                <button type="button" class="IndexDefaultBtn" onclick="boardSendForm()">
+                    <i class="glyphicon glyphicon-check"></i>@_Language.Get("승인요청")
+                </button>
+                }
+                else
+                {
+                <button type="button" class="IndexDefaultBtn" onclick="boardSendForm()">
+                    <i class="fa fa-edit"></i>@_Language.Get("등록")
+                </button>
+                }
+
+                <input type="submit" id="boardPostSubmitBtn" style="display:none;" />
+                <button type="button" class="IndexDefaultBtn" onclick="boardCallPostList()">
+                    <i class="fa fa-ban"></i>@_Language.Get("취소")
+                </button>
+            </div>
+        </div>
+
+    </div>
+</form>
+
+@section scripts{
+    <script src="~/Scripts/jquery.form.min.js"></script>
+
+    <script>
+        function boardSendForm() {
+            var title = $('#Title').val();
+            if (title == "") {
+                alert("@_Language.Get("제목을 입력해 주세요")");
+                $('#Title').focus();
+                return false;
+            }
+
+            var data = CKEDITOR.instances['boardCreatePostContent'].getData();
+            var checkString = data.replace(/<br\s*[\/]?>/gi, '');
+            checkString = checkString.replace(/&nbsp;/gi, '');
+            checkString = checkString.replace(/\s/g, '')
+            if (checkString == "") {
+               alert("@_Language.Get("내용을 입력해 주세요")");
+                return false;
+            }
+            $('#boardCreatePostContent').val(data);
+
+            $('#boardPostSubmitBtn').click();
+
+        }
+        (function () {
+            var bar = $('.progress-bar');
+
+            $('#boardPostCreateFrm').ajaxForm({
+                beforeSend: function () {
+                    var percentValue = '0%';
+                    bar.width(percentValue);
+                },
+                uploadProgress: function (event, position, total, percentComplete) {
+                    var percentValue = percentComplete + '%';
+                    bar.width(percentValue);
+                },
+                success: function (json) {
+                    var percentValue = '100%';
+                    bar.width(percentValue);
+                },
+                complete: function (xhr) {
+                }
+            });
+
+        })();
+
+
+        function show(e) {
+            alert(e.value);
+        }
+    </script>
+}
+
+
+@{
+    AjaxOptions ajaxCreateSaveTemporaryOpts = new AjaxOptions
+    {
+        UpdateTargetId = "boardPostSaveTemporaryView",
+        Url = "/Board/SaveTemporary",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+@using (Ajax.BeginForm(ajaxCreateSaveTemporaryOpts))
+{
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="saveTemporaryTitle" id="saveTemporaryTitle" value="" />
+    <input type="hidden" name="saveTemporaryAccountID" value="@Model.AccountID" />
+    <input type="hidden" name="saveTemporaryBoardID" value="@Model.BoardID" />
+    <textarea name="saveTemporaryContents" id="saveTemporaryContents" style="display:none;"></textarea>
+    <input type="submit" id="saveTemporarySubmitBtn" style="display:none;" />
+}
+
+<div id="boardPostSaveTemporaryView">
+</div>
+
+<script>
+    $('#Title').focus();
+
+    function boardSaveTemporary() {
+        var title = $('#Title').val();
+        if (title == "") {
+            alert("@_Language.Get("제목을 입력해 주세요")");
+            $('#Title').focus();
+            return false;
+        }
+        var data = CKEDITOR.instances['boardCreatePostContent'].getData();
+        var checkString = data.replace(/<br\s*[\/]?>/gi, '');
+        checkString = checkString.replace(/&nbsp;/gi, '');
+        checkString = checkString.replace(/\s/g, '')
+        if (checkString == "") {
+            alert("@_Language.Get("내용을 입력해 주세요")");
+            return false;
+        }
+
+        $('#saveTemporaryTitle').val(title);
+        $('#saveTemporaryContents').val(data);
+        $('#saveTemporarySubmitBtn').click();
+    }
+
+    function boardCallPreview() {
+        var html = CKEDITOR.instances['boardCreatePostContent'].getData();
+        $('#postContentView').html(html);
+        $('#postContentFrameView').css('display', 'block');
+        $('#previewCloseBtnWrap').css('display', 'block');
+    }
+
+    function boardPostClosePreview() {
+        $('#postContentView').html("");
+        $('#previewCloseBtnWrap').css('display', 'none');
+        $('#postContentFrameView').css('display', 'none');
+    }
+</script>

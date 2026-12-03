@@ -1,0 +1,20 @@
+﻿
+@{
+    Layout = null;
+    var idKey = "accessAuthorityDept_0";
+}
+<div class="AccessTreeBox">
+    <div class="test">
+        <div class="TreeWrap">
+            <div class="TreeTitle">
+                <span class="">
+                    <img src="~/Content/Images/tree/icon_company_use.png" height="16" width="16" />
+                </span>
+                <span class="tree_label">@_Language.Get("회사전체")</span>
+            </div>
+            <div id="accessAuthorityChildTreeView_@idKey">
+                @Html.Action("DepartmentTree", "AccessAuthority", new { accountID = ViewBag.AccountID, deptID = 0 })
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,241 @@
+﻿@model NGI.Core.Models.Survey
+@{
+    Layout = null;
+}
+@if (Model != null)
+{
+
+    bool isParticipate = false;
+    int _accountID = (Int32)ViewBag.USERID;
+    isParticipate = Model.SurveyAccount.Where(m => m.AccountID == _accountID && m.IsParticipate).Any();
+
+    <div class="SurveyInfomationTabWrap">
+        <div class="SurveyInfomationTabTop">
+            <table class="DefaultTbl TblFixed">
+                <tr>
+                    <td class="SurveyInfomationTabTitleTd tMiddle">
+                        <div class="DivEllipsis SurveyInfomationTabTitle">
+                            <i class="glyphicon glyphicon-edit SurveyInfomationTabIcon1"></i>
+                            @Model.Subject
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="SurveyInfomationTabInfoTd tMiddle">
+                        <div class="SurveyInfomationTabInfoText">
+                            <span class="">
+                                @if (Model.IsAnonymous)
+                                {
+                                    <span class="SurveyInfomationTabIcon3">@_Language.Get("익명 설문")</span>
+                                }
+                                else
+                                {
+                                    <i class="glyphicon glyphicon-user SurveyInfomationTabIcon2"></i><span>@_Language.Get("실명 설문")</span>
+                                }
+                            </span>
+                            <span class="SurveyInfomationTabInfoDate">
+                                <i class="glyphicon glyphicon-time SurveyInfomationTabIcon4"></i>@_Language.Get("설문기간") @Model.StartDate.ToString("yyyy-MM-dd HH:mm:ss") ~ @Model.EndDate.ToString("yyyy-MM-dd HH:mm:ss")
+                            </span>
+                        </div>
+                        <div class="SurveyInfomationTabInfoState">
+                            @if (isParticipate)
+                            {
+                            <div class="SurveyInfomationTabInfoState2"><i class="glyphicon glyphicon-ok"></i>@_Language.Get("참여완료")</div>
+                            }
+                            else
+                            {
+                        <div class="SurveyInfomationTabInfoState1"><i class="glyphicon glyphicon-remove-circle"></i>@_Language.Get("미참여")</div>
+                            }
+                        </div>
+                </tr>
+            </table>
+        </div>
+        <div class="SurveyInfomationTabContent">
+            <div class="SurveyInfomationTabAttach">
+                @*첨부파일 재사용*@
+                @Html.Action("SharedUIAttachment", "SharedUI", new { caller = "Survey", id = Model.ID, longID = 0 })
+                @*caller : 호출한곳 Board  , id = int 타입의 ID, longID = long 타입의 ID*@
+            </div>
+            <div class="SurveyInfomationTabMainText">
+                @Html.Raw(Model.SurveyDesc)
+                @{
+                    var files = Model.SurveyAttachment.Where(m => m.IncludeContent).OrderBy(m => m.ID).ToList();
+                }
+                @if (files.Count() > 0)
+                {
+                    <div style="width:100%;">
+                        @foreach (var item in files)
+                        {
+                            string[] chkStr = item.FileName.Split('.');
+                            if (chkStr[1].ToLower() == "mp4")
+                            {
+                                <div style="margin-top:10px;">
+                                    <label for="surveyAmount_@item.ID">[ @item.FileName ] Width :</label>
+                                    <input type="text" id="surveyAmount_@item.ID" readonly style="border:0; color:#f6931f; font-weight:bold;width:20px;">
+                                    <span>%</span>
+                                </div>
+                                <div id="surveySlider_@item.ID" style="width:300px;margin-bottom:10px;"></div>
+
+                                <div id="surveyPlayer_@item.ID" style="width:100%;"></div>
+                                <script>
+                                        $(function () {
+                                            $("#surveySlider_"+"@item.ID").slider({
+                                                value: 30,
+                                                min: 10,
+                                                max: 100,
+                                                step: 5,
+                                                slide: function (event, ui) {
+                                                    $("#surveyAmount_"+"@item.ID").val(ui.value);
+                                                    $('#surveyPlayer_'+"@item.ID").css('width', ui.value + '%');
+                                                }
+                                            });
+                                            $("#surveyAmount_" + "@item.ID").val(30);
+                                        });
+
+                                            jwplayer('surveyPlayer_'+@item.ID).setup({
+                                                file: '@item.FilePath',
+                                                title: '@item.FileName',
+                                                width: '30%',
+                                                autostart: false,
+                                                logo: {
+                                                    file: '/Content/Images/logo.png'
+                                                },
+                                                mute: false,
+                                                repeat: false,
+                                                skin: {
+                                                    name: "six"
+                                                },
+                                                aspectratio: '4:3'
+
+                                            });
+                                </script>
+                            }
+                            else
+                            {
+                                <div style="margin-top:10px;">
+                                    <label for="surveyAmount_@item.ID">[ @item.FileName ] Width :</label>
+                                    <input type="text" id="surveyAmount_@item.ID" readonly style="border:0; color:#f6931f; font-weight:bold;width:20px;">
+                                    <span>%</span>
+                                </div>
+                                <div id="surveySlider_@item.ID" style="width:300px;margin-bottom:10px;"></div>
+
+                                <div id="surveyPlayer_@item.ID" style="width:30%;">
+                                    <img src="@item.FilePath" style="width:100%;" />
+                                </div>
+
+                                <script>
+                                        $(function () {
+                                            $("#surveySlider_"+"@item.ID").slider({
+                                                value: 30,
+                                                min: 10,
+                                                max: 100,
+                                                step: 5,
+                                                slide: function (event, ui) {
+                                                    $("#surveyAmount_"+"@item.ID").val(ui.value);
+                                                    $('#surveyPlayer_'+"@item.ID").css('width', ui.value + '%');
+                                                }
+                                            });
+                                            $("#surveyAmount_" + "@item.ID").val(30);
+                                        });
+                                </script>
+                            }
+
+                        }
+                    </div>
+                }
+            </div>
+            <div class="SurveyInfomationUserView">
+                <div class="SurveyInfomationUserViewTop clearfix">
+                    <div class="SurveyInfomationTabTblTitleLeft">
+                        <span class="SurveyInfomationIcon5">@_Language.Get("설문 대상") &amp; @_Language.Get("설문 참여자")</span>
+                    </div>
+                    <div class="SurveyInfomationTabTblTitleRight">
+                        <span class="SurveyInfomationTabTblMark1">@_Language.Get("사용중")</span>
+                        <span class="SurveyInfomationTabTblMark2">@_Language.Get("사용중지")</span>
+                    </div>
+                    <div class="SurveyInfomationTabTblTitleRight SurveyInfomationTabTblTitleRightBar">
+                        <span class="CommentListBtnBar"></span>
+                    </div>
+                    <div class="SurveyInfomationTabTblTitleRight">
+                        @if (Model.IsParticipateAll)
+                        {
+                            <i class="glyphicon glyphicon-ok SurveyInfomationIcon"></i><span>@_Language.Get("전체직원") / @_Language.Get("선택 직원만")</span>
+                        }
+                        else
+                        {
+                            <span>@_Language.Get("전체직원") /</span> <i class="glyphicon glyphicon-ok SurveyInfomationIcon"></i><span>@_Language.Get("선택 직원만")</span>
+                        }
+                    </div>
+                </div>
+                <div class="SurveyInfomationTabListGrid">
+                    @{
+                        var accounts = Model.SurveyAccount.OrderBy(m => m.Account.Position.OrderNo).ToList();
+                    }
+
+                    @foreach (var item in accounts)
+                    {
+                        var useAccount = item.Account;
+                        string userImgStr = "/Content/Images/Icon/profile.png";
+                        if (!string.IsNullOrEmpty(useAccount.AccountDetail.FirstOrDefault().ImagePath))
+                        {
+                            userImgStr = useAccount.AccountDetail.FirstOrDefault().ImagePath;
+                        }
+                        string userStateImgStr = "icon_user_notUse.png";
+                        if (useAccount.StateFlag)
+                        {
+                            userStateImgStr = "icon_user.png";
+                        }
+
+                        string isParticipateStr = "";
+                        if (item.IsParticipate)
+                        {
+                            isParticipateStr = "SurveyInfomationTabListDivNot";
+                        }
+
+                        <div class="SurveyInfomationTabListDiv @isParticipateStr">
+
+                            <table class="DefaultTbl">
+                                <tr>
+                                    <td scope="col" width="50px" class="TblFixed">
+                                        <div class="BoardInfomationTbListDivImg">
+                                            <img src="@userImgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                        </div>
+                                    </td>
+                                    <td scope="col" width="*" class="TblFixed">
+                                        <table class="TblFixed DefaultTbl">
+                                            <tr>
+                                                <td class="tLeft">
+                                                    <div class=" SurveyInfomationTabListDivName DivEllipsis">
+                                                        <img src="/Content/Images/tree/@userStateImgStr" />
+                                                        @useAccount.AccountName
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="tLeft">
+                                                    <div class="SurveyInfomationTabListDivNameLeft DivEllipsis">
+                                                        <span class="BoardInfomationTbListDivIcon">@useAccount.Department.DepartmentName</span>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="EmptyListPage">
+        <div class="EmptyListPageIcon">
+        </div>
+        <div class="EmptyListPageTitle">
+            Empty List
+        </div>
+    </div>
+}

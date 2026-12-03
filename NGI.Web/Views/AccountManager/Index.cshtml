@@ -1,0 +1,239 @@
+﻿
+@{
+    ViewBag.Title = _Language.Get("사용자 관리");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+    AjaxOptions accountManagerAccountListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "accountManagerAccountInfomation",
+        Url = "/AccountManager/AccountInfomation",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+<script>
+    var head = $('head').html();
+    $('head').append("<link href='/Content/AccountManager/Index.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/AccountManager/CreateEditAccount.css' rel='stylesheet' />");
+</script>
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">       
+        <div class="indexWrapSection1">
+            @if (UIWidth == "1400px")
+            {
+                //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+            <div class="windowTitle">
+                @_Language.Get("사용자 관리")
+            </div>
+            }
+
+        <div class="indexLeftAuthWrap" style="display:none;">
+            @if (menuAuth[0])
+            {
+                <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>write</button>
+            }
+            else
+            {
+                <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>write</button>
+            }
+
+            @if (menuAuth[1])
+            {
+                <button type="button" class="btn btn-outline-danger authCommon authWrite" style="" disabled>update</button>
+            }
+            else
+            {
+                <button type="button" class="btn btn-outline-secondary authCommon" style="" disabled>update</button>
+            }
+        </div>
+
+            <input type="hidden" id="accountManageAccountID" value="" />
+            @using (Ajax.BeginForm(null, null, accountManagerAccountListOpts, new { id = "accountManagerAccountFrm" }))
+            {
+                <input type="hidden" id="accountManageDepartmentID" name="deptID" value="0" />
+                <div class="indexLeftBtnWrap">
+                    <div class="AccountManagerFilteringDIV">
+                        <input type="radio" id="accountManagerUseAll" name="stateFlag" value="0" checked onchange="accountManagerCallAccountInfomation()" />
+                        <label for="accountManagerUseAll" class="AccountManagerFilteringFirst">
+                            <span>@_Language.Get("전체")</span>
+                        </label>
+                        <input type="radio" id="accountManagerUse" name="stateFlag" value="1" onchange="accountManagerCallAccountInfomation()">
+                        <label for="accountManagerUse">
+                            <img src="~/Content/Images/tree/icon_user.png" />
+                            @_Language.Get("사용중")
+                        </label>
+                        <input type="radio" id="accountManagerNotUse" name="stateFlag" value="2" onchange="accountManagerCallAccountInfomation()">
+                        <label for="accountManagerNotUse" class="AccountManagerFilteringlast">
+                            <img src="~/Content/Images/tree/icon_user_notUse.png" />
+                            @_Language.Get("사용중지")
+                        </label>
+                    </div>
+                </div>
+
+                <div class="AccountManagerBtnWrap AccountManagerBtnWrapLast">
+                    <button type="button" class="IndexDefaultBtn" onclick="accountManagerCallDetailAccount()">@_Language.Get("상세보기")</button>
+                </div>
+
+                if (menuAuth[1])
+                {
+                    <div class="AccountManagerBtnWrap AccountManagerBtnIcon2">
+                        <button type="button" class="IndexDefaultBtn" onclick="accountManagerEditAccount()">
+                            <span>@_Language.Get("수정")</span>
+                        </button>
+                    </div>
+                }
+
+                if (menuAuth[0])
+                {
+                    @*<div class="AccountManagerBtnWrap AccountManagerBtnIcon1">
+                        <button type="button" class="IndexDefaultBtn" onclick="accountManagerCreateAccount()">
+                            <span>@_Language.Get("사용자 추가")</span>
+                        </button>
+                    </div>*@
+                }
+
+                <div class="indexRightBtnWrap">
+                    <div class="indexSearchBtnWrap">
+                        <div class="indexSearchBoxWrap">
+                            <input class="form-control" placeholder="@_Language.Get("이메일"),@_Language.Get("사번"),@_Language.Get("이름"),@_Language.Get("직급")" name="searchStr" type="text">
+                        </div>
+                        <div class="indexSearchIconWrap">
+                            <button class="btn btn-default" type="submit" id="accountManagerSubmitBtn">
+                                <span class="glyphicon glyphicon-search"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+                                 
+        </div>
+        <div class="indexWrapSection2 clearfix">
+            <div class="indexWrapSection2Menu">
+                <div id="accountManagerDepartmentList" class="indexListWrapAutoSlider">
+                    @Html.Action("OrganizationTree", "SharedUI", new { useType = "All", viewType = "Dept", returnVal = "accountManager" })@*useType : All - Use 사용중인것만, viewType : Dept/Account  받는함수 : returnVal+"_receiveOrganizationTree(deptID, accountID, viewIdentity)"*@
+                </div>
+            </div>
+            <div class="indexWrapSection2Contents">
+                <div id="accountManagerAccountInfomation" class="indexListWrapYAutoSlider">
+                    @Html.Action("AccountInfomation", "AccountManager", new { deptID = 0, stateFlag = 0 })
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    function accountManagerCallAccountInfomation() {
+        $('#accountManageAccountID').val("");
+        $('#accountManagerSubmitBtn').click();
+    }
+
+    function accountManagerDetailView(accountID) {
+        $('#accountManageAccountID').val(accountID);
+        accountManagerCallDetailAccount();
+    }
+
+    function accountManagerCallDetailAccount() {
+        var accountID = $('#accountManageAccountID').val();
+        if (accountID == 0 || accountID == "") {
+            alert("@_Language.Get("상세보기 하려는 직원을 선택하세요")");
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { accountID: accountID },
+            url: "/AccountManager/DetailAccount",
+            success: function (str) {
+                $('#accountManagerAccountInfomation').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+
+    function accountManagerEditAccount() {
+        var accountID = $('#accountManageAccountID').val();
+        if (accountID == 0 || accountID == "") {
+            alert("@_Language.Get("수정할 직원을 선택하세요")");
+            return false;
+        }
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { accountID: accountID },
+            url: "/AccountManager/EditAccount",
+            success: function (str) {
+                $('#accountManagerAccountInfomation').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                aalert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+
+    function accountManagerCreateAccount() {
+        var deptID = $('#accountManageDepartmentID').val();
+        if (deptID == 0 || deptID == "") {
+            alert("@_Language.Get("직원을 등록할 부서를 선택하세요")");
+            return false;
+        }
+
+        $('#accountManageAccountID').val("");
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { deptID: deptID },
+            url: "/AccountManager/CreateAccount",
+            success: function (str) {
+                $('#accountManagerAccountInfomation').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+
+    }
+
+    function accountManagerSelectAccount(viewIdentity, accountID) {
+        if ($('#accountList_' + viewIdentity).hasClass('AccountInfomationBodyTRSelect')) {
+            $('#accountManageAccountID').val("");
+            $("[name=accountManagerAccountList]").removeClass();
+            $("[name=accountManagerAccountList]").addClass("AccountInfomationBodyTR");
+        } else {
+            $('#accountManageAccountID').val(accountID);
+            $("[name=accountManagerAccountList]").removeClass();
+            $("[name=accountManagerAccountList]").addClass("AccountInfomationBodyTR");
+            $("#accountList_" + viewIdentity).addClass("AccountInfomationBodyTR AccountInfomationBodyTRSelect");
+        }
+
+    }
+
+
+    function accountManager_receiveOrganizationTree(deptID, accountID, viewIdentity) {
+        $("#accountManageDepartmentID").val(deptID);
+        accountManagerCallAccountInfomation();//선택한 부서직원정보 가져오기
+    }
+
+
+</script>

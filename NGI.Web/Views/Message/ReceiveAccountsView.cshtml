@@ -1,0 +1,65 @@
+﻿@model IEnumerable<NGI.Core.Models.Account>
+@{
+    Layout = null;
+    int[] useAccountIDs = new int[] { };
+    if (Model.Count() > 0)
+    {
+        useAccountIDs = Model.Select(m => m.ID).ToArray();
+    }
+}
+
+<input type="hidden" id="messageSendAccountIDs0" value="" />
+<script>
+    var stringArray = @Html.Raw(Json.Encode(useAccountIDs));
+    $('#messageSendAccountIDs0').val(stringArray);
+</script>
+
+
+@foreach (var item in Model)
+{
+    string imgStr = "/Content/Images/Icon/profile.png";
+    if (item.AccountDetail.Count() > 0)
+    {
+        var accoutDetail = item.AccountDetail.FirstOrDefault();
+        if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+        {
+            imgStr = accoutDetail.ImagePath;
+        }
+    }
+    <div class="CreateMessageUserListDiv ">
+        <table class="DefaultTbl TblFixed">
+            <tr>
+                <td scope="col" width="50px">
+                    <div class="PostInfomationBodyImg">
+                        <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                    </div>
+                </td>
+                <td scope="col" width="*">
+                    <table class="TblFixed DefaultTbl">
+
+                        <tr>
+                            <td>
+                                <div class="CreateMessageUserListDivName">
+                                    @item.AccountName
+                                </div>
+                                <div class="BoardInfomationTbListDivRight">
+                                    <input type="checkbox" name="messageSendAccountID" checked value="@item.ID" style="display:none;" />
+                                    <button type="button" class="CreateMessageUserListDivDletebtn" onclick="messageDeleteSendAccount(@item.ID)"><span class="glyphicon glyphicon-trash"></span></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="BoardInfomationTbListDivLeft">
+                                    @item.Department.DepartmentName
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </div>
+}
+
+

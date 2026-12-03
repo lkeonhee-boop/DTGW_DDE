@@ -1,0 +1,54 @@
+﻿@model IEnumerable<NGI.Core.Models.Project>
+@{
+    Layout = null;
+    string searchingStr = (string)ViewBag.SearchStr;
+}
+<div class="BoardListWrap">
+    @foreach (var item in Model)
+    {
+        string idKey = "projectProjectList_" + item.ID;
+        //BoardListMenuSelect
+        <div class="BoardListMenu" name="projectProjectListSelect" id="classWrap_@idKey" onclick="projectProjectListSelect('@item.ID','@idKey')">
+            <i class="fa fa-users BoardListMenuIcon" style="margin:0 8px 0 18px;"></i><span>
+                @if (!string.IsNullOrEmpty(searchingStr))
+                {
+                    @Html.Raw(item.Name.Trim().Replace(searchingStr, "<span class='text-danger'>" + searchingStr + "</span>"))
+                }
+                else
+                {
+                    @item.Name
+                }
+            </span>
+        </div>
+    }
+
+    @if (Model.Count() == 0)
+    {
+        <div class="EmptyListList">
+            <div class="EmptyListListIcon">
+            </div>
+            <div class="EmptyListListTitle">
+                @if (!string.IsNullOrEmpty(searchingStr))
+                {
+                    <span>@_Language.Get("검색된 프로젝트가 없습니다")</span>
+                }
+                else
+                {
+                    <span>@_Language.Get("등록된 프로젝트가 없습니다")</span>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+        var projectID = $("#projectProjectID").val();
+        if (projectID != "" && projectID != "0") {
+            var viewIdentity = "projectProjectList_" + projectID;
+            $("[name=projectProjectListSelect]").removeClass();
+            $("[name=projectProjectListSelect]").addClass("BoardListMenu");
+            $("#classWrap_" + viewIdentity).addClass("BoardListMenu BoardListMenuSelect");
+        }
+</script>
+
+

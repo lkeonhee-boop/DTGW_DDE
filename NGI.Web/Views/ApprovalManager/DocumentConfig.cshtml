@@ -1,0 +1,828 @@
+﻿@model NGI.Core.Models.ApprovalDocumentType
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+    List<ApprovalCorporation> corpLists = (List<ApprovalCorporation>)ViewBag.CorporationLists;
+    int corporationID = (int)ViewBag.CorporationID;
+
+    int intCol = 1;
+
+}
+
+@if (Model != null)
+{
+    string documentNumber = "";
+    string documentSeparator = "-";
+    string chkCorporation = "";
+    string chkDepartment = "";
+    string chkDocument = "";
+    string chkYear4 = "";
+    string chkMonth = "";
+    int chkNumber = Model.DocumentNo;
+    string chkSeparator0 = "";
+    string chkSeparator1 = "";
+    string chkSeparator2 = "";
+    string chkSeparator3 = "";
+
+    switch (Model.Separator)
+    {
+        case 0:
+            documentSeparator = "-";
+            chkSeparator0 = "checked";
+            break;
+        case 1:
+            documentSeparator = "/";
+            chkSeparator1 = "checked";
+            break;
+        case 2:
+            documentSeparator = ".";
+            chkSeparator2 = "checked";
+            break;
+        case 3:
+            documentSeparator = " ";
+            chkSeparator3 = "checked";
+            break;
+    }
+
+    if (Model.DNo1)
+    {
+        documentNumber = ViewBag.CorName + documentSeparator;
+        chkCorporation = "checked";
+    }
+
+    if (Model.DNo2)
+    {
+        documentNumber = documentNumber + _Language.Get("부서명") + documentSeparator;
+        chkDepartment = "checked";
+    }
+
+    if (Model.DNo3)
+    {
+        documentNumber = documentNumber + _Language.Get("서식명") + documentSeparator;
+        chkDocument = "checked";
+    }
+
+    if (Model.DNo4)
+    {
+        documentNumber = documentNumber + "2020" + documentSeparator;
+        chkYear4 = "checked";
+    }
+
+    if (Model.DNo5)
+    {
+        documentNumber = documentNumber + "01" + documentSeparator;
+        chkMonth = "checked";
+    }
+
+    string chkStr = "D" + Model.DocumentNo;
+    int i = 1;
+    documentNumber = documentNumber + i.ToString(chkStr);
+
+    var accountsAgreement = Model.ApprovalForceAccount.Where(m => m.ApprovalType == 2 && m.CorporationID == corporationID).OrderBy(m => m.ID).ToList();
+    int[] agreementAccountIDs = new int[] { };
+    if (accountsAgreement.Count() > 0)
+    {
+        agreementAccountIDs = accountsAgreement.Select(m => m.AccountID).ToArray();
+    }
+
+    var accountsRefference = Model.ApprovalForceAccount.Where(m => m.ApprovalType == 1 && m.CorporationID == corporationID).OrderBy(m => m.ID).ToList();
+    int[] refferenceAccountIDs = new int[] { };
+    if (accountsRefference.Count() > 0)
+    {
+        refferenceAccountIDs = accountsRefference.Select(m => m.AccountID).ToArray();
+    }
+
+    var accountsApproval = Model.ApprovalForceAccount.Where(m => (m.ApprovalType != 1) && m.CorporationID == corporationID).OrderBy(m => m.OrderNo).ToList();
+    int[] approvaleAccountIDs = new int[] { };
+    if (accountsApproval.Count() > 0)
+    {
+        approvaleAccountIDs = accountsApproval.Select(m => m.AccountID).ToArray();
+    }
+    int intDept = Model.ApprovalForceAccount.Where(m => m.ApprovalType == 3 && m.CorporationID == corporationID).Count();
+
+    string signChk1 = "checked";
+    string signChk2 = "";
+    if (Model.IsSign)
+    {
+        signChk1 = "";
+        signChk2 = "checked";
+    }
+
+    string appLineChk1 = "checked";
+    string appLineChk2 = "";
+    string appLineChk3 = "";
+    switch (Model.AppLineType)
+    {
+        case 1:
+            appLineChk1 = "checked";
+            appLineChk2 = "";
+            appLineChk3 = "";
+            break;
+        case 2:
+            appLineChk1 = "";
+            appLineChk2 = "checked";
+            appLineChk3 = "";
+            break;
+        case 3:
+            appLineChk1 = "";
+            appLineChk2 = "";
+            appLineChk3 = "checked";
+            break;
+    }
+
+    string chk1 = "";
+    string chk2 = "";
+    string chk3 = "";
+    string chk4 = "";//수정불가여부
+    switch (Model.SecurityType)
+    {
+        case 0:
+            chk1 = "checked";
+            chk2 = "";
+            chk3 = "";
+            break;
+        case 1:
+            chk1 = "";
+            chk2 = "checked";
+            chk3 = "";
+            break;
+        case 2:
+            chk1 = "";
+            chk2 = "";
+            chk3 = "checked";
+            break;
+    }
+
+    if (Model.IsFixed)
+    {
+        chk4 = "checked";
+    }
+
+    <div class="DocumentConfigWrap">
+        <div class="DocumentConfigInfo">
+            <div class="AccountControllTitle DivEllipsis">
+                <i class="fa fa-file-text DefaultIcon"></i>
+                @if (Model.StateFlag)
+                {<span class="text-danger">[@_Language.Get("사용중")]</span> }
+            else
+            { <span class="text-danger">[@_Language.Get("사용중지")]</span>} &nbsp;@Model.Name
+        </div>
+        <div class="AccountControllInfo">
+            <span>@_Language.Get("짧은이름")&nbsp;:&nbsp;@Model.ShortName</span>
+            <span class="AccountControllInfoBar">@_Language.Get("보관년한")&nbsp;:&nbsp;@Model.KeepYear @_Language.Get("년")</span>
+        </div>
+    </div>
+    <div class="DocumentConfigAlert">
+        <table class="DefaultTbl">
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="DocumentConfigAlertIcon">
+                            <span class="fa fa-exclamation-triangle"></span>
+                        </div>
+                        <div class="DocumentConfigAlertText">
+                            - @_Language.Get("문서 번호 설정이 변경되면 변경 이후 작성되는 문서 또는 문서서식부터 적용됩니다")<br>
+                            - @_Language.Get("문서 번호 설정값이 길어지는 경우 문서 번호에 모두 표시되지 않을 수 있습니다")
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="DocumentConfigNum">
+        @if (menuAuth[1])
+        {
+            <div class="clearfix">
+                <div class="DocumentConfigNumLeft">
+                    <div class="DocumentConfigNumTitle">
+                        <i class="fa fa-sort-numeric-asc DefaultIcon"></i> @Model.Name @_Language.Get("문서채번 설정")
+                    </div>
+                    <div class="DocumentConfigNumChkList">
+                        <div class="MyScheduleChk">
+                            <input type="checkbox" @chkCorporation id="approvalManagerCorporation" value="corporation" name="approvalManagerDocumentNumber" onchange="approvalManagerEditDocNum()">
+                            <label for="approvalManagerCorporation" class="NS MyScheduleChkLabel">
+                                <span class="">@_Language.Get("사업부")</span>
+                            </label>
+                        </div>
+                        <div class="MyScheduleChk">
+                            <input type="checkbox" id="approvalManagerPart" @chkDepartment value="department" name="approvalManagerDocumentNumber" onchange="approvalManagerEditDocNum()">
+                            <label for="approvalManagerPart" class="NS MyScheduleChkLabel">
+                                <span class="">@_Language.Get("부서명")</span>
+                            </label>
+                        </div>
+                        <div class="MyScheduleChk">
+                            <input type="checkbox" id="approvalManagerDocument" @chkDocument value="document" name="approvalManagerDocumentNumber" onchange="approvalManagerEditDocNum()">
+                            <label for="approvalManagerDocument" class="NS MyScheduleChkLabel">
+                                <span class="">@_Language.Get("서식명")</span>
+                            </label>
+                        </div>
+                        <div class="MyScheduleChk">
+                            <input type="checkbox" id="approvalManagerDocumentNumberYear4" @chkYear4 value="year" name="approvalManagerDocumentNumber" onchange="approvalManagerEditDocNum()">
+                            <label for="approvalManagerDocumentNumberYear4" class="NS MyScheduleChkLabel">
+                                <span class="">@_Language.Get("년도")</span>
+                            </label>
+
+                        </div>
+
+                        <div class="MyScheduleChk">
+                            <input type="checkbox" id="approvalManagerDocumentNumberMonth" @chkMonth value="month" name="approvalManagerDocumentNumber" onchange="approvalManagerEditDocNum()">
+                            <label for="approvalManagerDocumentNumberMonth" class="NS MyScheduleChkLabel">
+                                <span class="">@_Language.Get("월")</span>
+                            </label>
+                        </div>
+                        <div class="DocumentConfigNumChk">
+                            <span class="">@_Language.Get("문서") NO</span>
+                            <button type="button" class="DocumentConfigNumBtn" onclick="approvalManagerNumber('minus')"><i class="glyphicon glyphicon-minus"></i></button>
+                            <input type="text" class="DocumentConfigNumInput" value="@chkNumber" id="approvalManagerDocumentNumbers" />
+                            <button type="button" class="DocumentConfigNumBtnLast" onclick="approvalManagerNumber('plus')"><i class="glyphicon glyphicon-plus"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="DocumentConfigNumRight">
+                    <div class="DocumentConfigNumTitle">
+                        <i class="glyphicon glyphicon-star DefaultIcon"></i> @_Language.Get("구분자")
+                    </div>
+                    <div class="DocumentConfigNumChkList">
+                        <div class="MyScheduleChk">
+                            <input type="radio" id="approvalManagerDocumentSeparatorBar" @chkSeparator0 value="0" name="approvalManagerDocumentSeparator" onchange="approvalManagerEditDocNum()">
+                            <label for="approvalManagerDocumentSeparatorBar" class="NS MyScheduleChkLabel">
+                                <span class="">-</span>
+                            </label>
+                        </div>
+                        <div class="MyScheduleChk">
+                            <input type="radio" id="approvalManagerDocumentSeparatorSlush" @chkSeparator1 value="1" name="approvalManagerDocumentSeparator" onchange="approvalManagerEditDocNum()">
+                            <label for="approvalManagerDocumentSeparatorSlush" class="NS MyScheduleChkLabel">
+                                <span class="">/</span>
+                            </label>
+                        </div>
+
+                        <div class="MyScheduleChk">
+                            <input type="radio" id="approvalManagerDocumentSeparatorDot" @chkSeparator2 value="2" name="approvalManagerDocumentSeparator" onchange="approvalManagerEditDocNum()">
+                            <label for="approvalManagerDocumentSeparatorDot" class="NS MyScheduleChkLabel">
+                                <span class="">.</span>
+                            </label>
+                        </div>
+                        <div class="MyScheduleChk">
+                            <input type="radio" id="approvalManagerDocumentSeparatorEmpty" @chkSeparator3 value="3" name="approvalManagerDocumentSeparator" onchange="approvalManagerEditDocNum()">
+                            <label for="approvalManagerDocumentSeparatorEmpty" class="NS MyScheduleChkLabel">
+                                <span class="">@_Language.Get("없음")</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+
+        <div class="DocumentConfigNumEx">
+            <div class="DocumentConfigNumExText">
+                <span style="font-weight:bold;">@documentNumber</span>
+            </div>
+            <div class="DocumentConfigNumExBtn clearfix">
+                <div class="DocumentConfigNumExBtnLeft">
+                    <button type="button" onclick="approvalManagerCallContentViewer(@Model.ID)"><span class="DocumentConfigNumExIcon">@_Language.Get("문서 미리보기")</span></button>
+                </div>
+                @*<div class="DocumentConfigNumExBtnRight">
+                        <button type="button"><i class="glyphicon glyphicon-check DefaultIcon"></i>적용</button>
+                        <button type="button"><i class="fa fa-remove DefaultIcon"></i>취소</button>
+                    </div>*@
+            </div>
+        </div>
+        <div class="DocumentConfigNumEx">
+            <div class="DocumentConfigNumExText">
+                <span style="font-weight:bold;"><i class="fa fa-key"></i> Security Type</span>
+            </div>
+            <div class="DocumentConfigNumExBtn clearfix">
+                <div class="DocumentConfigNumExBtnLeft" style="padding:10px 0px 0px 10px;">
+                    <label class="RadioHead">
+                        <input type="radio" value="0" @chk1 name="SecurityType" onchange="approvalManagerChangeSecurityType()">
+                        <span class="Radiochkmark"></span>
+                        @_Language.Get("일반문서")
+                    </label>
+                    <label class="RadioHead">
+                        <input type="radio" value="1" @chk2 name="SecurityType" onchange="approvalManagerChangeSecurityType()">
+                        <span class="Radiochkmark"></span>
+                        @_Language.Get("보안문서")
+                    </label>
+                    <label class="RadioHead">
+                        <input type="radio" value="2" @chk3 name="SecurityType" onchange="approvalManagerChangeSecurityType()">
+                        <span class="Radiochkmark"></span>
+                        @_Language.Get("비밀문서")
+                    </label>
+                    <label class="CheckHead" style="margin-left:30px;">
+                        <input type="checkbox" @chk4 id="approvalManagerIsFixed" onchange="approvalManagerChangeIsFixed()">
+                        <span class="Radiochkmark"></span>
+                        @_Language.Get("수정불가")
+                    </label>
+                </div>
+                @*<div class="DocumentConfigNumExBtnRight">
+                        <button type="button"><i class="glyphicon glyphicon-check DefaultIcon"></i>적용</button>
+                        <button type="button"><i class="fa fa-remove DefaultIcon"></i>취소</button>
+                    </div>*@
+            </div>
+        </div>
+    </div>
+
+    <div class="DocumentConfigUser">
+        <div class="clearfix">
+            <div>
+                <div class="CreateMessageUserLeft">
+                    <i class="fa fa-building DefaultIcon"></i>@_Language.Get("사업부 선택") :
+                </div>
+                <select id="approvalManagerSelectBusinessUnitID" class="NoLineSelect" style="padding-left: 20px;" onchange="approvalManagerChangeBusinessUnit()">
+                    @foreach (var corp in corpLists)
+                    {
+                        var selectedStr = "";
+                        if (corp.ID == corporationID)
+                        {
+                            selectedStr = "selected";
+                        }
+                        <option value="@corp.ID" @selectedStr>@corp.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="DocumentConfigUserApproval">
+
+                <div class="CreateMessageUserTop clearfix">
+                    <div class="CreateMessageUserLeft">
+                        <i class="glyphicon glyphicon-user"></i>@_Language.Get("필수 참조자")
+                    </div>
+                    <div class="CreateMessageUserRight">
+                        <input type="hidden" id="approvalManagerAddAccountToRefferenceIDs0" value="" />
+                        <script>
+                            var stringArray = @Html.Raw(Json.Encode(refferenceAccountIDs));
+                            $('#approvalManagerAddAccountToRefferenceIDs0').val(stringArray);
+                        </script>
+                        <div id="existCheck_approvalManagerAddAccountToRefference"></div>
+                        @if (menuAuth[1])
+                        {
+                            <button type="button" class="IndexDefaultBtn" onclick="approvalManagerAddAccountToRefference()"><span class="CreateMessageUserBtnIcon1">@_Language.Get("직원 추가")</span></button>
+                            <button type="button" class="IndexDefaultBtn" onclick="approvalManagerDeleteAllAccountToRefference()"><span class="glyphicon glyphicon-trash"></span>@_Language.Get("전체 삭제")</button>
+                        }
+                    </div>
+                </div>
+                <div class="DocumentConfigUserListGrid clearfix">
+                    @foreach (var item in accountsRefference)
+                    {
+                        string idKey = "approvalRefferenceAccount_" + item.AccountID;
+                        var account = item.Account;
+                        string imgStr = "/Content/Images/Icon/profile.png";
+
+                        if (account.AccountDetail.Count() > 0)
+                        {
+                            var accoutDetail = account.AccountDetail.FirstOrDefault();
+                            if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                            {
+                                imgStr = accoutDetail.ImagePath;
+                            }
+                        }
+
+                        <div class="CreateMessageUserListDiv">
+                            <table class="DefaultTbl TblFixed">
+                                <tbody>
+                                    <tr>
+                                        <td scope="col" width="50px">
+                                            <div class="PostInfomationBodyImg">
+                                                <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                            </div>
+                                        </td>
+                                        <td scope="col" width="*">
+                                            <table class="TblFixed DefaultTbl">
+                                                <tbody>
+                                                    <tr>
+                                                        <td>
+                                                            <div class="CreateMessageUserListDivName">
+                                                                @account.AccountName
+                                                            </div>
+                                                            <div class="BoardInfomationTbListDivRight">
+                                                                <button type="button" class="CreateMessageUserListDivDletebtn" onclick="approvalManagerDeleteAccountToRefference(@account.ID)"><span class="glyphicon glyphicon-trash"></span></button>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>
+                                                            <div class="BoardInfomationTbListDivLeft">
+                                                                @account.Department.DepartmentName
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+
+                </div>
+            </div>
+
+        </div>
+        <div class="DocumentConfigUserApproval">
+            <div class="CreateMessageUserTop clearfix">
+                <div class="CreateMessageUserLeft">
+                    <i class="glyphicon glyphicon-user"></i>@_Language.Get("필수 결재자") : @_Language.Get("체크 시 최종결재자로 \"고정\" 지정 됩니다.")
+                </div>
+                <div class="CreateMessageUserRight">
+                    <input type="hidden" id="approvalManagerAddAccountToApprovalIDs0" value="" />
+                    <script>
+                            var stringArray = @Html.Raw(Json.Encode(approvaleAccountIDs));
+                            $('#approvalManagerAddAccountToApprovalIDs0').val(stringArray);
+                    </script>
+                    <div id="existCheck_approvalManagerAddAccountToApproval"></div>
+                    @if (menuAuth[1])
+                    {
+
+                        <button type="button" class="IndexDefaultBtn" onclick="approvalManagerAddAccountToApproval()"><span class="CreateMessageUserBtnIcon1">@_Language.Get("직원 추가")</span></button>
+                        <button type="button" class="IndexDefaultBtn" onclick="approvalManagerAddDeptToApproval(@intDept)"><i class="fa fa-users" aria-hidden="true" style="margin-right:0px;"></i> <i class="fa fa-plus" aria-hidden="true" style="margin-right:5px; font-size:2px;"></i>@_Language.Get("검토그룹 추가")</button>
+                        <button type="button" class="IndexDefaultBtn" onclick="approvalManagerDeleteAllAccountToApproval()"><span class="glyphicon glyphicon-trash"></span>@_Language.Get("전체 삭제")</button>
+                    }
+                </div>
+            </div>
+
+            <div class="DocumentConfigUserListGrid clearfix" id="approvalPersonalAppLineWrap">
+
+                @foreach (var item in accountsApproval)
+                {
+                    string idKey = "approvalApprovalAccount_" + item.AccountID;
+                    var account = item.Account;
+                    string imgStr = "/Content/Images/Icon/profile.png";
+
+                    if (account.AccountDetail.Count() > 0)
+                    {
+                        var accoutDetail = account.AccountDetail.FirstOrDefault();
+                        if (!string.IsNullOrEmpty(accoutDetail.ImagePath))
+                        {
+                            imgStr = accoutDetail.ImagePath;
+                        }
+                    }
+
+                    if (item.ApprovalType == 4)
+                    {
+                        chk1 = "checked";
+                        chk2 = "";
+                        chk3 = "";
+                    }
+                    else if (item.ApprovalType == 2)
+                    {
+                        chk1 = "";
+                        chk2 = "checked";
+                        chk3 = "";
+                    }
+                    else if (item.ApprovalType == 6)
+                    {
+                        chk1 = "";
+                        chk2 = "";
+                        chk3 = "checked";
+                    }
+                    string endAppChk = "";
+                    if (item.ApprovalType == 5)
+                    {
+                        endAppChk = "checked";
+                    }
+
+                    string idKey1 = "approvalLineSetApprovalType1_" + account.ID;
+                    string idKey2 = "approvalLineSetApprovalType2_" + account.ID;
+                    string idKey3 = "approvalLineSetApprovalType3_" + account.ID;
+
+                    <div accountID="@account.ID" class="CreateMessageUserListDiv" style=" width:320px;">
+                        <table class="DefaultTbl TblFixed h-100">
+                            <tbody>
+                                <tr>
+                                    <td scope="col" width="12px" class="h-100">
+                                        <div class="portlet-header ui-sortable-handle TreeListMenuLine h-100" id="ApprovalApprovalLineSortHandle_@item.ID">
+                                            <div></div>
+                                            <div></div>
+                                        </div>
+                                    </td>
+                                    <td scope="col" width="20px" class="tCenter">
+                                        @intCol
+                                    </td>
+                                    @if (item.ApprovalType != 6)
+                                    {
+                                        <td scope="col" width="32px" class="tCenter">
+                                            <div class="LoginAccountsListDivChk">
+
+                                                <label for="@idKey">
+                                                    <span class="LoginAccountsListDivChkBox"></span>
+                                                    <span class="PostInfomationBodyImg" style="display:inline-block">
+                                                        <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/profile.png';" />
+                                                    </span>
+                                                </label>
+                                            </div>
+                                        </td>
+                                        <td scope="col" width="*" style="padding-left:5px;">
+                                            <table class="TblFixed DefaultTbl">
+                                                <tbody>
+                                                    <tr>
+                                                        <td>
+                                                            <div class="CreateMessageUserListDivName">
+                                                                @account.AccountName 
+                                                            </div>
+
+
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>
+                                                            <div class="BoardInfomationTbListDivLeft">
+                                                                @account.Department.DepartmentName
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    }
+                                    else
+                                    {
+                                        <td scope="col" width="*" style="padding-left:5px; cursor:pointer;" colspan="2" onclick="ApprovalCallParallelWrap('@item.ID','@item.AccountID')">
+                                            <table class="TblFixed DefaultTbl">
+                                                <tbody>
+                                                    <tr>
+                                                        <td rowspan="2" style="height:50px;">
+                                                            <div class="CreateMessageUserListDivName" style="padding-top:0px;">
+                                                                @_Language.Get(@account.AccountName)
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </td>
+
+                                    }
+                                    <td scope="col" width="155px" class="TblFixed" >
+                                        <div class="DefaultHeadChk CreateApprovalLineListChk" style="text-align:center;">
+                                            @if (item.ApprovalType == 5)
+                                            {
+                                                <input type="hidden" name="approvalTypes" id="@idKey" value="5" />
+                                                <input type="radio" id="@idKey1" name="approvalLineSetApprovalType1_@account.ID" checked onchange="approvalApprovalLineSetChangeApprovalType('@account.ID')">
+                                                <label for="@idKey1" class="NS">@_Language.Get("최종결재")</label>
+                                            }
+                                            else
+                                            {
+                                                <input type="hidden" name="approvalTypes" id="@idKey" value="@item.ApprovalType" />
+                                                if (item.ApprovalType != 6)
+                                                {
+
+                                                    <input type="radio" id="@idKey1" name="approvalLineSetApprovalType1_@account.ID" @chk1 onchange="approvalApprovalLineSetChangeApprovalType('@account.ID')">
+                                                    <label for="@idKey1" class="NS mBottom5 mTop5">@_Language.Get("결재")</label>
+                                                    <input type="radio" id="@idKey2" name="approvalLineSetApprovalType1_@account.ID" @chk2 onchange="approvalApprovalLineSetChangeApprovalType('@account.ID')">
+                                                    <label for="@idKey2" class="NS mBottom5 mTop5">@_Language.Get("합의")</label>
+                                                }
+                                                else
+                                                {
+                                                    <input type="radio" id="@idKey3" name="approvalLineSetApprovalType1_@account.ID" @chk3 onchange="approvalApprovalLineSetChangeApprovalType('@account.ID')">
+                                                    <label for="@idKey3" class="NS mBottom5 mTop5">@_Language.Get("검토")</label>
+                                                }
+
+                                            }
+
+                                        </div>
+
+                                    </td>
+                                    <td scope="col" width="25px" class="tCenter">
+                                        @if (accountsApproval.Count() == intCol && item.ApprovalType != 6)
+                                        {
+                                        <input type="checkbox" name="approvalManagerApprovalAccount" @endAppChk id="approvalManagerApprovalAccount" value="@item.AccountID" onchange="approvalManagerChangeEndApproval(@account.ID)">
+                                        }
+                                        <button type="button" class="CreateMessageUserListDivDletebtn" onclick="approvalManagerDeleteAccountToApproval(@account.ID)"><span class="glyphicon glyphicon-trash"></span></button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    intCol = intCol + 1;
+                }
+
+
+            </div>
+            <div class="pTop10 pBottom10 clearfix w-100" style="overflow-x:hidden;display:block;" id="ApprovalParallelWrap">
+
+            </div>
+        </div>
+    </div>
+
+    <div class="DocumentConfigSign">
+        <div class="DocumentConfigSignTitle">
+            <span class="DocumentConfigSignIcon">@_Language.Get("서명 표시 방법")</span>
+        </div>
+        <div class="clearfix">
+            <div class="DocumentConfigSignChk">
+                @{
+                    string chkRead = "disabled";
+                    if (menuAuth[1])
+                    {
+                        chkRead = "";
+                    }
+                }
+                <label class="RadioHead">
+                    <input type="radio" @signChk1 value="false" @chkRead name="approvalManagerIsSign" onchange="approvalManagerChangeIsSign()">
+                    <span class="Radiochkmark"></span>
+                    <span class="DocumentConfigSignChkImg">
+                        <img src="~/Content/Images/Icon/icon_approval_sign1.png" />
+                    </span>
+                </label>
+            </div>
+            <div class="DocumentConfigSignChk">
+                <label class="RadioHead">
+                    <input type="radio" @signChk2 value="true" @chkRead name="approvalManagerIsSign" onchange="approvalManagerChangeIsSign()">
+                    <span class="Radiochkmark"></span>
+                    <span class="DocumentConfigSignChkImg">
+                        <img src="~/Content/Images/Icon/1_조중현.gif" />
+                    </span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <div class="DocumentConfigSignLine">
+        <div class="DocumentConfigSignLineDiv">
+            <div class="DocumentConfigSignTitle">
+                <label class="RadioHead">
+                    <input type="radio" value="1" @appLineChk1 @chkRead name="approvalManagerAppLine" onchange="approvalManagerChangeAppLine()">
+                    <span class="Radiochkmark"></span>
+                    <span>
+                        @_Language.Get("결재폼 형식") 1
+                    </span>
+                </label>
+            </div>
+            <div class="DocumentConfigSignLineContent">
+                @Html.Action("ApprovalLineForm1", "ApprovalManager")
+            </div>
+        </div>
+        <div class="DocumentConfigSignLineDiv">
+            <div class="DocumentConfigSignTitle">
+                <label class="RadioHead">
+                    <input type="radio" value="2" @appLineChk2 @chkRead name="approvalManagerAppLine" onchange="approvalManagerChangeAppLine()">
+                    <span class="Radiochkmark"></span>
+                    <span>
+                        @_Language.Get("결재폼 형식") 2
+                    </span>
+                </label>
+            </div>
+            <div class="DocumentConfigSignLineContent">
+                @Html.Action("ApprovalLineForm2", "ApprovalManager")
+            </div>
+        </div>
+        <div class="DocumentConfigSignLineDiv">
+            <div class="DocumentConfigSignTitle">
+                <label class="RadioHead">
+                    <input type="radio" value="3" @appLineChk3 @chkRead name="approvalManagerAppLine" onchange="approvalManagerChangeAppLine()">
+                    <span class="Radiochkmark"></span>
+                    <span>
+                        @_Language.Get("결재폼 형식") 3
+                    </span>
+                </label>
+            </div>
+            <div class="DocumentConfigSignLineContent">
+                @Html.Action("ApprovalLineForm3", "ApprovalManager")
+            </div>
+        </div>
+    </div>
+
+
+</div>
+
+
+}
+else
+{
+<div class="EmptyListPage">
+    <div class="EmptyListPageIcon"></div>
+    <div class="EmptyListPageTitle">
+        @_Language.Get("등록된 문서 서식이 없습니다")
+    </div>
+</div>
+
+}
+
+
+<script>
+
+    $(function () {
+        $("#approvalPersonalAppLineWrap").sortable({
+            connectWith: ".CreateMessageUserListDiv",
+            handle: ".portlet-header",
+            //placeholder: "portlet-placeholderMenu",
+            update: function (event, ui) {
+                var newIDs = [];
+                var listElements = $("#approvalPersonalAppLineWrap").children('div');
+                for (var i = 0; i < listElements.length; i++) {
+                    var accountID = listElements[i].getAttribute("accountID");
+                    newIDs.push(accountID);
+                }
+
+                var approvalTypes = [];
+                $('input[name="approvalTypes"]').each(function () {
+                    var value = $(this).attr("value");
+                    approvalTypes.push(value);
+                });
+
+                var approvalTypesNew = [];
+                if (newIDs.length != approvalTypes.length) {
+                    for (var i = 0; i < newIDs.length; i++) {
+                        if (i > (approvalTypes.length - 1)) {
+                            approvalTypesNew.push(4);
+                        } else if (i == (approvalTypes.length - 1)) {
+                            approvalTypesNew.push(4);
+                        } else {
+                            approvalTypesNew.push(approvalTypes[i]);
+                        }
+                    }
+                }
+
+                //  alert(approvalTypes);
+                approvalManagerAddAccountToApprovalUpdate(newIDs, approvalTypes);
+                //alert(newIDs);
+                //approvalManagerCallDocumentConfig(); //설정UPDATE 일단 주석처리
+            }
+        }).disableSelection();
+    });
+
+
+</script>
+
+
+
+<script>
+    function approvalManagerNumber(flag) {
+        var input = $("#approvalManagerDocumentNumbers");
+        var minValue = 3;
+        var maxValue = 10;
+        var currentVal = parseInt(input.val());
+
+        if (!isNaN(currentVal)) {
+            if (flag == 'minus') {
+                if (currentVal > minValue) {
+                    input.val(currentVal - 1);
+
+                    approvalManagerEditDocNum();
+
+                } else {
+                    alert("@_Language.Get("문서번호 최소값은 3 입니다")");
+                    input.val(minValue);
+                }
+
+            } else if (flag == 'plus') {
+                if (currentVal < maxValue) {
+                    input.val(currentVal + 1);
+
+                    approvalManagerEditDocNum();
+
+                } else {
+                    alert("@_Language.Get("문서번호 최대값은 10 입니다")");
+                    input.val(maxValue);
+                }
+
+            }
+        } else {
+            input.val(minValue);
+            approvalManagerEditDocNum();
+        }
+    }
+
+    function approvalManagerEditDocNum() {
+        if (!confirm("@_Language.Get("서식의 문서채번 규칙을 변경하시겠습니까?")")) {
+            approvalManagerCallDocumentConfig();
+            return false;
+        }
+
+
+        var numbers = [];
+        $('input[name="approvalManagerDocumentNumber"]:checked').each(function () {
+            numbers.push($(this).attr("value"));
+        });
+
+        var numDigit = $("#approvalManagerDocumentNumbers").val();
+        var separator = $('input[name="approvalManagerDocumentSeparator"]:checked').val();
+        var dtID = $('#approvalManagerDocumentTypeID').val();
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { documentTypeID: dtID, numbers: numbers, numDigit: numDigit, separator: separator },
+            url: "/ApprovalManager/ChangeDocumentTypeNumber",
+            success: function (str) {
+                $('#loading').hide();
+                approvalManagerCallDocumentConfig();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("@_Language.Get("에러가 발생하였습니다")");
+                $('#loading').hide();
+            }
+        });
+        //alert(numbers);
+    }
+
+
+</script>
+
+
+@*<div style="border:1px solid red;width:100%;height:400px;">
+        @Html.Action("ApprovalLineForm", "ApprovalManager")
+    </div>*@

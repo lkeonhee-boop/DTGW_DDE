@@ -1,0 +1,104 @@
+﻿@model NGI.Core.Models.Board
+@{
+    Layout = null;
+    AjaxOptions ajaxCreateBoardOpts = new AjaxOptions
+    {
+        UpdateTargetId = "boardManagerBoardInfomation",
+        Url = "/BoardManager/EditBoard",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+@using (Ajax.BeginForm(ajaxCreateBoardOpts))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.ID)
+    @Html.HiddenFor(m => m.OrderNo)
+    @Html.HiddenFor(m => m.BoardType)
+
+    <div class="CreateBoardWrap">
+        <div class="CreateBoardTop">
+            <div class="CreateBoardTitle">
+                <span>@_Language.Get("게시판 수정")</span>
+            </div>
+            <div class="CreateBoardClose">
+                <button type="button" onclick="boardManagerCallBoardInfomation()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="CreateBoardArea">
+            <table>
+                <tbody>
+                    <tr>
+                        <th><span class="asterisk-danger">*</span>@Html.DisplayNameFor(model => model.BoardName)</th>
+                    </tr>
+                    <tr>
+                        <td class="">
+                            <div class="CreateBoardAreaInput">
+                                @Html.EditorFor(model => model.BoardName, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50" } })
+                            </div>
+                            <div class="CreateBoardAreaErrText">
+                                @Html.ValidationMessageFor(model => model.BoardName, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>@Html.DisplayNameFor(model => model.BoardType) : @_Language.Get("변경불가")</th>
+                    </tr>
+                    <tr>
+                        <td class="">
+                            <div class="CreateBoardTypeText">
+                                @if (Model.BoardType)
+                                {
+                                    <span class="CreateBoardTypeTextIcon1">@Model.BoardTypeStr</span>
+                                }
+                                else
+                                {
+                                    <span class="CreateBoardTypeTextIcon2">@Model.BoardTypeStr</span>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>@_Language.Get("사용여부")</th>
+                    </tr>
+                    <tr>
+                        <td class="">
+                            @{
+                                string chk1 = "";
+                                string chk2 = "checked";
+                                if (Model.StateFlag)
+                                {
+                                    chk1 = "checked";
+                                    chk2 = "";
+                                }
+                            }
+                            <div class="CreateBoardUse">
+                                <label>
+                                    <input type="radio" value="true" name="StateFlag" @chk1 />
+                                    <span class="CreateBoardUsechk NS">@_Language.Get("예")</span>
+                                </label>
+                                <label>
+                                    <input type="radio" value="false" name="StateFlag" @chk2 />
+                                    <span class="CreateBoardUsechk NS">@_Language.Get("아니오")</span>
+                                </label>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="CreateBoardBtnWrap">
+            <button class="IndexDefaultBtnC" type="submit">
+                @_Language.Get("수정")
+            </button>
+            <button class="IndexDefaultBtn" type="button" onclick="boardManagerCallBoardInfomation()">
+                @_Language.Get("취소")
+            </button>
+        </div>
+    </div>
+}
+
+

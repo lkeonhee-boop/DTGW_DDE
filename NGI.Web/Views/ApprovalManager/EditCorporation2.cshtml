@@ -1,0 +1,72 @@
+﻿@model NGI.Core.Models.ApprovalCorporation
+@{
+    Layout = null;
+    AjaxOptions ajaxCreateApprovalCorporationOpts = new AjaxOptions
+    {
+        UpdateTargetId = "corporationTabView",
+        Url = "/ApprovalManager/EditCorporation2",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+}
+
+@using (Ajax.BeginForm(ajaxCreateApprovalCorporationOpts))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.ID)
+    @Html.HiddenFor(m => m.AreaCode)
+    @Html.HiddenFor(m => m.IsPriority)
+    @Html.HiddenFor(m => m.Name)
+    @Html.HiddenFor(m => m.ShortName)
+    @Html.HiddenFor(m => m.CorporationNo)
+    @Html.HiddenFor(m => m.CompanyNo)
+    @Html.HiddenFor(m => m.StateFlag)
+
+
+    <div class="CreateCoporationWrap">
+        <div class="CreateTop CreateCoporationTop clearfix">
+            <div class="CreateTitle CreateCoporationTitle">
+                <span>@_Language.Get("추가 사업자번호")</span>
+            </div>
+            <div class="CreateCloseBtn CreateCoporationCloseBtn">
+                <button type="button" onclick="approvalManagerCallCorporationTabView()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+        <div class="CreateCoporationArea">
+            <div class="CreateProjectAreaDiv">
+                <table class="DefaultTbl ">
+
+
+                    <tr class="">
+                        <th>
+                            <span class="glyphicon glyphicon-info-sign DefaultIconS"></span>@Html.DisplayNameFor(model => model.CompanyNo2) : 125-81-55522
+                        </th>
+                    </tr>
+                    <tr class="">
+                        <td>
+                            <div class="clearfix">
+                                <div class="MyScheduleInputFull">
+                                    @Html.EditorFor(model => model.CompanyNo2, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "12" } })
+                                </div>
+                            </div>
+                            <div class="MyScheduleInputErrText">
+                                @Html.ValidationMessageFor(model => model.CompanyNo2, "", new { @class = "text-danger" })
+                            </div>
+                        </td>
+                    </tr>
+                   
+                </table>
+            </div>
+            <div class="CreateCoporationBtnWrap">
+                <button class="IndexDefaultBtn" type="submit">
+                    @_Language.Get("수정")
+                </button>
+                <button type="button" class="IndexDefaultBtn" onclick="approvalManagerCallCorporationTabView()">
+                    @_Language.Get("취소")
+                </button>
+            </div>
+        </div>
+    </div>
+}

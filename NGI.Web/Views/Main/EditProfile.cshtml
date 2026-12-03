@@ -1,0 +1,283 @@
+﻿@model NGI.Core.Models.Account
+@using NGI.Core.Models;
+@{
+    Layout = null;
+    var toDay = DateTime.Now;
+    var detail = (AccountDetail)ViewBag.AccountDetail;
+    AccountGroup group = (AccountGroup)ViewBag.Group;
+
+    string groupImgLink = "/Content/Images/tree/icon_userGroup_notUse.png";
+    string groupName = _Language.Get("소속된 그룹없음");
+    if (group != null)
+    {
+        if (group.StateFlag)
+        {
+            groupImgLink = "/Content/Images/tree/icon_userGroup.png";
+        }
+
+        groupName = group.AccountGroupName;
+    }
+
+    string deptName = (string)ViewBag.DeptName;
+    var sa = Model.ApprovalSecurityTypeAccount.FirstOrDefault();
+    string st = "D";
+    if (sa != null) {
+        st = sa.ApprovalSecurityType.Name;
+        if (st != "D") {
+            if (sa.IsSecurity)
+            {
+                st = st + "S";
+            }
+            else { 
+                st = st + "C";
+            }
+            
+        }
+    }
+
+}
+
+
+@using (Ajax.BeginForm("EditProfile", "Main", null, new AjaxOptions()
+{
+    UpdateTargetId = "popUpLayer1",
+    LoadingElementId = "loading",
+    HttpMethod = "POST"
+}, new { enctype = "multipart/form-data", id = "fileFrm", name = "fileFrom" }))
+{
+
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.ID)
+    @Html.HiddenFor(m => m.DepartmentID)
+    @Html.HiddenFor(m => m.PositionID)
+    @Html.HiddenFor(m => m.AccountGroupID)
+    @Html.HiddenFor(m => m.LogPW)
+    @Html.HiddenFor(m => m.RegDate)
+    @Html.HiddenFor(m => m.StateFlag)
+    @Html.HiddenFor(m => m.IsSuperAdmin)
+
+
+
+    <div class="EditProfileWrap">
+        <div class="EditProfileTop">
+            <div class="EditProfileTitle">
+                <span>Profile @_Language.Get("수정")</span>
+            </div>
+            <div class="EditProfileClose">
+                <button type="button" onclick="layerCloseMain()">
+                    <span class="glyphicon glyphicon-remove"></span>
+                </button>
+            </div>
+        </div>
+
+        <div class="EditProfileImgWrap" style="">
+            <div class="EditProfileImgDiv">
+                @{
+                    string imgStr = "/Content/Images/Icon/editProfile_profile.png";
+                    string signStr = "/Content/Images/Icon/editProfile_sign.png";
+
+                    if (!string.IsNullOrEmpty(detail.ImagePath))
+                    {
+                        imgStr = detail.ImagePath + "?mb=" + toDay.ToString("yyyyMMddHHmmss");
+                    }
+
+                    if (!string.IsNullOrEmpty(detail.SignPath))
+                    {
+                        signStr = detail.SignPath + "?mb=" + toDay.ToString("yyyyMMddHHmmss");
+                    }
+                }
+                <div class="EditProfileImg" id="uploadEditMemberImage">
+                    <img src="@imgStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/editProfile_profile.png';" />
+                </div>
+                <div class="EditProfileImgBtn" style="display: none;">
+                    <input type="file" name="file1" id="fu1" style="display:none;" onclick="initEditMemberImage()" />
+                    <button type="button" class="IndexDefaultBtn2" onclick="clickEditMemberImageFileButton()">@_Language.Get("수정")</button>
+                    <button type="button" class="IndexDefaultBtn2" onclick="memberEditImageCancel()">@_Language.Get("삭제")</button>
+                </div>
+            </div>
+            <div class="EditProfileImgDiv">
+                <div class="EditProfileImg" id="uploadEditMemberSignImage">
+                    <img src="@signStr" onerror="this.onerror=null;this.src='/Content/Images/Icon/editProfile_sign.png';" />
+                </div>
+                <div class="EditProfileImgBtn" style="display:none;">
+                    <input type="file" name="file2" id="fu2" style="display:none;" onclick="initEditMemberSignImage()" />
+                    <button type="button" class="IndexDefaultBtn2" onclick="clickEditMemberSignImageFileButton()">@_Language.Get("수정")</button>
+                    <button type="button" class="IndexDefaultBtn2" onclick="signEditImageCancel()">@_Language.Get("삭제")</button>
+                </div>
+            </div>
+        </div>
+        <div class="EditProfileGroup clearfix pBottom10">
+            <div class="EditProfileGroupIcon">
+                <img src="@groupImgLink" />
+            </div>
+            <div class="EditProfileGroupName">
+                @_Language.Get("부서") : @deptName <span class="EditProfileGroupIcon2"> @_Language.Get("권한그룹") : @groupName </span>&nbsp;&nbsp;
+                <i class="fa fa-key DefaultIcon"></i> @_Language.Get("보안등급") : @st
+            </div>
+        </div>
+
+
+
+        <div class="EditProfileArea mTop10">
+            <table class="EditProfileAreaTb">
+                <tbody>
+                    <tr class="EditProfileAreaTbTr">
+                        <th style="">
+                            <span class="glyphicon glyphicon-user"></span>@Html.DisplayNameFor(m => m.AccountName)
+                        </th>
+                        <td>
+                            <div class="EditProfileAreaTbInput">
+                                @Html.EditorFor(model => model.AccountName, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "50", @class = "", @readonly = true } })
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="EditProfileAreaTbTr2">
+                        <td></td>
+                        <td style="">
+                            @Html.ValidationMessageFor(model => model.AccountName, "", new { @class = "text-danger" })
+                        </td>
+                    </tr>
+                    <tr class="EditProfileAreaTbTr">
+                        <th style="">
+                            <span class="glyphicon glyphicon-envelope"></span>@Html.DisplayNameFor(m => m.Email)
+                        </th>
+                        <td style="">
+                            <div class="EditProfileAreaTbInput">
+                                @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @onkeypress = "if(event.keyCode==13){return false;}", @maxlength = "100", @class = "", @readonly = true } })
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="EditProfileAreaTbTr2">
+                        <td></td>
+                        <td style="">
+                            @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="tRight">
+                <button type="submit" class="IndexDefaultBtn2">@_Language.Get("수정")</button>
+                <button type="button" class="IndexDefaultBtn2" onclick="layerCloseMain()">@_Language.Get("닫기")</button>
+            </div>
+        </div>
+
+
+    </div>
+
+}
+
+
+<script>
+
+    function clickEditMemberImageFileButton() {
+        document.getElementById("fu1").click();
+    }
+
+    function initEditMemberImage() {
+        document.querySelector('#fu1').addEventListener('change', handleEditMemberImageFileSelect, false);
+    }
+
+    function memberEditImageCancel() {
+        document.getElementById("fu1").value = "";
+        $('#uploadEditMemberImage img').remove();
+        var selDiv = document.querySelector("#uploadEditMemberImage");
+        var html = "<img src='/Content/Images/Icon/editProfile_profile.png'>";
+        @if (!string.IsNullOrEmpty(detail.ImagePath)) {
+            <Text>
+            html = "<img src='@detail.ImagePath'>";
+            </Text>
+        }
+        selDiv.innerHTML = html;
+    }
+
+    function handleEditMemberImageFileSelect(e) {
+        //alert(e.target.files);
+        var selDiv = document.querySelector("#uploadEditMemberImage");
+
+        if (!e.target.files || !window.FileReader) return;
+
+        selDiv.innerHTML = "";
+
+        var files = e.target.files;
+        var filesArr = Array.prototype.slice.call(files);
+        var i = 0;
+
+        filesArr.forEach(function (f) {
+            var f = files[i];
+
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                var html = null;
+                if (!f.type.match("image.*")) {
+                    $('#uploadEditMemberImage img').remove();
+                    html = "<img src='/Content/Images/Icon/editProfile_profile.png' style='width:100px;height:100px;'>";
+                    alert("no-image");
+                } else {
+                    html = "<img src=\"" + e.target.result + "\" style='width:100px;height:100px;'>";
+                    $('#uploadEditMemberImage img').remove();
+                }
+                selDiv.innerHTML = html;
+            }
+            reader.readAsDataURL(f);
+        });
+    }
+
+
+    function clickEditMemberSignImageFileButton() {
+        document.getElementById("fu2").click();
+    }
+
+    function initEditMemberSignImage() {
+        document.querySelector('#fu2').addEventListener('change', handleEditMemberSignImageFileSelect, false);
+
+    }
+
+    function signEditImageCancel() {
+        document.getElementById("fu2").value = "";
+        $('#uploadEditMemberSignImage img').remove();
+        var selDiv = document.querySelector("#uploadEditMemberSignImage");
+        var html = "<img src='/Content/Images/Icon/editProfile_sign.png'>";
+        @if (!string.IsNullOrEmpty(detail.SignPath)) {
+            <Text>
+            html = "<img src='@detail.SignPath'>";
+            </Text>
+        }
+
+        selDiv.innerHTML = html;
+    }
+
+    function handleEditMemberSignImageFileSelect(e) {
+        //alert(e.target.files);
+        var selDiv = document.querySelector("#uploadEditMemberSignImage");
+
+        if (!e.target.files || !window.FileReader) return;
+
+        selDiv.innerHTML = "";
+
+        var files = e.target.files;
+        var filesArr = Array.prototype.slice.call(files);
+        var i = 0;
+
+        filesArr.forEach(function (f) {
+            var f = files[i];
+
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                var html = null;
+                if (!f.type.match("image.*")) {
+                    $('#uploadEditMemberSignImage img').remove();
+                    html = "<img src='/Content/Images/Icon/editProfile_sign.png' style='width:100px;height:100px;'>";
+
+                    alert("no-image");
+                } else {
+                    html = "<img src=\"" + e.target.result + "\" style='width:100px;height:100px;'>";
+                    $('#uploadEditMemberSignImage img').remove();
+                }
+                selDiv.innerHTML = html;
+            }
+            reader.readAsDataURL(f);
+        });
+    }
+
+</script>

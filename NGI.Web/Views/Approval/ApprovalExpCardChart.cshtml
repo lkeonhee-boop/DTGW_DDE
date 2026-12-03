@@ -1,0 +1,117 @@
+﻿
+@{
+    Layout = null;
+    var toDay = DateTime.Now;
+    string[] labelArray = new string[6];
+    for (var i = 0; i < 6; i++) {
+        int chkInt = i * -1;
+        var month = toDay.AddMonths(chkInt).ToString("MMMM");
+        labelArray[i] = month;
+    }
+
+    List<decimal> amoList = (List<decimal>)ViewBag.AmoList;
+    List<decimal> useAmoList = (List<decimal>)ViewBag.UseAmoList;
+}
+
+<script src="~/Scripts/chartJs/chart-2.7.1.min.js"></script>
+<script>
+        var cardBackgroundColorInput = ['rgba(255, 99, 132, 0.2)', 'rgba(54, 162, 235, 0.2)', 'rgba(255, 206, 86, 0.2)', 'rgba(75, 192, 192, 0.2)', 'rgba(153, 102, 255, 0.2)', 'rgba(255, 159, 64, 0.2)', 'rgba(171, 223, 179, 0.2)', 'rgba(182, 217, 147, 0.2)'];
+        var cardColorInput = ['rgba(255, 99, 132, 1)', 'rgba(54, 162, 235, 1)', 'rgba(255, 206, 86, 1)', 'rgba(75, 192, 192, 1)', 'rgba(153, 102, 255, 1)', 'rgba(255, 159, 64, 1)', 'rgba(171, 223, 179, 1)', 'rgba(182, 217, 147, 1)'];
+</script>
+
+<div>
+
+</div>
+<canvas id="cardChart" style="width:100%;height:100%;min-height:280px;min-width:250px;"></canvas>
+
+<script>
+    var ctx = document.getElementById('cardChart').getContext('2d');
+    @*var labelArray = @Html.Raw(Json.Encode(exampleArray));
+    var dataArray = @Html.Raw(Json.Encode(answerArray));*@
+
+    var labelArray = @Html.Raw(Json.Encode(labelArray));
+
+     var x_time  = ['@labelArray[4]', '@labelArray[3]', '@labelArray[2]', '@labelArray[1]', '@labelArray[0]'];
+  var y_data2 = ['@amoList[4].ToString("###0")', '@amoList[3].ToString("###0")', '@amoList[2].ToString("###0")', '@amoList[1].ToString("###0")', '@amoList[0].ToString("###0")'];
+    var y_data1 = ['@useAmoList[4].ToString("###0")', '@useAmoList[3].ToString("###0")', '@useAmoList[2].ToString("###0")', '@useAmoList[1].ToString("###0")', '@useAmoList[0].ToString("###0")'];
+    new Chart(document.getElementById('cardChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: x_time,
+      datasets: [{
+        type:'line',
+        label: '@_Language.Get("승인")',
+        fill:false,
+        backgroundColor: 'rgba(255, 99, 132, 0.3)',
+          borderColor: 'rgba(255, 99, 132, 0.5)',
+        data: y_data1,
+        yAxisID: 'left-axis'
+      }, {
+        label: '@_Language.Get("사용")',
+        fill: true,
+        backgroundColor: 'rgba(54, 162, 235, 0.2)',
+        borderColor: 'rgba(54, 162, 235, 1)',
+        data: y_data2,
+        yAxisID: 'right-axis'
+      }]
+    },
+    options: {
+      legend: {position:'bottom', usePointStyle:true},
+      maintainAspectRatio:false,
+      responsive: true,
+      title: {display: false},
+        tooltips: {
+            mode: 'index', intersect: false,
+            callbacks: {
+                label: function (tooltipItem, data) {
+                    var value = data.datasets[tooltipItem.datasetIndex].data[tooltipItem.index];
+                    if (parseInt(value) >= 1000) {
+                        return ' ' + value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+                    } else {
+                        return ' ' + value;
+                    }
+                }
+            } // end callbacks:
+        },
+      hover: {mode: 'nearest', intersect: true},
+      scales: {
+        xAxes: [{display: true, stacked:true, scaleLabel: {display: false, labelString: 'time'}}],
+        yAxes: [{
+          type:'linear',
+          id:'left-axis',
+          display: false,
+          position: 'left',
+            scaleLabel: { display: true, labelString: 'KRW' },
+            ticks: {
+                beginAtZero: true,
+                userCallback: function (value, index, values) {
+                    value = value.toFixed(1);
+                    value = value.toString();
+                    value = value.split(/(?=(?:...)*$)/);
+                    value = value.join(',');
+                    return value;
+                }
+            }
+        },{
+          type:'linear',
+          id:'right-axis',
+          display: true,
+          position: 'right',
+          stacked:false,
+          scaleLabel: {display: true, labelString: 'KRW'},
+                gridLines: { drawOnChartArea: false },
+                ticks: {
+                    beginAtZero: true,
+                    userCallback: function (value, index, values) {
+                        value = value.toFixed(1);
+                        value = value.toString();
+                        value = value.split(/(?=(?:...)*$)/);
+                        value = value.join(',');
+                        return value;
+                    }
+                }
+        }]
+      }
+    }
+  });
+</script>

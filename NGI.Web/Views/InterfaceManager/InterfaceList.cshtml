@@ -1,0 +1,245 @@
+﻿
+@{
+    Layout = null;
+    string searchingStr = (string)ViewBag.SearchStr;
+
+    //ViewBag.D365 = "";
+    //ViewBag.ETAX = "";
+    //ViewBag.CARD = "";
+    //ViewBag.SF = "";
+    //ViewBag.IMG = "";
+
+    //DateTime? D365 = null;
+
+
+}
+<div style="margin-bottom:5px;height:20px;margin-top:10px;">
+    <div style="width:100%">
+        <span style="font-size:15px;">인터페이스 상태 변경</span>
+    </div>
+    <div style="height: 1px; background: #dee2e6; width: 100%; ">        
+    </div>
+</div>
+<div style="margin-bottom: 5px; height: 120px; margin-top: 10px; margin-left: 50px; width: 100%;">
+    
+    <div style="margin-top: 10px; margin-left: 20px; width:100%;">
+        <span>※ : 재실행 후 실행 성공 여부는 인터페이스 내역에서 최종 실행 일시로 확인 가능합니다.</span><br />
+        <span> &nbsp;&nbsp;&nbsp;&nbsp;재실행을 하게되면 최종 실행 일시는 전일 00시50분으로 설정됩니다. </span><br />
+        <span>  &nbsp;&nbsp;&nbsp;&nbsp;D365&nbsp;&nbsp; : 10분주기.</span><br />
+        <span>  &nbsp;&nbsp;&nbsp;&nbsp;ETAX &nbsp;&nbsp;: 10분주기.</span><br />
+        <span>  &nbsp;&nbsp;&nbsp;&nbsp;CARD : 1일.</span><br />
+        <span>  &nbsp;&nbsp;&nbsp;&nbsp;SF &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: 1일.</span><br />
+        <span>  &nbsp;&nbsp;&nbsp;&nbsp;IMG&nbsp;&nbsp;&nbsp;: 1일.</span>
+    </div>
+
+</div>
+
+<div style="margin-bottom: 5px; height: 20px; margin-top: 20px; width: 100%;">
+    <div style="float:left;">
+        <span style="font-size:15px;">인터페이스 내역</span>
+    </div>
+    <div style="float:right; display:none;">
+        <span>상세여부 : </span><span class="badge badge-primary" style="padding:4px;font-weight:normal;">상세내용있음</span> <span class="badge badge-danger" style="padding:4px;font-weight:normal;">상세내용없음</span>
+    </div>
+</div>
+
+<table class="table table-bordered">
+    <colgroup>
+        <col width="30%" />
+        <col width="*" />
+        <col width="10%" />
+        <col width="10%" />
+    </colgroup>
+    <thead>
+        <tr class="auditTR">
+            <th style="text-align:center;vertical-align:middle; height:50px;">
+                구분
+            </th>
+            <th style="text-align:center;">
+                최종 실행 일시
+            </th>
+            <th style="text-align:center;">
+                <span>상세</span>
+            </th>
+            <th style="text-align:center;">
+                <span>재실행</span>
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr style="height:30px;">
+            <td style="text-align: left; padding-left: 50px; vertical-align: middle;">
+                D365
+            </td>
+            <td style="text-align: left; padding-left: 50px; vertical-align: middle;">
+                @{
+
+                    if (ViewBag.D365 != "")
+                    {
+                        <span>@ViewBag.D365</span>
+                    }
+                }
+            </td>
+            <td style="text-align: center; vertical-align: middle;">
+                <span class="badge badge-primary" style="padding:4px;cursor:pointer;font-weight:normal;" onclick="callDetail('D365')">상세</span>
+            </td>
+            <td style="text-align:center; vertical-align:middle;">
+                <button type="button" class="IndexDefaultBtn" onclick="fnRefresh('1');">
+                    <i class="glyphicon glyphicon-refresh"></i>@_Language.Get("재실행")
+                </button>
+            </td>
+        </tr>
+        <tr style="height:30px;vertical-align:middle;">
+            <td style="text-align: left; padding-left: 50px; vertical-align: middle;">
+                ETAX(세금계산서)
+            </td>
+            <td style="text-align: left; padding-left: 50px; vertical-align: middle;">
+                @{
+
+                    if (ViewBag.ETAX != "")
+                    {
+                        <span>@ViewBag.ETAX</span>
+                    }
+                }
+            </td>
+            <td style="text-align: center; vertical-align: middle;">
+                <span class="badge badge-primary" style="padding:4px;cursor:pointer;font-weight:normal;" onclick="callDetail('ETAX')">상세</span>
+            </td>
+            <td style="text-align:center; vertical-align:middle;">
+                <button type="button" class="IndexDefaultBtn" onclick="fnRefresh('2');">
+                    <i class="glyphicon glyphicon-refresh"></i>@_Language.Get("재실행")
+                </button>
+            </td>
+        </tr>
+        <tr style="height:30px;">
+            <td style="text-align: left; padding-left: 50px; vertical-align: middle;">
+                CARD(법인카드 사용내역)
+            </td>
+            <td style="text-align: left; padding-left: 50px; vertical-align: middle;">
+                @{
+
+                    if (ViewBag.CARD != "")
+                    {
+                        <span>@ViewBag.CARD</span>
+                    }
+                }
+            </td>
+            <td style="text-align: center; vertical-align: middle;">
+                <span class="badge badge-primary" style="padding:4px;cursor:pointer;font-weight:normal;" onclick="callDetail('CARD')">상세</span>
+            </td>
+            <td style="text-align:center; vertical-align:middle;">
+                <button type="button" class="IndexDefaultBtn" onclick="fnRefresh('3');">
+                    <i class="glyphicon glyphicon-refresh"></i>@_Language.Get("재실행")
+                </button>
+            </td>
+        </tr>
+        <tr style="height:30px;">
+            <td style="text-align: left; padding-left: 50px; vertical-align: middle;">
+                SF(인사정보)
+            </td>
+            <td style="text-align: left; padding-left: 50px; vertical-align: middle;">
+                @{
+
+                    if (ViewBag.SF != "")
+                    {
+                        <span>@ViewBag.SF</span>
+                    }
+                }
+            </td>
+            <td style="text-align: center; vertical-align: middle;">
+              
+                <span class="badge badge-primary" style="padding:4px;cursor:pointer;font-weight:normal;" onclick="callDetail('SF')">상세</span>
+            
+            </td>
+            <td style="text-align:center; vertical-align:middle;">
+                <button type="button" class="IndexDefaultBtn" onclick="fnRefresh('4');">
+                    <i class="glyphicon glyphicon-refresh"></i>@_Language.Get("재실행")
+                </button>
+            </td>
+        </tr>
+        <tr style="height:30px;">
+            <td style="text-align: left; padding-left: 50px; vertical-align: middle;">
+                IMG(인사정보 이미지)
+            </td>
+            <td style="text-align: left; padding-left: 50px; vertical-align: middle;">
+                @{
+
+                    if (ViewBag.IMG != "")
+                    {
+                        <span>@ViewBag.IMG</span>
+                    }
+                }
+            </td>
+            <td style="text-align: center; vertical-align: middle;">
+                <span class="badge badge-primary" style="padding:4px;cursor:pointer;font-weight:normal;" onclick="callDetail('IMG')">상세</span>
+            </td>
+            <td style="text-align:center; vertical-align:middle;">                
+                <button type="button" class="IndexDefaultBtn" onclick="fnRefresh('5');">
+                    <i class="glyphicon glyphicon-refresh"></i>@_Language.Get("재실행")
+                </button>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<script>
+    function fnDataEncript() {
+        if (confirm('암호화 진행 하시겠습니까?')) {
+
+            $.ajax({
+                type: "POST",
+                cache: false,              
+                url: "/InterfaceManager/DataEncript",
+                success: function (str) {
+                   // alert(str);
+                    location.reload(true);
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+    }
+
+    function fnRefresh(Gbn) {
+        if (confirm('재실행 하시겠습니까?')) {
+
+            $.ajax({
+                type: "POST",
+                cache: false,
+                data: { gbn: Gbn },
+                url: "/InterfaceManager/InterfaceRefresh",
+                success: function (str) {
+                   // alert(str);
+                    location.reload(true);
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("@_Language.Get("에러가 발생하였습니다")");
+                    $('#loading').hide();
+                }
+            });
+        }
+    }
+
+
+    function callDetail(auditID) {
+        layOutView();
+
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: { section: auditID },
+            url: "/InterfaceManager/InterfaceListDetail",
+            success: function (str) {
+                $('#popUpLayer2').html(str);
+                $('#loading').hide();
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $('#loading').hide();
+                alert("에러가 발생하였습니다.\n관리자에게 문의바랍니다.");
+            }
+        });
+    }
+</script>

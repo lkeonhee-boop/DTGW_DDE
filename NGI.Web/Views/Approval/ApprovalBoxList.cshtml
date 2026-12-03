@@ -1,0 +1,160 @@
+﻿
+@{
+    Layout = null;
+}
+
+<div class="MailBoxListWrap">
+    <div class="MailBoxListBtnWrap">
+        <button type="button" class="MailBoxListBtn" onclick="approvalCreateDocument()">
+            <i class="fa fa-file-text"></i>@_Language.Get("문서 작성")
+        </button>
+    </div>
+    <div class="ApprovalBoxListMenuWrap">
+		<div class="">
+			<div class="ApprovalBoxListMenu" name="approvalBox" id="approvalBox_dashBoard" onclick="approvalSelectBox('dashBoard',0)">
+				<div class="ApprovalBoxListMenuText">
+					<i class="fa fa-bar-chart MailBoxListMenuIcon"></i>@_Language.Get("결재현황")
+				</div>
+			</div>
+
+			<div class="">
+				<div class="ApprovalBoxListMenu">
+					<div class="ApprovalBoxListMenuText">
+						<span class="ApprovalBoxListMenuTextLeft DivEllipsis"><i class="fa fa-inbox MailBoxListMenuIcon"></i>@_Language.Get("상신함")</span>
+						@*<i class="glyphicon ApprovalBoxListArrowIcon2"></i>*@
+					</div>
+				</div>
+				<div class="ApprovalBoxListMenu2DepthWrap">
+					<div class="ApprovalBoxListMenu2Depth" name="approvalBox" id="approvalBox_ing" onclick="approvalSelectBox('ing',0)">
+						<div class="ApprovalBoxListMenuText ">
+							<i class="fa fa-hourglass-half MailBoxListMenuIcon"></i>[@ViewBag.ApprovalIngCount] @_Language.Get("진행중인문서")
+						</div>
+					</div>
+					<div class="ApprovalBoxListMenu2Depth" name="approvalBox" id="approvalBox_return" onclick="approvalSelectBox('return',0)">
+						<div class="ApprovalBoxListMenuText ">
+							<i class="fa fa-times MailBoxListMenuIcon"></i>[@ViewBag.ApprovalReturnBoxCount] @_Language.Get("반려문서")
+						</div>
+					</div>
+					<div class="ApprovalBoxListMenu2Depth" name="approvalBox" id="approvalBox_temp" onclick="approvalSelectBox('temp',0)">
+						<div class="ApprovalBoxListMenuText ">
+							<i class="fa fa-history MailBoxListMenuIcon"></i>[@ViewBag.ApprovalTempCount] @_Language.Get("임시저장문서")
+						</div>
+					</div>
+					<div class="ApprovalBoxListMenu2Depth" name="approvalBox" id="approvalBox_end" onclick="approvalSelectBox('end',0)">
+						<div class="ApprovalBoxListMenuText ">
+							<i class="glyphicon glyphicon-ok MailBoxListMenuIcon"></i>@*[@ViewBag.ApprovalEndCount]*@ @_Language.Get("결재완료문서")
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="">
+				<div class="ApprovalBoxListMenu">
+					<div class="ApprovalBoxListMenuText">
+						<span class="ApprovalBoxListMenuTextLeft DivEllipsis"><i class="fa fa-inbox MailBoxListMenuIcon"></i>@_Language.Get("수신함")</span>
+						@*<i class="glyphicon ApprovalBoxListArrowIcon2"></i>*@
+					</div>
+				</div>
+                <div class="ApprovalBoxListMenu2DepthWrap">
+                    <div class="ApprovalBoxListMenu2Depth" name="approvalBox" id="approvalBox_myBox" onclick="approvalSelectBox('myBox',0)">
+                        <div class="ApprovalBoxListMenuText ">
+                            <i class="fa fa-clipboard MailBoxListMenuIcon"></i>[@ViewBag.MyBoxCount] @_Language.Get("승인/반려하기")
+                        </div>
+                    </div>
+                    <div class="ApprovalBoxListMenu2Depth" name="approvalBox" id="approvalBox_ing2" onclick="approvalSelectBox('ing2',0)">
+                        <div class="ApprovalBoxListMenuText ">
+                            <i class="fa fa-hourglass-half MailBoxListMenuIcon"></i>[@ViewBag.ApprovalIngCount2] @_Language.Get("진행중인문서")
+                        </div>
+                    </div>
+                    <div class="ApprovalBoxListMenu2Depth" name="approvalBox" id="approvalBox_refference" onclick="approvalSelectBox('refference',0)">
+                        <div class="ApprovalBoxListMenuText ">
+                            <i class="glyphicon glyphicon-share MailBoxListMenuIcon"></i>@*[@ViewBag.ApprovalRefCount]*@ @_Language.Get("참조 문서")
+                        </div>
+                    </div>
+                    <div class="ApprovalBoxListMenu2Depth" name="approvalBox" id="approvalBox_end2" onclick="approvalSelectBox('end2',0)">
+                        <div class="ApprovalBoxListMenuText ">
+                            <i class="glyphicon glyphicon-ok MailBoxListMenuIcon"></i>@*[@ViewBag.ApprovalEndCount]*@ @_Language.Get("결재완료문서")
+                        </div>
+                    </div>
+                </div>
+			</div>
+
+			<div class="">
+				<div class="ApprovalBoxListMenu">
+					<div class="ApprovalBoxListMenuText">
+						<span class="ApprovalBoxListMenuTextLeft DivEllipsis"><i class="fa fa-inbox MailBoxListMenuIcon"></i>@_Language.Get("전체문서함")</span>
+						@*<i class="glyphicon ApprovalBoxListArrowIcon2"></i>*@
+					</div>
+				</div>
+				<div class="ApprovalBoxListMenu2DepthWrap">
+					<div class="ApprovalBoxListMenu2Depth" name="approvalBox" id="approvalBox_total" onclick="approvalSelectBox('total',0)">
+						<div class="ApprovalBoxListMenuText ">
+							<i class="fa fa-inbox MailBoxListMenuIcon"></i>@*[@ViewBag.ApprovalEndCount]*@ @_Language.Get("전체문서")
+						</div>
+					</div>
+				</div>
+			</div>
+
+        @Html.Action("ApprovalDefaultBoxList", "Approval")
+		</div>
+    </div>
+
+    <div class="">
+        <div class="ApprovalBoxListMenu" name="approvalBox" id="approvalBox_configuration" onclick="approvalSelectBox('configuration',0)">
+            <div class="ApprovalBoxListMenuText">
+                <i class="fa fa-gear MailBoxListMenuIcon"></i>@_Language.Get("전자결재 설정")
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var flag = $("#approvalBoxType").val();
+    var boxID = $("#approvalBoxID").val();
+    if (boxID != "" && flag != "") {
+        $("[name=approvalBox]").removeClass('MailBoxListMenuSelect');
+        switch (flag) {
+            case "dashBoard":
+                $("#approvalBox_dashBoard").addClass("MailBoxListMenuSelect");
+                break;
+            case "myBox":
+                $("#approvalBox_myBox").addClass("MailBoxListMenuSelect");
+                break;
+            case "return":
+                $("#approvalBox_return").addClass("MailBoxListMenuSelect");
+                break;
+            case "configuration":
+                $("#approvalBox_configuration").addClass("MailBoxListMenuSelect");
+                break;
+            case "temp":
+                $("#approvalBox_temp").addClass("MailBoxListMenuSelect");
+                break;
+            case "ing":
+                $("#approvalBox_ing").addClass("MailBoxListMenuSelect");
+                break;
+            case "ing2":
+                $("#approvalBox_ing2").addClass("MailBoxListMenuSelect");
+                break;
+            case "refference":
+                $("#approvalBox_refference").addClass("MailBoxListMenuSelect");
+                break;
+            case "end":
+                $("#approvalBox_end").addClass("MailBoxListMenuSelect");
+                break;
+            case "end2":
+                $("#approvalBox_end2").addClass("MailBoxListMenuSelect");
+                break;
+            case "total":
+                $("#approvalBox_total").addClass("MailBoxListMenuSelect");
+                break;
+            case "accountBox":
+                $("#approvalBox_accountBox_" + boxID).addClass("MailBoxListMenuSelect");
+                break;
+            case "partBox":
+                $("#approvalBox_partBox_" + boxID).addClass("MailBoxListMenuSelect");
+                break;
+            case "comBox":
+                $("#approvalBox_comBox_" + boxID).addClass("MailBoxListMenuSelect");
+                break;
+        }
+    }
+</script>

@@ -1,0 +1,86 @@
+﻿@{
+    ViewBag.Title = _Language.Get("카드사용자현황");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+
+    AjaxOptions expExpCardUserExpCardUserListOpts = new AjaxOptions
+    {
+        UpdateTargetId = "expCardUserListExpCardUserListView",
+        Url = "/ExpCardUser/ExpCardUserList",
+        LoadingElementId = "loading",
+        HttpMethod = "POST"
+    };
+
+}
+
+<script>
+    var head = $('head').html();
+    $('head').append("<link href='/Content/ExpCardManager/Index.css' rel='stylesheet' />");
+    $('head').append("<link href='/Content/Schedule/Index.css' rel='stylesheet' />");//등록
+</script>
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">
+        <div class="indexWrapSection1 clearfix">
+            @if (UIWidth == "1400px")
+            {
+                //상기 조건이 SDI임 그때만 메뉴 타이틀 표시
+                <div class="windowTitle">
+                    @_Language.Get("카드사용자현황")
+                </div>
+            }
+
+            <div class="indexLeftAuthWrap">
+
+            </div>
+            @using (Ajax.BeginForm(null, null, expExpCardUserExpCardUserListOpts, new { id = "expExpCardUserExpCardUserListFrm" }))
+            {
+                <input type="hidden" id="expExpCardUserExpCardUserListSorting" name="sorting" value="" />
+                <input type="hidden" id="expExpCardUserExpCardUserListPage" name="page" value="" />
+
+                <div class="indexRightBtnWrap">
+                    <button type="button" class="IndexDefaultBtn" onclick="expExpCardUserCallExpCardUserList()">
+                        <i class="glyphicon glyphicon-refresh"></i>@_Language.Get("조회")
+                    </button>
+                </div>
+
+                <div class="indexRightBtnWrap">
+                    <div class="indexSearchBtnWrap">
+                        <div class="indexSearchBoxWrap">
+                            <input class="form-control" placeholder="@_Language.Get("카드번호"), @_Language.Get("소유주")" name="searchStr" type="text">
+                        </div>
+                        <div class="indexSearchIconWrap">
+                            <button type="submit" style="display:none;" id="expExpCardUseExpCardUserViewSubmitBtn"></button>
+
+                            <button class="btn btn-default" type="button" onclick="expExpCardUserCallExpCardUserList()">
+                                <span class="glyphicon glyphicon-search"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            }
+
+        <input type="hidden" id="expExpCardUserExpCardUserListTempPage" value="" />
+        </div>
+        <div class="indexWrapSection2" id="expCardUserListExpCardUserListView">
+            @Html.Action("ExpCardUserList", "ExpCardUser")
+        </div>
+    </div>
+</div>
+
+<script>
+
+    function expExpCardUserCallExpCardUserList() {
+        $('#expExpCardUserExpCardUserListPage').val("");
+        $('#expExpCardUseExpCardUserViewSubmitBtn').click();
+    }
+
+    function expAccountManagerPageWithCallExpAccountList() {
+        var page = $('#expExpCardUserExpCardUserListTempPage').val();
+        $('#expExpCardUserExpCardUserListPage').val(page);
+        $('#expAccountManagerExpAccountListSubmitBtn').click();
+    }
+
+</script>

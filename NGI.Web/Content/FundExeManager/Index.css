@@ -1,0 +1,197 @@
+﻿
+.fundExeManagerApprovalListWrap {
+    width: 100% !important;
+    height: 25px;
+}
+
+
+
+.fundExeManagerControlHeadLeft {
+    width: 330px;
+    height: 40px;
+    display: inline-block;
+    border-right: 1px solid #d1d1d1;
+}
+
+
+.fundExeManagerControlBodyLeft {
+    width: 330px;
+    height: Calc(100% - 70px);
+    display: inline-block;
+    border-right: 1px solid #d1d1d1;
+    overflow: hidden;
+}
+
+
+
+.fundExeManagerControlHeadRight {
+    width: Calc(100% - 260px);
+    height: 40px;
+    display: inline-block;
+    overflow-y: hidden;
+    overflow-x: hidden;
+}
+
+
+.fundExeManagerControlBodyRight {
+    width: Calc(100% - 260px);
+    height: Calc(100% - 70px);
+    display: inline-block;
+    overflow: scroll;
+}
+
+
+
+.budgetManagerTb {
+    width: 100%;
+}
+
+
+.fundExeManagerTd {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left !important;
+}
+
+.budgetManagerHeadTR {
+    height: 37px;
+    border-top: 2px solid #d1d1d1;
+    border-bottom: 1px solid #d1d1d1;
+}
+
+    .budgetManagerHeadTR th {
+        text-align: center;
+        vertical-align: middle;
+        padding: 0 10px;
+    }
+
+        .budgetManagerHeadTR th span {
+            padding: 9px 22px 9px 8px;
+        }
+
+            .budgetManagerHeadTR th span.Sorting {
+                display: inline-block;
+                cursor: pointer;
+                background: url('../Images/Icon/tb_icon01.png') no-repeat right 11px;
+            }
+
+            .budgetManagerHeadTR th span.SortingUp {
+                cursor: pointer;
+                display: inline-block;
+                background: url('../Images/Icon/tb_icon01.png') no-repeat right -46px;
+            }
+
+            .budgetManagerHeadTR th span.SortingDown {
+                cursor: pointer;
+                display: inline-block;
+                background: url('../Images/Icon/tb_icon01.png') no-repeat right -17px;
+            }
+
+
+
+/*스크롤바숨기기*/
+#fundExeManagerRightTopWrap {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+}
+
+    #fundExeManagerRightTopWrap::-webkit-scrollbar {
+        display: none; /* Chrome, Safari, Opera*/
+    }
+
+
+
+
+#fundExeManagerLeftBottomWrap {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+}
+
+    #fundExeManagerLeftBottomWrap::-webkit-scrollbar {
+        display: none; /* Chrome, Safari, Opera*/
+    }
+
+
+.fundExeManagerBodyTR {
+    height: 40px;
+    border-bottom: 1px solid #d1d1d1;
+}
+
+
+    .fundExeManagerBodyTR td {
+        text-align: center;
+        vertical-align: middle;
+        word-break: break-all;
+        padding: 0 7px;
+    }
+
+
+
+.fundExeManagerTdTotal {
+    height: 40px;
+    text-align: center;
+    background-color: #f1f4f9;
+    border-bottom: 1px solid #d1d1d1;
+}
+
+
+
+.HistoryTimeLineWrap {
+    width: 100%;
+    height: 500px;
+    overflow-y: scroll;
+}
+
+.HistoryTimeLineTopTR {
+    height: 40px;
+}
+
+.HistoryTimeLineTop {
+    width: 62px;
+    background-image: url('../../Content/Images/Timeline/timeline01.png');
+}
+
+.HistoryTimeLineMiddleTR {
+    height: 105px;
+}
+
+.HistoryTimeLineMiddle {
+    background-image: url('../../Content/Images/Timeline/timeline02.png');
+}
+
+.HistoryTimeLineBottomTR {
+    height: 32px;
+}
+
+.HistoryTimeLineBottom {
+    background-image: url('../../Content/Images/Timeline/timeline03.png');
+}
+
+.HistoryTimeLineBoxWrap {
+    width: 100%;
+    height: 105px;
+    border: 1px solid #d1d1d1;
+    padding: 8px;
+}
+
+.HistoryTimeLineBoxHeight {
+    height: 25px;
+}
+
+.HistoryTimeLineBoxRightMargin {
+    width: 30px;
+}
+
+
+.WorkTblSelect select {
+    width: 80px;
+    height: 30px;
+    border-radius: 5px;
+    border: 1px solid #d1d1d1;
+    padding: 0 8px;
+}
+
+.tHover:hover {
+    background: #e5e5e5 !important;
+}

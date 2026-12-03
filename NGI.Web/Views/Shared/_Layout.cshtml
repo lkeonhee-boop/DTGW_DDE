@@ -1,0 +1,317 @@
+﻿@{
+    bool chk = (bool)Session["chat"];
+
+    string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+    var langArray = lang.Split('-');
+    string langF = langArray[0].ToLower();
+    string langJsStr = "/Scripts/site-" + langF + ".js?a=20211102";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    @*<title>@ViewBag.Title - NGIGroupWare</title>*@
+    <title>e-Accounting - Jeju Dream Tower</title>
+    <link href="~/Content/font-awesome/css/font-awesome.min.css" rel="stylesheet" />
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/Content/PagedList.css" rel="stylesheet" />
+    <link href="~/Scripts/fullcalendar/fullcalendar.css" rel="stylesheet" />
+    <link href="~/Content/Shared/_Layout.css?a=20211102" rel="stylesheet" />
+    <link href="~/Content/Shared/Glypicon.css" rel="stylesheet" />
+
+    <link href="~/Scripts/simplebar/simplebar.css" rel="stylesheet" />
+    <script src="~/Scripts/simplebar/simplebar.js"></script>
+
+    <link href="~/Content/Menu/WindowMenu.css" rel="stylesheet" />
+    <link href="~/Content/Main/AccountInformation.css" rel="stylesheet" />
+    <link href="~/Content/Project/Index.css" rel="stylesheet" />
+    <link href="~/Content/SharedUI/SelectAccountWindow.css" rel="stylesheet" />
+    <link href="~/Content/Main/DashBoard.css" rel="stylesheet" />
+
+    <script src="~/Scripts/jquery-3.4.1.min.js"></script>
+
+    <script src="~/Scripts/fullcalendar/lib/moment.min.js"></script>
+    <script src="~/Scripts/fullcalendar/lib/jquery.min.js"></script>
+    <script src="~/Scripts/fullcalendar/fullcalendar.min.js"></script>
+    <script src='~/Scripts/fullcalendar/lang-all.js'></script>
+
+    <link href="~/Scripts/toastr/toastr.css" rel="stylesheet" />
+    <script src="~/Scripts/toastr/toastr.js"></script>
+
+    @*<script src="http://dmaps.daum.net/map_js_init/postcode.v2.js"></script>*@
+    <script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+    @*동영상 플레이어*@
+    <script src="~/Scripts/jwplayer-7.4.4/jwplayer.js"></script>
+    <script type="text/javascript">jwplayer.key = "mKARjkEkNoK+Fn9UDotyDUgRxGcuINSVbsIEZg==";</script>
+    <link href="~/Scripts/jwplayer-7.4.4/skins/six.css" rel="stylesheet" />
+
+    <link href="~/Content/splitter/jquery.enhsplitter.css" rel="stylesheet" />
+    <script src="~/Scripts/splitter/jquery.enhsplitter.js"></script>
+
+    @RenderSection("Header", required: false)
+
+</head>
+<body onload="startPullCounting()">
+    <div id="popUpLayer1" style="position:fixed;top:10%;width:800px;z-index:1000002;margin:0 auto;left:50%;margin-left:-400px;"></div>
+    <div id="popUpLayer2" style="position:fixed;top:10%;width:1200px;z-index:1000002;margin:0 auto;left:50%;margin-left:-600px;"></div>
+    <div id="popUpLayer3" style="position:fixed;top:10%;width:450px;z-index:1000002;margin:0 auto;left:50%;margin-left:-225px;"></div>
+    <div id="popUpLayer4" style="position:fixed;top:10%;width:1400px;z-index:1000002;margin:0 auto;left:50%;margin-left:-700px;"></div>
+    @*popUpLayer5 : 파일업로드시 화면위에 떠서 프로그레스 처리 *@
+    <div id="popUpLayer5" style="position: fixed; top: 10%; width: 50%; z-index: 1000002; margin: 0 auto; left: 25%; background-color: #fff; padding: 10px; border: 3px solid #5bc3b9; border-radius: 10px; display: none;">
+        <div class="clearfix ProgressStepWrap">
+            <div style="width:100%;color:red;text-align:center;padding-top:5px;padding-bottom:5px;">
+                @_Language.Get("결재 요청 진행 중 입니다") @_Language.Get("잠시만 기다려 주십시오")
+            </div>
+            <!--ProgressStepChk 추가-->
+            <div id="popUpLayer5_step1" class="progressText fa ProgressStep1">
+                <span>@_Language.Get("문서유효성 체크")</span>
+            </div>
+            <div id="popUpLayer5_step2" class="progressText fa ProgressStep2">
+                <span>@_Language.Get("문서저장")</span>
+            </div>
+            <div id="popUpLayer5_step3" class="progressText fa ProgressStep3">
+                <span>@_Language.Get("파일업로드")</span>
+            </div>
+        </div>
+        <div class="progress" style="height:4px;margin:0 10px 10px 10px;">
+            <div class="progress-bar progressPercent" style="width:0%; height:3px; background:red;">
+            </div>
+        </div>
+    </div>
+
+    <div id="loading" class="load">
+        <div style="margin:0 auto;">
+            <img src="~/Content/Images/loader.gif" />
+        </div>
+    </div>
+    <div class="bodyAllWrap">
+        <div class="MainBodyWrap">
+            <div class="MainMenuWrap">
+                @Html.Action("WindowMenu", "Menu")
+            </div>
+            <div class="MainContentsWrap" onclick="viewMenuBox(1)">
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+
+    <div id="all_body" style="display:none;" onclick="layerCloseMain()"></div>
+    <div id="all_body2" style="display:none;"></div>
+
+    @if (chk)
+    {
+        <div id="entView" style="width:450px;height:700px;position:fixed;top:50px;right:-448px;border:1px solid #898888;z-index:1000000;background:#fff;border-bottom-left-radius:3px;border-bottom-right-radius:3px;">
+        </div>
+    }
+
+    <div id="menuView" style="width:450px;height:700px;position:absolute;top:50px;left:-450px;z-index:1000000;background:#fff;border-bottom-left-radius:3px;border-bottom-right-radius:3px;box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 1px 5px 0 rgba(0, 0, 0, 0.12);">
+    </div>
+
+    <div id="scheduleWindow" style="width:580px;position:absolute;top:100px;left:50%;margin-left:-290px;z-index:1000002;">
+    </div>
+
+    <div id="resourceScheduleWindow" style="width:580px;position:absolute;top:100px;left:50%;margin-left:-290px;z-index:1000002;">
+    </div>
+
+    <div id="selectMemberWindow" style="width:850px;position:absolute;top:100px;left:50%;margin-left:-425px;z-index:1000002;">
+        @*@Html.Action("SelectAccountWindow", "SharedUI", new { viewTypeSharedUI = "true,false,false", returnWindow = "test" , returnManuName = "게시판 사용자선택" })*@
+        @*viewTypeSharedUI[true/false,true/false,true/false] : 텝(임직원,개인,공유)을 보이는 방법*@
+        @*returnWindow + "_receiveWindow(flag, accountIDs[배열-전체선택시 필요])"*@
+    </div>
+
+    <div id="selectDocumentWindow" style="width:1000px;position:absolute;top:100px;left:50%;margin-left:-500px;z-index:1000001;">
+        @*@Html.Action("SelectDocumentWindow", "SharedUI", new { returnWindow = "Board" , returnManuName = "게시글 양식선택" })*@
+        @*returnWindow + "_receiveWindow(flag, long id) 0:게시판글, 1:웹메일, 2:전자결재 "*@
+    </div>
+
+    <div id="documentDetailWindow" style="width:1100px; height:800px; overflow:auto; display:none; background-color:white; position:absolute;top:100px;left:50%;margin-left:-500px;z-index:1000001; border:solid 2px red;">
+        @*@Html.Action("DocumentDetailWindow", "SharedUI", new { returnWindow = "Board" , returnManuName = "게시글 양식선택" })*@
+    </div>
+
+
+    @*공유첨부파일에서 사용*@
+    <form id="sharedUIDownloadZipFile" action="/SharedUI/DownloadZipFile" method="POST">
+        <input type="hidden" name="caller" id="sharedZipCaller" value="" />
+        <input type="hidden" name="id" id="sharedZipUseID" value="" />
+        <input type="hidden" name="longID" id="sharedZipUseLongID" value="" />
+        <input type="submit" id="sharedDownloadZipSubmitBtn" style="display:none;" />
+    </form>
+    @*공유첨부파일에서 사용*@
+    <form id="sharedUIDownloadFile" action="/SharedUI/Download" method="POST">
+        <input type="hidden" name="caller" id="sharedCaller" value="" />
+        <input type="hidden" name="id" id="sharedUseID" value="" />
+        <input type="hidden" name="longID" id="sharedUseLongID" value="" />
+        <input type="submit" id="sharedDownloadSubmitBtn" style="display:none;" />
+    </form>
+    <script>
+        function callSharedUIZipFile(caller, id, longID) {
+            $('#sharedZipCaller').val(caller);
+            $('#sharedZipUseID').val(id);
+            $('#sharedZipUseLongID').val(longID);
+            $('#sharedDownloadZipSubmitBtn').click();
+        }
+
+        function callSharedUIFile(caller, id, longID) {
+            $('#sharedCaller').val(caller);
+            $('#sharedUseID').val(id);
+            $('#sharedUseLongID').val(longID);
+            $('#sharedDownloadSubmitBtn').click();
+        }
+
+        var timer;
+        var pullCount = 180;
+        var pullPlayCheck = true;
+        function startPullCounting() {
+            timer = window.setTimeout("pullCounter()", 1000);
+        }
+
+        function pullCounter() {
+            if (!pullPlayCheck) {
+                return false;
+            }
+
+            pullCount = pullCount - 1;
+            $('#pullCounter').text("" + pullCount);
+            if (pullCount == 0) {
+                callPullInfomation();
+                pullCount = 180;
+                timer = window.setTimeout("pullCounter()", 1000);
+            }
+            else {
+                timer = window.setTimeout("pullCounter()", 1000);
+            }
+        }
+
+        //카운터뷰 호출
+        function callPullInfomation() {
+            $.ajax({
+                type: "GET",
+                cache: false,
+                url: "/Menu/PullInfomation",
+                success: function (str) {
+                    $('#PullInfomationView').html(str);
+                    $('#loading').hide();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                }
+            });
+        }
+
+        function setPullPlayer() {
+            var className = $('#pullPlayerIcon').attr('class');
+            if (className == "fa fa-pause") {
+                pullPlayCheck = false;
+                $('#pullPlayerIcon').removeClass();
+                $("#pullPlayerIcon").addClass("fa fa-play");
+            } else {
+                pullPlayCheck = true;
+                startPullCounting();
+                $('#pullPlayerIcon').removeClass();
+                $("#pullPlayerIcon").addClass("fa fa-pause");
+            }
+        }
+    </script>
+
+    <script src="~/Scripts/bootstrap.min.js"></script>
+    <script src="~/Scripts/jquery.unobtrusive-ajax.min.js"></script>
+    <script src="~/Scripts/jquery.validate.min.js"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+
+    <script src="@langJsStr"></script>
+
+    @*푸쉬 로직구현*@
+    <input type="hidden" id="pushDocumentID" value="" />
+    <input type="hidden" id="pushDocumentFlag" value="" />
+    <button id="pushDocumentSubmitBtn" style="display:none;"></button>
+
+    <script src="/Scripts/jquery.signalR-2.4.1.js"></script>
+    <script src="/signalr/hubs"></script>
+
+    <script>
+        $(function () {
+            $("#selectMemberWindow").draggable({ handle: "#selectMemberMove", containment: ".MainContentsWrap" });
+            $("#selectDocumentWindow").draggable({ handle: "#selectDocumentMove", containment: ".MainContentsWrap" });
+            $("#resourceScheduleWindow").draggable({ handle: "#resourceSchaduleMove", containment: ".MainContentsWrap" });
+            $("#scheduleWindow").draggable({ handle: "#MySchaduleMove", containment: ".MainContentsWrap" });
+            $("#documentDetailWindow").draggable({ handle: "#documentDetailMove", containment: ".MainContentsWrap" });
+            $("#popUpLayer1").draggable();
+            $("#popUpLayer2").draggable();
+            $("#popUpLayer3").draggable();
+            $("#popUpLayer4").draggable();
+        });
+    </script>
+
+    @if (!chk)
+    {
+        <script>
+
+        $(function () {
+            var login = $.connection.loginHub;
+
+            login.client.forcedLogout = function () {
+                //alert("@_Language.Get("강제 로그아웃됩니다")");
+                window.location.href = "/Account/LogOff";
+            };
+
+            $.connection.hub.start().done(function () {
+                login.server.connectUser('@ViewBag.USERID');
+            });
+
+            login.client.broadCastPush = function (title, content) {
+                toastr.options = {
+                    "closeButton": true,
+                    "debug": false,
+                    "newestOnTop": true,
+                    "progressBar": true,
+                    "positionClass": "toast-top-right",
+                    "preventDuplicates": true,
+                    "onclick": null,
+                    "showDuration": "300",
+                    "hideDuration": "1000",
+                    "timeOut": "10000",
+                    "extendedTimeOut": "10000",
+                    "showEasing": "swing",
+                    "hideEasing": "linear",
+                    "showMethod": "fadeIn",
+                    "hideMethod": "fadeOut"
+                };
+
+                toastr.success(content, title);
+                if (title == "@_Language.Get("전자결재")") {
+                    //전자결재 창이 열려있는 경우 좌측 박스리스트 갱신처리
+                    refreshApprovalWindowInSiteJS();
+                }
+            };
+
+            $("#pushDocumentSubmitBtn").click(function () {
+                try {
+                    var docID = $("#pushDocumentID").val();
+                    var flag = $("#pushDocumentFlag").val();
+
+                    login.server.pushDocument(docID, flag);
+
+                    $("#pushDocumentID").val("");
+                    $("#pushDocumentFlag").val("");
+                } catch(e) { }
+            });
+
+        });
+
+
+        function logOff() {
+            var login = $.connection.loginHub;
+            $.connection.hub.start().done(function () {
+                login.server.logOff('@ViewBag.USERID');
+            });
+            window.location.href = "/Account/LogOff";
+        }
+
+        </script>
+    }
+
+    @RenderSection("Script", required: false)
+
+</body>
+</html>

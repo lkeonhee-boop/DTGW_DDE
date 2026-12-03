@@ -1,0 +1,42 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    @*<title>@ViewBag.Title - NGIGroupWare</title>*@
+<title>e-Accounting - Jeju Dream Tower</title>
+    <link href="~/Content/font-awesome/css/font-awesome.min.css" rel="stylesheet" />
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/Content/Shared/_LayoutLogin.css" rel="stylesheet" />
+    @RenderSection("HeadStyle", required: false)
+
+</head>
+<body>
+
+    <div id="loading" class="load">
+        <div style="margin:0 auto;">
+            <img src="~/Content/Images/loader.gif" />
+        </div>
+    </div>
+
+    <table class="bodyTbl">
+        <tr>
+            <td class="bodyTblTD">
+                @RenderBody()
+            </td>
+        </tr>
+    </table>
+
+    <div id="all_body" style="display:none;" onclick="layerCloseMain()"></div>
+
+    <script src="~/Scripts/jquery-3.4.1.min.js"></script>
+    <script src="~/Scripts/bootstrap.min.js"></script>
+
+    <script src="~/Scripts/jquery.unobtrusive-ajax.min.js"></script>
+    <script src="~/Scripts/jquery.validate.min.js"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

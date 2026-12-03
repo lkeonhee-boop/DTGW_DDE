@@ -1,0 +1,17 @@
+﻿
+@{
+    Layout = null;
+}
+
+<script>
+    $('#expCardManagerCardID').val("@ViewBag.FirstCardID");
+</script>
+
+<div class="ExpCardViewWrap yScroll100">
+    <div class="ExpCardListWrap" id="ExpCardListView">
+        @Html.Action("ExpCardList", "ExpCardManager", new { page = ViewBag.page, useType = ViewBag.UseType, searchStr = ViewBag.SearchStr, sorting = ViewBag.Sorting })
+    </div>
+    <div class="ExpCardUserListWrap" id="ExpCardUserListView">
+        @Html.Action("ExpCardUserList", "ExpCardManager", new { cardID = ViewBag.FirstCardID })
+    </div>
+</div>
