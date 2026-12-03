@@ -51,6 +51,8 @@ namespace NGI.Web.Filters
                     _db.ServiceAudit.Add(audit);
                     _db.SaveChanges();
                     AuditID = audit.ID;
+                    // 액션에서 같은 요청의 감사로그 ID 를 쓸 수 있도록 (필터 인스턴스는 요청 간 공유되므로 속성 대신 HttpContext 에 보관)
+                    filterContext.HttpContext.Items["AuditTrail.AuditID"] = audit.ID;
                 }
             }
         }

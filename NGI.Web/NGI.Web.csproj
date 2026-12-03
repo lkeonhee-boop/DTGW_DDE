@@ -1888,6 +1888,7 @@
     <Content Include="Views\FundExeManager\ApprovalList.cshtml" />
     <Content Include="Views\FundExeManager\StatusHistoryView.cshtml" />
     <Content Include="Views\Audit\AuditFundExe.cshtml" />
+    <Content Include="Views\Audit\AuditStandRemarkPL.cshtml" />
     <Content Include="UploadResource\Approval\Document_488\BizCard Request Form_F.pdf" />
     <Content Include="UploadResource\Approval\Document_488\테스트 엑셀.xlsx" />
     <Content Include="UploadResource\Approval\Document_488\테스트 워드파일.docx" />

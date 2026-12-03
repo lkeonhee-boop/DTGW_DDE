@@ -230,25 +230,37 @@ namespace NGI.Core.WebRepositories
         /// <summary>
         /// 팝업 설정 저장(upsert). 해당 법인의 표준적요만 저장하며 저장된 건수를 반환한다.
         /// </summary>
-        public int SaveExpStandRemarkPLPopups(int corID, List<ExpStandRemarkPLPopupVM> items, int accountID)
+        public int SaveExpStandRemarkPLPopups(int corID, List<ExpStandRemarkPLPopupVM> items, int accountID, long? serviceAuditID = null)
         {
             if (items == null || items.Count == 0) return 0;
 
             var ids = items.Select(m => m.ExpStandRemarkID).Distinct().ToList();
-            var validIDs = _db.ExpStandRemark.Where(m => m.ExpCompanyID == corID && ids.Contains(m.ID)).Select(m => m.ID).ToList();
+            // 해당 법인의 표준적요만 저장 (코드/명은 감사로그 상세에 함께 남김)
+            var remarks = _db.ExpStandRemark.Where(m => m.ExpCompanyID == corID && ids.Contains(m.ID))
+                             .Select(m => new { m.ID, m.Code, m.Name }).ToList()
+                             .ToDictionary(m => m.ID);
+            var validIDs = remarks.Keys.ToList();
             var existing = _db.ExpStandRemarkPLPopup.Where(m => validIDs.Contains(m.ExpStandRemarkID)).ToDictionary(m => m.ExpStandRemarkID);
             var now = DateTime.Now;
             int count = 0;
+            var changes = new List<ExpStandRemarkPLChangeVM>();
 
             foreach (var item in items.GroupBy(m => m.ExpStandRemarkID).Select(g => g.Last()))
             {
-                if (!validIDs.Contains(item.ExpStandRemarkID)) continue;
+                if (!remarks.ContainsKey(item.ExpStandRemarkID)) continue;
 
                 var message = string.IsNullOrWhiteSpace(item.GuideMessage) ? null : item.GuideMessage.Trim();
                 if (message != null && message.Length > 200) message = message.Substring(0, 200);
 
                 ExpStandRemarkPLPopup row;
-                if (!existing.TryGetValue(item.ExpStandRemarkID, out row))
+                bool isNew = !existing.TryGetValue(item.ExpStandRemarkID, out row);
+
+                // 바뀐 것이 없으면 저장/감사로그 상세 모두 건너뜀 (설정이 없으면 '사용 안함, 문구 없음'과 같음)
+                bool beforeUse = isNew ? false : row.UsePopup;
+                string beforeMsg = isNew ? null : (string.IsNullOrWhiteSpace(row.GuideMessage) ? null : row.GuideMessage);
+                if (beforeUse == item.UsePopup && beforeMsg == message) continue;
+
+                if (isNew)
                 {
                     row = new ExpStandRemarkPLPopup { ExpStandRemarkID = item.ExpStandRemarkID };
                     _db.ExpStandRemarkPLPopup.Add(row);
@@ -257,12 +269,40 @@ namespace NGI.Core.WebRepositories
                 row.GuideMessage = message;
                 row.ModifyAccountID = accountID;
                 row.ModifyDate = now;
+
+                // 감사로그 상세에 남길 변경 내역
+                var remark = remarks[item.ExpStandRemarkID];
+                changes.Add(new ExpStandRemarkPLChangeVM
+                {
+                    Code = remark.Code,
+                    Name = remark.Name,
+                    IsNew = isNew,
+                    BeforeUsePopup = isNew ? (bool?)null : beforeUse,
+                    BeforeGuideMessage = beforeMsg,
+                    AfterUsePopup = item.UsePopup,
+                    AfterGuideMessage = message
+                });
                 count++;
             }
 
-            _db.SaveChanges();
+            if (count > 0)
+            {
+                // 감사로그([AuditTrail]가 이번 요청에 남긴 ServiceAudit)에 변경 전/후를 함께 저장 → 감사로그 > 표준적요관리 > [상세]
+                // 1: Input 로그, 2: Validation 로그, 3: 요청처리결과로그, 4: DB저장로그(origin), 5: DB저장로그(new)
+                if (serviceAuditID != null)
+                {
+                    _db.ServiceAuditDetail.Add(new ServiceAuditDetail
+                    {
+                        ServiceAuditID = serviceAuditID.Value,
+                        SaveType = 5,
+                        Detail = Newtonsoft.Json.JsonConvert.SerializeObject(changes)
+                    });
+                }
+                _db.SaveChanges();
+            }
             return count;
         }
+
         #endregion
     }
 }

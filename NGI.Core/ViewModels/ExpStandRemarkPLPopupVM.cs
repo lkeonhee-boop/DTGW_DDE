@@ -18,4 +18,19 @@
         public bool UsePopup { get; set; }
         public string GuideMessage { get; set; }
     }
+
+    /// <summary>
+    /// 표준적요관리(손익범주) 저장 시 감사로그 상세(ServiceAuditDetail, SaveType 5)에 JSON 으로 남기는 변경 내역 1건
+    /// </summary>
+    public class ExpStandRemarkPLChangeVM
+    {
+        public string Code { get; set; }
+        public string Name { get; set; }
+        /// <summary>true: 최초 설정 (변경 전 설정 없음 = 사용 안함)</summary>
+        public bool IsNew { get; set; }
+        public bool? BeforeUsePopup { get; set; }
+        public string BeforeGuideMessage { get; set; }
+        public bool AfterUsePopup { get; set; }
+        public string AfterGuideMessage { get; set; }
+    }
 }

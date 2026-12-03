@@ -4795,4 +4795,7 @@ you must click the submit button</value>
   <data name="끌어서 여러 행 선택" xml:space="preserve">
     <value>Drag to select multiple rows</value>
   </data>
+  <data name="변경된 내용이 없습니다" xml:space="preserve">
+    <value>There are no changes</value>
+  </data>
 </root>

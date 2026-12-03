@@ -111,7 +111,13 @@ namespace NGI.Web.Controllers
                 return _Language.Get("팝업 안내 문구는 200자 이내로 입력하세요");
             }
 
-            _expAccountDB.SaveExpStandRemarkPLPopups(corID, items, _accountID);
+            // 값이 바뀐 항목만 저장되고, 변경 전/후는 이번 요청의 감사로그 상세에 함께 기록됨
+            long? auditID = HttpContext.Items["AuditTrail.AuditID"] as long?;   // [AuditTrail] 이 남긴 이번 요청의 감사로그
+            int saved = _expAccountDB.SaveExpStandRemarkPLPopups(corID, items, _accountID, auditID);
+            if (saved == 0)
+            {
+                return _Language.Get("변경된 내용이 없습니다");
+            }
             return "success";
         }
     }

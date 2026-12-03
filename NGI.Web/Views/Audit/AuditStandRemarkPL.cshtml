@@ -1,0 +1,122 @@
+﻿@model NGI.Core.Models.ServiceAudit
+@using NGI.Common.Enums;
+
+@{
+    Layout = null;
+    var directObject = (ServiceDirectObject)Model.DirectObject;
+    var act = (ServiceAct)Model.Act;
+    var logs = (List<NGI.Core.ViewModels.ExpStandRemarkPLChangeVM>)ViewBag.Changes;
+
+    // 1: Input 로그, 2: Validation 로그, 3: 요청처리결과로그
+    bool chkSuccess = Model.ServiceAuditDetail.Any(m => m.SaveType == 3) && !Model.ServiceAuditDetail.Any(m => m.SaveType == 2);
+
+    Func<bool?, string> useText = v => v == null ? "(설정 없음)" : (v.Value ? "사용" : "사용 안함");
+}
+<style>
+    .audPLTb { width: 100%; margin: 0 auto; }
+    .audPLTb thead th { background: #e3eaf5; color: #22324d; text-align: center; vertical-align: middle; }
+    .audPLTb td { vertical-align: middle; }
+    .audPLTb .audPLChanged { color: #d9534f; font-weight: bold; }
+    .audPLTb .audPLArrow { color: #999; margin: 0 6px; }
+    .audPLTb .audPLMuted { color: #aaa; }
+</style>
+<div style="width:100%;height:750px;background:#fff;padding:10px;">
+    <div style="width:100%;height:35px;border-bottom:1px solid #ccc;">
+        <div style="float:left;margin-left:10px;padding-top:7px;font-weight:bold;">
+            감사로그 상세보기
+        </div>
+        <div style="float:right;padding:0px 4px 0px 0px;">
+            <button type="button" class="btn btn-default" style="border:1px solid #ccc;" onclick="layerCloseMain()">
+                <span class="glyphicon glyphicon-remove"></span>
+            </button>
+        </div>
+    </div>
+    <div style="width:100%;height:35px;border-bottom:1px solid #ccc;">
+        <div style="float:left;padding-top:5px;margin-left:15px;">
+            <img src="~/Content/Images/tree/icon_user.png" />
+        </div>
+        <div style="float:left;margin-left:5px;padding-top:7px;">
+            <span style="font-weight:bold;">@Model.Name</span>
+        </div>
+        <div style="float:left;margin-left:15px;padding-top:7px;">
+            <span class="glyphicon glyphicon-calendar"></span> : <span style="font-weight:bold;">@Model.WhenDate</span>
+        </div>
+        <div style="float:left;margin-left:15px;padding-top:7px;">
+            <span>무엇을</span> : <span style="font-weight:bold;">@directObject (손익범주)</span>
+        </div>
+        <div style="float:left;margin-left:15px;padding-top:7px;">
+            <span>행위</span> : <span style="font-weight:bold;">@act</span>
+        </div>
+        <div style="float:left;margin-left:15px;padding-top:7px;">
+            <span>위치</span> : <span style="font-weight:bold;">@Model.WhereString</span>
+        </div>
+    </div>
+    <div style="width:100%;height:680px;padding:15px 20px 20px 15px;overflow-y:auto;">
+        <div style="width:100%;height:35px;margin-bottom:10px;">
+            <div style="height:100%;border:1px solid #ccc;float:left;padding:7px 15px 0px 15px;">
+                처리결과 :
+                @if (chkSuccess)
+                {
+                    <span class="badge badge-success" style="padding:4px;font-weight:normal;">성공</span>
+                }
+                else
+                {
+                    <span class="badge badge-danger" style="padding:4px;font-weight:normal;">실패</span>
+                }
+            </div>
+            <div style="height:100%;border:1px solid #ccc;float:left;margin-left:10px;padding:7px 15px 0px 15px;">
+                변경 건수 : <span style="font-weight:bold;">@logs.Count</span>
+            </div>
+        </div>
+
+        @if (logs.Count == 0)
+        {
+            <div style="border:1px solid #ccc;width:500px;padding:15px;margin:20px auto;text-align:center;">
+                변경된 내용이 없습니다. (저장된 표준적요 없음)
+            </div>
+        }
+        else
+        {
+            <table class="table table-bordered audPLTb">
+                <colgroup>
+                    <col width="9%" />
+                    <col width="21%" />
+                    <col width="9%" />
+                    <col width="21%" />
+                    <col width="40%" />
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th>적요코드</th>
+                        <th>표준적요명</th>
+                        <th>구분</th>
+                        <th>팝업 사용 (변경 전 → 후)</th>
+                        <th>안내 문구 (변경 전 → 후)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var log in logs)
+                    {
+                        bool useChanged = log.BeforeUsePopup != log.AfterUsePopup;
+                        bool msgChanged = (log.BeforeGuideMessage ?? "") != (log.AfterGuideMessage ?? "");
+                        <tr>
+                            <td style="text-align:center;">@log.Code</td>
+                            <td>@log.Name</td>
+                            <td style="text-align:center;">@(log.IsNew ? "최초 설정" : "변경")</td>
+                            <td style="text-align:center;">
+                                <span class="audPLMuted">@useText(log.BeforeUsePopup)</span>
+                                <span class="audPLArrow">→</span>
+                                <span class="@(useChanged ? "audPLChanged" : "")">@useText(log.AfterUsePopup)</span>
+                            </td>
+                            <td>
+                                <span class="audPLMuted">@(string.IsNullOrEmpty(log.BeforeGuideMessage) ? "(없음)" : log.BeforeGuideMessage)</span>
+                                <span class="audPLArrow">→</span>
+                                <span class="@(msgChanged ? "audPLChanged" : "")">@(string.IsNullOrEmpty(log.AfterGuideMessage) ? "(없음)" : log.AfterGuideMessage)</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

@@ -34,6 +34,6 @@ namespace NGI.Core.WebInterfaces
         //2026-12-03 표준적요별 손익범주 선택안내 팝업 설정
         List<ExpStandRemarkPLPopupVM> GetExpStandRemarkPLPopups(int corID, string searchStr, string popupUse);
         ExpStandRemarkPLPopup GetExpStandRemarkPLPopup(int standRemarkID);
-        int SaveExpStandRemarkPLPopups(int corID, List<ExpStandRemarkPLPopupVM> items, int accountID);
+        int SaveExpStandRemarkPLPopups(int corID, List<ExpStandRemarkPLPopupVM> items, int accountID, long? serviceAuditID = null);
     }
 }

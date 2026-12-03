@@ -380,11 +380,34 @@ namespace NGI.Web.Controllers
                     return RedirectToAction("AccessAuthority", "Audit", new { auditID });
                 case 42:
                     return RedirectToAction("AuditFundExe", "Audit", new { auditID });
+                case (int)ServiceDirectObject.표준적요관리:
+                    return RedirectToAction("AuditStandRemarkPL", "Audit", new { auditID });
             }
 
             return View();
         }
 
+
+        /// <summary>표준적요관리(손익범주) 저장: 변경된 표준적요별 변경 전/후</summary>
+        [AjaxOnly]
+        public ActionResult AuditStandRemarkPL(long auditID)
+        {
+            var audit = _auditDB.GetServiceAuditByCode(auditID);
+            // 저장 시 남긴 변경 전/후 (ServiceAuditDetail SaveType 5, JSON)
+            var changes = new List<NGI.Core.ViewModels.ExpStandRemarkPLChangeVM>();
+            var detail = audit == null ? null : audit.ServiceAuditDetail.Where(m => m.SaveType == 5).OrderBy(m => m.ID).FirstOrDefault();
+            if (detail != null && !string.IsNullOrEmpty(detail.Detail))
+            {
+                try
+                {
+                    changes = Newtonsoft.Json.JsonConvert.DeserializeObject<List<NGI.Core.ViewModels.ExpStandRemarkPLChangeVM>>(detail.Detail)
+                              ?? changes;
+                }
+                catch (Newtonsoft.Json.JsonException) { }
+            }
+            ViewBag.Changes = changes;
+            return View(audit);
+        }
 
         [AjaxOnly]
         public ActionResult AuditFundExe(long auditID)
