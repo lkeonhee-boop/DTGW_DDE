@@ -36,6 +36,7 @@ namespace NGI.Web
             container.RegisterType<IApproval, ApprovalRepo>();
             container.RegisterType<IApprovalManager, ApprovalManagerRepo>();
             container.RegisterType<IExpAccount, ExpAccountRepo>();
+            container.RegisterType<IExpReview, ExpReviewRepo>();   // 2026-12-03 지출결의서 검토
             container.RegisterType<IExpCard, ExpCardRepo>();
             container.RegisterType<IExpGeneral, ExpGeneralRepo>();
             container.RegisterType<IExpPurchase, ExpPurchaseRepo>();

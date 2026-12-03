@@ -1,0 +1,215 @@
+﻿@model List<NGI.Core.ViewModels.ExpReviewLineVM>
+@using NGI.Core.ViewModels;
+@{
+    Layout = null;
+    var doc = (ExpReviewDocVM)ViewBag.Doc;
+    bool canUpdate = (bool)ViewBag.CanUpdate;
+    bool canEdit = (bool)ViewBag.CanEdit;
+    bool canReject = (bool)ViewBag.CanReject;
+    var standRemarks = (List<ExpReviewOptionVM>)ViewBag.StandRemarks ?? new List<ExpReviewOptionVM>();
+    var costCenters = (List<ExpReviewOptionVM>)ViewBag.CostCenters ?? new List<ExpReviewOptionVM>();
+
+    int plCount = Model.Count(m => m.IsPL);
+    int reviewedCount = Model.Count(m => m.IsPL && m.ReviewYn);
+
+    Func<int?, string> plText = v => v == 1 ? _Language.Get("영업") : v == 2 ? _Language.Get("투자") : v == 3 ? _Language.Get("재무") : _Language.Get("미지정");
+    Func<int, string> statusText = s => s == ExpReviewStatus.Reviewing ? _Language.Get("회계 검토중")
+                                      : s == ExpReviewStatus.Approved ? _Language.Get("검토 승인")
+                                      : s == ExpReviewStatus.Returned ? _Language.Get("반려")
+                                      : _Language.Get("결재완료");
+}
+
+<div class="ERLineHead clearfix">
+    <div class="ERLineHeadLeft">
+        <span class="ERBlockTitle">@_Language.Get("결의서 라인")</span>
+        <span class="ERDocInfo">
+            <b>@doc.DocumentNo</b>
+            <span class="ERSep">|</span>@doc.DocTypeName
+            <span class="ERSep">|</span>@doc.WriterName
+            <span class="ERSep">|</span>@doc.CorporationName
+            <span class="ERStatus ERStatus@(doc.Status)">@statusText(doc.Status)</span>
+        </span>
+    </div>
+    <div class="ERLineHeadRight">
+        @_Language.Get("검토완료") <b id="erReviewedCount">@reviewedCount</b> / @plCount
+        @if (canEdit)
+        {
+            <span class="ERSep">|</span>@_Language.Get("변경") <b id="erChangedCount" class="text-danger">0</b>
+        }
+    </div>
+</div>
+
+<div class="ERLineScroll">
+    <table class="TblDefault ERTb ERLineTb">
+        <colgroup>
+            <col width="5%" />
+            <col width="17%" />
+            <col width="9%" />
+            <col width="8%" />
+            <col width="20%" />
+            <col width="15%" />
+            <col width="9%" />
+            <col width="9%" />
+            <col width="8%" />
+        </colgroup>
+        <thead>
+            <tr class="ERHeadTR">
+                <th>@_Language.Get("라인")</th>
+                <th>@_Language.Get("적요")</th>
+                <th>@_Language.Get("금액")</th>
+                <th>@_Language.Get("회계일자")</th>
+                <th class="ERThEdit">@_Language.Get("비용계정(표준적요)")</th>
+                <th class="ERThEdit">@_Language.Get("코스트센터")</th>
+                <th class="ERThEdit">@_Language.Get("손익범주")</th>
+                <th class="ERThReview">@_Language.Get("검토 여부")</th>
+                <th>@_Language.Get("변경 이력")</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var line in Model)
+            {
+                string reviewVal = line.ReviewYn ? "true" : "false";
+                <tr class="bBottomE erRow @(line.IsPL ? "" : "erNotPL")" data-key="@line.Key" data-pl="@(line.IsPL ? "true" : "false")" data-orig-review="@reviewVal">
+                    <td class="tCenter">@line.No</td>
+                    <td class="tLeft pLeft5 pRight5 ERReadOnly" title="@line.Remark">@line.Remark</td>
+                    <td class="tRight pRight10 ERReadOnly">@line.TotalAmt.ToString("#,##0")</td>
+                    <td class="tCenter ERReadOnly">@(line.AccountingDate.HasValue ? line.AccountingDate.Value.ToString("yyyy-MM-dd") : "")</td>
+
+                    @* 비용계정(표준적요) *@
+                    <td class="pLeft5 pRight5 @(canEdit ? "EREditCell" : "")">
+                        @if (canEdit)
+                        {
+                            <select class="NoLineSelect ERCellSelect erEdit erStandRemark" data-orig="@line.ExpStandRemarkID" onchange="erMarkChanged(this)">
+                                @if (!standRemarks.Any(o => o.ID == line.ExpStandRemarkID))
+                                {
+                                    <option value="@line.ExpStandRemarkID" selected>@line.StandRemarkName (@line.AccountCode @line.AccountName)</option>
+                                }
+                                @foreach (var o in standRemarks)
+                                {
+                                    <option value="@o.ID" selected="@(o.ID == line.ExpStandRemarkID)">@o.Text</option>
+                                }
+                            </select>
+                        }
+                        else
+                        {
+                            <span>@line.StandRemarkName</span>
+                            <span class="ERMuted">@line.AccountCode @line.AccountName</span>
+                        }
+                    </td>
+
+                    @* 코스트센터 *@
+                    <td class="pLeft5 pRight5 @(canEdit ? "EREditCell" : "")">
+                        @if (canEdit)
+                        {
+                            <select class="NoLineSelect ERCellSelect erEdit erCostCenter" data-orig="@line.ExpCostCenterID" onchange="erMarkChanged(this)">
+                                @if (!costCenters.Any(o => o.ID == line.ExpCostCenterID))
+                                {
+                                    <option value="@line.ExpCostCenterID" selected>@line.CostCenterName</option>
+                                }
+                                @foreach (var o in costCenters)
+                                {
+                                    <option value="@o.ID" selected="@(o.ID == line.ExpCostCenterID)">@o.Text</option>
+                                }
+                            </select>
+                        }
+                        else
+                        {
+                            @line.CostCenterName
+                        }
+                    </td>
+
+                    @if (!line.IsPL)
+                    {
+                        <td class="tCenter ERMuted" colspan="2">@_Language.Get("검토 대상 아님")</td>
+                    }
+                    else
+                    {
+                        @* 손익범주 *@
+                        <td class="tCenter @(canEdit ? "EREditCell" : "")">
+                            @if (canEdit)
+                            {
+                                <select class="NoLineSelect ERCellSelect erEdit erPLCategory" data-orig="@line.PLCategory" onchange="erMarkChanged(this)">
+                                    <option value="">@_Language.Get("미지정")</option>
+                                    <option value="1" selected="@(line.PLCategory == 1)">@_Language.Get("영업")</option>
+                                    <option value="2" selected="@(line.PLCategory == 2)">@_Language.Get("투자")</option>
+                                    <option value="3" selected="@(line.PLCategory == 3)">@_Language.Get("재무")</option>
+                                </select>
+                            }
+                            else
+                            {
+                                <span class="@(line.PLCategory == null ? "ERMuted" : "")">@plText(line.PLCategory)</span>
+                            }
+                        </td>
+
+                        @* 검토 여부 *@
+                        <td class="tCenter ERReviewCell @(line.ReviewYn ? "erDone" : "")">
+                            @if (canEdit)
+                            {
+                                <select class="NoLineSelect ERCellSelect erEdit erReview" data-orig="@reviewVal" onchange="erMarkChanged(this)">
+                                    <option value="false" selected="@(!line.ReviewYn)">@_Language.Get("미검토")</option>
+                                    <option value="true" selected="@line.ReviewYn">@_Language.Get("검토완료")</option>
+                                </select>
+                            }
+                            else
+                            {
+                                @(line.ReviewYn ? _Language.Get("검토완료") : _Language.Get("미검토"))
+                            }
+                        </td>
+                    }
+
+                    <td class="tCenter">
+                        @if (line.HasHistory)
+                        {
+                            <button type="button" class="ERLinkBtn" onclick="erShowHistory('@line.Key')">@_Language.Get("이력 보기")</button>
+                        }
+                        else
+                        {
+                            <span class="ERMuted">-</span>
+                        }
+                    </td>
+                </tr>
+            }
+
+            @if (Model.Count == 0)
+            {
+                <tr class="TbListBoxTBodyTREmpty">
+                    <td colspan="9">
+                        <i class="fa fa-inbox DefaultIcon"></i> Empty List
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="ERFoot clearfix">
+    <div class="ERLegend">
+        <span><i class="ERLegendBox ERLegendRead"></i>@_Language.Get("조회 전용")</span>
+        <span><i class="ERLegendBox ERLegendEdit"></i>@_Language.Get("수정 가능")</span>
+        <span><i class="ERLegendBox ERLegendReview"></i>@_Language.Get("검토 여부")</span>
+        <span><i class="ERLegendBox ERLegendNotPL"></i>@_Language.Get("검토 대상 아님 (비손익 라인)")</span>
+        <div class="ERCondition">
+            ※ @_Language.Get("검토 승인 조건: 손익 라인이 모두 '검토완료'로 저장되어 있어야 합니다. 승인 후에는 기존 전자결재 과정이 그대로 진행됩니다.")
+        </div>
+    </div>
+    @if (canUpdate)
+    {
+        <div class="ERButtons">
+            @if (canReject)
+            {
+                <button type="button" class="IndexDefaultBtn ERRejectBtn" onclick="erReject()">
+                    <i class="glyphicon glyphicon-share-alt"></i> @_Language.Get("반려")
+                </button>
+            }
+            @if (canEdit)
+            {
+                <button type="button" class="IndexDefaultBtn" onclick="erSave()">
+                    <i class="glyphicon glyphicon-floppy-disk"></i> @_Language.Get("저장")
+                </button>
+                <button type="button" class="IndexDefaultBtn ERApproveBtn" onclick="erApprove()">
+                    <i class="glyphicon glyphicon-ok"></i> @_Language.Get("검토 승인")
+                </button>
+            }
+        </div>
+    }
+</div>

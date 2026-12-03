@@ -288,6 +288,7 @@
     <Compile Include="Controllers\ExpSharedUIController.cs" />
     <Compile Include="Controllers\ExpStandRemarkController.cs" />
     <Compile Include="Controllers\ExpStandRemarkPLController.cs" />
+    <Compile Include="Controllers\ExpReviewController.cs" />
     <Compile Include="Controllers\ExpTaxManagerController.cs" />
     <Compile Include="Controllers\FundExeLookupController.cs" />
     <Compile Include="Controllers\FundExeManagerController.cs" />
@@ -406,6 +407,7 @@
     <Content Include="Content\ExpSeparationManager\Index.css" />
     <Content Include="Content\ExpStandRemark\Index.css" />
     <Content Include="Content\ExpStandRemarkPL\Index.css" />
+    <Content Include="Content\ExpReview\Index.css" />
     <Content Include="Content\font-awesome\css\font-awesome.css" />
     <Content Include="Content\font-awesome\css\font-awesome.min.css" />
     <Content Include="Content\font-awesome\fonts\fontawesome-webfont.svg" />
@@ -1763,6 +1765,10 @@
     <Content Include="Views\ExpStandRemark\EditStandRemark.cshtml" />
     <Content Include="Views\ExpStandRemarkPL\Index.cshtml" />
     <Content Include="Views\ExpStandRemarkPL\PLList.cshtml" />
+    <Content Include="Views\ExpReview\Index.cshtml" />
+    <Content Include="Views\ExpReview\DocList.cshtml" />
+    <Content Include="Views\ExpReview\LineList.cshtml" />
+    <Content Include="Views\ExpReview\LineHistory.cshtml" />
     <Content Include="Views\ExpExpenseCardManager\Index.cshtml" />
     <Content Include="Views\ExpExpenseCardManager\ExpExpenseCardList.cshtml" />
     <Content Include="Views\ExpSharedUI\AccountList.cshtml" />
@@ -1889,6 +1895,7 @@
     <Content Include="Views\FundExeManager\StatusHistoryView.cshtml" />
     <Content Include="Views\Audit\AuditFundExe.cshtml" />
     <Content Include="Views\Audit\AuditStandRemarkPL.cshtml" />
+    <Content Include="Views\Audit\AuditExpReview.cshtml" />
     <Content Include="UploadResource\Approval\Document_488\BizCard Request Form_F.pdf" />
     <Content Include="UploadResource\Approval\Document_488\테스트 엑셀.xlsx" />
     <Content Include="UploadResource\Approval\Document_488\테스트 워드파일.docx" />

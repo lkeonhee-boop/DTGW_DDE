@@ -1,0 +1,101 @@
+﻿/* 2026-12-03 지출결의서 검토 */
+
+/* ===== 조회조건: 타이틀 + 조건 (넓이가 모자라면 두 줄로, 아래 영역이 남은 높이를 채움) ===== */
+.ERWrap { display: flex; flex-direction: column; }
+.ERSection1 { flex: none; height: auto; min-height: 50px; display: flex; align-items: flex-start; }
+	.ERSection1 > .windowTitle { float: none; height: auto; flex: none; padding-top: 10px; }
+.ERFilter { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: center; padding: 6px 0 6px 6px; }
+.ERFilterItem { display: inline-flex; align-items: center; margin: 3px 14px 3px 0; white-space: nowrap; }
+	.ERFilterItem label { font-weight: normal; margin: 0 6px 0 0; color: #555; }
+	.ERFilterItem > span { margin: 0 4px; }
+.ERFilterRight { display: inline-flex; align-items: center; margin: 3px 0 3px auto; white-space: nowrap; }
+	.ERFilterRight .IndexDefaultBtn { margin-left: 4px; }
+.ERDate { display: inline-block; width: 130px; height: 30px; padding: 2px 6px; }
+.ERSelect { height: 30px; min-width: 90px; max-width: 220px; border: 1px solid #ccc; border-radius: 0; background-color: #fff; background-position-x: 95%; padding-right: 22px; }
+.ERSearch { display: inline-block; width: 200px; height: 30px; }
+
+/* ===== 레이아웃: 상단 결의서 목록 / 하단 라인 ===== */
+.ERSection2 { flex: 1 1 auto; height: auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: #fff; padding: 8px 10px 0 10px; }
+.ERBlockTitle { font-weight: bold; color: #22324d; padding-left: 8px; border-left: 3px solid #09a999; line-height: 16px; margin: 2px 0; }
+.ERSection2 > .ERBlockTitle { flex: none; }
+.ERDocList { flex: 0 0 40%; min-height: 0; display: flex; flex-direction: column; }
+.ERListInfo { flex: none; padding: 2px 4px 4px 4px; }
+	.ERListInfo .TbListInfoPage { float: right; line-height: 22px; }
+	.ERListInfo .TbListInfoPage span { margin-left: 8px; }
+.ERDocScroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.ERPager { flex: none; width: 100%; text-align: center; margin: 4px 0 6px 0; padding: 0; }
+	.ERPager .pagination { margin: 0; }
+
+.ERLineView { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; border-top: 2px solid #e3eaf5; padding-top: 8px; }
+.ERLineHead { flex: none; padding: 0 4px 6px 0; line-height: 24px; }
+.ERLineHeadLeft { float: left; }
+	.ERLineHeadLeft .ERBlockTitle { display: inline-block; margin-right: 10px; }
+.ERLineHeadRight { float: right; color: #555; }
+.ERDocInfo { color: #555; }
+.ERSep { color: #ccc; margin: 0 8px; }
+.ERLineScroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.EREmpty { padding: 40px 0; text-align: center; color: #999; }
+
+/* ===== 그리드 ===== */
+.ERTb tbody td { height: 36px; padding-top: 3px; padding-bottom: 3px; }
+.ERTb td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ERHeadTR { height: 34px; }
+	.ERHeadTR th {
+		position: sticky; top: 0; z-index: 2;
+		background: #e3eaf5; color: #22324d; font-weight: bold; text-align: center;
+		padding: 0 6px; border-top: 0; border-right: 1px solid #fff; border-bottom: 0;
+		box-shadow: inset 0 2px 0 #3b4a63, inset 0 -1px 0 #9fb3d1, 0 1px 0 #9fb3d1;
+		background-clip: padding-box;
+	}
+	.ERHeadTR th:last-child { border-right: 0; }
+	.ERHeadTR th.ERThEdit { background: #f6ecc0; }
+	.ERHeadTR th.ERThReview { background: #cfe0f7; }
+
+tr.erDocRow { cursor: pointer; }
+	tr.erDocRow:hover { background: #f2f6fb; }
+	tr.erDocRow.erSelected { background: #dceaf9; font-weight: bold; }
+
+.ERMuted { color: #999; }
+.ERDoneText { color: #09a999; font-weight: bold; }
+.ERStatus { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; margin-left: 6px; }
+.ERStatus1 { background: #fff1c9; color: #8a6d00; }
+.ERStatus2 { background: #d9f2ee; color: #0b7d70; }
+.ERStatus3 { background: #fbe0de; color: #c9302c; }
+.ERStatus4 { background: #e8e8e8; color: #666; }
+td > .ERStatus { margin-left: 0; }
+
+/* 라인: 조회 전용(회색) / 수정 가능(노랑) / 검토 여부(파랑) / 비손익(회색 줄) */
+.ERLineTb td.ERReadOnly { background: #f5f5f5; color: #555; }
+.ERLineTb td.EREditCell { background: #fffbe6; }
+.ERLineTb td.ERReviewCell { background: #eef4fd; }
+	.ERLineTb td.ERReviewCell.erDone { background: #d6e7fb; color: #1c5fa8; font-weight: bold; }
+.ERLineTb tr.erNotPL td { background: #f0f0f0; color: #999; }
+.ERLineTb tr.erChanged td:first-child { box-shadow: inset 3px 0 0 #e8a33d; }
+.ERLineTb tr.erChanged td.EREditCell, .ERLineTb tr.erChanged td.ERReviewCell { background: #ffeeb8; }
+.ERCellSelect { width: 100%; height: 28px; border: 1px solid #d9c98a; border-radius: 0; background-color: #fff; background-position-x: 97%; padding-right: 18px; }
+.ERLinkBtn { border: 0; background: none; color: #09a999; text-decoration: underline; font-size: 12px; padding: 0 4px; }
+
+/* 하단: 범례 + 버튼 */
+.ERFoot { flex: none; padding: 8px 2px 10px 2px; border-top: 1px solid #e5e5e5; }
+.ERLegend { float: left; font-size: 12px; color: #666; line-height: 20px; }
+	.ERLegend > span { margin-right: 14px; }
+.ERLegendBox { display: inline-block; width: 12px; height: 12px; border: 1px solid #ccc; vertical-align: -2px; margin-right: 4px; }
+.ERLegendRead { background: #f5f5f5; }
+.ERLegendEdit { background: #fffbe6; border-color: #d9c98a; }
+.ERLegendReview { background: #d6e7fb; border-color: #9fb3d1; }
+.ERLegendNotPL { background: #e6e6e6; }
+.ERCondition { color: #c9302c; margin-top: 2px; }
+.ERButtons { float: right; }
+	.ERButtons .IndexDefaultBtn { margin-left: 6px; }
+.ERRejectBtn { color: #c9302c !important; }
+.ERApproveBtn { font-weight: bold; }
+
+/* 변경 이력 팝업 */
+.ERDim { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0,0,0,.35); z-index: 9000; }
+.ERHistoryBox { position: absolute; left: 50%; top: 45%; width: 760px; margin-left: -380px; transform: translateY(-50%); background: #fff; border: 1px solid #ccc; border-radius: 4px; box-shadow: 0 6px 24px rgba(0,0,0,.2); }
+.ERHistoryHead { position: relative; padding: 12px 16px; background: #3b4a63; color: #fff; font-weight: bold; border-radius: 4px 4px 0 0; }
+.ERHistoryClose { position: absolute; right: 10px; top: 8px; border: 0; background: none; color: #fff; font-size: 14px; }
+.ERHistoryBody { max-height: 460px; overflow-y: auto; padding: 12px 16px 16px 16px; }
+.ERHistTb td { white-space: normal; }
+.ERArrow { color: #999; margin: 0 6px; }
+.ERChangedText { color: #d9534f; font-weight: bold; }

@@ -79,6 +79,10 @@
     <Compile Include="Models\Account.cs" />
     <Compile Include="Models\ExpStandRemarkPLPopup.cs" />
     <Compile Include="ViewModels\ExpStandRemarkPLPopupVM.cs" />
+    <Compile Include="Models\ExpReview.cs" />
+    <Compile Include="ViewModels\ExpReviewVM.cs" />
+    <Compile Include="WebInterfaces\IExpReview.cs" />
+    <Compile Include="WebRepositories\ExpReviewRepo.cs" />
     <Compile Include="Models\AccountGroup.cs" />
     <Compile Include="Models\AddressBook.cs" />
     <Compile Include="Models\Approval.cs" />

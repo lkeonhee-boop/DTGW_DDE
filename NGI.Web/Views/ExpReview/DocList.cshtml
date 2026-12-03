@@ -1,0 +1,107 @@
+﻿@model PagedList.IPagedList<NGI.Core.ViewModels.ExpReviewDocVM>
+@using PagedList.Mvc;
+@using NGI.Core.ViewModels;
+@{
+    Layout = null;
+
+    var pagerAjax = new AjaxOptions
+    {
+        HttpMethod = "GET",
+        UpdateTargetId = "ERDocList",
+        LoadingElementId = "loading",
+        OnBegin = "return erConfirmDiscard()",
+        OnSuccess = "erMarkSelectedDoc()"
+    };
+    Func<int, string> pageUrl = p => Url.Action("DocList", new
+    {
+        page = p,
+        fromDate = ViewBag.FromDate,
+        toDate = ViewBag.ToDate,
+        docTypeID = ViewBag.DocTypeID,
+        corpID = ViewBag.CorpID,
+        status = ViewBag.Status,
+        plCategory = ViewBag.PLCategory,
+        searchStr = ViewBag.SearchStr
+    });
+
+    Func<int, string> statusText = s => s == ExpReviewStatus.Reviewing ? _Language.Get("회계 검토중")
+                                      : s == ExpReviewStatus.Approved ? _Language.Get("검토 승인")
+                                      : s == ExpReviewStatus.Returned ? _Language.Get("반려")
+                                      : _Language.Get("결재완료");
+}
+
+<div class="ERListInfo clearfix">
+    <div class="TbListInfoPage">
+        <span>Total : <span>@ViewBag.totalCount</span></span>
+        <span>[ <span>@ViewBag.page</span> page / <span>@ViewBag.MaxPage</span> page ]</span>
+    </div>
+</div>
+<div class="ERDocScroll">
+    <table class="TblDefault ERTb">
+        <colgroup>
+            <col width="13%" />
+            <col width="13%" />
+            <col width="9%" />
+            <col width="12%" />
+            <col width="10%" />
+            <col width="12%" />
+            <col width="10%" />
+            <col width="11%" />
+            <col width="10%" />
+        </colgroup>
+        <thead>
+            <tr class="ERHeadTR">
+                <th>@_Language.Get("문서번호")</th>
+                <th>@_Language.Get("문서서식")</th>
+                <th>@_Language.Get("작성자")</th>
+                <th>@_Language.Get("사업부")</th>
+                <th>@_Language.Get("결의일자")</th>
+                <th>@_Language.Get("금액")</th>
+                <th>@_Language.Get("검토 라인")</th>
+                <th>@_Language.Get("문서 상태")</th>
+                <th>@_Language.Get("검토자")</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr class="bBottomE erDocRow" data-id="@item.ID" onclick="erSelectDoc(this)">
+                    <td class="tCenter">@item.DocumentNo</td>
+                    <td class="tCenter">@item.DocTypeName</td>
+                    <td class="tCenter">@item.WriterName</td>
+                    <td class="tCenter">@item.CorporationName</td>
+                    <td class="tCenter">@item.RegDate.ToString("yyyy-MM-dd")</td>
+                    <td class="tRight pRight10">@item.TotalAmt.ToString("#,##0")</td>
+                    <td class="tCenter">
+                        @if (item.PLLineCount == 0)
+                        {
+                            <span class="ERMuted">@_Language.Get("대상 없음")</span>
+                        }
+                        else
+                        {
+                            <span class="@(item.ReviewedCount == item.PLLineCount ? "ERDoneText" : "")">@item.ReviewedCount / @item.PLLineCount</span>
+                        }
+                    </td>
+                    <td class="tCenter"><span class="ERStatus ERStatus@(item.Status)">@statusText(item.Status)</span></td>
+                    <td class="tCenter">@item.ReviewerName</td>
+                </tr>
+            }
+
+            @if (Model.Count == 0)
+            {
+                <tr class="TbListBoxTBodyTREmpty">
+                    <td colspan="9">
+                        <i class="fa fa-inbox DefaultIcon"></i> Empty List
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<div class="pageRap ERPager">
+    @Html.PagedListPager(Model, p => pageUrl(p), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(pagerAjax))
+</div>
+
+<script>
+    $('#erPage').val("@ViewBag.page");
+</script>

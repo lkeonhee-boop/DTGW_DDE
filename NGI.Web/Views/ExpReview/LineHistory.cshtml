@@ -1,0 +1,57 @@
+﻿@model List<NGI.Core.ViewModels.ExpReviewHistoryVM>
+@{
+    Layout = null;
+}
+@if (Model.Count == 0)
+{
+    <div class="EREmpty">@_Language.Get("변경 이력이 없습니다")</div>
+}
+else
+{
+    <table class="TblDefault ERTb ERHistTb">
+        <colgroup>
+            <col width="18%" />
+            <col width="12%" />
+            <col width="18%" />
+            <col width="52%" />
+        </colgroup>
+        <thead>
+            <tr class="ERHeadTR">
+                <th>@_Language.Get("변경일시")</th>
+                <th>@_Language.Get("변경자")</th>
+                <th>@_Language.Get("항목")</th>
+                <th>@_Language.Get("변경 전") → @_Language.Get("변경 후")</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var h in Model)
+            {
+                int n = Math.Max(1, h.Fields.Count);
+                for (int i = 0; i < n; i++)
+                {
+                    var f = i < h.Fields.Count ? h.Fields[i] : null;
+                    <tr class="bBottomE">
+                        @if (i == 0)
+                        {
+                            <td class="tCenter" rowspan="@n">@h.WhenDate.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td class="tCenter" rowspan="@n">@h.AccountName</td>
+                        }
+                        @if (f == null)
+                        {
+                            <td class="tCenter ERMuted" colspan="2">-</td>
+                        }
+                        else
+                        {
+                            <td class="tCenter">@_Language.Get(f.Field)</td>
+                            <td class="pLeft5 pRight5">
+                                <span class="ERMuted">@(string.IsNullOrEmpty(f.Before) ? "(없음)" : f.Before)</span>
+                                <span class="ERArrow">→</span>
+                                <span class="ERChangedText">@(string.IsNullOrEmpty(f.After) ? "(없음)" : f.After)</span>
+                            </td>
+                        }
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+}

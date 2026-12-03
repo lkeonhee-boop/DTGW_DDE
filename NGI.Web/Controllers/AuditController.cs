@@ -382,6 +382,8 @@ namespace NGI.Web.Controllers
                     return RedirectToAction("AuditFundExe", "Audit", new { auditID });
                 case (int)ServiceDirectObject.표준적요관리:
                     return RedirectToAction("AuditStandRemarkPL", "Audit", new { auditID });
+                case (int)ServiceDirectObject.지출결의서검토:
+                    return RedirectToAction("AuditExpReview", "Audit", new { auditID });
             }
 
             return View();
@@ -401,6 +403,26 @@ namespace NGI.Web.Controllers
                 try
                 {
                     changes = Newtonsoft.Json.JsonConvert.DeserializeObject<List<NGI.Core.ViewModels.ExpStandRemarkPLChangeVM>>(detail.Detail)
+                              ?? changes;
+                }
+                catch (Newtonsoft.Json.JsonException) { }
+            }
+            ViewBag.Changes = changes;
+            return View(audit);
+        }
+
+        /// <summary>2026-12-03 지출결의서 검토: 라인 저장(변경 전/후) / 검토 승인</summary>
+        [AjaxOnly]
+        public ActionResult AuditExpReview(long auditID)
+        {
+            var audit = _auditDB.GetServiceAuditByCode(auditID);
+            var changes = new List<NGI.Core.ViewModels.ExpReviewChangeVM>();
+            var detail = audit == null ? null : audit.ServiceAuditDetail.Where(m => m.SaveType == 5).OrderBy(m => m.ID).FirstOrDefault();
+            if (detail != null && !string.IsNullOrEmpty(detail.Detail))
+            {
+                try
+                {
+                    changes = Newtonsoft.Json.JsonConvert.DeserializeObject<List<NGI.Core.ViewModels.ExpReviewChangeVM>>(detail.Detail)
                               ?? changes;
                 }
                 catch (Newtonsoft.Json.JsonException) { }
