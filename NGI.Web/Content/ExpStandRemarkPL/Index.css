@@ -1,0 +1,74 @@
+﻿/* 2026-12-03 표준적요관리(손익범주) */
+
+/* ===== 레이아웃: 상단(indexWrapSection1) 고정 / 하단(indexWrapSection2) 안에서 그리드만 스크롤 ===== */
+.PLPSection2 { display: flex; flex-direction: column; overflow: hidden; background: #fff; padding: 8px 10px 0 10px; }
+.PLPSection2 > .PLPBulk { flex: none; }
+#PLListView { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.PLPListInfo { flex: none; padding: 6px 4px; }
+.PLPScroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.PLPScroll > .TbListBox { border-top: 0; }
+
+/* 일괄 설정 바 (그리드 바로 위, 고정) */
+.PLPBulk { padding: 7px 12px; border: 1px solid #c9d5e8; background: #f4f7fc; line-height: 30px; }
+	.PLPBulk label { font-weight: normal; margin: 0 6px 0 14px; }
+.PLPBulkTitle { font-weight: bold; }
+.PLPBulkMsg { display: inline-block; width: 220px; height: 30px; }
+.PLPBulkRight { float: right; }
+.PLPSelectedInfo { margin-right: 6px; color: #09a999; font-weight: bold; }
+.PLPSaveBtn { font-weight: bold; }
+.PLPSelect { height: 30px; min-width: 100px; border: 1px solid #ccc; border-radius: 0; background-color: #fff; background-position-x: 95%; }
+
+/* 목록 정보 행 */
+.PLPListInfoLeft { float: left; line-height: 24px; font-size: 12px; }
+.PLPListInfo .TbListInfoPage { float: right; line-height: 24px; }
+	.PLPListInfo .TbListInfoPage span { margin-left: 8px; }
+.PLPLinkBtn { border: 0; background: none; color: #09a999; text-decoration: underline; font-size: 12px; padding: 0 4px; }
+
+/* 그리드 */
+.PLPTb tbody td { height: 38px; padding-top: 3px; padding-bottom: 3px; }
+.PLPTb tr.plpChanged { background: #e4ebf6; }
+.PLPTb td.plpOn { background: #fff8db; }
+.PLPTb th span { white-space: nowrap; }
+/* 선택 체크박스: 크게 + 칸 전체 클릭/드래그 선택 */
+.PLPTb input[type=checkbox] { width: 18px; height: 18px; margin: 0; vertical-align: middle; cursor: pointer; }
+.PLPTb td[data-col=chk] .plpChk { pointer-events: none; }   /* 클릭은 칸(td)에서 처리: 클릭/드래그 선택 */
+.PLPTb td[data-col=chk] { cursor: pointer; -moz-user-select: none; -ms-user-select: none; -webkit-user-select: none; user-select: none; }
+.PLPTag { display: inline-block; margin-left: 6px; padding: 0 6px; font-size: 11px; color: #999; border: 1px solid #ddd; border-radius: 3px; }
+.PLPMuted { color: #999; margin-right: 4px; }
+.PLPMsgWrap { position: relative; padding-right: 34px; }
+	.PLPMsgWrap .form-control { height: 30px; }
+.PLPPreviewBtn { position: absolute; right: 0; top: 0; width: 30px; height: 30px; border: 1px solid #ddd; background: #fff; border-radius: 3px; color: #888; }
+	.PLPPreviewBtn:hover { color: #09a999; border-color: #09a999; }
+.PLPPager { width: 100%; text-align: center; margin: 10px 0 12px 0; padding: 0; }
+.PLPSection2 > .PLPNote { flex: none; margin: 4px 2px 0 2px; color: #999; font-size: 12px; line-height: 18px; }
+
+/* 그리드 제목 행: 색상으로 구분 + 스크롤 시 상단 고정 */
+.PLPHeadTR { height: 36px; }
+	.PLPHeadTR th {
+		position: sticky; top: 0; z-index: 2;
+		background: #e3eaf5; color: #22324d; font-weight: bold; text-align: center;
+		padding: 0 6px; border-top: 0; border-right: 1px solid #fff; border-bottom: 0;
+		/* border-collapse 표에서는 고정(sticky) 셀의 테두리가 함께 고정되지 않아 내용이 겹쳐 보임 → 선은 그림자로 그림 */
+		box-shadow: inset 0 2px 0 #3b4a63, inset 0 -1px 0 #9fb3d1, 0 1px 0 #9fb3d1;
+		background-clip: padding-box;
+		-moz-user-select: none; -ms-user-select: none; -webkit-user-select: none;
+	}
+	.PLPHeadTR th:last-child { border-right: 0; }
+
+/* 컬럼 이동(드래그) */
+.plpDragTh { cursor: move; }
+	.plpDragTh span { cursor: pointer; }
+	.PLPHeadTR th.plpDragTh:hover { background: #d4dff0; }
+.plpDragging { opacity: .45; }
+.PLPHeadTR th.plpDropBefore { box-shadow: inset 3px 0 0 #09a999, inset 0 2px 0 #3b4a63, inset 0 -1px 0 #9fb3d1, 0 1px 0 #9fb3d1; }
+.PLPHeadTR th.plpDropAfter { box-shadow: inset -3px 0 0 #09a999, inset 0 2px 0 #3b4a63, inset 0 -1px 0 #9fb3d1, 0 1px 0 #9fb3d1; }
+
+/* 작성자 화면 팝업 미리보기 */
+.PLPPreviewDim { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0,0,0,.35); z-index: 9000; }
+.PLPPreviewBox { position: absolute; left: 50%; top: 40%; width: 440px; margin-left: -220px; transform: translateY(-50%); background: #fff; border: 1px solid #ccc; border-radius: 4px; box-shadow: 0 6px 24px rgba(0,0,0,.2); }
+.PLPPreviewHead { padding: 12px 16px; background: #3b4a63; color: #fff; font-weight: bold; border-radius: 4px 4px 0 0; }
+	.PLPPreviewHead .glyphicon { color: #ffd257; margin-right: 4px; }
+.PLPPreviewBody { padding: 18px 20px 6px 20px; line-height: 22px; color: #333; }
+.PLPPreviewMsg { color: #09a999; font-weight: bold; }
+.PLPPreviewFoot { text-align: center; padding: 6px 0 16px 0; }
+.PLPPreviewNote { position: absolute; right: 0; bottom: -22px; color: #fff; font-size: 11px; }

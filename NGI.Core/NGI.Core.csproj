@@ -77,6 +77,8 @@
     <Compile Include="AXDBEntities.cs" />
     <Compile Include="GroupwareEntities.cs" />
     <Compile Include="Models\Account.cs" />
+    <Compile Include="Models\ExpStandRemarkPLPopup.cs" />
+    <Compile Include="ViewModels\ExpStandRemarkPLPopupVM.cs" />
     <Compile Include="Models\AccountGroup.cs" />
     <Compile Include="Models\AddressBook.cs" />
     <Compile Include="Models\Approval.cs" />

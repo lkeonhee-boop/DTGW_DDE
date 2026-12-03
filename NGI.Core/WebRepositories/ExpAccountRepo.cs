@@ -1,4 +1,5 @@
 ﻿using NGI.Core.Models;
+using NGI.Core.ViewModels;
 using NGI.Core.WebInterfaces;
 using System;
 using System.Collections.Generic;
@@ -180,5 +181,88 @@ namespace NGI.Core.WebRepositories
             var expvatg = _db.ExpVatCategory.Where(m => m.Invtype == 2 && m.ExpCompanyID == corporationID).OrderBy(m => m.Category).ToList();
             return expvatg;
         }
+
+        #region 2026-12-03 표준적요별 손익범주 선택안내 팝업 설정
+        public List<ExpStandRemarkPLPopupVM> GetExpStandRemarkPLPopups(int corID, string searchStr, string popupUse)
+        {
+            var query = from sr in _db.ExpStandRemark
+                        where sr.ExpCompanyID == corID
+                        join p in _db.ExpStandRemarkPLPopup on sr.ID equals p.ExpStandRemarkID into pj
+                        from p in pj.DefaultIfEmpty()
+                        let acc = sr.ExpAccountStandRemark.Where(x => x.PartType == "C").Select(x => x.ExpAccount).FirstOrDefault()
+                        select new ExpStandRemarkPLPopupVM
+                        {
+                            ExpStandRemarkID = sr.ID,
+                            Code = sr.Code,
+                            Name = sr.Name,
+                            NameEng = sr.NameEng,
+                            UseYn = sr.UseYn,
+                            AccountName = acc == null ? null : acc.Name,
+                            AccountNameEng = acc == null ? null : acc.NameEng,
+                            MainAccountID = acc == null ? null : acc.MainAccountID,
+                            UsePopup = p != null && p.UsePopup,
+                            GuideMessage = p == null ? null : p.GuideMessage
+                        };
+
+            if (!string.IsNullOrWhiteSpace(searchStr))
+            {
+                searchStr = searchStr.Trim();
+                query = query.Where(m => m.Name.Contains(searchStr) || m.NameEng.Contains(searchStr) || m.Code.Contains(searchStr));
+            }
+
+            if (popupUse == "yes")
+            {
+                query = query.Where(m => m.UsePopup);
+            }
+            else if (popupUse == "no")
+            {
+                query = query.Where(m => !m.UsePopup);
+            }
+
+            return query.OrderBy(m => m.Code).ToList();
+        }
+
+        public ExpStandRemarkPLPopup GetExpStandRemarkPLPopup(int standRemarkID)
+        {
+            return _db.ExpStandRemarkPLPopup.Find(standRemarkID);
+        }
+
+        /// <summary>
+        /// 팝업 설정 저장(upsert). 해당 법인의 표준적요만 저장하며 저장된 건수를 반환한다.
+        /// </summary>
+        public int SaveExpStandRemarkPLPopups(int corID, List<ExpStandRemarkPLPopupVM> items, int accountID)
+        {
+            if (items == null || items.Count == 0) return 0;
+
+            var ids = items.Select(m => m.ExpStandRemarkID).Distinct().ToList();
+            var validIDs = _db.ExpStandRemark.Where(m => m.ExpCompanyID == corID && ids.Contains(m.ID)).Select(m => m.ID).ToList();
+            var existing = _db.ExpStandRemarkPLPopup.Where(m => validIDs.Contains(m.ExpStandRemarkID)).ToDictionary(m => m.ExpStandRemarkID);
+            var now = DateTime.Now;
+            int count = 0;
+
+            foreach (var item in items.GroupBy(m => m.ExpStandRemarkID).Select(g => g.Last()))
+            {
+                if (!validIDs.Contains(item.ExpStandRemarkID)) continue;
+
+                var message = string.IsNullOrWhiteSpace(item.GuideMessage) ? null : item.GuideMessage.Trim();
+                if (message != null && message.Length > 200) message = message.Substring(0, 200);
+
+                ExpStandRemarkPLPopup row;
+                if (!existing.TryGetValue(item.ExpStandRemarkID, out row))
+                {
+                    row = new ExpStandRemarkPLPopup { ExpStandRemarkID = item.ExpStandRemarkID };
+                    _db.ExpStandRemarkPLPopup.Add(row);
+                }
+                row.UsePopup = item.UsePopup;
+                row.GuideMessage = message;
+                row.ModifyAccountID = accountID;
+                row.ModifyDate = now;
+                count++;
+            }
+
+            _db.SaveChanges();
+            return count;
+        }
+        #endregion
     }
 }

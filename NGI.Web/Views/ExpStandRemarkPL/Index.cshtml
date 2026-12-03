@@ -1,0 +1,396 @@
+﻿@{
+    ViewBag.Title = _Language.Get("표준적요관리(손익범주)");
+
+    string UIWidth = (string)ViewBag.UIWIDTH;
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+    bool canUpdate = menuAuth != null && menuAuth.Count > 1 && menuAuth[1];
+}
+@*
+    2026-12-03 표준적요관리(손익범주) - 손익범주 선택안내 팝업 설정 (재경팀)
+    표준적요별로 팝업 사용 여부 / 안내 문구를 설정한다. 체크(선택)한 행만 저장한다.
+*@
+<script>
+    $('head').append("<link href='/Content/ExpStandRemarkPL/Index.css' rel='stylesheet' />");
+</script>
+
+<div class="mdiMainWrap" style="min-width:@UIWidth;">
+    <div class="indexWrapTbl" style="min-height:730px;">
+        @* 상단 고정: 타이틀 + 조회조건 (표준적요관리와 동일한 구성) *@
+        <div class="indexWrapSection1 clearfix">
+            @if (UIWidth == "1400px")
+            {
+                <div class="windowTitle">
+                    @_Language.Get("표준적요관리(손익범주)")
+                </div>
+            }
+            <div class="indexLeftBtnWrap">
+                <div class="IndexFilteringDIV">
+                    <input type="radio" id="plpPopupUseAll" name="plpPopupUse" value="all" checked onchange="plpSearch()" />
+                    <label for="plpPopupUseAll" class="IndexFilteringFirst">
+                        <span>@_Language.Get("전체")</span>
+                    </label>
+                    <input type="radio" id="plpPopupUseYes" name="plpPopupUse" value="yes" onchange="plpSearch()" />
+                    <label for="plpPopupUseYes">
+                        <span>@_Language.Get("팝업 사용")</span>
+                    </label>
+                    <input type="radio" id="plpPopupUseNo" name="plpPopupUse" value="no" onchange="plpSearch()" />
+                    <label for="plpPopupUseNo" class="IndexFilteringlast">
+                        <span>@_Language.Get("사용 안함")</span>
+                    </label>
+                </div>
+            </div>
+            <div class="indexLeftBtnWrap">
+                @Html.DropDownList("plpCorID", (IEnumerable<SelectListItem>)ViewBag.CorporationLists, new { @class = "NoLineSelect", @style = "width:278px;", onchange = "plpSearch()" })
+            </div>
+            <div class="indexRightBtnWrap">
+                <button type="button" class="IndexDefaultBtn" onclick="plpSearch()">
+                    <i class="glyphicon glyphicon-refresh"></i>@_Language.Get("조회")
+                </button>
+            </div>
+            <div class="indexRightBtnWrap">
+                <div class="indexSearchBtnWrap">
+                    <div class="indexSearchBoxWrap">
+                        <input type="text" id="plpSearchStr" class="form-control" maxlength="50"
+                               placeholder="@_Language.Get("표준적요명") / @_Language.Get("표준적요코드")"
+                               onkeypress="if(event.keyCode==13){plpSearch();return false;}" />
+                    </div>
+                    <div class="indexSearchIconWrap">
+                        <button class="btn btn-default" type="button" onclick="plpSearch()">
+                            <span class="glyphicon glyphicon-search"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* 하단: 일괄 설정(고정) + 그리드(스크롤) *@
+        <form id="plpForm" onsubmit="return false;" class="indexWrapSection2 PLPSection2">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="plpSorting" value="" />
+            <input type="hidden" id="plpPage" value="1" />
+
+            @if (canUpdate)
+            {
+                <div class="PLPBulk clearfix">
+                    <span class="PLPBulkTitle">@_Language.Get("선택 항목 일괄 설정")</span>
+                    <label for="plpBulkUse">@_Language.Get("팝업 사용")</label>
+                    <select id="plpBulkUse" class="NoLineSelect PLPSelect">
+                        <option value="true">@_Language.Get("사용")</option>
+                        <option value="false">@_Language.Get("사용 안함")</option>
+                    </select>
+                    <label for="plpBulkMsg">@_Language.Get("안내 문구")</label>
+                    <input type="text" id="plpBulkMsg" class="form-control PLPBulkMsg" maxlength="200" value="@_Language.Get("손익범주 확인")" data-default="@_Language.Get("손익범주 확인")"
+                           onfocus="plpBulkMsgFocus(this)" onblur="plpBulkMsgBlur(this)" />
+                    <button type="button" class="IndexDefaultBtn" onclick="plpApplyBulk()">
+                        <i class="glyphicon glyphicon-ok"></i> @_Language.Get("일괄 적용")
+                    </button>
+                    <div class="PLPBulkRight">
+                        <span id="plpSelectedInfo" class="PLPSelectedInfo"></span>
+                        <button type="button" class="IndexDefaultBtn PLPSaveBtn" onclick="plpSave()">
+                            <i class="glyphicon glyphicon-floppy-disk"></i> @_Language.Get("선택 항목 저장")
+                        </button>
+                    </div>
+                </div>
+            }
+            <div class="PLPNote">
+                ※ @_Language.Get("팝업을 사용하도록 설정한 표준적요를 작성자가 선택하면 손익범주(영업/투자/재무)가 선택필수로 바뀌고 안내 팝업이 표시됩니다.")
+                @_Language.Get("신규 표준적요는 사용 안함으로 등록되며, 팝업을 사용하지 않는 손익계정은 손익범주 기본값이 영업으로 표시됩니다.")
+            </div>
+            <div id="PLListView">
+                @Html.Action("PLList", "ExpStandRemarkPL", new { corID = ViewBag.FirstCorID })
+            </div>
+        </form>
+    </div>
+</div>
+
+@* 작성자 화면에 표시될 팝업 미리보기 *@
+<div id="plpPreviewLayer" class="PLPPreviewDim" style="display:none;" onclick="if(event.target===this){plpPreviewClose();}">
+    <div class="PLPPreviewBox">
+        <div class="PLPPreviewHead">
+            <i class="glyphicon glyphicon-exclamation-sign"></i> @_Language.Get("손익범주 선택 안내")
+        </div>
+        <div class="PLPPreviewBody">
+            <p>
+                @_Language.Get("선택하신 표준적요")
+                <b>'<span id="plpPreviewName"></span>'</b>
+                @_Language.Get("은(는) 손익범주 확인이 필요한 항목입니다.")
+            </p>
+            <p>@_Language.Get("손익범주(영업/투자/재무)를 선택한 후 진행해 주세요.")</p>
+            <p id="plpPreviewMsg" class="PLPPreviewMsg"></p>
+        </div>
+        <div class="PLPPreviewFoot">
+            <button type="button" class="IndexDefaultBtn" onclick="plpPreviewClose()">@_Language.Get("확인")</button>
+        </div>
+        <div class="PLPPreviewNote">@_Language.Get("작성자 화면 미리보기")</div>
+    </div>
+</div>
+
+<script>
+    var plpMessages = {
+        noSelect: "@_Language.Get("저장할 표준적요를 선택하세요")",
+        noBulkSelect: "@_Language.Get("일괄 설정할 표준적요를 선택하세요")",
+        saved: "@_Language.Get("저장되었습니다")",
+        confirmSave: "@_Language.Get("선택한 표준적요를 저장하시겠습니까?")",
+        discard: "@_Language.Get("저장하지 않은 변경 내용이 있습니다. 계속하시겠습니까?")",
+        selected: "@_Language.Get("선택")",
+        error: "@_Language.Get("에러가 발생하였습니다")"
+    };
+
+    function plpChangedRows() { return $('#PLListView tr.plpRow.plpChanged'); }
+    function plpCheckedRows() { return $('#PLListView .plpChk:checked').closest('tr.plpRow'); }
+
+    // 페이지 이동/조회/정렬 전 미저장 변경 확인 (PagedListPager 의 OnBegin 에서도 사용)
+    function plpConfirmDiscard() {
+        return plpChangedRows().length === 0 || confirm(plpMessages.discard);
+    }
+
+    function plpUpdateSelectedInfo() {
+        var n = plpCheckedRows().length;
+        $('#plpSelectedInfo').text(n > 0 ? plpMessages.selected + " " + n : "");
+        var $all = $('#plpChkAll');
+        var total = $('#PLListView .plpChk').length;
+        $all.prop('checked', total > 0 && n === total);
+    }
+
+    // 행 값이 원래 값과 다르면 변경 표시 + 자동 선택
+    function plpMarkChanged(el) {
+        var $tr = $(el).closest('tr.plpRow');
+        var use = $tr.find('.plpUse').val();
+        var msg = $.trim($tr.find('.plpMsg').val());
+        var changed = use !== String($tr.attr('data-orig-use')) || msg !== String($tr.attr('data-orig-msg') || "");
+        $tr.toggleClass('plpChanged', changed);
+        $tr.find('.plpUseCell').toggleClass('plpOn', use === "true");
+        if (changed) { $tr.find('.plpChk').prop('checked', true); }
+        plpUpdateSelectedInfo();
+    }
+
+    function plpToggleAll(cb) {
+        $('#PLListView .plpChk').prop('checked', cb.checked);
+        plpUpdateSelectedInfo();
+    }
+
+    // 체크박스 드래그 선택: 선택 칸에서 누른 채 위/아래 행으로 끌면 시작한 체크 상태(선택/해제)로 함께 바뀜
+    var plpDragSel = null;
+    // 마우스를 빠르게 움직여 건너뛴 행도 포함: 직전 행 ~ 현재 행 사이를 모두 같은 상태로
+    function plpDragSet(tr) {
+        var $rows = $('#PLListView tr.plpRow');
+        var cur = $rows.index(tr);
+        if (cur < 0) { return; }
+        var from = Math.min(plpDragSel.last, cur), to = Math.max(plpDragSel.last, cur);
+        $rows.slice(from, to + 1).find('.plpChk').prop('checked', plpDragSel.checked);
+        plpDragSel.last = cur;
+        plpUpdateSelectedInfo();
+    }
+    function plpInitDragSelect() {
+        $(document).off('.plpDragSel')
+            .on('mousedown.plpDragSel', '#PLListView td[data-col=chk]', function (e) {
+                if (e.which !== 1) { return; }
+                var cb = $(this).find('.plpChk')[0];
+                if (!cb) { return; }
+                e.preventDefault();                       // 글자 선택 방지
+                cb.checked = !cb.checked;
+                plpDragSel = { checked: cb.checked, last: $('#PLListView tr.plpRow').index($(this).closest('tr')) };
+                plpUpdateSelectedInfo();
+            })
+            .on('mouseenter.plpDragSel', '#PLListView tr.plpRow', function () {
+                if (plpDragSel) { plpDragSet(this); }
+            })
+            .on('mousemove.plpDragSel', function (e) {
+                if (!plpDragSel) { return; }
+                // 그리드 위/아래 끝에서는 자동 스크롤
+                var sc = document.getElementById('plpScroll');
+                if (!sc) { return; }
+                var r = sc.getBoundingClientRect();
+                if (e.clientY > r.bottom - 30) { sc.scrollTop += 12; }
+                else if (e.clientY < r.top + 60) { sc.scrollTop -= 12; }
+            })
+            .on('mouseup.plpDragSel', function () { plpDragSel = null; });
+    }
+
+    function plpLoad(page) {
+        $('#loading').show();
+        $.ajax({
+            type: "GET",
+            cache: false,
+            data: {
+                page: page || 1,
+                corID: $('#plpCorID').val(),
+                searchStr: $('#plpSearchStr').val(),
+                popupUse: $('input[name=plpPopupUse]:checked').val(),
+                sorting: $('#plpSorting').val()
+            },
+            url: "/ExpStandRemarkPL/PLList",
+            success: function (str) {
+                $('#PLListView').html(str);
+                plpUpdateSelectedInfo();
+                $('#loading').hide();
+            },
+            error: function () {
+                $('#loading').hide();
+                alert(plpMessages.error);
+            }
+        });
+    }
+
+    function plpSearch() {
+        if (!plpConfirmDiscard()) { return; }
+        plpLoad(1);
+    }
+
+    // 정렬: 오름차순 → 내림차순 → 해제
+    function plpSort(key) {
+        if (!plpConfirmDiscard()) { return; }
+        var cur = $('#plpSorting').val();
+        var next = key;
+        if (cur === key) { next = key + "_desc"; }
+        else if (cur === key + "_desc") { next = ""; }
+        $('#plpSorting').val(next);
+        plpLoad($('#plpPage').val());
+    }
+
+    // 일괄 안내 문구: 기본 문구 상태에서 클릭하면 비우고, 입력 없이 벗어나면 기본 문구로 되돌림
+    function plpBulkMsgFocus(el) {
+        if (el.value === $(el).attr('data-default')) { el.value = ""; }
+    }
+    function plpBulkMsgBlur(el) {
+        if ($.trim(el.value) === "") { el.value = $(el).attr('data-default'); }
+    }
+
+    function plpApplyBulk() {
+        var $rows = plpCheckedRows();
+        if ($rows.length === 0) {
+            alert(plpMessages.noBulkSelect);
+            return;
+        }
+        var use = $('#plpBulkUse').val();
+        var msg = $.trim($('#plpBulkMsg').val());
+        $rows.each(function () {
+            var $tr = $(this);
+            $tr.find('.plpUse').val(use);
+            if (use === "true") { $tr.find('.plpMsg').val(msg); }   // 사용 안함 일괄 설정 시 기존 문구는 유지
+            plpMarkChanged($tr.find('.plpUse')[0]);
+        });
+    }
+
+    function plpSave() {
+        var $rows = plpCheckedRows();
+        if ($rows.length === 0) {
+            alert(plpMessages.noSelect);
+            return;
+        }
+        if (!confirm(plpMessages.confirmSave)) { return; }
+
+        var data = {
+            corID: $('#plpCorID').val(),
+            __RequestVerificationToken: $('#plpForm input[name=__RequestVerificationToken]').val()
+        };
+        $rows.each(function (i) {
+            var $tr = $(this);
+            data["items[" + i + "].ExpStandRemarkID"] = $tr.attr('data-id');
+            data["items[" + i + "].UsePopup"] = $tr.find('.plpUse').val();
+            data["items[" + i + "].GuideMessage"] = $.trim($tr.find('.plpMsg').val());
+        });
+
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: data,
+            url: "/ExpStandRemarkPL/Save",
+            success: function (str) {
+                $('#loading').hide();
+                if (str === "success") {
+                    alert(plpMessages.saved);
+                    plpLoad($('#plpPage').val());
+                } else {
+                    alert(str);
+                }
+            },
+            error: function () {
+                $('#loading').hide();
+                alert(plpMessages.error);
+            }
+        });
+    }
+
+    // ===== 컬럼 이동 (제목 드래그) — 순서는 브라우저(localStorage)에 저장 =====
+    var plpColKey = "plpColOrder";
+    var plpDefaultCols = ["code", "name", "account", "use", "msg"];
+    var plpDragCol = null;
+
+    function plpGetColOrder() {
+        try {
+            var o = JSON.parse(localStorage.getItem(plpColKey) || "null");
+            if ($.isArray(o) && o.length === plpDefaultCols.length && $.grep(plpDefaultCols, function (c) { return $.inArray(c, o) < 0; }).length === 0) { return o; }
+        } catch (e) { }
+        return plpDefaultCols.slice();
+    }
+
+    function plpApplyColOrder(order) {
+        var cols = ["chk"].concat(order);
+        var $t = $('#plpTable');
+        var move = function ($parent, sel) {
+            $.each(cols, function (i, c) { $parent.children(sel + '[data-col="' + c + '"]').appendTo($parent); });
+        };
+        move($t.children('colgroup'), 'col');
+        move($t.find('thead tr'), 'th');
+        $t.find('tbody tr.plpRow').each(function () { move($(this), 'td'); });
+    }
+
+    function plpInitColumns() {
+        plpApplyColOrder(plpGetColOrder());
+        $('#plpTable th.plpDragTh')
+            .on('dragstart', function (e) {
+                plpDragCol = $(this).attr('data-col');
+                $(this).addClass('plpDragging');
+                e.originalEvent.dataTransfer.effectAllowed = "move";
+                e.originalEvent.dataTransfer.setData("text", plpDragCol);
+            })
+            .on('dragend', function () {
+                plpDragCol = null;
+                $('#plpTable th').removeClass('plpDragging plpDropBefore plpDropAfter');
+            })
+            .on('dragover', function (e) {
+                if (!plpDragCol || plpDragCol === $(this).attr('data-col')) { return; }
+                e.preventDefault();
+                var after = e.originalEvent.offsetX > $(this).outerWidth() / 2;
+                $('#plpTable th').removeClass('plpDropBefore plpDropAfter');
+                $(this).addClass(after ? 'plpDropAfter' : 'plpDropBefore');
+            })
+            .on('dragleave', function () {
+                $(this).removeClass('plpDropBefore plpDropAfter');
+            })
+            .on('drop', function (e) {
+                e.preventDefault();
+                var target = $(this).attr('data-col');
+                if (!plpDragCol || plpDragCol === target) { return; }
+                var after = $(this).hasClass('plpDropAfter');
+                var order = $.grep(plpGetColOrder(), function (c) { return c !== plpDragCol; });
+                var idx = $.inArray(target, order) + (after ? 1 : 0);
+                order.splice(idx, 0, plpDragCol);
+                try { localStorage.setItem(plpColKey, JSON.stringify(order)); } catch (ex) { }
+                plpApplyColOrder(order);
+            });
+    }
+
+    function plpResetColOrder() {
+        try { localStorage.removeItem(plpColKey); } catch (e) { }
+        plpApplyColOrder(plpDefaultCols);
+    }
+
+    function plpPreview(el) {
+        var $tr = $(el).closest('tr.plpRow');
+        $('#plpPreviewName').text($tr.attr('data-name'));
+        var msg = $.trim($tr.find('.plpMsg').val());
+        $('#plpPreviewMsg').text(msg).toggle(msg !== "");
+        $('#plpPreviewLayer').show();
+    }
+
+    function plpPreviewClose() {
+        $('#plpPreviewLayer').hide();
+    }
+
+    // 첫 로드: 목록(Html.Action 으로 포함)이 이 스크립트보다 먼저 그려지므로 여기서 컬럼 초기화
+    plpInitColumns();
+    plpInitDragSelect();
+</script>

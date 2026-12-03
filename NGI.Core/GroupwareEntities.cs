@@ -190,6 +190,7 @@ namespace NGI.Core
         public virtual DbSet<ExpVatCategory> ExpVatCategory { get; set; }
         public virtual DbSet<ExpRetailGroup> ExpRetailGroup { get; set; }
         public virtual DbSet<ExpStandRemarkCategory> ExpStandRemarkCategory { get; set; }
+        public virtual DbSet<ExpStandRemarkPLPopup> ExpStandRemarkPLPopup { get; set; }
         public virtual DbSet<ExpAdjustment> ExpAdjustment { get; set; }
         public virtual DbSet<ExpAdjustmentPrepayment> ExpAdjustmentPrepayment { get; set; }
         public virtual DbSet<ExpAdjustmentTemp> ExpAdjustmentTemp { get; set; }

@@ -4687,4 +4687,112 @@ you must click the submit button</value>
   <data name="휴지통에서 삭제처리되는 경우" xml:space="preserve">
     <value>If it is deleted from the trash</value>
   </data>
+  <data name="변경된 항목이 없습니다" xml:space="preserve">
+    <value>There are no changes.</value>
+  </data>
+  <data name="변경한 내용을 저장하시겠습니까?" xml:space="preserve">
+    <value>Do you want to save the changes?</value>
+  </data>
+  <data name="사용 안함" xml:space="preserve">
+    <value>Not used</value>
+  </data>
+  <data name="선택 항목 일괄 설정" xml:space="preserve">
+    <value>Bulk setting for selected items</value>
+  </data>
+  <data name="선택하신 표준적요" xml:space="preserve">
+    <value>The selected description</value>
+  </data>
+  <data name="손익범주 선택 안내" xml:space="preserve">
+    <value>P&amp;L Category Selection Notice</value>
+  </data>
+  <data name="손익범주 선택안내 팝업 설정" xml:space="preserve">
+    <value>P&amp;L Category Notice Popup Settings</value>
+  </data>
+  <data name="손익범주 팝업설정" xml:space="preserve">
+    <value>P&amp;L Popup Settings</value>
+  </data>
+  <data name="손익범주 확인" xml:space="preserve">
+    <value>Check P&amp;L category</value>
+  </data>
+  <data name="손익범주(영업/투자/재무)를 선택한 후 진행해 주세요." xml:space="preserve">
+    <value>Please select a P&amp;L category (Operating/Investing/Financing) before proceeding.</value>
+  </data>
+  <data name="신규 표준적요는 사용 안함으로 등록되며, 팝업을 사용하지 않는 손익계정은 손익범주 기본값이 영업으로 표시됩니다." xml:space="preserve">
+    <value>New descriptions are registered as Not used. For P&amp;L accounts without the popup, the P&amp;L category defaults to Operating.</value>
+  </data>
+  <data name="안내 문구" xml:space="preserve">
+    <value>Guide message</value>
+  </data>
+  <data name="연결 계정(손익)" xml:space="preserve">
+    <value>Linked account (P&amp;L)</value>
+  </data>
+  <data name="은(는) 손익범주 확인이 필요한 항목입니다." xml:space="preserve">
+    <value>requires a P&amp;L category check.</value>
+  </data>
+  <data name="일괄 설정할 표준적요를 선택하세요" xml:space="preserve">
+    <value>Select the descriptions to apply the bulk setting to.</value>
+  </data>
+  <data name="일괄 적용" xml:space="preserve">
+    <value>Apply to selected</value>
+  </data>
+  <data name="작성자 화면 미리보기" xml:space="preserve">
+    <value>Preview of the writer screen</value>
+  </data>
+  <data name="저장되었습니다" xml:space="preserve">
+    <value>Saved.</value>
+  </data>
+  <data name="저장하지 않은 변경 내용이 있습니다. 계속하시겠습니까?" xml:space="preserve">
+    <value>There are unsaved changes. Do you want to continue?</value>
+  </data>
+  <data name="적요코드" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="적용 후 저장 버튼을 눌러야 반영됩니다." xml:space="preserve">
+    <value>Click Save after applying to keep the changes.</value>
+  </data>
+  <data name="전체 선택" xml:space="preserve">
+    <value>Select all</value>
+  </data>
+  <data name="조회조건" xml:space="preserve">
+    <value>Search conditions</value>
+  </data>
+  <data name="팝업 미리보기" xml:space="preserve">
+    <value>Preview popup</value>
+  </data>
+  <data name="팝업 사용" xml:space="preserve">
+    <value>Use popup</value>
+  </data>
+  <data name="팝업 안내 문구" xml:space="preserve">
+    <value>Popup guide message</value>
+  </data>
+  <data name="팝업 안내 문구는 200자 이내로 입력하세요" xml:space="preserve">
+    <value>Enter a popup guide message of 200 characters or less.</value>
+  </data>
+  <data name="팝업을 사용하도록 설정한 표준적요를 작성자가 선택하면 손익범주(영업/투자/재무)가 선택필수로 바뀌고 안내 팝업이 표시됩니다." xml:space="preserve">
+    <value>When a writer selects a description with the popup enabled, the P&amp;L category (Operating/Investing/Financing) becomes required and a notice popup is shown.</value>
+  </data>
+  <data name="표준적요 목록" xml:space="preserve">
+    <value>Description list</value>
+  </data>
+  <data name="표준적요관리(손익범주)" xml:space="preserve">
+    <value>Descriptions (P&amp;L Category)</value>
+  </data>
+  <data name="저장할 표준적요를 선택하세요" xml:space="preserve">
+    <value>Select the descriptions to save.</value>
+  </data>
+  <data name="선택한 표준적요를 저장하시겠습니까?" xml:space="preserve">
+    <value>Do you want to save the selected descriptions?</value>
+  </data>
+  <data name="선택 항목 저장" xml:space="preserve">
+    <value>Save selected</value>
+  </data>
+  <data name="컬럼 제목을 끌어서 순서를 바꿀 수 있습니다" xml:space="preserve">
+    <value>Drag a column title to change the column order</value>
+  </data>
+  <data name="컬럼 순서 초기화" xml:space="preserve">
+    <value>Reset column order</value>
+  </data>
+  <data name="끌어서 여러 행 선택" xml:space="preserve">
+    <value>Drag to select multiple rows</value>
+  </data>
 </root>

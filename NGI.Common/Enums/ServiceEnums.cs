@@ -53,6 +53,7 @@ namespace NGI.Common.Enums
         지급요청일관리,
         세금계산서,
         개인정보,
+        표준적요관리,   //2026-12-03 손익범주 팝업 설정 감사로그 (값 추가는 반드시 맨 뒤에)
     }
 
     public enum ServiceAct

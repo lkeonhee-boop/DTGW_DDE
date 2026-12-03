@@ -1,4 +1,5 @@
 ﻿using NGI.Core.Models;
+using NGI.Core.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -29,5 +30,10 @@ namespace NGI.Core.WebInterfaces
         List<ExpStandRemarkCategory> GetExpStandRemarkCategoryAll();
         List<ExpAccount> GetExpAccountsByCodes(List<int> expAccountIDs);
         List<ExpVatCategory> GetExpVatCategoryAll(int corporationID);
+
+        //2026-12-03 표준적요별 손익범주 선택안내 팝업 설정
+        List<ExpStandRemarkPLPopupVM> GetExpStandRemarkPLPopups(int corID, string searchStr, string popupUse);
+        ExpStandRemarkPLPopup GetExpStandRemarkPLPopup(int standRemarkID);
+        int SaveExpStandRemarkPLPopups(int corID, List<ExpStandRemarkPLPopupVM> items, int accountID);
     }
 }

@@ -1,0 +1,138 @@
+﻿@model PagedList.IPagedList<NGI.Core.ViewModels.ExpStandRemarkPLPopupVM>
+@using PagedList.Mvc;
+@{
+    Layout = null;
+    string lang = (string)ViewBag.LCookie;
+    string sorting = (string)ViewBag.Sorting ?? "";
+    List<bool> menuAuth = (List<bool>)ViewBag.MenuAuth;
+    bool canUpdate = menuAuth != null && menuAuth.Count > 1 && menuAuth[1];
+    string disabledAttr = canUpdate ? null : "disabled";
+
+    Func<string, string> sortClass = key => sorting == key ? "SortingUp" : (sorting == key + "_desc" ? "SortingDown" : "Sorting");
+
+    var pagerAjax = new AjaxOptions
+    {
+        HttpMethod = "GET",
+        UpdateTargetId = "PLListView",
+        LoadingElementId = "loading",
+        OnBegin = "return plpConfirmDiscard()",
+        OnSuccess = "plpUpdateSelectedInfo()"
+    };
+    Func<int, string> pageUrl = p => Url.Action("PLList", new { page = p, corID = ViewBag.CorID, searchStr = ViewBag.SearchStr, popupUse = ViewBag.PopupUse, sorting = sorting });
+}
+
+<div class="PLPListInfo clearfix">
+    <div class="PLPListInfoLeft">
+        <span class="PLPMuted"><i class="glyphicon glyphicon-move"></i> @_Language.Get("컬럼 제목을 끌어서 순서를 바꿀 수 있습니다")</span>
+        <button type="button" class="PLPLinkBtn" onclick="plpResetColOrder()">@_Language.Get("컬럼 순서 초기화")</button>
+    </div>
+    <div class="TbListInfoPage">
+        <span>Total : <span>@ViewBag.totalCount</span></span>
+        <span>@_Language.Get("팝업 사용") : <span class="text-danger">@ViewBag.PopupCount</span></span>
+        <span>[ <span>@ViewBag.page</span> page / <span>@ViewBag.MaxPage</span> page ]</span>
+    </div>
+</div>
+<div class="PLPScroll" id="plpScroll">
+<div class="TbListBox">
+    <table class="TblDefault PLPTb" id="plpTable">
+        <colgroup>
+            <col data-col="chk" width="5%" />
+            <col data-col="code" width="9%" />
+            <col data-col="name" width="22%" />
+            <col data-col="account" width="22%" />
+            <col data-col="use" width="13%" />
+            <col data-col="msg" width="29%" />
+        </colgroup>
+        <thead>
+            <tr class="PLPHeadTR">
+                <th data-col="chk">
+                    @if (canUpdate)
+                    {
+                        <input type="checkbox" id="plpChkAll" title="@_Language.Get("전체 선택")" onclick="plpToggleAll(this)" />
+                    }
+                    else
+                    {
+                        @_Language.Get("선택")
+                    }
+                </th>
+                <th data-col="code" class="plpDragTh" draggable="true"><span class="@sortClass("plpCode")" onclick="plpSort('plpCode')">@_Language.Get("적요코드")</span></th>
+                <th data-col="name" class="plpDragTh" draggable="true"><span class="@sortClass("plpName")" onclick="plpSort('plpName')">@_Language.Get("표준적요명")</span></th>
+                <th data-col="account" class="plpDragTh" draggable="true"><span class="@sortClass("plpAccount")" onclick="plpSort('plpAccount')">@_Language.Get("연결 계정(손익)")</span></th>
+                <th data-col="use" class="plpDragTh" draggable="true"><span class="@sortClass("plpUse")" onclick="plpSort('plpUse')">@_Language.Get("팝업 사용")</span></th>
+                <th data-col="msg" class="plpDragTh" draggable="true"><span class="@sortClass("plpMsg")" onclick="plpSort('plpMsg')">@_Language.Get("팝업 안내 문구")</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                string name = lang == "ko-KR" ? item.Name : item.NameEng;
+                string accName = lang == "ko-KR" ? item.AccountName : item.AccountNameEng;
+                string useVal = item.UsePopup ? "true" : "false";
+                string useCellClass = item.UsePopup ? "plpOn" : "";
+
+                <tr class="bBottomE plpRow" data-id="@item.ExpStandRemarkID" data-name="@name" data-orig-use="@useVal" data-orig-msg="@item.GuideMessage">
+                    <td class="tCenter" data-col="chk">
+                        @if (canUpdate)
+                        {
+                            <input type="checkbox" class="plpChk" title="@_Language.Get("끌어서 여러 행 선택")" />
+                        }
+                    </td>
+                    <td class="tCenter" data-col="code">@item.Code</td>
+                    <td class="tLeft pLeft5 pRight5" data-col="name">
+                        @name
+                        @if (!item.UseYn)
+                        {
+                            <span class="PLPTag">@_Language.Get("미사용")</span>
+                        }
+                    </td>
+                    <td class="tLeft pLeft5 pRight5" data-col="account">
+                        @if (string.IsNullOrEmpty(accName))
+                        {
+                            <span class="PLPMuted">@_Language.Get("미등록")</span>
+                        }
+                        else
+                        {
+                            <span class="PLPMuted">@item.MainAccountID</span>
+                            <span>@accName</span>
+                        }
+                    </td>
+                    <td class="tCenter plpUseCell @useCellClass" data-col="use">
+                        <select class="NoLineSelect PLPSelect plpUse" onchange="plpMarkChanged(this)" disabled="@disabledAttr">
+                            <option value="true" selected="@item.UsePopup">@_Language.Get("사용")</option>
+                            <option value="false" selected="@(!item.UsePopup)">@_Language.Get("사용 안함")</option>
+                        </select>
+                    </td>
+                    <td class="pLeft5 pRight5" data-col="msg">
+                        <div class="PLPMsgWrap">
+                            <input type="text" class="form-control plpMsg" maxlength="200" value="@item.GuideMessage"
+                                   placeholder="@_Language.Get("안내 문구")" oninput="plpMarkChanged(this)" disabled="@disabledAttr" />
+                            <button type="button" class="PLPPreviewBtn" title="@_Language.Get("팝업 미리보기")" onclick="plpPreview(this)">
+                                <i class="glyphicon glyphicon-eye-open"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            }
+
+            @if (Model.Count == 0)
+            {
+                <tr class="TbListBoxTBodyTREmpty">
+                    <td colspan="6">
+                        <i class="fa fa-inbox DefaultIcon"></i> Empty List
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<div class="pageRap PLPPager">
+    @Html.PagedListPager(Model, p => pageUrl(p), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(pagerAjax))
+</div>
+</div>
+
+<script>
+    $('#plpPage').val("@ViewBag.page");
+    $('#plpSorting').val("@sorting");
+    // 저장된 컬럼 순서 적용 + 드래그 이동 연결 (첫 로드 시에는 Index 스크립트가 호출)
+    if (typeof plpInitColumns === "function") { plpInitColumns(); }
+</script>
