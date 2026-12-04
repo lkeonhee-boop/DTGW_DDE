@@ -1252,7 +1252,7 @@ namespace NGI.Core.WebRepositories
                         if (result == 0) {
                             // 2026-12-04 손익범주: 팝업 사용 적요의 손익계정 라인은 선택필수 (지출결의서(일반, 법인카드)만)
                             if (tempType == 0 && detail.PLCategory == null && plPopups.ContainsKey(detail.ExpStandRemarkID)
-                                && ExpReviewRepo.IsPLLine(plSettings, detail.ExpStandRemarkID, detail.ExpAccount == null ? null : detail.ExpAccount.MainAccountID))
+                                && ExpReviewRepo.IsPLStandRemark(plSettings, detail.ExpStandRemarkID))
                             {
                                 result = 16;
                                 return result;
@@ -1300,7 +1300,7 @@ namespace NGI.Core.WebRepositories
             foreach (var item in egts) {
                 if (result == 0) {
                     if (tempType == 0 && item.PLCategory == null && plPopups.ContainsKey(item.ExpStandRemarkID)
-                        && ExpReviewRepo.IsPLLine(plSettings, item.ExpStandRemarkID, item.ExpAccount == null ? null : item.ExpAccount.MainAccountID))
+                        && ExpReviewRepo.IsPLStandRemark(plSettings, item.ExpStandRemarkID))
                     {
                         result = 16;
                         return result;

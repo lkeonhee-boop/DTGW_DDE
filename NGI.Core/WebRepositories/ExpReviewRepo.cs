@@ -46,6 +46,16 @@ namespace NGI.Core.WebRepositories
             return IsPLAccount(mainAccountID);
         }
 
+        /// <summary>
+        /// 지출결의서(일반, 법인카드) 작성 시 손익 라인 여부: 표준적요관리(손익범주)에 저장된 손익계정여부(1/0)만 따른다.
+        /// 저장된 설정이 없는 표준적요는 손익계정여부 0 (손익범주 없음).
+        /// </summary>
+        public static bool IsPLStandRemark(IDictionary<int, bool> settings, int standRemarkID)
+        {
+            bool v;
+            return settings != null && settings.TryGetValue(standRemarkID, out v) && v;
+        }
+
         private Dictionary<int, bool> _plSettings;
         private bool IsPLRow(int standRemarkID, string accountCode)
         {

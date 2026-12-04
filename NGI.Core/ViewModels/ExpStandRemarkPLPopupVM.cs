@@ -15,9 +15,9 @@
         public string MainAccountID { get; set; }
         /// <summary>연결 계정 기준 손익계정 여부 (MainAccountID 첫자리 4~9)</summary>
         public bool AccountIsPL { get { return NGI.Core.WebRepositories.ExpReviewRepo.IsPLAccount(MainAccountID); } }
-        /// <summary>재경팀 지정값 (NULL: 계정 기준)</summary>
+        /// <summary>저장된 손익계정여부 (NULL: 설정 없음 = 0)</summary>
         public bool? IsPLAccountSetting { get; set; }
-        /// <summary>손익계정여부 (목록: 적용값 = 지정값 ?? 계정 기준 / 저장: 화면에서 선택한 값)</summary>
+        /// <summary>손익계정여부 (목록: 저장값, 설정이 없으면 false / 저장: 화면에서 선택한 값)</summary>
         public bool IsPLAccount { get; set; }
         /// <summary>표준적요 사용여부</summary>
         public bool UseYn { get; set; }

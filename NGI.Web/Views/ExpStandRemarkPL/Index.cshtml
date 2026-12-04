@@ -10,7 +10,7 @@
     표준적요별로 팝업 사용 여부 / 안내 문구를 설정한다. 체크(선택)한 행만 저장한다.
 *@
 <script>
-    $('head').append("<link href='/Content/ExpStandRemarkPL/Index.css?v=20261204b' rel='stylesheet' />");
+    $('head').append("<link href='/Content/ExpStandRemarkPL/Index.css?v=20261204c' rel='stylesheet' />");
 </script>
 
 <div class="mdiMainWrap" style="min-width:@UIWidth;">
@@ -101,7 +101,7 @@
             <div class="PLPNote">
                 ※ @_Language.Get("팝업을 사용하도록 설정한 표준적요를 작성자가 선택하면 손익범주(영업/투자/재무)가 선택필수로 바뀌고 안내 팝업이 표시됩니다.")
                 @_Language.Get("신규 표준적요는 사용 안함으로 등록되며, 팝업을 사용하지 않는 손익계정은 손익범주 기본값이 영업으로 표시됩니다.")
-                @_Language.Get("손익계정여부는 연결 계정(첫자리 4~9) 기준으로 표시되며, 바꾸면 '지정'으로 표시되고 결의서 작성화면의 손익범주 표시와 지출결의서 검토에 적용됩니다.")
+                @_Language.Get("손익계정여부가 Y인 표준적요만 결의서 작성화면에 손익범주가 표시되며, 저장하지 않은 표준적요는 N입니다.")
             </div>
             <div id="PLListView">
                 @Html.Action("PLList", "ExpStandRemarkPL", new { corID = ViewBag.FirstCorID })
@@ -169,9 +169,8 @@
             || pl !== String($tr.attr('data-orig-pl'));
         $tr.toggleClass('plpChanged', changed);
         $tr.find('.plpUseCell').toggleClass('plpOn', use === "true");
-        // 손익계정여부: Y 강조, 연결 계정 기준과 다르면 '지정' 표시
+        // 손익계정여부: Y 강조
         $tr.find('.plpPL').toggleClass('plpPLYes', pl === "true");
-        $tr.find('.plpPLCell').toggleClass('plpPLSet', pl !== String($tr.attr('data-acc-pl')));
         if (changed) { $tr.find('.plpChk').prop('checked', true); }
         plpUpdateSelectedInfo();
     }

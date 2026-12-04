@@ -72,9 +72,8 @@
                 string useVal = item.UsePopup ? "true" : "false";
                 string useCellClass = item.UsePopup ? "plpOn" : "";
                 string plVal = item.IsPLAccount ? "true" : "false";
-                string accPLVal = item.AccountIsPL ? "true" : "false";
 
-                <tr class="bBottomE plpRow" data-id="@item.ExpStandRemarkID" data-name="@name" data-orig-use="@useVal" data-orig-msg="@item.GuideMessage" data-orig-pl="@plVal" data-acc-pl="@accPLVal">
+                <tr class="bBottomE plpRow" data-id="@item.ExpStandRemarkID" data-name="@name" data-orig-use="@useVal" data-orig-msg="@item.GuideMessage" data-orig-pl="@plVal">
                     <td class="tCenter" data-col="chk">
                         @if (canUpdate)
                         {
@@ -100,14 +99,12 @@
                             <span>@accName</span>
                         }
                     </td>
-                    @* 손익계정여부: 저장값(Y=1, N=0), 저장값이 없으면 연결 계정 기준(첫자리 4~9). 계정 기준과 다르면 '지정' 표시 *@
-                    <td class="tCenter plpPLCell @(item.IsPLAccount != item.AccountIsPL ? "plpPLSet" : "")" data-col="placct"
-                        title="@_Language.Get("연결 계정 기준") : @(item.AccountIsPL ? "Y" : "N")">
+                    @* 손익계정여부: 저장값(Y=1, N=0), 설정이 없으면 N *@
+                    <td class="tCenter plpPLCell" data-col="placct">
                         <select class="NoLineSelect PLPSelect plpPL @(item.IsPLAccount ? "plpPLYes" : "")" onchange="plpMarkChanged(this)" disabled="@disabledAttr">
                             <option value="true" selected="@item.IsPLAccount">Y</option>
                             <option value="false" selected="@(!item.IsPLAccount)">N</option>
                         </select>
-                        <span class="PLPTag plpPLTag">@_Language.Get("지정")</span>
                     </td>
                     <td class="tCenter plpUseCell @useCellClass" data-col="use">
                         <select class="NoLineSelect PLPSelect plpUse" onchange="plpMarkChanged(this)" disabled="@disabledAttr">

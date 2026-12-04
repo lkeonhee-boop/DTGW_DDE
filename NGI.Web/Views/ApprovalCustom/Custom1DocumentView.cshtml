@@ -6,6 +6,9 @@
     decimal suplySumAmt = 0;
     decimal vatSumAmt = 0;
     decimal totalSumAmt = 0;
+
+    // 2026-12-04 손익범주 (영업/투자/재무), 값이 없으면 빈칸
+    Func<int?, string> plText = v => { var t = NGI.Core.WebRepositories.ExpReviewRepo.PLCategoryText(v); return t == "" ? "" : _Language.Get(t); };
 }
 
 	<div class="pRL5" style="padding:0 5px 10px 5px; font-size:12px;">
@@ -73,14 +76,18 @@
                                         <th>
                                             <table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
                                                 <colgroup>
+                                                    <col width="15%" />
+                                                    <col width="12%" />
                                                     <col width="23%" />
-                                                    <col width="25%" />
-                                                    <col width="25%" />
+                                                    <col width="23%" />
                                                     <col width="27%" />
                                                 </colgroup>
                                                 <tr class="" style="height:30px;border-bottom:1px solid #ccc;font-size:12px;">
                                                     <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px; border-left:1px solid #ccc;">
                                                         @_Language.Get("적요")
+                                                    </th>
+                                                    <th style="text-align:center;word-break:break-all;padding:0 4px;white-space:nowrap; font-size:12px;border-left:1px solid #ccc;">
+                                                        @_Language.Get("손익범주")
                                                     </th>
                                                     <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;">
                                                         @_Language.Get("비용계정과목")
@@ -93,7 +100,7 @@
                                                     </th>
                                                 </tr>
                                                 <tr class="CustomTHeadTRNoLine" style="height:30px;">
-                                                    <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;">
+                                                    <th colspan="2" style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;">
                                                         @_Language.Get("사용자")
                                                     </th>
                                                     <th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-left:1px solid #ccc;">
@@ -223,9 +230,10 @@
                                                 <td style=" border-bottom:1px solid #aaa;">
                                                     <table class="TblDefault table-striped" style="width:100%;border-collapse:collapse;border-spacing:0px;">
 														<colgroup>
+															<col width="15%" />
+															<col width="12%" />
 															<col width="23%" />
-															<col width="25%" />
-															<col width="25%" />
+															<col width="23%" />
 															<col width="27%" />
 														</colgroup>
                                                         <tr class="" style="height:42px;">
@@ -240,6 +248,9 @@
                                                                 }
                                                             </td>
                                                             <td style="text-align:center;vertical-align:middle;word-break:break-all;padding: 4px 8px; font-size:12px;border-left:1px solid #ccc;">
+                                                                @plText(detail.PLCategory)
+                                                            </td>
+                                                            <td style="text-align:center;vertical-align:middle;word-break:break-all;padding: 4px 8px; font-size:12px;border-left:1px solid #ccc;">
                                                                 <span>@standRemarkCName</span>
                                                             </td>
                                                             <td style="text-align:center;vertical-align:middle;word-break:break-all;padding: 4px 8px; font-size:12px;border-left:1px solid #ccc;">
@@ -250,7 +261,7 @@
                                                             </td>
                                                         </tr>
                                                         <tr class="" style="height:42px;">
-                                                            <td style="text-align:center;vertical-align:middle;word-break:break-all;padding: 4px 8px; font-size:12px;border-left:1px solid #ccc;border-top:1px solid #ccc;">
+                                                            <td colspan="2" style="text-align:center;vertical-align:middle;word-break:break-all;padding: 4px 8px; font-size:12px;border-left:1px solid #ccc;border-top:1px solid #ccc;">
                                                                 @detail.Account.AccountName
                                                                 <br />
                                                                 @cardApv.Cardno
@@ -295,13 +306,14 @@
                                                 <td>
                                                     <table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px;font-size:12px;">
 														<colgroup>
+															<col width="15%" />
+															<col width="12%" />
 															<col width="23%" />
-															<col width="25%" />
-															<col width="25%" />
+															<col width="23%" />
 															<col width="27%" />
 														</colgroup>
 														<tr class="TbListBoxTBodyTRNoLine" style="height:30px;">
-															<td class="tRight" style="text-align:right;vertical-align:middle;word-break:break-all;padding: 4px 8px;">
+															<td colspan="2" class="tRight" style="text-align:right;vertical-align:middle;word-break:break-all;padding: 4px 8px;">
 																
 															</td>
 															<td class="tRight" style="text-align:right;vertical-align:middle;word-break:break-all;padding: 4px 8px;border-left:1px solid #ccc;">
@@ -361,8 +373,11 @@
                                         <th style="text-align:center;word-break:break-all;padding:0 8px;border-left:1px solid #ccc; border-bottom: 1px solid #ccc;">
                                             @_Language.Get("사용자")
                                         </th>
-                                        <th colspan="2" style="text-align:center;word-break:break-all;padding:0 8px;border-left:1px solid #ccc; border-bottom: 1px solid #ccc;">
+                                        <th style="text-align:center;word-break:break-all;padding:0 8px;border-left:1px solid #ccc; border-bottom: 1px solid #ccc;">
                                             @_Language.Get("적요")
+                                        </th>
+                                        <th style="text-align:center;word-break:break-all;padding:0 8px;border-left:1px solid #ccc; border-bottom: 1px solid #ccc;">
+                                            @_Language.Get("손익범주")
                                         </th>
                                         <th style="text-align:center;word-break:break-all;padding:0 8px;border-left:1px solid #ccc; border-bottom: 1px solid #ccc;">
                                             @_Language.Get("비용계정과목")
@@ -462,7 +477,7 @@
                                         <td style="text-align:center;vertical-align:middle;word-break:break-all;padding: 4px 8px;border-left:1px solid #ccc;border-bottom:1px solid #ccc">
                                             @item.Account.AccountName
                                         </td>
-                                        <td colspan="2" style="text-align:center;vertical-align:middle;word-break:break-all;padding: 4px 8px;border-left:1px solid #ccc;border-bottom:1px solid #ccc">
+                                        <td style="text-align:center;vertical-align:middle;word-break:break-all;padding: 4px 8px;border-left:1px solid #ccc;border-bottom:1px solid #ccc">
                                             @if (lang == "ko-KR")
                                             {
                                                 <span>@item.ExpStandRemark.Name</span>
@@ -471,6 +486,9 @@
                                             {
                                                 <span>@item.ExpStandRemark.NameEng</span>
                                             }
+                                        </td>
+                                        <td style="text-align:center;vertical-align:middle;word-break:break-all;padding: 4px 8px;border-left:1px solid #ccc;border-bottom:1px solid #ccc">
+                                            @plText(item.PLCategory)
                                         </td>
                                         <td style="text-align:center;vertical-align:middle;word-break:break-all;padding: 4px 8px;border-left:1px solid #ccc;border-bottom:1px solid #ccc">
                                             <span>@standRemarkCName</span>

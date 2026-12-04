@@ -461,7 +461,7 @@
                                     </td>
                                     @{
                                         // 2026-12-04 손익범주 (일반 지출내역과 같은 규칙)
-                                        bool cardPLLine = NGI.Core.WebRepositories.ExpReviewRepo.IsPLLine(plSettings, detail.ExpStandRemarkID, detail.ExpAccount == null ? null : detail.ExpAccount.MainAccountID);
+                                        bool cardPLLine = NGI.Core.WebRepositories.ExpReviewRepo.IsPLStandRemark(plSettings, detail.ExpStandRemarkID);
                                         bool cardPLPopup = plPopups.ContainsKey(detail.ExpStandRemarkID);
                                         int? cardPLValue = NGI.Core.Models.ExpPLCategoryRule.Effective(cardPLLine, cardPLPopup, detail.PLCategory);
                                         string cardPLSrName = detail.ExpStandRemark == null ? "" : (lang == "ko-KR" ? detail.ExpStandRemark.Name : detail.ExpStandRemark.NameEng);
@@ -997,7 +997,7 @@
                                 //  - 손익계정 라인(비용계정 코드 첫 자리 4~9): 기본값 영업, 변경 가능
                                 //  - 팝업 사용 표준적요: 기본값 없음(선택필수) + 선택안내 팝업
                                 //  - 손익계정이 아닌 라인: 표시하지 않음
-                                bool plLine = NGI.Core.WebRepositories.ExpReviewRepo.IsPLLine(plSettings, item.ExpStandRemarkID, item.ExpAccount == null ? null : item.ExpAccount.MainAccountID);
+                                bool plLine = NGI.Core.WebRepositories.ExpReviewRepo.IsPLStandRemark(plSettings, item.ExpStandRemarkID);
                                 bool plPopup = plPopups.ContainsKey(item.ExpStandRemarkID);
                                 int? plValue = NGI.Core.Models.ExpPLCategoryRule.Effective(plLine, plPopup, item.PLCategory);
                                 string plStandRemarkName = item.ExpStandRemark == null ? "" : (lang == "ko-KR" ? item.ExpStandRemark.Name : item.ExpStandRemark.NameEng);

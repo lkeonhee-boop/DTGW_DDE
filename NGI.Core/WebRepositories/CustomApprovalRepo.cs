@@ -253,7 +253,7 @@ namespace NGI.Core.WebRepositories
                                 if (customType == 1)
                                 {
                                     var cardExpAccount = _db.ExpAccount.Find(egcdt.ExpAccountID);
-                                    cardPLCategory = ExpPLCategoryRule.Effective(ExpReviewRepo.IsPLLine(plSettings, egcdt.ExpStandRemarkID, cardExpAccount == null ? null : cardExpAccount.MainAccountID),
+                                    cardPLCategory = ExpPLCategoryRule.Effective(ExpReviewRepo.IsPLStandRemark(plSettings, egcdt.ExpStandRemarkID),
                                                                                  plPopupIDs.Contains(egcdt.ExpStandRemarkID), egcdt.PLCategory);
                                 }
 
@@ -282,7 +282,7 @@ namespace NGI.Core.WebRepositories
                         if (customType == 1)
                         {
                             var expAccount = _db.ExpAccount.Find(egt.ExpAccountID);
-                            plCategory = ExpPLCategoryRule.Effective(ExpReviewRepo.IsPLLine(plSettings, egt.ExpStandRemarkID, expAccount == null ? null : expAccount.MainAccountID),
+                            plCategory = ExpPLCategoryRule.Effective(ExpReviewRepo.IsPLStandRemark(plSettings, egt.ExpStandRemarkID),
                                                                      plPopupIDs.Contains(egt.ExpStandRemarkID), egt.PLCategory);
                         }
 

@@ -4807,17 +4807,11 @@ you must click the submit button</value>
   <data name="문서 상태" xml:space="preserve">
     <value>Document Status</value>
   </data>
-  <data name="연결 계정 기준" xml:space="preserve">
-    <value>By linked account</value>
-  </data>
-  <data name="지정" xml:space="preserve">
-    <value>Set</value>
-  </data>
   <data name="유지" xml:space="preserve">
     <value>Keep</value>
   </data>
-  <data name="손익계정여부는 연결 계정(첫자리 4~9) 기준으로 표시되며, 바꾸면 '지정'으로 표시되고 결의서 작성화면의 손익범주 표시와 지출결의서 검토에 적용됩니다." xml:space="preserve">
-    <value>P&amp;L Account follows the linked account (first digit 4-9). If changed, it is marked 'Set' and applies to the P&amp;L Category on the expense form and to Expense Review.</value>
+  <data name="손익계정여부가 Y인 표준적요만 결의서 작성화면에 손익범주가 표시되며, 저장하지 않은 표준적요는 N입니다." xml:space="preserve">
+    <value>Only stand remarks with P&amp;L Account = Y show the P&amp;L Category on the expense form. Stand remarks never saved here are N.</value>
   </data>
   <data name="손익계정여부" xml:space="preserve">
     <value>P&amp;L Account</value>

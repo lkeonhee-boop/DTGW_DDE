@@ -221,7 +221,7 @@ namespace NGI.Core.WebRepositories
             }
 
             var list = query.OrderBy(m => m.Code).ToList();
-            foreach (var m in list) m.IsPLAccount = m.IsPLAccountSetting ?? m.AccountIsPL;   // 2026-12-04 손익계정여부 적용값
+            foreach (var m in list) m.IsPLAccount = m.IsPLAccountSetting ?? false;   // 2026-12-04 손익계정여부: 저장값(1/0), 설정이 없으면 0
             return list;
         }
 
