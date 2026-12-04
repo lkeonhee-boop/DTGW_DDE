@@ -24,7 +24,7 @@ namespace NGI.Core.Models
         [StringLength(200)]
         public string GuideMessage { get; set; }
 
-        /// <summary>2026-12-04 손익계정여부 지정값. NULL: 연결 계정 기준(MainAccountID 첫자리 4~9), 1/0: 재경팀 지정 (계정 기준과 다를 때만 저장)</summary>
+        /// <summary>2026-12-04 손익계정여부 지정값. 1: Y, 0: N (저장 시 화면에서 선택한 값). NULL/레코드 없음: 연결 계정 기준(MainAccountID 첫자리 4~9)</summary>
         public bool? IsPLAccount { get; set; }
 
         public int? ModifyAccountID { get; set; }

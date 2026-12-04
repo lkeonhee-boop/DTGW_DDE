@@ -100,8 +100,8 @@
                             <span>@accName</span>
                         }
                     </td>
-                    @* 손익계정여부: 기본은 연결 계정 기준(첫자리 4~9), 바꾸면 계정 기준과 다를 때만 지정값으로 저장 *@
-                    <td class="tCenter plpPLCell @(item.IsPLAccountSetting != null ? "plpPLSet" : "")" data-col="placct"
+                    @* 손익계정여부: 저장값(Y=1, N=0), 저장값이 없으면 연결 계정 기준(첫자리 4~9). 계정 기준과 다르면 '지정' 표시 *@
+                    <td class="tCenter plpPLCell @(item.IsPLAccount != item.AccountIsPL ? "plpPLSet" : "")" data-col="placct"
                         title="@_Language.Get("연결 계정 기준") : @(item.AccountIsPL ? "Y" : "N")">
                         <select class="NoLineSelect PLPSelect plpPL @(item.IsPLAccount ? "plpPLYes" : "")" onchange="plpMarkChanged(this)" disabled="@disabledAttr">
                             <option value="true" selected="@item.IsPLAccount">Y</option>

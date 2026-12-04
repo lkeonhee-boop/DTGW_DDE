@@ -263,9 +263,9 @@ namespace NGI.Core.WebRepositories
                 // 바뀐 것이 없으면 저장/감사로그 상세 모두 건너뜀 (설정이 없으면 '사용 안함, 문구 없음'과 같음)
                 bool beforeUse = isNew ? false : row.UsePopup;
                 string beforeMsg = isNew ? null : (string.IsNullOrWhiteSpace(row.GuideMessage) ? null : row.GuideMessage);
-                // 손익계정여부: 계정 기준과 같으면 NULL(계정 기준 따름), 다를 때만 지정값 저장
+                // 손익계정여부: 화면에서 선택한 값을 그대로 저장 (Y = 1, N = 0)
                 bool accountIsPL = ExpReviewRepo.IsPLAccount(remarks[item.ExpStandRemarkID].MainAccountID);
-                bool? plSetting = item.IsPLAccount == accountIsPL ? (bool?)null : item.IsPLAccount;
+                bool? plSetting = item.IsPLAccount;
                 bool? beforeSetting = isNew ? null : row.IsPLAccount;
                 bool beforePL = beforeSetting ?? accountIsPL;
                 if (beforeUse == item.UsePopup && beforeMsg == message && beforeSetting == plSetting) continue;
