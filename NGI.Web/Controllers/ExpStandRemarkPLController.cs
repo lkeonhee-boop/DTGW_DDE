@@ -62,6 +62,8 @@ namespace NGI.Web.Controllers
                 case "plpName_desc": list = list.OrderByDescending(m => en ? m.NameEng : m.Name); break;
                 case "plpAccount": list = list.OrderBy(m => m.MainAccountID); break;
                 case "plpAccount_desc": list = list.OrderByDescending(m => m.MainAccountID); break;
+                case "plpPL": list = list.OrderByDescending(m => m.IsPLAccount).ThenBy(m => m.Code); break;
+                case "plpPL_desc": list = list.OrderBy(m => m.IsPLAccount).ThenBy(m => m.Code); break;
                 case "plpUse": list = list.OrderByDescending(m => m.UsePopup).ThenBy(m => m.Code); break;
                 case "plpUse_desc": list = list.OrderBy(m => m.UsePopup).ThenBy(m => m.Code); break;
                 case "plpMsg": list = list.OrderBy(m => m.GuideMessage ?? "￿").ThenBy(m => m.Code); break;

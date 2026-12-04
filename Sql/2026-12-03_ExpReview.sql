@@ -43,7 +43,7 @@ GO
 /* ---------------------------------------------------------------------
    2. 결의서 단위 검토 승인
       - 손익 라인이 모두 '검토완료'일 때 [검토 승인] 하면 1건 저장
-      - 승인 이후 결재 과정은 기존 전자결재 방식 그대로
+      - 검토 승인 = 전자결재 검토 단계 결재(다음 결재자로 진행). 이후 결재 과정은 기존 방식 그대로
    --------------------------------------------------------------------- */
 IF OBJECT_ID(N'dbo.ExpReviewDocument', N'U') IS NULL
 BEGIN
@@ -59,10 +59,21 @@ BEGIN
 END
 GO
 
+/* 2-1. 검토 승인일 (2026-12-04)
+      - ApproveDate = 검토 승인(전자결재 검토 단계 결재) 일시, 반려되면 NULL
+      - 검토 의견은 따로 저장하지 않음: 검토 승인/반려 시 전자결재 검토 이력(ApprovalParalleLineHistory.Comment)에 기록 */
+IF COL_LENGTH('dbo.ExpReviewDocument', 'ApproveDate') IS NULL
+BEGIN
+    ALTER TABLE dbo.ExpReviewDocument ADD ApproveDate DATETIME NULL;
+END
+GO
+UPDATE dbo.ExpReviewDocument SET ApproveDate = ReviewDate WHERE ApproveDate IS NULL;   -- 기존 행 = 검토 승인 기록
+GO
+
 /* ---------------------------------------------------------------------
    3. 메뉴 등록: 표준적요관리(손익범주) 바로 다음 순서
       - 권한은 표준적요관리(ID 29)와 동일하게 복사 → 필요 시 권한관리 화면에서 조정
-      - 반려/저장/검토 승인 = 이 메뉴의 수정 권한(UpdateAuth)
+      - 메뉴 권한은 화면을 여는 데만 사용. 반려/저장/검토 승인은 결의서 결재선의 검토 단계 대상자가 자기 차례일 때만
       - 메뉴 아이콘: Views/Menu/WindowMenu.cshtml 의 .menuLeftMenu_{새 메뉴 ID}
    --------------------------------------------------------------------- */
 IF NOT EXISTS (SELECT 1 FROM dbo.Menu WHERE ControllerName = N'ExpReview' AND ActionName = N'Index')

@@ -39,6 +39,37 @@
 </div>
 
 
+@* 2026-12-04 손익범주 선택안내 팝업 (표준적요관리(손익범주)에서 팝업 사용으로 지정한 적요를 고르면 표시) *@
+<style>
+    .Custom1PLGuideDim { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0,0,0,.35); z-index: 9000; }
+    .Custom1PLGuideBox { position: absolute; left: 50%; top: 40%; width: 440px; margin-left: -220px; transform: translateY(-50%); background: #fff; border: 1px solid #ccc; border-radius: 4px; box-shadow: 0 6px 24px rgba(0,0,0,.2); }
+    .Custom1PLGuideHead { padding: 12px 16px; background: #3b4a63; color: #fff; font-weight: bold; border-radius: 4px 4px 0 0; }
+        .Custom1PLGuideHead .glyphicon { color: #ffd257; margin-right: 4px; }
+    .Custom1PLGuideBody { padding: 18px 20px 6px 20px; line-height: 22px; color: #333; }
+    .Custom1PLGuideMsg { color: #09a999; font-weight: bold; }
+    .Custom1PLGuideFoot { text-align: center; padding: 6px 0 16px 0; }
+    select.custom1PLRequired { border: 1px solid #e5534b !important; color: #e5534b; }
+</style>
+<div id="custom1PLGuideLayer" class="Custom1PLGuideDim" style="display:none;">
+    <div class="Custom1PLGuideBox">
+        <div class="Custom1PLGuideHead">
+            <i class="glyphicon glyphicon-exclamation-sign"></i> @_Language.Get("손익범주 선택 안내")
+        </div>
+        <div class="Custom1PLGuideBody">
+            <p>
+                @_Language.Get("선택하신 표준적요")
+                <b>'<span id="custom1PLGuideName"></span>'</b>
+                @_Language.Get("은(는) 손익범주 확인이 필요한 항목입니다.")
+            </p>
+            <p>@_Language.Get("손익범주(영업/투자/재무)를 선택한 후 진행해 주세요.")</p>
+            <p id="custom1PLGuideMsg" class="Custom1PLGuideMsg"></p>
+        </div>
+        <div class="Custom1PLGuideFoot">
+            <button type="button" class="IndexDefaultBtn" onclick="custom1ClosePLGuide()">@_Language.Get("확인")</button>
+        </div>
+    </div>
+</div>
+
 <input type="hidden" id="custom1DocOldCorpID" value="0" />
 <input type="hidden" id="custom1DocDefaultCorpID" value="0" />
 <script>
@@ -755,5 +786,48 @@
             });
         }
     }
+
+
+    // ===== 2026-12-04 일반 지출내역 손익범주 =====
+    function custom1DocChangePLCategory(tempID, plCategory, tempType) {   // tempType 0 법인카드 / 1 일반
+        $('#loading').show();
+        $.ajax({
+            type: "POST",
+            cache: false,
+            data: { tempID: tempID, plCategory: plCategory, tempType: tempType || 1 },
+            url: "/ApprovalCustom/Custom1DocChangePLCategory",
+            success: function () {
+                $('#loading').hide();
+                custom1DocCallCustom1List();
+            },
+            error: function () {
+                $('#loading').hide();
+                alert("@_Language.Get("에러가 발생하였습니다")");
+            }
+        });
+    }
+
+    // 팝업 사용 적요인데 손익범주를 아직 고르지 않은 라인 → 선택안내 (라인·적요마다 한 번만)
+    var custom1PLGuideShown = {};
+    var custom1PLGuideTarget = null;
+    function custom1ShowPLGuide() {
+        if ($('#custom1PLGuideLayer').is(':visible')) { return; }
+        var $sel = $('#Custom1ListView select.custom1PLSelect[data-guide="1"]').filter(function () {
+            return !custom1PLGuideShown[$(this).attr('id') + "_" + $(this).attr('data-sr')];
+        }).first();
+        if ($sel.length === 0) { return; }
+        custom1PLGuideShown[$sel.attr('id') + "_" + $sel.attr('data-sr')] = true;
+        custom1PLGuideTarget = $sel.attr('id');
+        $('#custom1PLGuideName').text($sel.attr('data-srname'));
+        var msg = $.trim($sel.attr('data-msg') || "");
+        $('#custom1PLGuideMsg').text(msg).toggle(msg !== "");
+        $('#custom1PLGuideLayer').show();
+    }
+    function custom1ClosePLGuide() {
+        $('#custom1PLGuideLayer').hide();
+        if (custom1PLGuideTarget) { $('#' + custom1PLGuideTarget).focus(); }
+        custom1ShowPLGuide();   // 같은 상황의 다른 라인이 있으면 이어서 안내
+    }
+    custom1ShowPLGuide();
 
 </script>

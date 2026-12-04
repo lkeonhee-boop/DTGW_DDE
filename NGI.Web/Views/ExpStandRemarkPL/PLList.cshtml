@@ -37,11 +37,12 @@
     <table class="TblDefault PLPTb" id="plpTable">
         <colgroup>
             <col data-col="chk" width="5%" />
-            <col data-col="code" width="9%" />
-            <col data-col="name" width="22%" />
-            <col data-col="account" width="22%" />
-            <col data-col="use" width="13%" />
-            <col data-col="msg" width="29%" />
+            <col data-col="code" width="8%" />
+            <col data-col="name" width="21%" />
+            <col data-col="account" width="20%" />
+            <col data-col="placct" width="9%" />
+            <col data-col="use" width="11%" />
+            <col data-col="msg" width="26%" />
         </colgroup>
         <thead>
             <tr class="PLPHeadTR">
@@ -58,6 +59,7 @@
                 <th data-col="code" class="plpDragTh" draggable="true"><span class="@sortClass("plpCode")" onclick="plpSort('plpCode')">@_Language.Get("적요코드")</span></th>
                 <th data-col="name" class="plpDragTh" draggable="true"><span class="@sortClass("plpName")" onclick="plpSort('plpName')">@_Language.Get("표준적요명")</span></th>
                 <th data-col="account" class="plpDragTh" draggable="true"><span class="@sortClass("plpAccount")" onclick="plpSort('plpAccount')">@_Language.Get("연결 계정(손익)")</span></th>
+                <th data-col="placct" class="plpDragTh" draggable="true"><span class="@sortClass("plpPL")" onclick="plpSort('plpPL')">@_Language.Get("손익계정여부")</span></th>
                 <th data-col="use" class="plpDragTh" draggable="true"><span class="@sortClass("plpUse")" onclick="plpSort('plpUse')">@_Language.Get("팝업 사용")</span></th>
                 <th data-col="msg" class="plpDragTh" draggable="true"><span class="@sortClass("plpMsg")" onclick="plpSort('plpMsg')">@_Language.Get("팝업 안내 문구")</span></th>
             </tr>
@@ -69,8 +71,10 @@
                 string accName = lang == "ko-KR" ? item.AccountName : item.AccountNameEng;
                 string useVal = item.UsePopup ? "true" : "false";
                 string useCellClass = item.UsePopup ? "plpOn" : "";
+                string plVal = item.IsPLAccount ? "true" : "false";
+                string accPLVal = item.AccountIsPL ? "true" : "false";
 
-                <tr class="bBottomE plpRow" data-id="@item.ExpStandRemarkID" data-name="@name" data-orig-use="@useVal" data-orig-msg="@item.GuideMessage">
+                <tr class="bBottomE plpRow" data-id="@item.ExpStandRemarkID" data-name="@name" data-orig-use="@useVal" data-orig-msg="@item.GuideMessage" data-orig-pl="@plVal" data-acc-pl="@accPLVal">
                     <td class="tCenter" data-col="chk">
                         @if (canUpdate)
                         {
@@ -96,6 +100,15 @@
                             <span>@accName</span>
                         }
                     </td>
+                    @* 손익계정여부: 기본은 연결 계정 기준(첫자리 4~9), 바꾸면 계정 기준과 다를 때만 지정값으로 저장 *@
+                    <td class="tCenter plpPLCell @(item.IsPLAccountSetting != null ? "plpPLSet" : "")" data-col="placct"
+                        title="@_Language.Get("연결 계정 기준") : @(item.AccountIsPL ? "Y" : "N")">
+                        <select class="NoLineSelect PLPSelect plpPL @(item.IsPLAccount ? "plpPLYes" : "")" onchange="plpMarkChanged(this)" disabled="@disabledAttr">
+                            <option value="true" selected="@item.IsPLAccount">Y</option>
+                            <option value="false" selected="@(!item.IsPLAccount)">N</option>
+                        </select>
+                        <span class="PLPTag plpPLTag">@_Language.Get("지정")</span>
+                    </td>
                     <td class="tCenter plpUseCell @useCellClass" data-col="use">
                         <select class="NoLineSelect PLPSelect plpUse" onchange="plpMarkChanged(this)" disabled="@disabledAttr">
                             <option value="true" selected="@item.UsePopup">@_Language.Get("사용")</option>
@@ -117,7 +130,7 @@
             @if (Model.Count == 0)
             {
                 <tr class="TbListBoxTBodyTREmpty">
-                    <td colspan="6">
+                    <td colspan="7">
                         <i class="fa fa-inbox DefaultIcon"></i> Empty List
                     </td>
                 </tr>

@@ -201,7 +201,8 @@ namespace NGI.Core.WebRepositories
                             AccountNameEng = acc == null ? null : acc.NameEng,
                             MainAccountID = acc == null ? null : acc.MainAccountID,
                             UsePopup = p != null && p.UsePopup,
-                            GuideMessage = p == null ? null : p.GuideMessage
+                            GuideMessage = p == null ? null : p.GuideMessage,
+                            IsPLAccountSetting = p == null ? null : p.IsPLAccount
                         };
 
             if (!string.IsNullOrWhiteSpace(searchStr))
@@ -219,7 +220,9 @@ namespace NGI.Core.WebRepositories
                 query = query.Where(m => !m.UsePopup);
             }
 
-            return query.OrderBy(m => m.Code).ToList();
+            var list = query.OrderBy(m => m.Code).ToList();
+            foreach (var m in list) m.IsPLAccount = m.IsPLAccountSetting ?? m.AccountIsPL;   // 2026-12-04 손익계정여부 적용값
+            return list;
         }
 
         public ExpStandRemarkPLPopup GetExpStandRemarkPLPopup(int standRemarkID)
@@ -237,7 +240,9 @@ namespace NGI.Core.WebRepositories
             var ids = items.Select(m => m.ExpStandRemarkID).Distinct().ToList();
             // 해당 법인의 표준적요만 저장 (코드/명은 감사로그 상세에 함께 남김)
             var remarks = _db.ExpStandRemark.Where(m => m.ExpCompanyID == corID && ids.Contains(m.ID))
-                             .Select(m => new { m.ID, m.Code, m.Name }).ToList()
+                             .Select(m => new { m.ID, m.Code, m.Name,
+                                                MainAccountID = m.ExpAccountStandRemark.Where(x => x.PartType == "C").Select(x => x.ExpAccount.MainAccountID).FirstOrDefault() })
+                             .ToList()
                              .ToDictionary(m => m.ID);
             var validIDs = remarks.Keys.ToList();
             var existing = _db.ExpStandRemarkPLPopup.Where(m => validIDs.Contains(m.ExpStandRemarkID)).ToDictionary(m => m.ExpStandRemarkID);
@@ -258,7 +263,12 @@ namespace NGI.Core.WebRepositories
                 // 바뀐 것이 없으면 저장/감사로그 상세 모두 건너뜀 (설정이 없으면 '사용 안함, 문구 없음'과 같음)
                 bool beforeUse = isNew ? false : row.UsePopup;
                 string beforeMsg = isNew ? null : (string.IsNullOrWhiteSpace(row.GuideMessage) ? null : row.GuideMessage);
-                if (beforeUse == item.UsePopup && beforeMsg == message) continue;
+                // 손익계정여부: 계정 기준과 같으면 NULL(계정 기준 따름), 다를 때만 지정값 저장
+                bool accountIsPL = ExpReviewRepo.IsPLAccount(remarks[item.ExpStandRemarkID].MainAccountID);
+                bool? plSetting = item.IsPLAccount == accountIsPL ? (bool?)null : item.IsPLAccount;
+                bool? beforeSetting = isNew ? null : row.IsPLAccount;
+                bool beforePL = beforeSetting ?? accountIsPL;
+                if (beforeUse == item.UsePopup && beforeMsg == message && beforeSetting == plSetting) continue;
 
                 if (isNew)
                 {
@@ -267,6 +277,7 @@ namespace NGI.Core.WebRepositories
                 }
                 row.UsePopup = item.UsePopup;
                 row.GuideMessage = message;
+                row.IsPLAccount = plSetting;
                 row.ModifyAccountID = accountID;
                 row.ModifyDate = now;
 
@@ -280,7 +291,9 @@ namespace NGI.Core.WebRepositories
                     BeforeUsePopup = isNew ? (bool?)null : beforeUse,
                     BeforeGuideMessage = beforeMsg,
                     AfterUsePopup = item.UsePopup,
-                    AfterGuideMessage = message
+                    AfterGuideMessage = message,
+                    BeforeIsPLAccount = beforePL,
+                    AfterIsPLAccount = item.IsPLAccount
                 });
                 count++;
             }

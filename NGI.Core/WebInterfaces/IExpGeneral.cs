@@ -33,6 +33,10 @@ namespace NGI.Core.WebInterfaces
         void Custom1DocChangeGeneralAccountingDate(long tempID, DateTime accountingDate);
         void Custom1DocChangeAmountTemp(int tempType,string flag, long tempID,decimal amo);
         void Custom1DocChangeMemoTemp(int tempType, long tempID,string memo);
+        // 2026-12-04 일반 지출내역 손익범주 (작성 화면)
+        void Custom1DocChangePLCategoryTemp(int tempType, long tempID, int? plCategory, int accountID);
+        Dictionary<int, string> GetPLPopupStandRemarks();
+        Dictionary<int, bool> GetPLAccountSettings();
         IQueryable<ExpStandRemark> GetExpStandRemarksUseAll(int comID);
         void DistributedCardExpense(long tempID, int accountID);
         void DeleteCardExpense(long tempID);

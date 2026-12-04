@@ -319,6 +319,7 @@ namespace NGI.Core.WebRepositories
                         if (egct != null)
                         {
                             egct.ExpStandRemarkID = standID;
+                            egct.PLCategory = null;   // 2026-12-04 적요가 바뀌면 손익범주는 기본값/선택안내부터 다시
 
                             var se = _db.ExpStandRemark.Find(standID);
 
@@ -358,6 +359,7 @@ namespace NGI.Core.WebRepositories
                         if (egt != null)
                         {
                             egt.ExpStandRemarkID = standID;
+                            egt.PLCategory = null;   // 2026-12-04 적요가 바뀌면 손익범주는 기본값/선택안내부터 다시
 
                             //부가가치세 재계산 해야함
                             var se = _db.ExpStandRemark.Find(standID);
@@ -461,7 +463,8 @@ namespace NGI.Core.WebRepositories
                     if (egct != null)
                     {
                         egct.ExpStandRemarkID = standID;
-                        
+                        egct.PLCategory = null;   // 2026-12-04 적요가 바뀌면 손익범주는 기본값/선택안내부터 다시
+
                         var se = _db.ExpStandRemark.Find(standID);
 
                         //부가가치세 재계산 해야함 : 2021-04-29 추가개발건
@@ -497,6 +500,7 @@ namespace NGI.Core.WebRepositories
                     if (egt != null)
                     {
                         egt.ExpStandRemarkID = standID;
+                        egt.PLCategory = null;   // 2026-12-04 적요가 바뀌면 손익범주는 기본값/선택안내부터 다시
 
                         //부가가치세 재계산 해야함
                         var se = _db.ExpStandRemark.Find(standID);
@@ -916,6 +920,40 @@ namespace NGI.Core.WebRepositories
             }
         }
 
+        /// <summary>2026-12-04 지출내역 손익범주 변경 (본인 작성 중 라인만, tempType 0 법인카드 / 1 일반, 1 영업 / 2 투자 / 3 재무)</summary>
+        public void Custom1DocChangePLCategoryTemp(int tempType, long tempID, int? plCategory, int accountID) {
+            if (plCategory != null && (plCategory < 1 || plCategory > 3)) return;
+            if (tempType == 0)
+            {
+                var egcdt = _db.ExpGeneralCardDetailTemp.Find(tempID);
+                if (egcdt == null || egcdt.ExpGeneralCardTemp == null || egcdt.ExpGeneralCardTemp.ExpTempAccount == null
+                    || egcdt.ExpGeneralCardTemp.ExpTempAccount.AccountID != accountID) return;
+                egcdt.PLCategory = plCategory;
+                _db.Entry(egcdt).State = EntityState.Modified;
+            }
+            else
+            {
+                var egt = _db.ExpGeneralTemp.Find(tempID);
+                if (egt == null || egt.ExpTempAccount == null || egt.ExpTempAccount.AccountID != accountID) return;
+                egt.PLCategory = plCategory;
+                _db.Entry(egt).State = EntityState.Modified;
+            }
+            _db.SaveChanges();
+        }
+
+        /// <summary>2026-12-04 손익범주 선택안내 팝업을 쓰는 표준적요 (ID → 안내 문구)</summary>
+        public Dictionary<int, string> GetPLPopupStandRemarks() {
+            return _db.ExpStandRemarkPLPopup.Where(m => m.UsePopup)
+                      .Select(m => new { m.ExpStandRemarkID, m.GuideMessage })
+                      .ToList()
+                      .ToDictionary(m => m.ExpStandRemarkID, m => m.GuideMessage ?? "");
+        }
+
+        /// <summary>2026-12-04 표준적요별 손익계정여부 지정값 (없으면 계정 기준)</summary>
+        public Dictionary<int, bool> GetPLAccountSettings() {
+            return ExpReviewRepo.GetPLAccountSettings(_db);
+        }
+
         public IQueryable<ExpStandRemark> GetExpStandRemarksUseAll(int comID) {
             var esrs = _db.ExpStandRemark.Where(m => m.ExpCompanyID == comID).OrderBy(m => m.Name).AsQueryable();
             return esrs;
@@ -1192,6 +1230,10 @@ namespace NGI.Core.WebRepositories
             }
 
 
+            // 2026-12-04 손익범주: 팝업 사용 적요의 손익계정 라인은 선택필수 (지출결의서(일반, 법인카드)만)
+            var plPopups = tempType == 0 ? GetPLPopupStandRemarks() : new Dictionary<int, string>();
+            var plSettings = tempType == 0 ? GetPLAccountSettings() : new Dictionary<int, bool>();
+
             foreach (var item in egcts)
             {
                 if (result == 0)
@@ -1208,6 +1250,14 @@ namespace NGI.Core.WebRepositories
 
                     foreach (var detail in details) {
                         if (result == 0) {
+                            // 2026-12-04 손익범주: 팝업 사용 적요의 손익계정 라인은 선택필수 (지출결의서(일반, 법인카드)만)
+                            if (tempType == 0 && detail.PLCategory == null && plPopups.ContainsKey(detail.ExpStandRemarkID)
+                                && ExpReviewRepo.IsPLLine(plSettings, detail.ExpStandRemarkID, detail.ExpAccount == null ? null : detail.ExpAccount.MainAccountID))
+                            {
+                                result = 16;
+                                return result;
+                            }
+
                             if (detail.SupplyAmt == 0)
                             {
                                 result = 1;
@@ -1249,6 +1299,13 @@ namespace NGI.Core.WebRepositories
 
             foreach (var item in egts) {
                 if (result == 0) {
+                    if (tempType == 0 && item.PLCategory == null && plPopups.ContainsKey(item.ExpStandRemarkID)
+                        && ExpReviewRepo.IsPLLine(plSettings, item.ExpStandRemarkID, item.ExpAccount == null ? null : item.ExpAccount.MainAccountID))
+                    {
+                        result = 16;
+                        return result;
+                    }
+
                     if (item.SupplyAmt == 0)
                     {
                         result = 1;

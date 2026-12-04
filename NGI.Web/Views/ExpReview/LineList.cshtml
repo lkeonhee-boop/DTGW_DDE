@@ -3,9 +3,7 @@
 @{
     Layout = null;
     var doc = (ExpReviewDocVM)ViewBag.Doc;
-    bool canUpdate = (bool)ViewBag.CanUpdate;
-    bool canEdit = (bool)ViewBag.CanEdit;
-    bool canReject = (bool)ViewBag.CanReject;
+    bool canEdit = (bool)ViewBag.CanEdit;   // 결재선 검토 단계가 현재 차례이고 내가 검토 대상
     var standRemarks = (List<ExpReviewOptionVM>)ViewBag.StandRemarks ?? new List<ExpReviewOptionVM>();
     var costCenters = (List<ExpReviewOptionVM>)ViewBag.CostCenters ?? new List<ExpReviewOptionVM>();
 
@@ -16,6 +14,7 @@
     Func<int, string> statusText = s => s == ExpReviewStatus.Reviewing ? _Language.Get("회계 검토중")
                                       : s == ExpReviewStatus.Approved ? _Language.Get("검토 승인")
                                       : s == ExpReviewStatus.Returned ? _Language.Get("반려")
+                                      : s == ExpReviewStatus.Waiting ? _Language.Get("검토 전")
                                       : _Language.Get("결재완료");
 }
 
@@ -189,27 +188,29 @@
         <span><i class="ERLegendBox ERLegendReview"></i>@_Language.Get("검토 여부")</span>
         <span><i class="ERLegendBox ERLegendNotPL"></i>@_Language.Get("검토 대상 아님 (비손익 라인)")</span>
         <div class="ERCondition">
-            ※ @_Language.Get("검토 승인 조건: 손익 라인이 모두 '검토완료'로 저장되어 있어야 합니다. 승인 후에는 기존 전자결재 과정이 그대로 진행됩니다.")
+            ※ @_Language.Get("검토 승인 조건: 손익 라인이 모두 '검토완료'로 저장되어 있어야 합니다. 검토 승인하면 전자결재의 검토 단계가 결재되고 이후 결재는 기존과 같이 진행됩니다.")
         </div>
     </div>
-    @if (canUpdate)
+    @if (canEdit)
     {
         <div class="ERButtons">
-            @if (canReject)
-            {
-                <button type="button" class="IndexDefaultBtn ERRejectBtn" onclick="erReject()">
-                    <i class="glyphicon glyphicon-share-alt"></i> @_Language.Get("반려")
-                </button>
-            }
-            @if (canEdit)
-            {
-                <button type="button" class="IndexDefaultBtn" onclick="erSave()">
-                    <i class="glyphicon glyphicon-floppy-disk"></i> @_Language.Get("저장")
-                </button>
-                <button type="button" class="IndexDefaultBtn ERApproveBtn" onclick="erApprove()">
-                    <i class="glyphicon glyphicon-ok"></i> @_Language.Get("검토 승인")
-                </button>
-            }
+            <button type="button" class="IndexDefaultBtn ERRejectBtn" onclick="erReject()">
+                <i class="glyphicon glyphicon-share-alt"></i> @_Language.Get("반려")
+            </button>
+            <button type="button" class="IndexDefaultBtn" onclick="erSave()">
+                <i class="glyphicon glyphicon-floppy-disk"></i> @_Language.Get("저장")
+            </button>
+            <button type="button" class="IndexDefaultBtn ERApproveBtn" onclick="erApprove()">
+                <i class="glyphicon glyphicon-ok"></i> @_Language.Get("검토 승인")
+            </button>
         </div>
+    }
+    else if (doc.Status == ExpReviewStatus.Waiting)
+    {
+        <div class="ERButtons ERNotTurn"><i class="glyphicon glyphicon-time"></i> @_Language.Get("앞 결재 단계가 끝나면 검토할 수 있습니다")</div>
+    }
+    else if (doc.Status == ExpReviewStatus.Reviewing)
+    {
+        <div class="ERButtons ERNotTurn"><i class="glyphicon glyphicon-info-sign"></i> @_Language.Get("현재 검토 차례가 아닙니다")</div>
     }
 </div>

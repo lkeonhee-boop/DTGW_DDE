@@ -21,6 +21,39 @@ namespace NGI.Core.Models
         public DateTime? ReviewDate { get; set; }
     }
 
+    /// <summary>
+    /// 2026-12-04 작성 중 일반 지출내역의 손익범주 (DB: Sql/2026-12-04_ExpGeneralTemp_PLCategory.sql)
+    /// 지출결의서(일반, 법인카드) 상신 시 ExpGeneral.PLCategory 로 복사. null = 미선택(기본값 적용)
+    /// </summary>
+    public partial class ExpGeneralTemp
+    {
+        public int? PLCategory { get; set; }
+    }
+
+    /// <summary>2026-12-04 작성 중 법인카드 지출내역의 손익범주 → 상신 시 ExpGeneralCardDetail.PLCategory</summary>
+    public partial class ExpGeneralCardDetailTemp
+    {
+        public int? PLCategory { get; set; }
+    }
+
+    /// <summary>
+    /// 2026-12-04 작성 화면 손익범주 규칙 (지출결의서(일반, 법인카드) 일반 지출내역)
+    /// - 손익계정 라인: 선택값, 없으면 기본값 영업
+    /// - 팝업 사용 표준적요: 선택값만 (기본값 없음 = 선택필수)
+    /// - 손익계정이 아닌 라인: 없음
+    /// </summary>
+    public static class ExpPLCategoryRule
+    {
+        public const int Default = 1;   // 영업
+
+        public static int? Effective(bool isPLAccount, bool usePopup, int? selected)
+        {
+            if (!isPLAccount) return null;
+            if (selected != null && selected >= 1 && selected <= 3) return selected;
+            return usePopup ? (int?)null : Default;
+        }
+    }
+
     public partial class ExpGeneralCardDetail
     {
         public int? PLCategory { get; set; }
@@ -68,5 +101,8 @@ namespace NGI.Core.Models
         public int ReviewAccountID { get; set; }
 
         public DateTime ReviewDate { get; set; }
+
+        /// <summary>검토 승인(전자결재 검토 단계 결재) 일시. 반려되면 null</summary>
+        public DateTime? ApproveDate { get; set; }
     }
 }

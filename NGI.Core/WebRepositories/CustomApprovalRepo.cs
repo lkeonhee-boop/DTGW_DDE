@@ -210,6 +210,12 @@ namespace NGI.Core.WebRepositories
                     }
                     var egcts = _db.ExpGeneralCardTemp.Where(m => m.ExpTempAccount.AccountID == accountID && m.ExpTempAccount.TempType == tempType).OrderBy(m => m.ID).ToList();
                     var egts = _db.ExpGeneralTemp.Where(m => m.ExpTempAccount.AccountID == accountID && m.ExpTempAccount.TempType == tempType).OrderBy(m => m.ID).ToList();
+                    // 2026-12-04 손익범주: 지출결의서(일반, 법인카드)만 저장 (손익계정 라인: 선택값/기본 영업, 그 외: 없음)
+                    var plPopupIDs = customType == 1
+                        ? _db.ExpStandRemarkPLPopup.Where(m => m.UsePopup).Select(m => m.ExpStandRemarkID).ToList()
+                        : new List<int>();
+                    var plSettings = customType == 1 ? ExpReviewRepo.GetPLAccountSettings(_db) : new Dictionary<int, bool>();
+
                     foreach (var egct in egcts) {
                         //카드의 상태값을 변경상태 ApvStatus 10: 미작성 20: 진행중 30: 완료 40: 개인납부 50: 상계처리
                         var cardExp = _db.ExpCardApvList.Find(egct.ExpCardApvListID);
@@ -243,8 +249,17 @@ namespace NGI.Core.WebRepositories
                             var egcdts = egct.ExpGeneralCardDetailTemp.OrderBy(m => m.ID).ToList();
                             foreach (var egcdt in egcdts)
                             {
+                                int? cardPLCategory = null;
+                                if (customType == 1)
+                                {
+                                    var cardExpAccount = _db.ExpAccount.Find(egcdt.ExpAccountID);
+                                    cardPLCategory = ExpPLCategoryRule.Effective(ExpReviewRepo.IsPLLine(plSettings, egcdt.ExpStandRemarkID, cardExpAccount == null ? null : cardExpAccount.MainAccountID),
+                                                                                 plPopupIDs.Contains(egcdt.ExpStandRemarkID), egcdt.PLCategory);
+                                }
+
                                 ExpGeneralCardDetail egcd = new ExpGeneralCardDetail
                                 {
+                                    PLCategory = cardPLCategory,
                                     GeneralCardID = egc.ID,
                                     UserID = egcdt.UserID,
                                     ExpStandRemarkID = egcdt.ExpStandRemarkID,
@@ -263,8 +278,17 @@ namespace NGI.Core.WebRepositories
                     }
 
                     foreach (var egt in egts) {
+                        int? plCategory = null;
+                        if (customType == 1)
+                        {
+                            var expAccount = _db.ExpAccount.Find(egt.ExpAccountID);
+                            plCategory = ExpPLCategoryRule.Effective(ExpReviewRepo.IsPLLine(plSettings, egt.ExpStandRemarkID, expAccount == null ? null : expAccount.MainAccountID),
+                                                                     plPopupIDs.Contains(egt.ExpStandRemarkID), egt.PLCategory);
+                        }
+
                         ExpGeneral eg = new ExpGeneral
                         {
+                            PLCategory = plCategory,
                             ApprovalDocumentID = adID,
                             UserID = egt.UserID,
                             ExpStandRemarkID = egt.ExpStandRemarkID,
@@ -975,6 +999,7 @@ namespace NGI.Core.WebRepositories
                         var egcds = egc.ExpGeneralCardDetail.OrderBy(m => m.ID).ToList();
                         foreach (var egcd in egcds) {
                             ExpGeneralCardDetailTemp egcdt = new ExpGeneralCardDetailTemp {
+                                PLCategory = egcd.PLCategory,   // 2026-12-04 수정 시 기존 손익범주 유지
                                 GeneralCardTempID = egct.ID,
                                 UserID = egcd.UserID,
                                 ExpStandRemarkID = egcd.ExpStandRemarkID,
@@ -994,6 +1019,7 @@ namespace NGI.Core.WebRepositories
                     foreach (var eg in egs) {
                         ExpGeneralTemp egt = new ExpGeneralTemp
                         {
+                            PLCategory = eg.PLCategory,   // 2026-12-04 수정 시 기존 손익범주 유지
                             TempAccountID = etaID,
                             UserID = eg.UserID,
                             ExpStandRemarkID = eg.ExpStandRemarkID,

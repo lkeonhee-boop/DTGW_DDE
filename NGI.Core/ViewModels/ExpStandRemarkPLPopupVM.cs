@@ -13,6 +13,12 @@
         public string AccountName { get; set; }
         public string AccountNameEng { get; set; }
         public string MainAccountID { get; set; }
+        /// <summary>연결 계정 기준 손익계정 여부 (MainAccountID 첫자리 4~9)</summary>
+        public bool AccountIsPL { get { return NGI.Core.WebRepositories.ExpReviewRepo.IsPLAccount(MainAccountID); } }
+        /// <summary>재경팀 지정값 (NULL: 계정 기준)</summary>
+        public bool? IsPLAccountSetting { get; set; }
+        /// <summary>손익계정여부 (목록: 적용값 = 지정값 ?? 계정 기준 / 저장: 화면에서 선택한 값)</summary>
+        public bool IsPLAccount { get; set; }
         /// <summary>표준적요 사용여부</summary>
         public bool UseYn { get; set; }
         public bool UsePopup { get; set; }
@@ -32,5 +38,8 @@
         public string BeforeGuideMessage { get; set; }
         public bool AfterUsePopup { get; set; }
         public string AfterGuideMessage { get; set; }
+        /// <summary>손익계정여부 (적용값)</summary>
+        public bool? BeforeIsPLAccount { get; set; }
+        public bool? AfterIsPLAccount { get; set; }
     }
 }

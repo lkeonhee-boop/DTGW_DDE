@@ -20,10 +20,11 @@ namespace NGI.Core.ViewModels
     /// </summary>
     public static class ExpReviewStatus
     {
-        public const int Reviewing = 1;   // 회계 검토중 (결재 진행 중, 검토 승인 전)
-        public const int Approved = 2;    // 검토 승인 (결재 진행 중)
+        public const int Reviewing = 1;   // 회계 검토중 (결재선의 검토 단계가 현재 차례)
+        public const int Approved = 2;    // 검토 승인 (검토 단계 결재됨, 다음 결재 진행 중)
         public const int Returned = 3;    // 반려
         public const int Completed = 4;   // 결재완료
+        public const int Waiting = 5;     // 검토 전 (결재선의 검토 단계 앞 결재 진행 중)
     }
 
     /// <summary>지출결의서 검토 - 결의서 목록 1건</summary>
@@ -41,6 +42,12 @@ namespace NGI.Core.ViewModels
         public int ReviewedCount { get; set; }
         public int Status { get; set; }
         public string ReviewerName { get; set; }
+        /// <summary>검토 의견: 내 검토 단계의 최근 전자결재 검토 이력(ApprovalParalleLineHistory.Comment)</summary>
+        public string ReviewComment { get; set; }
+        /// <summary>내가 속한 결재선 검토 단계(ApprovalLine, ApprovalType 6) ID</summary>
+        public long ReviewLineID { get; set; }
+        /// <summary>지금 내가 처리(수정/반려/검토 승인)할 차례인지</summary>
+        public bool IsMyTurn { get; set; }
     }
 
     /// <summary>지출결의서 검토 - 라인 1건</summary>

@@ -1,28 +1,38 @@
 ﻿/* 2026-12-03 지출결의서 검토 */
 
-/* ===== 조회조건: 타이틀 + 조건 (넓이가 모자라면 두 줄로, 아래 영역이 남은 높이를 채움) ===== */
+/* ===== 조회조건: 사업부별 문서(전자결재 전체문서함)와 같은 모양 ===== */
 .ERWrap { display: flex; flex-direction: column; }
-.ERSection1 { flex: none; height: auto; min-height: 50px; display: flex; align-items: flex-start; }
-	.ERSection1 > .windowTitle { float: none; height: auto; flex: none; padding-top: 10px; }
-.ERFilter { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: center; padding: 6px 0 6px 6px; }
-.ERFilterItem { display: inline-flex; align-items: center; margin: 3px 14px 3px 0; white-space: nowrap; }
-	.ERFilterItem label { font-weight: normal; margin: 0 6px 0 0; color: #555; }
-	.ERFilterItem > span { margin: 0 4px; }
-.ERFilterRight { display: inline-flex; align-items: center; margin: 3px 0 3px auto; white-space: nowrap; }
-	.ERFilterRight .IndexDefaultBtn { margin-left: 4px; }
-.ERDate { display: inline-block; width: 130px; height: 30px; padding: 2px 6px; }
-.ERSelect { height: 30px; min-width: 90px; max-width: 220px; border: 1px solid #ccc; border-radius: 0; background-color: #fff; background-position-x: 95%; padding-right: 22px; }
-.ERSearch { display: inline-block; width: 200px; height: 30px; }
+.ERWrap > .indexWrapSection1 { flex: none; }
+.ERFilter { flex: none; padding: 2px 0 0 0; }
+.ERFilter2 { flex: none; padding: 2px 0 6px 0; }
+.ERBoxSelect { position: relative; padding-left: 10px; margin-left: 10px; padding-bottom: 8px; float: left; }
+	.ERBoxSelect label { font-weight: normal; margin-right: 4px; }
+.ERSelectLine:before { content: ""; display: block; width: 1px; height: 16px; background: #ddd; position: absolute; top: 7px; left: 0; }
+.ERBoxSelect select { background-position-x: right; }
+.ERSelectW1 { width: 150px; }
+.ERSelectW2 { width: 240px; }
+.mRight10 { margin-right: 10px; }
 
 /* ===== 레이아웃: 상단 결의서 목록 / 하단 라인 ===== */
 .ERSection2 { flex: 1 1 auto; height: auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: #fff; padding: 8px 10px 0 10px; }
 .ERBlockTitle { font-weight: bold; color: #22324d; padding-left: 8px; border-left: 3px solid #09a999; line-height: 16px; margin: 2px 0; }
 .ERSection2 > .ERBlockTitle { flex: none; }
+.ERListTitle { float: left; line-height: 22px; color: #333; font-size: 14px; font-weight: bold; }
+	.ERListTitle .fa { color: #999; margin-right: 4px; }
 .ERDocList { flex: 0 0 40%; min-height: 0; display: flex; flex-direction: column; }
-.ERListInfo { flex: none; padding: 2px 4px 4px 4px; }
+.ERListInfo { flex: none; padding: 2px 4px 4px 4px; border-bottom: 3px solid #e5e5e5; margin-bottom: 0; }
 	.ERListInfo .TbListInfoPage { float: right; line-height: 22px; }
 	.ERListInfo .TbListInfoPage span { margin-left: 8px; }
-.ERDocScroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+/* 결의서 목록: 제목 고정 + 데이터만 스크롤. 두 영역 모두 스크롤바 자리를 비워 두어 컬럼 폭을 맞춤 */
+.ERDocHead { flex: none; overflow: hidden; scrollbar-gutter: stable; background: #242b5e; }
+.ERDocScroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable; }
+.ERDocTb { table-layout: fixed; width: 100%; margin: 0; }
+.ERDocHead .ERHeadTR th { position: relative; }
+/* 컬럼 폭 조절 손잡이: 제목 오른쪽 경계 (마지막 컬럼 제외) */
+.erResizer { position: absolute; top: 0; right: 0; width: 7px; height: 100%; cursor: col-resize; z-index: 3; }
+	.erResizer:hover, .erColResizing .erResizer:hover { box-shadow: inset -2px 0 0 #7fe3d8; }
+.ERDocHeadTR th:last-child .erResizer { display: none; }
+body.erColResizing, body.erColResizing * { cursor: col-resize !important; user-select: none; }
 .ERPager { flex: none; width: 100%; text-align: center; margin: 4px 0 6px 0; padding: 0; }
 	.ERPager .pagination { margin: 0; }
 
@@ -51,11 +61,39 @@
 	.ERHeadTR th.ERThEdit { background: #f6ecc0; }
 	.ERHeadTR th.ERThReview { background: #cfe0f7; }
 
+/* 결의서 목록 제목: 상단 메뉴바와 같은 남색 + 정렬 / 컬럼 이동 */
+.ERDocHeadTR th {
+	background: #242b5e; color: #fff;
+	border-right: 1px solid #3a4277;
+	box-shadow: inset 0 -1px 0 #161b45, 0 1px 0 #161b45;
+}
+	.ERDocHeadTR th:last-child { border-right: 0; }
+	.ERDocHeadTR th span { cursor: pointer; white-space: nowrap; }
+.ERSort:after, .ERSortUp:after, .ERSortDown:after { display: inline-block; margin-left: 4px; font-size: 9px; vertical-align: 1px; }
+.ERSort:after { content: "\25B2\25BC"; letter-spacing: -2px; opacity: .35; }
+.ERSortUp:after { content: "\25B2"; color: #7fe3d8; }
+.ERSortDown:after { content: "\25BC"; color: #7fe3d8; }
+.erDragTh { cursor: move; }
+	.ERDocHeadTR th.erDragTh:hover { background: #333c7a; }
+.erDragging { opacity: .45; }
+.ERDocHeadTR th.erDropBefore { box-shadow: inset 3px 0 0 #7fe3d8, inset 0 -1px 0 #161b45; }
+.ERDocHeadTR th.erDropAfter { box-shadow: inset -3px 0 0 #7fe3d8, inset 0 -1px 0 #161b45; }
+/* 컬럼 순서 초기화: 목록 제목 뒤, 작은 버튼 */
+.ERColResetBtn {
+	height: 20px; padding: 0 7px; margin: 1px 0 0 10px; vertical-align: top;
+	border: 1px solid #c9cde0; border-radius: 3px; background: #fff; color: #242b5e; font-size: 11px; line-height: 18px;
+}
+	.ERColResetBtn .glyphicon { font-size: 9px; margin-right: 4px; top: 0; }
+	.ERColResetBtn:hover { background: #242b5e; border-color: #242b5e; color: #fff; }
+
 tr.erDocRow { cursor: pointer; }
 	tr.erDocRow:hover { background: #f2f6fb; }
 	tr.erDocRow.erSelected { background: #dceaf9; font-weight: bold; }
 
 .ERMuted { color: #999; }
+.ERCommentInput { width: 100%; height: 28px; padding: 2px 6px; font-size: 12px; border-color: #d9c98a; background: #fffbe6; }
+	.ERCommentInput.erChangedInput { background: #ffeeb8; border-color: #e8a33d; }
+.ERCommentCell { font-size: 12px; }
 .ERDoneText { color: #09a999; font-weight: bold; }
 .ERStatus { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; margin-left: 6px; }
 .ERStatus1 { background: #fff1c9; color: #8a6d00; }
@@ -87,6 +125,7 @@ td > .ERStatus { margin-left: 0; }
 .ERCondition { color: #c9302c; margin-top: 2px; }
 .ERButtons { float: right; }
 	.ERButtons .IndexDefaultBtn { margin-left: 6px; }
+.ERNotTurn { color: #8a6d00; line-height: 30px; }
 .ERRejectBtn { color: #c9302c !important; }
 .ERApproveBtn { font-weight: bold; }
 

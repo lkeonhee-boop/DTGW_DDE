@@ -84,7 +84,17 @@ namespace NGI.Web.Controllers
             };
 
             ViewBag.PaymentDateNow = _deadLineDB.GetMonthDueDateManageByAll();
+            ViewBag.PLSettings = _generalDB.GetPLAccountSettings();   // 2026-12-04 표준적요별 손익계정여부 지정값
+            ViewBag.PLPopups = _generalDB.GetPLPopupStandRemarks();   // 2026-12-04 손익범주 선택안내 팝업 적요
             return View(vm);
+        }
+
+        /// <summary>2026-12-04 지출내역 손익범주 변경 (tempType 0 법인카드 / 1 일반, 1 영업 / 2 투자 / 3 재무, 빈값 = 미선택)</summary>
+        [AjaxOnly]
+        [HttpPost]
+        public void Custom1DocChangePLCategory(long tempID, int? plCategory, int tempType = 1)
+        {
+            _generalDB.Custom1DocChangePLCategoryTemp(tempType, tempID, plCategory, _accountID);
         }
 
         [AjaxOnly]

@@ -23,6 +23,9 @@
     //결제일시 기준으로 정렬
     var cardTemps = Model.ExpGeneralCardTemps.ToList();
     var temps = Model.ExpGeneralTemps.ToList();
+    // 2026-12-04 손익범주: 선택안내 팝업을 쓰는 표준적요 (ID → 안내 문구)
+    var plPopups = (Dictionary<int, string>)ViewBag.PLPopups ?? new Dictionary<int, string>();
+    var plSettings = (Dictionary<int, bool>)ViewBag.PLSettings ?? new Dictionary<int, bool>();   // 2026-12-04 표준적요별 손익계정여부 지정값
     var currencies = Model.ExpCurrency.ToList();
     int i = 1;
 }
@@ -60,7 +63,8 @@
                     <table class="TblDefault">
                         <colgroup>
                             <col width="9%" />
-                            <col width="28%" />
+                            <col width="16%" />
+                            <col width="12%" />
                             <col width="24%" />
                             <col width="24%" />
                             <col width="*" />
@@ -71,6 +75,10 @@
                             </th>
                             <th class="bLeftC">
                                 @_Language.Get("적요")
+                            </th>
+                            @* 2026-12-04 손익범주: 손익계정 라인만 선택 (영업/투자/재무) *@
+                            <th class="bLeftC">
+                                @_Language.Get("손익범주")
                             </th>
                             <th class="bLeftC">
                                 @_Language.Get("비용계정과목")
@@ -86,7 +94,7 @@
                             <th>
                                 @_Language.Get("삭제")
                             </th>
-                            <th class="bLeftC">
+                            <th colspan="2" class="bLeftC">
                                 @_Language.Get("사용자")
                                 <br />
                                 @_Language.Get("카드번호")
@@ -410,7 +418,8 @@
                             <table class="TblDefault table-striped">
                                 <colgroup>
                                     <col width="9%" />
-                                    <col width="28%" />
+                                    <col width="16%" />
+                                    <col width="12%" />
                                     <col width="24%" />
                                     <col width="24%" />
                                     <col width="*" />
@@ -449,6 +458,30 @@
                                             </button>
                                             <input type="hidden" value="@detail.ExpStandRemarkID" id="expSharedUI_custom1DocStandRemark_0_@detail.ID" />
                                         </div>
+                                    </td>
+                                    @{
+                                        // 2026-12-04 손익범주 (일반 지출내역과 같은 규칙)
+                                        bool cardPLLine = NGI.Core.WebRepositories.ExpReviewRepo.IsPLLine(plSettings, detail.ExpStandRemarkID, detail.ExpAccount == null ? null : detail.ExpAccount.MainAccountID);
+                                        bool cardPLPopup = plPopups.ContainsKey(detail.ExpStandRemarkID);
+                                        int? cardPLValue = NGI.Core.Models.ExpPLCategoryRule.Effective(cardPLLine, cardPLPopup, detail.PLCategory);
+                                        string cardPLSrName = detail.ExpStandRemark == null ? "" : (lang == "ko-KR" ? detail.ExpStandRemark.Name : detail.ExpStandRemark.NameEng);
+                                    }
+                                    <td class="bLeftC">
+                                        @if (cardPLLine)
+                                        {
+                                            <select class="CustomListTdInput SelectCenter custom1PLSelect @(cardPLValue == null ? "custom1PLRequired" : "")" id="plCategory_custom1DocCardDetail_@detail.ID"
+                                                    data-temp="@detail.ID" data-guide="@(cardPLPopup && detail.PLCategory == null ? "1" : "0")" data-sr="@detail.ExpStandRemarkID"
+                                                    data-srname="@cardPLSrName" data-msg="@(cardPLPopup ? plPopups[detail.ExpStandRemarkID] : "")"
+                                                    onchange="custom1DocChangePLCategory('@detail.ID', this.value, '0')">
+                                                @if (cardPLValue == null)
+                                                {
+                                                    <option value="" selected>@_Language.Get("선택")</option>
+                                                }
+                                                <option value="1" @(cardPLValue == 1 ? "selected" : "")>@_Language.Get("영업")</option>
+                                                <option value="2" @(cardPLValue == 2 ? "selected" : "")>@_Language.Get("투자")</option>
+                                                <option value="3" @(cardPLValue == 3 ? "selected" : "")>@_Language.Get("재무")</option>
+                                            </select>
+                                        }
                                     </td>
                                     <td class="bLeftC">
                                         <div class="CustomListTdText">
@@ -502,7 +535,7 @@
                                             <i class="glyphicon glyphicon-trash "></i>
                                         </button>
                                     </td>
-                                    <td class="bLeftC">
+                                    <td colspan="2" class="bLeftC">
                                         <div class="CustomListTdText">
                                             @detail.Account.AccountName
                                             <br />
@@ -670,8 +703,12 @@
                             <th class="bLeftC">
                                 @_Language.Get("사용자")
                             </th>
-                            <th colspan="2" class="bLeftC">
+                            <th class="bLeftC">
                                 @_Language.Get("적요")
+                            </th>
+                            @* 2026-12-04 손익범주: 손익계정 라인만 선택 (영업/투자/재무) *@
+                            <th class="bLeftC">
+                                @_Language.Get("손익범주")
                             </th>
                             <th class="bLeftC">
                                 @_Language.Get("비용계정과목")
@@ -929,7 +966,7 @@
                                     <input type="hidden" value="@item.UserID" id="expSharedUI_custom1Doc_1_@item.ID" />
                                 </div>
                             </td>
-                            <td colspan="2" class="bLeftC">
+                            <td class="bLeftC">
                                 <div class="CustomListTdText">
                                     @{
                                         string expStandRemarkClass = "";
@@ -954,6 +991,33 @@
                                     </button>
                                     <input type="hidden" value="@item.ExpStandRemarkID" id="expSharedUI_custom1DocStandRemark_1_@item.ID" />
                                 </div>
+                            </td>
+                            @{
+                                // 2026-12-04 손익범주
+                                //  - 손익계정 라인(비용계정 코드 첫 자리 4~9): 기본값 영업, 변경 가능
+                                //  - 팝업 사용 표준적요: 기본값 없음(선택필수) + 선택안내 팝업
+                                //  - 손익계정이 아닌 라인: 표시하지 않음
+                                bool plLine = NGI.Core.WebRepositories.ExpReviewRepo.IsPLLine(plSettings, item.ExpStandRemarkID, item.ExpAccount == null ? null : item.ExpAccount.MainAccountID);
+                                bool plPopup = plPopups.ContainsKey(item.ExpStandRemarkID);
+                                int? plValue = NGI.Core.Models.ExpPLCategoryRule.Effective(plLine, plPopup, item.PLCategory);
+                                string plStandRemarkName = item.ExpStandRemark == null ? "" : (lang == "ko-KR" ? item.ExpStandRemark.Name : item.ExpStandRemark.NameEng);
+                            }
+                            <td class="bLeftC">
+                                @if (plLine)
+                                {
+                                    <select class="CustomListTdInput SelectCenter custom1PLSelect @(plValue == null ? "custom1PLRequired" : "")" id="plCategory_@idKey"
+                                            data-temp="@item.ID" data-guide="@(plPopup && item.PLCategory == null ? "1" : "0")" data-sr="@item.ExpStandRemarkID"
+                                            data-srname="@plStandRemarkName" data-msg="@(plPopup ? plPopups[item.ExpStandRemarkID] : "")"
+                                            onchange="custom1DocChangePLCategory('@item.ID', this.value, '1')">
+                                        @if (plValue == null)
+                                        {
+                                            <option value="" selected>@_Language.Get("선택")</option>
+                                        }
+                                        <option value="1" @(plValue == 1 ? "selected" : "")>@_Language.Get("영업")</option>
+                                        <option value="2" @(plValue == 2 ? "selected" : "")>@_Language.Get("투자")</option>
+                                        <option value="3" @(plValue == 3 ? "selected" : "")>@_Language.Get("재무")</option>
+                                    </select>
+                                }
                             </td>
                             <td class="bLeftC">
                                 <div class="CustomListTdText">
@@ -1152,6 +1216,8 @@
 <script>
     $('#custom1SelectStandRemarkCardAll').prop('checked', false);
     $('#custom1SelectStandRemarkGeneralAll').prop('checked', false);
+    // 2026-12-04 팝업 사용 적요를 고른 라인이 있으면 손익범주 선택안내 (첫 로드 시에는 Custom1DocumentManager 스크립트가 호출)
+    if (typeof custom1ShowPLGuide === "function") { custom1ShowPLGuide(); }
 </script>
 @functions{
     public static DateTime AddWorkDays(DateTime date, int workingDays)

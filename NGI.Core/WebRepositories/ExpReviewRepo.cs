@@ -9,13 +9,13 @@ namespace NGI.Core.WebRepositories
 {
     /// <summary>
     /// 2026-12-03 지출결의서 검토 (재경팀)
-    /// - 대상: 상신된 지출결의서(일반, 법인카드: CustomType 1) / E-Tax 거래처(5) / E-Tax 임직원(6)
+    /// - 대상: 상신된 지출결의서(일반, 법인카드: CustomType 1) / 지출결의서(교육, 출장: 2) / E-Tax 거래처(5) / E-Tax 임직원(6)
     /// - 라인: ExpGeneral, ExpGeneralCardDetail, ExpTaxBill, ExpCustomerTaxBill, ExpETaxBill
     /// - 손익 라인: 비용계정 코드(MainAccountID) 첫 자리가 4~9 (1~3 = 자산/부채/자본 → 검토 대상 아님)
     /// </summary>
     public class ExpReviewRepo : IExpReview
     {
-        public static readonly int[] TargetCustomTypes = { 1, 5, 6 };
+        public static readonly int[] TargetCustomTypes = { 1, 2, 5, 6 };
         private static readonly string[] PLAccountPrefixes = { "4", "5", "6", "7", "8", "9" };
         private const int DirectObject = (int)NGI.Common.Enums.ServiceDirectObject.지출결의서검토;
 
@@ -29,6 +29,31 @@ namespace NGI.Core.WebRepositories
         {
             return !string.IsNullOrEmpty(mainAccountID) && PLAccountPrefixes.Contains(mainAccountID.Substring(0, 1));
         }
+
+        /// <summary>2026-12-04 표준적요관리(손익범주)에서 지정한 손익계정여부 (표준적요 ID → 값). 없으면 계정 기준.</summary>
+        public static Dictionary<int, bool> GetPLAccountSettings(GroupwareEntities db)
+        {
+            return db.ExpStandRemarkPLPopup.Where(m => m.IsPLAccount != null)
+                     .Select(m => new { m.ExpStandRemarkID, m.IsPLAccount }).ToList()
+                     .ToDictionary(m => m.ExpStandRemarkID, m => m.IsPLAccount.Value);
+        }
+
+        /// <summary>손익 라인 여부: 표준적요 지정값 우선, 없으면 계정(MainAccountID 첫자리 4~9) 기준</summary>
+        public static bool IsPLLine(IDictionary<int, bool> settings, int standRemarkID, string mainAccountID)
+        {
+            bool v;
+            if (settings != null && settings.TryGetValue(standRemarkID, out v)) return v;
+            return IsPLAccount(mainAccountID);
+        }
+
+        private Dictionary<int, bool> _plSettings;
+        private bool IsPLRow(int standRemarkID, string accountCode)
+        {
+            if (_plSettings == null) _plSettings = GetPLAccountSettings(_db);
+            return IsPLLine(_plSettings, standRemarkID, accountCode);
+        }
+        private bool IsPLRow(LineRow r) { return IsPLRow(r.ExpStandRemarkID, r.AccountCode); }
+        private bool IsPLRow(LineInfo r) { return IsPLRow(r.ExpStandRemarkID, r.AccountCode); }
 
         public static string PLCategoryText(int? value)
         {
@@ -65,6 +90,7 @@ namespace NGI.Core.WebRepositories
         {
             public long DocID { get; set; }
             public decimal TotalAmt { get; set; }
+            public int ExpStandRemarkID { get; set; }
             public string AccountCode { get; set; }
             public int? PLCategory { get; set; }
             public bool ReviewYn { get; set; }
@@ -76,15 +102,15 @@ namespace NGI.Core.WebRepositories
         {
             var list = new List<LineInfo>();
             list.AddRange(_db.ExpGeneral.Where(m => ids.Contains(m.ApprovalDocumentID))
-                .Select(m => new LineInfo { DocID = m.ApprovalDocumentID, TotalAmt = m.TotalAmt, AccountCode = m.ExpAccount.MainAccountID, PLCategory = m.PLCategory, ReviewYn = m.ReviewYn, ReviewAccountID = m.ReviewAccountID, ReviewDate = m.ReviewDate }).ToList());
+                .Select(m => new LineInfo { DocID = m.ApprovalDocumentID, TotalAmt = m.TotalAmt, ExpStandRemarkID = m.ExpStandRemarkID, AccountCode = m.ExpAccount.MainAccountID, PLCategory = m.PLCategory, ReviewYn = m.ReviewYn, ReviewAccountID = m.ReviewAccountID, ReviewDate = m.ReviewDate }).ToList());
             list.AddRange(_db.ExpGeneralCardDetail.Where(m => ids.Contains(m.ExpGeneralCard.ApprovalDocumentID))
-                .Select(m => new LineInfo { DocID = m.ExpGeneralCard.ApprovalDocumentID, TotalAmt = m.TotalAmt, AccountCode = m.ExpAccount.MainAccountID, PLCategory = m.PLCategory, ReviewYn = m.ReviewYn, ReviewAccountID = m.ReviewAccountID, ReviewDate = m.ReviewDate }).ToList());
+                .Select(m => new LineInfo { DocID = m.ExpGeneralCard.ApprovalDocumentID, TotalAmt = m.TotalAmt, ExpStandRemarkID = m.ExpStandRemarkID, AccountCode = m.ExpAccount.MainAccountID, PLCategory = m.PLCategory, ReviewYn = m.ReviewYn, ReviewAccountID = m.ReviewAccountID, ReviewDate = m.ReviewDate }).ToList());
             list.AddRange(_db.ExpTaxBill.Where(m => ids.Contains(m.ApprovalDocumentID))
-                .Select(m => new LineInfo { DocID = m.ApprovalDocumentID, TotalAmt = m.TotalAmt, AccountCode = m.ExpAccount.MainAccountID, PLCategory = m.PLCategory, ReviewYn = m.ReviewYn, ReviewAccountID = m.ReviewAccountID, ReviewDate = m.ReviewDate }).ToList());
+                .Select(m => new LineInfo { DocID = m.ApprovalDocumentID, TotalAmt = m.TotalAmt, ExpStandRemarkID = m.ExpStandRemarkID, AccountCode = m.ExpAccount.MainAccountID, PLCategory = m.PLCategory, ReviewYn = m.ReviewYn, ReviewAccountID = m.ReviewAccountID, ReviewDate = m.ReviewDate }).ToList());
             list.AddRange(_db.ExpCustomerTaxBill.Where(m => ids.Contains(m.ApprovalDocumentID))
-                .Select(m => new LineInfo { DocID = m.ApprovalDocumentID, TotalAmt = m.TotalAmt, AccountCode = m.ExpAccount.MainAccountID, PLCategory = m.PLCategory, ReviewYn = m.ReviewYn, ReviewAccountID = m.ReviewAccountID, ReviewDate = m.ReviewDate }).ToList());
+                .Select(m => new LineInfo { DocID = m.ApprovalDocumentID, TotalAmt = m.TotalAmt, ExpStandRemarkID = m.ExpStandRemarkID, AccountCode = m.ExpAccount.MainAccountID, PLCategory = m.PLCategory, ReviewYn = m.ReviewYn, ReviewAccountID = m.ReviewAccountID, ReviewDate = m.ReviewDate }).ToList());
             list.AddRange(_db.ExpETaxBill.Where(m => ids.Contains(m.ApprovalDocumentID))
-                .Select(m => new LineInfo { DocID = m.ApprovalDocumentID, TotalAmt = m.TotalAmt, AccountCode = m.ExpAccount.MainAccountID, PLCategory = m.PLCategory, ReviewYn = m.ReviewYn, ReviewAccountID = m.ReviewAccountID, ReviewDate = m.ReviewDate }).ToList());
+                .Select(m => new LineInfo { DocID = m.ApprovalDocumentID, TotalAmt = m.TotalAmt, ExpStandRemarkID = m.ExpStandRemarkID, AccountCode = m.ExpAccount.MainAccountID, PLCategory = m.PLCategory, ReviewYn = m.ReviewYn, ReviewAccountID = m.ReviewAccountID, ReviewDate = m.ReviewDate }).ToList());
             return list;
         }
 
@@ -104,12 +130,65 @@ namespace NGI.Core.WebRepositories
             return new HashSet<long>(lastTypes.Where(m => m.Type == 3).Select(m => m.DocID));
         }
 
-        public List<ExpReviewDocVM> GetDocs(DateTime fromDate, DateTime toDate, int? docTypeID, int? corpID, int? status, int? plCategory, string searchStr)
+        /// <summary>
+        /// 내가 속한 검토 단계: 결재선의 검토(ApprovalType 6) 라인 + 그 검토그룹(ApprovalParalleLine, GroupID = 검토 라인 AccountID)의 내 행
+        /// (대결자로 지정된 경우도 목록에는 보이지만, 처리는 본인(AccountID)만 가능 - 기존 전자결재 검토 처리와 동일)
+        /// </summary>
+        private class ReviewStep
+        {
+            public long DocID { get; set; }
+            public long LineID { get; set; }
+            public int OrderNo { get; set; }
+            public bool LineCurrent { get; set; }
+            public bool LineApproved { get; set; }
+            public bool MeCurrent { get; set; }
+            public bool IsMe { get; set; }
+            public int? ApprovedAccountID { get; set; }
+            /// <summary>이 검토 단계의 최근 검토 이력 의견 (ApprovalParalleLineHistory.Comment)</summary>
+            public string LastComment { get; set; }
+        }
+
+        private List<ReviewStep> GetMyReviewSteps(IQueryable<long> docIDs, int accountID)
+        {
+            var rows = (from p in _db.ApprovalParalleLine
+                        join l in _db.ApprovalLine on new { DocID = p.ApprovalDocumentID, Grp = p.GroupID } equals new { DocID = l.ApprovalDocumentID, Grp = (long)l.AccountID }
+                        where l.ApprovalType == 6 && docIDs.Contains(p.ApprovalDocumentID)
+                              && (p.AccountID == accountID || p.DelegatorID == accountID)
+                        select new ReviewStep
+                        {
+                            DocID = p.ApprovalDocumentID,
+                            LineID = l.ID,
+                            OrderNo = l.OrderNo,
+                            LineCurrent = l.IsCurrent,
+                            LineApproved = l.IsApproval,
+                            MeCurrent = p.IsCurrent,
+                            IsMe = p.AccountID == accountID,
+                            ApprovedAccountID = _db.ApprovalParalleLine
+                                .Where(x => x.ApprovalDocumentID == p.ApprovalDocumentID && x.GroupID == p.GroupID && x.IsApproval)
+                                .Select(x => (int?)x.AccountID).FirstOrDefault(),
+                            LastComment = _db.ApprovalParalleLineHistory
+                                .Where(h => h.ApprovalParalleLine.ApprovalDocumentID == p.ApprovalDocumentID && h.ApprovalParalleLine.GroupID == p.GroupID)
+                                .OrderByDescending(h => h.ID).Select(h => h.Comment).FirstOrDefault()
+                        }).ToList();
+            // 한 문서에 내가 속한 검토 단계가 여럿이면: 현재 차례인 단계 → 가장 뒤 단계
+            return rows.GroupBy(m => m.DocID)
+                       .Select(g => g.OrderByDescending(m => m.LineCurrent).ThenByDescending(m => m.IsMe).ThenByDescending(m => m.OrderNo).First())
+                       .ToList();
+        }
+
+        public List<ExpReviewDocVM> GetDocs(int accountID, DateTime fromDate, DateTime toDate, int? docTypeID, int? corpID, int? status, int? plCategory, string searchStr)
         {
             var toExclusive = toDate.Date.AddDays(1);
             var query = _db.ApprovalDocument.Where(m => !m.IsSaveTemporary
                                                      && TargetCustomTypes.Contains(m.ApprovalDocumentType.CustomType)
                                                      && m.RegDate >= fromDate && m.RegDate < toExclusive);
+            return BuildDocs(query, accountID, docTypeID, corpID, status, plCategory, searchStr);
+        }
+
+        private List<ExpReviewDocVM> BuildDocs(IQueryable<ApprovalDocument> query, int accountID, int? docTypeID, int? corpID, int? status, int? plCategory, string searchStr)
+        {
+            // 결재선 검토 단계에 내가 있는 결의서만
+            query = query.Where(m => m.ApprovalParalleLine.Any(p => p.AccountID == accountID || p.DelegatorID == accountID));
             if (docTypeID != null && docTypeID != 0) query = query.Where(m => m.ApprovalDocumentTypeID == docTypeID);
             if (corpID != null && corpID != 0) query = query.Where(m => m.CorporationID == corpID);
             if (!string.IsNullOrWhiteSpace(searchStr))
@@ -132,11 +211,17 @@ namespace NGI.Core.WebRepositories
             if (docs.Count == 0) return new List<ExpReviewDocVM>();
 
             var ids = docs.Select(m => m.ID).ToList();
+            var steps = GetMyReviewSteps(query.Select(m => m.ID), accountID).ToDictionary(m => m.DocID);
+            docs = docs.Where(m => steps.ContainsKey(m.ID)).ToList();
+            ids = docs.Select(m => m.ID).ToList();
+            if (docs.Count == 0) return new List<ExpReviewDocVM>();
+
             var lines = GetLineInfos(ids).ToLookup(m => m.DocID);
             var returned = GetReturnedDocIDs(ids);
             var approvals = _db.ExpReviewDocument.Where(m => ids.Contains(m.ApprovalDocumentID)).ToDictionary(m => m.ApprovalDocumentID);
 
             var reviewerIDs = approvals.Values.Select(m => m.ReviewAccountID)
+                .Concat(steps.Values.Where(m => m.ApprovedAccountID != null).Select(m => m.ApprovedAccountID.Value))
                 .Concat(lines.SelectMany(g => g).Where(m => m.ReviewAccountID != null).Select(m => m.ReviewAccountID.Value))
                 .Distinct().ToList();
             var names = _db.Account.Where(m => reviewerIDs.Contains(m.ID)).ToDictionary(m => m.ID, m => m.AccountName);
@@ -145,17 +230,21 @@ namespace NGI.Core.WebRepositories
             foreach (var d in docs)
             {
                 var docLines = lines[d.ID].ToList();
-                var plLines = docLines.Where(m => IsPLAccount(m.AccountCode)).ToList();
+                var plLines = docLines.Where(m => IsPLRow(m)).ToList();
 
                 ExpReviewDocument approval;
                 approvals.TryGetValue(d.ID, out approval);
+                var step = steps[d.ID];
 
+                // 결재완료 > 반려 > 검토 단계 차례(회계 검토중) > 검토 단계 결재됨(검토 승인) > 앞 단계 진행 중(검토 전)
                 int st = d.IsApprovalEnd ? ExpReviewStatus.Completed
                        : returned.Contains(d.ID) ? ExpReviewStatus.Returned
-                       : approval != null ? ExpReviewStatus.Approved
-                       : ExpReviewStatus.Reviewing;
+                       : step.LineCurrent ? ExpReviewStatus.Reviewing
+                       : step.LineApproved ? ExpReviewStatus.Approved
+                       : ExpReviewStatus.Waiting;
 
-                int? reviewerID = approval != null ? approval.ReviewAccountID
+                int? reviewerID = approval != null && approval.ApproveDate != null ? approval.ReviewAccountID
+                    : step.LineApproved && step.ApprovedAccountID != null ? step.ApprovedAccountID
                     : docLines.Where(m => m.ReviewAccountID != null).OrderByDescending(m => m.ReviewDate).Select(m => m.ReviewAccountID).FirstOrDefault();
                 string reviewerName = null;
                 if (reviewerID != null) names.TryGetValue(reviewerID.Value, out reviewerName);
@@ -173,7 +262,10 @@ namespace NGI.Core.WebRepositories
                     PLLineCount = plLines.Count,
                     ReviewedCount = plLines.Count(m => m.ReviewYn),
                     Status = st,
-                    ReviewerName = reviewerName
+                    ReviewerName = reviewerName,
+                    ReviewComment = step.LastComment,
+                    ReviewLineID = step.LineID,
+                    IsMyTurn = st == ExpReviewStatus.Reviewing && step.MeCurrent && step.IsMe
                 });
 
                 if (plCategory != null && plCategory != 0)
@@ -188,11 +280,11 @@ namespace NGI.Core.WebRepositories
             return result.OrderByDescending(m => m.RegDate).ThenByDescending(m => m.ID).ToList();
         }
 
-        public ExpReviewDocVM GetDoc(long docID)
+        /// <summary>결의서 1건 (내가 검토 단계에 없는 문서면 null)</summary>
+        public ExpReviewDocVM GetDoc(long docID, int accountID)
         {
-            var d = _db.ApprovalDocument.Where(m => m.ID == docID).Select(m => new { m.RegDate }).FirstOrDefault();
-            if (d == null) return null;
-            return GetDocs(d.RegDate.Date, d.RegDate.Date, null, null, null, null, null).FirstOrDefault(m => m.ID == docID);
+            var query = _db.ApprovalDocument.Where(m => m.ID == docID && !m.IsSaveTemporary && TargetCustomTypes.Contains(m.ApprovalDocumentType.CustomType));
+            return BuildDocs(query, accountID, null, null, null, null, null).FirstOrDefault();
         }
         #endregion
 
@@ -248,7 +340,7 @@ namespace NGI.Core.WebRepositories
                 AccountName = r.AccountName,
                 ExpCostCenterID = r.ExpCostCenterID,
                 CostCenterName = r.CostCenterName,
-                IsPL = IsPLAccount(r.AccountCode),
+                IsPL = IsPLRow(r),
                 PLCategory = r.PLCategory,
                 ReviewYn = r.ReviewYn,
                 HasHistory = historyKeys.Contains(r.Kind + ":" + r.ID)
@@ -290,17 +382,19 @@ namespace NGI.Core.WebRepositories
         #endregion
 
         #region 저장 / 검토 승인 / 반려
-        /// <summary>검토 화면에서 수정 가능한 상태인지 (결재 진행 중 + 반려 아님 + 검토 승인 전)</summary>
-        private string CheckEditable(long docID)
+        /// <summary>내가 처리(수정/반려/검토 승인)할 수 있는지: 결재선 검토 단계가 현재 차례이고 내가 그 검토그룹의 처리 대상</summary>
+        public string CheckMyTurn(long docID, int accountID)
         {
-            var doc = GetDoc(docID);
-            if (doc == null) return "결의서를 찾을 수 없습니다";
+            var doc = GetDoc(docID, accountID);
+            if (doc == null) return "검토 대상 결의서가 아닙니다";
             switch (doc.Status)
             {
                 case ExpReviewStatus.Completed: return "결재가 완료된 결의서는 수정할 수 없습니다";
                 case ExpReviewStatus.Returned: return "반려된 결의서는 수정할 수 없습니다";
                 case ExpReviewStatus.Approved: return "이미 검토 승인된 결의서입니다";
+                case ExpReviewStatus.Waiting: return "아직 검토 차례가 아닙니다 (앞 결재 단계 진행 중)";
             }
+            if (!doc.IsMyTurn) return "현재 검토 차례가 아닙니다";
             return null;
         }
 
@@ -339,7 +433,7 @@ namespace NGI.Core.WebRepositories
 
         public int SaveLines(long docID, List<ExpReviewLineSaveVM> items, int accountID, long? auditID, out string message)
         {
-            message = CheckEditable(docID);
+            message = CheckMyTurn(docID, accountID);
             if (message != null) return 0;
             if (items == null || items.Count == 0) return 0;
 
@@ -394,7 +488,7 @@ namespace NGI.Core.WebRepositories
                 }
 
                 // 손익범주 / 검토 여부: 손익 라인만 (비손익 라인은 비움)
-                bool isPL = IsPLAccount(old.AccountCode);
+                bool isPL = IsPLRow(old);
                 int? plCategory = isPL && item.PLCategory >= 1 && item.PLCategory <= 3 ? item.PLCategory : null;
                 bool reviewYn = isPL && item.ReviewYn;
                 if (plCategory != old.PLCategory)
@@ -421,33 +515,61 @@ namespace NGI.Core.WebRepositories
             return changes.Count;
         }
 
-        public string ApproveDoc(long docID, int accountID, long? auditID)
+        /// <summary>
+        /// 검토 승인 준비: 내 검토 차례 + 손익 라인 모두 검토완료 확인 후 검토 단계 결재 라인 ID 반환.
+        /// 화면은 이 ID 로 기존 전자결재 결재(/Approval/ActiveApproval, flag=front)를 호출 → 검토 단계 결재, 다음 결재자로 진행
+        /// </summary>
+        public string PrepareApprove(long docID, int accountID, out long alID)
         {
-            var message = CheckEditable(docID);
+            alID = 0;
+            var message = CheckMyTurn(docID, accountID);
             if (message != null) return message;
 
-            var plLines = GetLineRows(docID).Where(r => IsPLAccount(r.AccountCode)).ToList();
+            var plLines = GetLineRows(docID).Where(r => IsPLRow(r)).ToList();
             if (plLines.Any(r => !r.ReviewYn)) return "손익계정 라인이 모두 '검토완료'일 때 검토 승인할 수 있습니다";
 
-            _db.ExpReviewDocument.Add(new ExpReviewDocument { ApprovalDocumentID = docID, ReviewAccountID = accountID, ReviewDate = DateTime.Now });
-            var docNo = _db.ApprovalDocument.Where(m => m.ID == docID).Select(m => m.DocumentNo).FirstOrDefault();
-            WriteAudit(auditID, docID, docNo, "검토 승인", null);
-            _db.SaveChanges();
-            return null;
+            alID = GetMyReviewLineID(docID, accountID);
+            return alID == 0 ? "검토 단계 결재 라인을 찾을 수 없습니다" : null;
         }
 
-        public long GetCurrentApprovalLineID(long docID)
+        /// <summary>검토 단계 결재 후: 검토 단계가 결재됐으면 검토 승인 기록 + 감사로그. 반영 안 됐으면 false</summary>
+        public bool CompleteApprove(long docID, int accountID, long? auditID)
         {
-            return _db.ApprovalLine.Where(m => m.ApprovalDocumentID == docID && m.IsCurrent && m.OrderNo > 1 && m.ApprovalType != 1)
-                      .OrderBy(m => m.OrderNo).Select(m => m.ID).FirstOrDefault();
+            var doc = GetDoc(docID, accountID);
+            if (doc == null) return false;
+            bool stepApproved = _db.ApprovalLine.Where(m => m.ID == doc.ReviewLineID).Select(m => m.IsApproval).FirstOrDefault();
+            if (!stepApproved) return false;
+
+            var row = _db.ExpReviewDocument.Find(docID);
+            if (row == null)
+            {
+                _db.ExpReviewDocument.Add(new ExpReviewDocument { ApprovalDocumentID = docID, ReviewAccountID = accountID, ReviewDate = DateTime.Now, ApproveDate = DateTime.Now });
+            }
+            else
+            {
+                row.ReviewAccountID = accountID;
+                row.ReviewDate = DateTime.Now;
+                row.ApproveDate = DateTime.Now;
+            }
+            WriteAudit(auditID, docID, doc.DocumentNo, "검토 승인", null);
+            _db.SaveChanges();
+            return true;
+        }
+
+        /// <summary>내 검토 단계(결재선 검토 라인) ID: 현재 차례이고 내가 처리 대상일 때만, 아니면 0</summary>
+        public long GetMyReviewLineID(long docID, int accountID)
+        {
+            var doc = GetDoc(docID, accountID);
+            return doc != null && doc.IsMyTurn ? doc.ReviewLineID : 0;
         }
 
         public void ClearReviewApproval(long docID)
         {
+            // 검토 승인만 취소 (재상신 시 다시 검토). 승인자/일시 행은 남김
             var row = _db.ExpReviewDocument.Find(docID);
-            if (row != null)
+            if (row != null && row.ApproveDate != null)
             {
-                _db.ExpReviewDocument.Remove(row);
+                row.ApproveDate = null;
                 _db.SaveChanges();
             }
         }

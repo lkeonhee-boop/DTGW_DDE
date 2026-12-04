@@ -35,6 +35,12 @@
 .PLPTb td[data-col=chk] { cursor: pointer; -moz-user-select: none; -ms-user-select: none; -webkit-user-select: none; user-select: none; }
 .PLPTag { display: inline-block; margin-left: 6px; padding: 0 6px; font-size: 11px; color: #999; border: 1px solid #ddd; border-radius: 3px; }
 .PLPMuted { color: #999; margin-right: 4px; }
+/* 손익계정여부: Y 강조, 계정 기준과 다르게 지정한 경우 '지정' 표시 */
+.PLPTb select.plpPL { width: 54px; }
+.PLPTb select.plpPL.plpPLYes { color: #09a999; font-weight: bold; }
+.PLPTb .plpPLTag { display: none; margin-left: 2px; color: #e67e22; border-color: #f5c48f; }
+.PLPTb td.plpPLSet .plpPLTag { display: inline-block; }
+.PLPSelectS { width: 70px; }
 .PLPMsgWrap { position: relative; padding-right: 34px; }
 	.PLPMsgWrap .form-control { height: 30px; }
 .PLPPreviewBtn { position: absolute; right: 0; top: 0; width: 30px; height: 30px; border: 1px solid #ddd; background: #fff; border-radius: 3px; color: #888; }
