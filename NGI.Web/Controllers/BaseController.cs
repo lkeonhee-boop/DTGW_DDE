@@ -91,7 +91,7 @@ namespace NGI.Web.Controllers
             url = url.Replace("http://", "");
             url = url.Replace("https://", "");
             switch (url.ToLower()) {
-                case "localhost:10685":
+                case "localhost:10686":
                     _serverType = "LOCAL";
                     break;
                 case "eacdev.jejudreamtower.com":
