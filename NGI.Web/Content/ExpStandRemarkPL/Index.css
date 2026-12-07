@@ -76,3 +76,6 @@
 .PLPPreviewMsg { color: #09a999; font-weight: bold; }
 .PLPPreviewFoot { text-align: center; padding: 6px 0 16px 0; }
 .PLPPreviewNote { position: absolute; right: 0; bottom: -22px; color: #fff; font-size: 11px; }
+/* 2026-12-07 조회조건 손익계정여부 */
+.PLPFilterPL { display: flex; align-items: center; margin-left: 12px; }
+.PLPFilterLabel { margin-right: 6px; font-weight: bold; color: #555; white-space: nowrap; }

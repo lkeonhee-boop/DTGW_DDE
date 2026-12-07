@@ -10,7 +10,7 @@
     표준적요별로 팝업 사용 여부 / 안내 문구를 설정한다. 체크(선택)한 행만 저장한다.
 *@
 <script>
-    $('head').append("<link href='/Content/ExpStandRemarkPL/Index.css?v=20261204c' rel='stylesheet' />");
+    $('head').append("<link href='/Content/ExpStandRemarkPL/Index.css?v=20261207a' rel='stylesheet' />");
 </script>
 
 <div class="mdiMainWrap" style="min-width:@UIWidth;">
@@ -36,6 +36,24 @@
                     <input type="radio" id="plpPopupUseNo" name="plpPopupUse" value="no" onchange="plpSearch()" />
                     <label for="plpPopupUseNo" class="IndexFilteringlast">
                         <span>@_Language.Get("사용 안함")</span>
+                    </label>
+                </div>
+            </div>
+            @* 2026-12-07 조회조건: 손익계정여부 (전체 / 사용 = Y / 사용안함 = N) *@
+            <div class="indexLeftBtnWrap PLPFilterPL">
+                <span class="PLPFilterLabel">@_Language.Get("손익계정여부")</span>
+                <div class="IndexFilteringDIV">
+                    <input type="radio" id="plpPLAccountAll" name="plpPLAccount" value="all" checked onchange="plpSearch()" />
+                    <label for="plpPLAccountAll" class="IndexFilteringFirst">
+                        <span>@_Language.Get("전체")</span>
+                    </label>
+                    <input type="radio" id="plpPLAccountYes" name="plpPLAccount" value="yes" onchange="plpSearch()" />
+                    <label for="plpPLAccountYes">
+                        <span>@_Language.Get("사용")</span>
+                    </label>
+                    <input type="radio" id="plpPLAccountNo" name="plpPLAccount" value="no" onchange="plpSearch()" />
+                    <label for="plpPLAccountNo" class="IndexFilteringlast">
+                        <span>@_Language.Get("사용안함")</span>
                     </label>
                 </div>
             </div>
@@ -228,6 +246,7 @@
                 corID: $('#plpCorID').val(),
                 searchStr: $('#plpSearchStr').val(),
                 popupUse: $('input[name=plpPopupUse]:checked').val(),
+                plAccount: $('input[name=plpPLAccount]:checked').val(),
                 sorting: $('#plpSorting').val()
             },
             url: "/ExpStandRemarkPL/PLList",

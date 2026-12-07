@@ -200,13 +200,18 @@ namespace NGI.Web.Controllers
             ViewBag.Doc = doc;
             ViewBag.CanEdit = doc.IsMyTurn;     // 수정 / 저장 / 검토 승인 / 반려 모두 내 검토 차례일 때만
 
+            // 2026-12-07 비용계정(표준적요) / 코스트센터는 작성화면과 같은 선택 팝업(/ExpSharedUI)으로 변경
             var lines = _reviewDB.GetLines(docID);
-            if (doc.IsMyTurn)   // 비손익 라인도 표준적요 변경으로 손익 라인이 될 수 있음
-            {
-                ViewBag.StandRemarks = _reviewDB.GetStandRemarkOptions(docID);
-                ViewBag.CostCenters = _reviewDB.GetCostCenterOptions(docID);
-            }
+            ViewBag.PLPopups = _reviewDB.GetPLPopupStandRemarkIDs();   // 2026-12-07 손익범주 기본값 (팝업 미사용: 영업, 사용: 선택 필수)
             return View(lines);
+        }
+
+        /// <summary>2026-12-07 표준적요를 바꾸면 손익범주 입력을 작성화면과 같은 손익범주 팝업 설정으로 다시 그림</summary>
+        [AjaxOnly]
+        public JsonResult StandRemarkPL(long docID, int standRemarkID)
+        {
+            if (_reviewDB.GetDoc(docID, _accountID) == null) return Json(null, JsonRequestBehavior.AllowGet);
+            return Json(_reviewDB.GetStandRemarkPL(standRemarkID, (string)ViewBag.LCookie != "ko-KR"), JsonRequestBehavior.AllowGet);
         }
 
         [AjaxOnly]

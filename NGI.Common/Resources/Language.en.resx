@@ -4951,4 +4951,13 @@ you must click the submit button</value>
   <data name="을(를) 선택해주세요" xml:space="preserve">
     <value> is required</value>
   </data>
+  <data name="비용계정이나 코스트센터를 변경하면 미검토로 저장됩니다" xml:space="preserve">
+    <value>Changing the expense account or cost center saves the line as Not reviewed</value>
+  </data>
+  <data name="손익범주를 선택하세요" xml:space="preserve">
+    <value>Select a P&amp;L category</value>
+  </data>
+  <data name="사용안함" xml:space="preserve">
+    <value>Not used</value>
+  </data>
 </root>

@@ -47,11 +47,14 @@ namespace NGI.Web.Controllers
         }
 
         [AjaxOnly]
-        public ActionResult PLList(int? page, int corID, string searchStr, string popupUse, string sorting)
+        public ActionResult PLList(int? page, int corID, string searchStr, string popupUse, string sorting, string plAccount)
         {
             ViewBag.MenuAuth = CheckAuth("Index");
 
             IEnumerable<ExpStandRemarkPLPopupVM> list = _expAccountDB.GetExpStandRemarkPLPopups(corID, searchStr, popupUse);
+            // 2026-12-07 조회조건 손익계정여부: yes = Y(1), no = N(0 또는 저장 안 함)
+            if (plAccount == "yes") list = list.Where(m => m.IsPLAccount);
+            else if (plAccount == "no") list = list.Where(m => !m.IsPLAccount);
             bool en = LCookie != "ko-KR";
 
             switch (sorting)
@@ -81,6 +84,7 @@ namespace NGI.Web.Controllers
             ViewBag.CorID = corID;
             ViewBag.SearchStr = searchStr;
             ViewBag.PopupUse = popupUse;
+            ViewBag.PLAccount = plAccount;
             ViewBag.Sorting = sorting;
             ViewBag.page = pageNumber;
             ViewBag.totalCount = totalCount;

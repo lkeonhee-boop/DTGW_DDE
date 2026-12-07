@@ -35,6 +35,7 @@ namespace NGI.Core.ViewModels
         public string DocTypeName { get; set; }
         public int CustomType { get; set; }
         public string WriterName { get; set; }
+        public int CorporationID { get; set; }
         public string CorporationName { get; set; }
         public DateTime RegDate { get; set; }
         public decimal TotalAmt { get; set; }
@@ -69,6 +70,16 @@ namespace NGI.Core.ViewModels
         public int? PLCategory { get; set; }
         public bool ReviewYn { get; set; }
         public bool HasHistory { get; set; }
+    }
+
+    /// <summary>2026-12-07 지출결의서 검토 - 표준적요 변경 시 손익범주 입력 기준 (작성화면과 같은 손익범주 팝업 설정)</summary>
+    public class ExpReviewStandRemarkPLVM
+    {
+        public bool IsPL { get; set; }
+        public bool UsePopup { get; set; }
+        public string GuideMessage { get; set; }
+        public string Name { get; set; }
+        public string AccountText { get; set; }
     }
 
     /// <summary>지출결의서 검토 - 라인 저장 입력</summary>

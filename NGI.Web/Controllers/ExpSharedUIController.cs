@@ -658,6 +658,13 @@ namespace NGI.Web.Controllers
                 }
             }
 
+            // 2026-12-07 지출결의서 검토화면: 작성화면(일반, 법인카드 / 교육, 출장)과 같은 기준
+            if (caller.StartsWith("expReviewStandRemark") && tempType != null)
+            {
+                standRemarks = tempType == 0 ? standRemarks.Where(m => m.UseCard) : standRemarks.Where(m => m.UseExp);
+                if (caller == "expReviewStandRemarkTrip") standRemarks = standRemarks.Where(m => m.UseTrip);
+            }
+
             if (caller.Contains("custom5DocStandRemark_") || caller.Contains("custom6DocStandRemark_"))
             {
                 standRemarks = standRemarks.Where(m => m.UseTax);

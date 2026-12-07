@@ -17,7 +17,7 @@
     검토 승인 = 전자결재 검토 단계 결재(다음 결재자로 진행)
 *@
 <script>
-    $('head').append("<link href='/Content/ExpReview/Index.css?v=20261204m' rel='stylesheet' />");
+    $('head').append("<link href='/Content/ExpReview/Index.css?v=20261207d' rel='stylesheet' />");
 </script>
 
 <link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
@@ -147,6 +147,27 @@
     </div>
 </div>
 
+@* 2026-12-07 손익범주 선택 안내: 지출결의서 작성화면과 같은 안내 *@
+<div id="erPLGuideLayer" class="ERPLGuideDim" style="display:none;">
+    <div class="ERPLGuideBox">
+        <div class="ERPLGuideHead">
+            <i class="glyphicon glyphicon-exclamation-sign"></i> @_Language.Get("손익범주 선택 안내")
+        </div>
+        <div class="ERPLGuideBody">
+            <p>
+                @_Language.Get("선택하신 표준적요")
+                <b>'<span id="erPLGuideName"></span>'</b>
+                @_Language.Get("은(는) 손익범주 확인이 필요한 항목입니다.")
+            </p>
+            <p>@_Language.Get("손익범주(영업/투자/재무)를 선택한 후 진행해 주세요.")</p>
+            <p id="erPLGuideMsg" class="ERPLGuideMsg"></p>
+        </div>
+        <div class="ERPLGuideFoot">
+            <button type="button" class="IndexDefaultBtn" onclick="erClosePLGuide()">@_Language.Get("확인")</button>
+        </div>
+    </div>
+</div>
+
 <script src="~/Scripts/moment/js/moment.min.js"></script>
 <script src="@langJsStr"></script>
 <script src="~/Scripts/bootstrap-datetimepicker/dist/js/bootstrap-datetimepicker.min.js"></script>
@@ -176,7 +197,15 @@
         approved: "@_Language.Get("검토 승인되었습니다")",
         rejectReason: "@_Language.Get("반려 사유를 입력하세요")",
         confirmReject: "@_Language.Get("전자결재를 반려하시겠습니까? 결의서는 작성자에게 반려됩니다")",
-        rejected: "@_Language.Get("반려되었습니다")"
+        rejected: "@_Language.Get("반려되었습니다")",
+        reviewReset: "@_Language.Get("비용계정이나 코스트센터를 변경하면 미검토로 저장됩니다")",
+        plRequired: "@_Language.Get("손익범주를 선택하세요")",
+        plSelect: "@_Language.Get("선택")",
+        plReq: "@_Language.Get("필수")",
+        plNames: { 1: "@_Language.Get("영업")", 2: "@_Language.Get("투자")", 3: "@_Language.Get("재무")" },
+        notReviewTarget: "@_Language.Get("검토 대상 아님")",
+        notReviewed: "@_Language.Get("미검토")",
+        reviewed: "@_Language.Get("검토완료")"
     };
 
     function erToken() { return $('#erForm input[name=__RequestVerificationToken]').val(); }
@@ -249,6 +278,7 @@
             url: "/ExpReview/LineList",
             success: function (str) {
                 $('#ERLineView').html(str);
+                erInitLineColumns();
                 $('#loading').hide();
             },
             error: function () { $('#loading').hide(); alert(erMessages.error); }
@@ -265,7 +295,7 @@
     function erMarkChanged(el) {
         var $tr = $(el).closest('tr.erRow');
         var changed = false;
-        $tr.find('select.erEdit').each(function () {
+        $tr.find('.erEdit').each(function () {
             if (String($(this).val() || "") !== String($(this).attr('data-orig') || "")) { changed = true; }
         });
         $tr.toggleClass('erChanged', changed);
@@ -273,6 +303,123 @@
         $rv.closest('td').toggleClass('erDone', $rv.val() === "true");
         erUpdateSummary();
     }
+
+    // 2026-12-07 비용계정(표준적요) / 코스트센터: 지출결의서 작성화면과 같은 선택 팝업
+    var erPickCell = null;
+    function erOpenPicker(btn, url, data) {
+        erPickCell = $(btn).closest('.ERPick');
+        layOutView();
+        $('#loading').show();
+        $.ajax({
+            type: "GET", cache: false, data: data, url: url,
+            success: function (str) { $('#popUpLayer1').html(str); $('#loading').hide(); },
+            error: function () { $('#loading').hide(); alert(erMessages.error); }
+        });
+    }
+    function erPickStandRemark(btn, caller, tempType, corpID) {
+        erOpenPicker(btn, "/ExpSharedUI/SelectExpStandRemark", { caller: caller, tempType: tempType, corpID: corpID });
+    }
+    function erPickCostCenter(btn, corpID) {
+        erOpenPicker(btn, "/ExpSharedUI/SelectCostCenter", { caller: "expReviewCostCenter", corpID: corpID });
+    }
+    function erApplyPick(id, name, clearSub) {
+        if (!erPickCell) { return false; }
+        var $cell = erPickCell; erPickCell = null;
+        var $input = $cell.find('input.erEdit');
+        if (String($input.val()) !== String(id)) {
+            $input.val(id);
+            $cell.find('.erPickName').text(name);
+            if (clearSub) { $cell.find('.erPickSub').text(""); }
+            erSyncReviewLock($cell.closest('tr.erRow'));
+            erMarkChanged($input[0]);
+            layerCloseMain();
+            return true;
+        }
+        layerCloseMain();
+        return false;
+    }
+    // 2026-12-07 비용계정(표준적요) / 코스트센터를 바꾸면 검토 여부는 미검토 (저장 전까지 변경 불가), 원래 값으로 되돌리면 원래 검토 여부로
+    function erSyncReviewLock($tr) {
+        var keyChanged = false;
+        $tr.find('input.erStandRemark, input.erCostCenter').each(function () {
+            if (String($(this).val()) !== String($(this).attr('data-orig'))) { keyChanged = true; }
+        });
+        var $rv = $tr.find('select.erReview');
+        if (!$rv.length) { return; }
+        if (keyChanged) { $rv.val("false").prop('disabled', true).attr('title', erMessages.reviewReset); }
+        else if ($rv.prop('disabled')) { $rv.val($rv.attr('data-orig')).prop('disabled', false).removeAttr('title'); }
+    }
+    // 2026-12-07 비용계정(표준적요)을 바꾸면 손익범주 칸을 작성화면과 같은 손익범주 팝업 설정으로 다시 그림
+    //   손익 + 팝업 사용: 선택(필수) + 선택안내 / 손익 + 팝업 미사용: 영업 / 손익 아님: 검토 대상 아님
+    //   원래 표준적요로 되돌리면 원래 칸으로
+    function erStandRemarkPicked(id, name) {
+        var $cell = erPickCell;
+        if (!erApplyPick(id, name, true) || !$cell) { return; }
+        var $tr = $cell.closest('tr.erRow');
+        var $input = $cell.find('input.erStandRemark');
+        if ($tr.data('origPLHtml') === undefined) { $tr.data('origPLHtml', $tr.find('td.erPLPart').map(function () { return this.outerHTML; }).get().join('')); }
+        if (String($input.val()) === String($input.attr('data-orig'))) {
+            erReplacePLCells($tr, $tr.data('origPLHtml'));
+            $cell.find('.erPickSub').text($input.attr('data-orig-acc') || "");
+            erSyncReviewLock($tr);
+            erMarkChanged($input[0]);
+            return;
+        }
+        $('#loading').show();
+        $.ajax({
+            type: "GET", cache: false, url: "/ExpReview/StandRemarkPL",
+            data: { docID: $('#erSelectedDocID').val(), standRemarkID: id },
+            success: function (r) {
+                $('#loading').hide();
+                if (!r || String($input.val()) !== String(id)) { return; }
+                $cell.find('.erPickSub').text(r.AccountText || "");
+                erReplacePLCells($tr, erPLCellsHtml($tr, r));
+                erSyncReviewLock($tr);
+                erMarkChanged($input[0]);
+                if (r.IsPL && r.UsePopup) { erShowPLGuide(r.Name || name, r.GuideMessage, $tr.find('select.erPLCategory')); }
+            },
+            error: function () { $('#loading').hide(); alert(erMessages.error); }
+        });
+    }
+    function erReplacePLCells($tr, html) {
+        var $parts = $tr.find('td.erPLPart');
+        $parts.first().before(html);
+        $parts.remove();
+    }
+    function erPLCellsHtml($tr, r) {
+        if (!r.IsPL) { return '<td class="tCenter ERMuted erPLPart" colspan="2">' + $('<div>').text(erMessages.notReviewTarget).html() + '</td>'; }
+        var origPL = $tr.find('select.erPLCategory').attr('data-orig');
+        if (origPL === undefined) { origPL = ""; }
+        var val = r.UsePopup ? "" : "1";
+        var opts = r.UsePopup ? '<option value="" selected>' + erMessages.plSelect + '</option>' : '';
+        for (var k = 1; k <= 3; k++) { opts += '<option value="' + k + '"' + (String(k) === val ? ' selected' : '') + '>' + erMessages.plNames[k] + '</option>'; }
+        var origRv = $tr.attr('data-orig-review') || "false";
+        return '<td class="tCenter erPLPart EREditCell">'
+             + '<div class="ERPLWrap"><select class="NoLineSelect ERCellSelect erEdit erPLCategory' + (r.UsePopup ? ' erPLRequired' : '') + '" data-orig="' + origPL + '" onchange="erPLChanged(this)">' + opts + '</select>'
+             + (r.UsePopup ? '<span class="ERPLReq">' + erMessages.plReq + '</span>' : '') + '</div></td>'
+             + '<td class="tCenter ERReviewCell erPLPart">'
+             + '<select class="NoLineSelect ERCellSelect erEdit erReview" data-orig="' + origRv + '" onchange="erMarkChanged(this)">'
+             + '<option value="false" selected>' + erMessages.notReviewed + '</option><option value="true">' + erMessages.reviewed + '</option></select></td>';
+    }
+    function erPLChanged(el) {
+        $(el).toggleClass('erPLRequired', $(el).find('option[value=""]').length > 0 && !$(el).val());
+        erMarkChanged(el);
+    }
+    var erPLGuideTarget = null;
+    function erShowPLGuide(name, msg, $sel) {
+        erPLGuideTarget = $sel;
+        $('#erPLGuideName').text(name);
+        msg = $.trim(msg || "");
+        $('#erPLGuideMsg').text(msg).toggle(msg !== "");
+        $('#erPLGuideLayer').show();
+    }
+    function erClosePLGuide() {
+        $('#erPLGuideLayer').hide();
+        if (erPLGuideTarget) { erPLGuideTarget.focus(); erPLGuideTarget = null; }
+    }
+    function expReviewStandRemark_receiveWindow(id, name) { erStandRemarkPicked(id, name); }
+    function expReviewStandRemarkTrip_receiveWindow(id, name) { erStandRemarkPicked(id, name); }
+    function expReviewCostCenter_receiveWindow(id, name) { erApplyPick(id, name, false); }
 
     function erUpdateSummary() {
         var $pl = $('#ERLineView select.erReview');
@@ -284,6 +431,8 @@
     function erSave() {
         var $rows = erChangedRows();
         if ($rows.length === 0) { alert(erMessages.noChange); return; }
+        var $req = $rows.find('select.erPLCategory.erPLRequired').filter(function () { return !$(this).val(); });
+        if ($req.length > 0) { alert(erMessages.plRequired); $req.first().focus(); return; }
         if (!confirm(erMessages.confirmSave)) { return; }
 
         var data = { docID: $('#erSelectedDocID').val(), __RequestVerificationToken: erToken() };
@@ -571,9 +720,106 @@
     }
 
     function erResetColOrder() {
-        try { localStorage.removeItem(erColKey); localStorage.removeItem(erWidthKey); } catch (e) { }
+        try { localStorage.removeItem(erColKey); localStorage.removeItem(erWidthKey); localStorage.removeItem(erLineWidthKey); } catch (e) { }
         erApplyColOrder(erDefaultCols);
         erApplyColWidths();
+        $('#erLineTable').children('colgroup').children('col').each(function () { $(this).attr('width', $(this).attr('data-defw')); });   // 라인 폭도 기본값으로
+    }
+
+    // ===== 2026-12-07 결의서 라인: 제목 클릭 정렬 / 제목 경계 끌기 폭 조절 =====
+    // 정렬은 화면에서 (저장하지 않은 변경도 그대로 유지), 화면의 현재 값 기준. 결의서를 바꿔도 정렬 유지
+    var erLineSorting = "";
+    var erLineWidthKey = "erLineColWidth";
+    var erLineResizing = false;
+
+    function erLineSortValue($tr, key) {
+        switch (key) {
+            case "no": return Number($tr.attr('data-no')) || 0;
+            case "amount": return Number($tr.attr('data-amt')) || 0;
+            case "date": return $tr.attr('data-date') || "";
+            case "history": return Number($tr.attr('data-history')) || 0;
+            case "remark": return $.trim($tr.children('td').eq(1).text());
+            case "standRemark": return $.trim($tr.find('input.erStandRemark').closest('.ERPick').find('.erPickName').text() || $tr.children('td').eq(4).text());
+            case "costCenter": return $.trim($tr.find('input.erCostCenter').closest('.ERPick').find('.erPickName').text() || $tr.children('td').eq(5).text());
+            case "pl":
+                var $pl = $tr.find('select.erPLCategory');
+                if ($pl.length) { return Number($pl.val()) || 9; }   // 선택(미선택) 은 뒤로
+                var t = $.trim($tr.find('td.erPLPart').first().text());
+                return t === erMessages.plNames[1] ? 1 : t === erMessages.plNames[2] ? 2 : t === erMessages.plNames[3] ? 3 : 10;   // 검토 대상 아님은 맨 뒤
+            case "review":
+                var $rv = $tr.find('select.erReview');
+                if ($rv.length) { return $rv.val() === "true" ? 1 : 0; }
+                var r = $.trim($tr.find('td.ERReviewCell').text());
+                return r === "" ? 2 : (r === erMessages.reviewed ? 1 : 0);
+        }
+        return "";
+    }
+
+    function erApplyLineSort() {
+        var $tbody = $('#erLineTable tbody');
+        var rows = $tbody.children('tr.erRow').get();
+        if (rows.length === 0) { return; }
+        var key = erLineSorting.replace(/_desc$/, ""), desc = /_desc$/.test(erLineSorting);
+        rows.sort(function (a, b) {
+            var $a = $(a), $b = $(b);
+            if (key) {
+                var va = erLineSortValue($a, key), vb = erLineSortValue($b, key);
+                var c = typeof va === "number" && typeof vb === "number" ? va - vb : String(va).localeCompare(String(vb), "ko");
+                if (c !== 0) { return desc ? -c : c; }
+            }
+            return (Number($a.attr('data-no')) || 0) - (Number($b.attr('data-no')) || 0);   // 같으면 / 해제 시 라인 순서
+        });
+        $.each(rows, function (i, r) { $tbody.append(r); });
+        $tbody.children('tr.TbListBoxTBodyTREmpty').appendTo($tbody);
+        $('#erLineTable thead th').each(function () {
+            var c = $(this).attr('data-col');
+            $(this).children('span').first().attr('class', c === key ? (desc ? "ERSortDown" : "ERSortUp") : "ERSort");
+        });
+    }
+
+    function erLineSort(key) {
+        if (erLineResizing) { return; }
+        erLineSorting = erLineSorting === key ? key + "_desc" : (erLineSorting === key + "_desc" ? "" : key);
+        erApplyLineSort();
+    }
+
+    function erInitLineColumns() {
+        var $table = $('#erLineTable');
+        if (!$table.length) { return; }
+        var w = null;
+        try { w = JSON.parse(localStorage.getItem(erLineWidthKey) || "null"); } catch (e) { }
+        $table.children('colgroup').children('col').each(function () { $(this).attr('data-defw', $(this).attr('width')); });   // 기본 폭 보관 (초기화용)
+        if (w && typeof w === "object") {
+            $table.children('colgroup').children('col').each(function () {
+                var v = w[$(this).attr('data-col')];
+                if (v) { $(this).attr('width', v.toFixed(3) + '%'); }
+            });
+        }
+        $table.find('.erResizer').on('mousedown', function (e) {
+            if (e.which !== 1) { return; }
+            var $th = $(this).closest('th'), $next = $th.next('th');
+            if (!$next.length) { return; }
+            e.preventDefault();
+            e.stopPropagation();
+            var tableW = $table.width();
+            var startX = e.pageX, w1 = $th.outerWidth(), w2 = $next.outerWidth();
+            var $c1 = $table.find('col[data-col="' + $th.attr('data-col') + '"]'), $c2 = $table.find('col[data-col="' + $next.attr('data-col') + '"]');
+            erLineResizing = true;
+            $('body').addClass('erColResizing');
+            $(document).on('mousemove.erLineResize', function (ev) {
+                var d = Math.max(erMinColW - w1, Math.min(w2 - erMinColW, ev.pageX - startX));
+                $c1.attr('width', ((w1 + d) / tableW * 100).toFixed(3) + '%');
+                $c2.attr('width', ((w2 - d) / tableW * 100).toFixed(3) + '%');
+            }).on('mouseup.erLineResize', function () {
+                $(document).off('.erLineResize');
+                $('body').removeClass('erColResizing');
+                var saved = {};
+                $table.find('thead th').each(function () { saved[$(this).attr('data-col')] = $(this).outerWidth() / tableW * 100; });
+                try { localStorage.setItem(erLineWidthKey, JSON.stringify(saved)); } catch (ex) { }
+                setTimeout(function () { erLineResizing = false; }, 0);   // 끌기 직후 click(정렬) 방지
+            });
+        });
+        erApplyLineSort();
     }
 
     // 첫 로드: 목록(Html.Action 으로 포함)이 이 스크립트보다 먼저 그려지므로 여기서 컬럼 초기화

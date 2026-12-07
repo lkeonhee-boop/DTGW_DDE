@@ -19,6 +19,8 @@ namespace NGI.Core.WebInterfaces
         List<ExpReviewLineVM> GetLines(long docID);
         List<ExpReviewOptionVM> GetStandRemarkOptions(long docID);
         List<ExpReviewOptionVM> GetCostCenterOptions(long docID);
+        ExpReviewStandRemarkPLVM GetStandRemarkPL(int standRemarkID, bool eng);
+        HashSet<int> GetPLPopupStandRemarkIDs();
 
         /// <summary>내가 처리할 차례인지 확인. 가능하면 null, 아니면 사유</summary>
         string CheckMyTurn(long docID, int accountID);

@@ -18,7 +18,7 @@
         OnBegin = "return plpConfirmDiscard()",
         OnSuccess = "plpUpdateSelectedInfo()"
     };
-    Func<int, string> pageUrl = p => Url.Action("PLList", new { page = p, corID = ViewBag.CorID, searchStr = ViewBag.SearchStr, popupUse = ViewBag.PopupUse, sorting = sorting });
+    Func<int, string> pageUrl = p => Url.Action("PLList", new { page = p, corID = ViewBag.CorID, searchStr = ViewBag.SearchStr, popupUse = ViewBag.PopupUse, sorting = sorting, plAccount = ViewBag.PLAccount });
 }
 
 <div class="PLPListInfo clearfix">

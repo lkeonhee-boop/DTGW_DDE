@@ -206,6 +206,10 @@
             default:
                 @*var functionName = "@ViewBag.Caller"+"_receiveWindow";
                 window[functionName](id,name);*@
+                // 2026-12-07 지출결의서 검토화면 등: caller + "_receiveWindow(id, name)" 가 있으면 호출
+                if (typeof window[chk + "_receiveWindow"] === "function") {
+                    window[chk + "_receiveWindow"](id, name);
+                }
                 break;
         }
     }

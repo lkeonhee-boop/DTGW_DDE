@@ -42,8 +42,15 @@ namespace NGI.Core.WebRepositories
         public static bool IsPLLine(IDictionary<int, bool> settings, int standRemarkID, string mainAccountID)
         {
             bool v;
-            if (settings != null && settings.TryGetValue(standRemarkID, out v)) return v;
-            return IsPLAccount(mainAccountID);
+            //if (settings != null && settings.TryGetValue(standRemarkID, out v)) return v;
+            //return IsPLAccount(mainAccountID);
+            settings.TryGetValue(standRemarkID, out v);
+            //if (settings != null)
+            //{
+
+
+            //}
+            return v;
         }
 
         /// <summary>
@@ -214,6 +221,7 @@ namespace NGI.Core.WebRepositories
                 DocTypeName = m.ApprovalDocumentType.Name,
                 m.ApprovalDocumentType.CustomType,
                 WriterName = m.Account.AccountName,
+                m.CorporationID,
                 CorporationName = m.ApprovalCorporation.Name,
                 m.RegDate,
                 m.IsApprovalEnd
@@ -266,6 +274,7 @@ namespace NGI.Core.WebRepositories
                     DocTypeName = d.DocTypeName,
                     CustomType = d.CustomType,
                     WriterName = d.WriterName,
+                    CorporationID = d.CorporationID,
                     CorporationName = d.CorporationName,
                     RegDate = d.RegDate,
                     TotalAmt = docLines.Sum(m => m.TotalAmt),
@@ -389,6 +398,37 @@ namespace NGI.Core.WebRepositories
                       .Select(m => new ExpReviewOptionVM { ID = m.ID, Text = m.Name + " (" + m.CostCode + ")" })
                       .ToList();
         }
+
+        /// <summary>
+        /// 2026-12-07 검토화면에서 표준적요를 바꿀 때: 손익 라인 여부(저장 시와 같은 기준: 지정값, 없으면 차변 계정),
+        /// 손익범주 팝업 사용 여부/안내 문구, 연결 계정
+        /// </summary>
+        /// <summary>2026-12-07 손익범주 팝업을 쓰는 표준적요 ID (팝업 사용: 손익범주 선택 필수, 미사용: 기본 영업)</summary>
+        public HashSet<int> GetPLPopupStandRemarkIDs()
+        {
+            return new HashSet<int>(_db.ExpStandRemarkPLPopup.Where(m => m.UsePopup).Select(m => m.ExpStandRemarkID).ToList());
+        }
+
+        public ExpReviewStandRemarkPLVM GetStandRemarkPL(int standRemarkID, bool eng)
+        {
+            var remark = _db.ExpStandRemark.Where(m => m.ID == standRemarkID).Select(m => new { m.Name, m.NameEng }).FirstOrDefault();
+            if (remark == null) return null;
+            var acc = (from x in _db.ExpAccountStandRemark
+                       join a in _db.ExpAccount on x.ExpAccountID equals a.ID
+                       where x.StandRemarkID == standRemarkID
+                       orderby (x.PartType == "C" ? 0 : 1), x.ID
+                       select new { a.MainAccountID, a.Name }).FirstOrDefault();
+            var popup = _db.ExpStandRemarkPLPopup.Where(m => m.ExpStandRemarkID == standRemarkID && m.UsePopup)
+                           .Select(m => new { m.GuideMessage }).FirstOrDefault();
+            return new ExpReviewStandRemarkPLVM
+            {
+                IsPL = IsPLRow(standRemarkID, acc == null ? null : acc.MainAccountID),
+                UsePopup = popup != null,
+                GuideMessage = popup == null ? "" : (popup.GuideMessage ?? ""),
+                Name = eng && !string.IsNullOrEmpty(remark.NameEng) ? remark.NameEng : remark.Name,
+                AccountText = acc == null ? "" : acc.MainAccountID + " " + acc.Name
+            };
+        }
         #endregion
 
         #region 저장 / 검토 승인 / 반려
@@ -454,6 +494,7 @@ namespace NGI.Core.WebRepositories
             var before = GetLineRows(docID).ToDictionary(r => r.Kind + ":" + r.ID);
             var lineNos = before.Keys.Select((k, i) => new { k, i }).ToDictionary(m => m.k, m => m.i + 1);
             var now = DateTime.Now;
+            HashSet<int> popupIDs = null;
             var changes = new List<ExpReviewChangeVM>();
 
             foreach (var item in items.GroupBy(m => m.Key).Select(g => g.Last()))
@@ -485,7 +526,8 @@ namespace NGI.Core.WebRepositories
                         Before = old.StandRemarkName + " (" + old.AccountCode + " " + old.AccountName + ")",
                         After = remark.Name + " (" + acc.MainAccountID + " " + acc.Name + ")"
                     });
-                    old.AccountCode = acc.MainAccountID;   // 아래 손익 여부 판단은 바뀐 계정 기준
+                    old.AccountCode = acc.MainAccountID;   // 아래 손익 여부 판단은 바뀐 표준적요/계정 기준
+                    old.ExpStandRemarkID = remark.ID;
                 }
 
                 // 코스트센터: 결의서 사업부의 사용 중인 코스트센터만
@@ -499,8 +541,12 @@ namespace NGI.Core.WebRepositories
 
                 // 손익범주 / 검토 여부: 손익 라인만 (비손익 라인은 비움)
                 bool isPL = IsPLRow(old);
-                int? plCategory = isPL && item.PLCategory >= 1 && item.PLCategory <= 3 ? item.PLCategory : null;
-                bool reviewYn = isPL && item.ReviewYn;
+                // 2026-12-07 작성화면과 같은 기준: 팝업 미사용 적요는 기본 영업, 팝업 사용 적요는 선택한 값만
+                if (popupIDs == null) popupIDs = GetPLPopupStandRemarkIDs();
+                int? plCategory = ExpPLCategoryRule.Effective(isPL, popupIDs.Contains(old.ExpStandRemarkID), item.PLCategory);
+                // 2026-12-07 비용계정(표준적요) / 코스트센터를 바꾸면 미검토로
+                bool keyChanged = fields.Any(f => f.Field == "비용계정(표준적요)" || f.Field == "코스트센터");
+                bool reviewYn = isPL && item.ReviewYn && !keyChanged;
                 if (plCategory != old.PLCategory)
                 {
                     line.PLCategory = plCategory;
