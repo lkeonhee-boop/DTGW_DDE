@@ -974,6 +974,7 @@ namespace NGI.Core.WebRepositories
         {
             var al = _db.ApprovalLine.Find(appLineID);
             long docID = al.ApprovalDocumentID;
+            bool wasCurrent = al.IsCurrent;   // 2026-12-07
             if (al.ApprovalType == 1)
             {
                 _db.SaveAudit = saveAudit;
@@ -1002,6 +1003,34 @@ namespace NGI.Core.WebRepositories
                 endAl.ApprovalType = 5;
                 _db.Entry(endAl).State = EntityState.Modified;
                 _db.SaveChanges();
+
+                // 2026-12-07 지운 라인이 현재 차례였으면 다음 라인으로 차례를 넘긴다
+                // (예: 검토그룹 구성원이 모두 결재선에 있어 검토 단계가 빠지는 경우 - 현재 차례가 없어져 알림 발송에서 오류)
+                if (wasCurrent && als.Count > 0)
+                {
+                    var nextAl = als[0];
+                    nextAl.IsCurrent = true;
+                    if (nextAl.ApprovalType == 6)
+                    {
+                        // 다음도 검토 단계면 그 검토그룹 구성원이 처리 대상
+                        long groupID = nextAl.AccountID;
+                        var nextApls = _db.ApprovalParalleLine.Where(m => m.ApprovalDocumentID == docID && m.GroupID == groupID && !m.IsApproval).ToList();
+                        foreach (var apl in nextApls)
+                        {
+                            apl.IsCurrent = true;
+                            int altID = GetAlternativeAccountIDByDelegatorID(apl.AccountID);
+                            if (altID != 0) apl.DelegatorID = altID;
+                            _db.Entry(apl).State = EntityState.Modified;
+                        }
+                    }
+                    else
+                    {
+                        int alternativeAccountID = GetAlternativeAccountIDByDelegatorID(nextAl.AccountID);
+                        if (alternativeAccountID != 0) nextAl.DelegatorID = alternativeAccountID;
+                    }
+                    _db.Entry(nextAl).State = EntityState.Modified;
+                    _db.SaveChanges();
+                }
             }
         }
 
