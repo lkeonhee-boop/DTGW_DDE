@@ -27,6 +27,8 @@ namespace NGI.Core.WebInterfaces
         void EditExpTaxBillTemp(long tempID,int custID,int customType);
         void EditExpTaxBillTempCostCenter(long tempID, int temp, int costID);
         void ExpTaxBillTempChangeMemo(int customType,long tempID,string memo);
+        // 2026-12-07 지출결의서E-Tax(거래처) 손익범주 (작성 화면, tempType 0 전자세금계산서 / 1 일반)
+        void Custom5DocChangePLCategoryTemp(int tempType, long tempID, int? plCategory, int accountID);
         void ExpTaxBillTempChangeCustomTaxBillTemp(string flag, long tempID, string textVal, decimal amo);
         void Custom5DocChangeCurrency(long tempID, int curID);
         void Custom5DocChangeCurrencyRate(long tempID, decimal rate);

@@ -14,6 +14,12 @@ namespace NGI.Core.WebRepositories
     {
         protected GroupwareEntities _db;
         protected AXDBEntities _db2;
+        /// <summary>2026-12-07 상신 시 저장할 손익범주 (손익계정 라인: 선택값/기본 영업, 팝업 적요: 선택값, 그 외: 없음)</summary>
+        private static int? SubmitPLCategory(IDictionary<int, bool> plSettings, ICollection<int> plPopupIDs, int standRemarkID, int? selected)
+        {
+            return ExpPLCategoryRule.Effective(ExpReviewRepo.IsPLStandRemark(plSettings, standRemarkID), plPopupIDs.Contains(standRemarkID), selected);
+        }
+
         public CustomApprovalRepo(GroupwareEntities db, AXDBEntities db2)
         {
             _db = db;
@@ -451,6 +457,9 @@ namespace NGI.Core.WebRepositories
 
                     var ectbts = _db.ExpCustomerTaxBillTemp.Where(m => m.ExpTempAccount.AccountID == accountID ).OrderBy(m => m.ID).ToList();
                     var etbts = _db.ExpTaxBillTemp.Where(m => m.ExpTempAccount.AccountID == accountID ).OrderBy(m => m.ID).ToList();
+                    // 2026-12-07 손익범주
+                    var plPopupIDs5 = _db.ExpStandRemarkPLPopup.Where(m => m.UsePopup).Select(m => m.ExpStandRemarkID).ToList();
+                    var plSettings5 = ExpReviewRepo.GetPLAccountSettings(_db);
 
                     foreach (var egt in etbts)
                     {
@@ -475,6 +484,7 @@ namespace NGI.Core.WebRepositories
                             ExpTaxBill etb = new ExpTaxBill
                             {
                                 ApprovalDocumentID = adID,
+                                PLCategory = SubmitPLCategory(plSettings5, plPopupIDs5, egt.ExpStandRemarkID, egt.PLCategory),
                                 ExpTaxListID = egt.ExpTaxListID,
                                 ExpStandRemarkID = egt.ExpStandRemarkID,
                                 ExpAccountID = egt.ExpAccountID,
@@ -497,6 +507,7 @@ namespace NGI.Core.WebRepositories
                         ExpCustomerTaxBill etb = new ExpCustomerTaxBill
                         {
                             ApprovalDocumentID = adID,
+                            PLCategory = SubmitPLCategory(plSettings5, plPopupIDs5, egt.ExpStandRemarkID, egt.PLCategory),
                             ExpStandRemarkID = egt.ExpStandRemarkID,
                             ExpAccountID = egt.ExpAccountID,
                             ExpCustomerID = egt.ExpCustomerID,
@@ -542,6 +553,9 @@ namespace NGI.Core.WebRepositories
                     }
 
                     var eebts = _db.ExpETaxBillTemp.Where(m => m.ExpTempAccount.AccountID == accountID).OrderBy(m => m.ID).ToList();
+                    // 2026-12-07 손익범주
+                    var plPopupIDs6 = _db.ExpStandRemarkPLPopup.Where(m => m.UsePopup).Select(m => m.ExpStandRemarkID).ToList();
+                    var plSettings6 = ExpReviewRepo.GetPLAccountSettings(_db);
 
                     foreach (var eebt in eebts)
                     {
@@ -555,6 +569,7 @@ namespace NGI.Core.WebRepositories
                             ExpETaxBill eeb = new ExpETaxBill
                             {
                                 ApprovalDocumentID = adID,
+                                PLCategory = SubmitPLCategory(plSettings6, plPopupIDs6, eebt.ExpStandRemarkID, eebt.PLCategory),
                                 ExpTaxListID = eebt.ExpTaxListID,
                                 ExpStandRemarkID = eebt.ExpStandRemarkID,
                                 ExpAccountID = eebt.ExpAccountID,
@@ -1137,6 +1152,7 @@ namespace NGI.Core.WebRepositories
                     {
                         ExpTaxBillTemp egct = new ExpTaxBillTemp
                         {
+                            PLCategory = etb.PLCategory,   // 2026-12-07 수정 시 기존 손익범주 유지
                             TempAccountID = etaID,
                             ExpTaxListID = etb.ExpTaxListID,
                             ExpStandRemarkID = etb.ExpStandRemarkID,
@@ -1160,6 +1176,7 @@ namespace NGI.Core.WebRepositories
                     {
                         ExpCustomerTaxBillTemp ectbt = new ExpCustomerTaxBillTemp
                         {
+                            PLCategory = ectb.PLCategory,   // 2026-12-07 수정 시 기존 손익범주 유지
                             TempAccountID = etaID,
                             ExpStandRemarkID = ectb.ExpStandRemarkID,
                             ExpAccountID = ectb.ExpAccountID,
@@ -1196,6 +1213,7 @@ namespace NGI.Core.WebRepositories
                     {
                         ExpETaxBillTemp eebt = new ExpETaxBillTemp
                         {
+                            PLCategory = eeb.PLCategory,   // 2026-12-07 수정 시 기존 손익범주 유지
                             TempAccountID = etaID,
                             ExpTaxListID = eeb.ExpTaxListID,
                             ExpStandRemarkID = eeb.ExpStandRemarkID,

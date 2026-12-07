@@ -3147,6 +3147,10 @@ namespace NGI.Web.Controllers
                         case 18:
                             result = _Language.Get("코스트센터") + _Language.Get("를 다시 선택해주세요");
                             break;
+                        case 19:
+                            // 2026-12-07 손익범주 선택안내 팝업 적요인데 손익범주를 고르지 않음
+                            result = _Language.Get("손익범주") + _Language.Get("을(를) 선택해주세요");
+                            break;
                     }
                     break;
                 case 6:
@@ -3174,6 +3178,10 @@ namespace NGI.Web.Controllers
                             break;
                         case 15:
                             result = _Language.Get("면세 적요입니다. 부가세를 확인해주세요");
+                            break;
+                        case 16:
+                            // 2026-12-07 손익범주 선택안내 팝업 적요인데 손익범주를 고르지 않음
+                            result = _Language.Get("손익범주") + _Language.Get("을(를) 선택해주세요");
                             break;
                     }
                     break;

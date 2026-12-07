@@ -36,6 +36,24 @@ namespace NGI.Core.Models
         public int? PLCategory { get; set; }
     }
 
+    /// <summary>2026-12-07 작성 중 지출결의서E-Tax(거래처) 전자세금계산서 라인의 손익범주 → 상신 시 ExpTaxBill.PLCategory</summary>
+    public partial class ExpTaxBillTemp
+    {
+        public int? PLCategory { get; set; }
+    }
+
+    /// <summary>2026-12-07 작성 중 지출결의서E-Tax(거래처) 일반 라인의 손익범주 → 상신 시 ExpCustomerTaxBill.PLCategory</summary>
+    public partial class ExpCustomerTaxBillTemp
+    {
+        public int? PLCategory { get; set; }
+    }
+
+    /// <summary>2026-12-07 작성 중 지출결의서E-Tax(임직원) 라인의 손익범주 → 상신 시 ExpETaxBill.PLCategory</summary>
+    public partial class ExpETaxBillTemp
+    {
+        public int? PLCategory { get; set; }
+    }
+
     /// <summary>
     /// 2026-12-04 작성 화면 손익범주 규칙 (지출결의서(일반, 법인카드) 일반 지출내역)
     /// - 손익계정 라인: 선택값, 없으면 기본값 영업

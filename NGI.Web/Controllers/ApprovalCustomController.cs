@@ -598,6 +598,8 @@ namespace NGI.Web.Controllers
                 ExpCurrency = _generalDB.GetExpCurrencyAll()
             };
             ViewBag.PaymentDateNow = _deadLineDB.GetMonthDueDateManageByAll();
+            ViewBag.PLSettings = _generalDB.GetPLAccountSettings();   // 2026-12-07 표준적요별 손익계정여부 지정값
+            ViewBag.PLPopups = _generalDB.GetPLPopupStandRemarks();   // 2026-12-07 손익범주 선택안내 팝업 적요
             return View(etbVM);
         }
 
@@ -631,6 +633,14 @@ namespace NGI.Web.Controllers
         [HttpPost]
         public void Custom5DocChangeCustomTaxBillTemp(string flag,long tempID,string textVal, decimal amo) {
             _taxBillDB.ExpTaxBillTempChangeCustomTaxBillTemp(flag, tempID, textVal, amo);
+        }
+
+        /// <summary>2026-12-07 손익범주 변경 (tempType 0 전자세금계산서 / 1 일반, 1 영업 / 2 투자 / 3 재무, 빈값 = 미선택)</summary>
+        [AjaxOnly]
+        [HttpPost]
+        public void Custom5DocChangePLCategory(long tempID, int? plCategory, int tempType = 0)
+        {
+            _taxBillDB.Custom5DocChangePLCategoryTemp(tempType, tempID, plCategory, _accountID);
         }
 
         [AjaxOnly]
@@ -741,6 +751,8 @@ namespace NGI.Web.Controllers
         {
             var eebts = _expTaxBillDB.GetExpETaxBillTempsByAccountCode(_accountID);
             ViewBag.PaymentDateNow = _deadLineDB.GetMonthDueDateManageByAll();
+            ViewBag.PLSettings = _generalDB.GetPLAccountSettings();   // 2026-12-07 표준적요별 손익계정여부 지정값
+            ViewBag.PLPopups = _generalDB.GetPLPopupStandRemarks();   // 2026-12-07 손익범주 선택안내 팝업 적요
             return View(eebts);
         }
 
@@ -762,6 +774,14 @@ namespace NGI.Web.Controllers
         [HttpPost]
         public void Custom6DocDeleteExpTaxBillTemp(long tempID) {
             _expTaxBillDB.DeleteExpETaxBillTemp(tempID);
+        }
+
+        /// <summary>2026-12-07 손익범주 변경 (1 영업 / 2 투자 / 3 재무, 빈값 = 미선택)</summary>
+        [AjaxOnly]
+        [HttpPost]
+        public void Custom6DocChangePLCategory(long tempID, int? plCategory)
+        {
+            _expTaxBillDB.Custom6DocChangePLCategoryTemp(tempID, plCategory, _accountID);
         }
 
         [AjaxOnly]

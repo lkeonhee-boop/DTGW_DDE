@@ -114,6 +114,7 @@ namespace NGI.Core.WebRepositories
                 if (eebt != null)
                 {
                     eebt.ExpStandRemarkID = standID;
+                    eebt.PLCategory = null;   // 2026-12-07 적요가 바뀌면 손익범주는 기본값/선택안내부터 다시
                     //선택된 적요의 차변값(ExpAccount)을 적용
                     var se = _db.ExpStandRemark.Find(standID);
                     var chkExpAccount = se.ExpAccountStandRemark.FirstOrDefault();
@@ -127,10 +128,21 @@ namespace NGI.Core.WebRepositories
             _db.SaveChanges();
         }
 
+        /// <summary>2026-12-07 손익범주 변경 (본인 작성 중 라인만, 1 영업 / 2 투자 / 3 재무)</summary>
+        public void Custom6DocChangePLCategoryTemp(long tempID, int? plCategory, int accountID) {
+            if (plCategory != null && (plCategory < 1 || plCategory > 3)) return;
+            var eebt = _db.ExpETaxBillTemp.Find(tempID);
+            if (eebt == null || eebt.ExpTempAccount == null || eebt.ExpTempAccount.AccountID != accountID) return;
+            eebt.PLCategory = plCategory;
+            _db.Entry(eebt).State = EntityState.Modified;
+            _db.SaveChanges();
+        }
+
         public void EditExpETaxBillTempStandRemark(long tempID, int standID) {
             var eebt = _db.ExpETaxBillTemp.Find(tempID);
             if (eebt != null) {
                 eebt.ExpStandRemarkID = standID;
+                eebt.PLCategory = null;   // 2026-12-07 적요가 바뀌면 손익범주는 기본값/선택안내부터 다시
                 //선택된 적요의 차변값(ExpAccount)을 적용
                 var se = _db.ExpStandRemark.Find(standID);
                 var chkExpAccount = se.ExpAccountStandRemark.FirstOrDefault();
@@ -223,6 +235,15 @@ namespace NGI.Core.WebRepositories
 
             if (eebts.Count() == 0) {
                 result = 4;
+                return result;
+            }
+
+            // 2026-12-07 손익범주: 팝업 사용 적요의 손익계정 라인은 선택필수
+            var plPopupIDs = _db.ExpStandRemarkPLPopup.Where(m => m.UsePopup).Select(m => m.ExpStandRemarkID).ToList();
+            var plSettings = ExpReviewRepo.GetPLAccountSettings(_db);
+            if (eebts.Any(m => m.PLCategory == null && plPopupIDs.Contains(m.ExpStandRemarkID) && ExpReviewRepo.IsPLStandRemark(plSettings, m.ExpStandRemarkID)))
+            {
+                result = 16;
                 return result;
             }
 
@@ -332,7 +353,8 @@ namespace NGI.Core.WebRepositories
                         TotalAmt = eeb.TotalAmt,
                         BankAccount = eeb.BankAccount,
                         BankName = eeb.BankName,
-                        AccountingDate = eeb.AccountingDate
+                        AccountingDate = eeb.AccountingDate,
+                        PLCategory = eeb.PLCategory   // 2026-12-07 기존 손익범주 유지
                     };
 
                     _db.ExpETaxBillTemp.Add(eebt);

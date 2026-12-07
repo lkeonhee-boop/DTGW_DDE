@@ -245,6 +245,7 @@ namespace NGI.Core.WebRepositories
                     if (etbt != null)
                     {
                         etbt.ExpStandRemarkID = standID;
+                        etbt.PLCategory = null;   // 2026-12-07 적요가 바뀌면 손익범주는 기본값/선택안내부터 다시
 
                         var se = _db.ExpStandRemark.Find(standID);
 
@@ -275,6 +276,7 @@ namespace NGI.Core.WebRepositories
                         if (ectbt != null)
                         {
                             ectbt.ExpStandRemarkID = standID;
+                        ectbt.PLCategory = null;   // 2026-12-07 적요가 바뀌면 손익범주는 기본값/선택안내부터 다시
                             var se = _db.ExpStandRemark.Find(standID);
 
                             //부가가치세 재계산 해야함 : 2021-04-29 추가개발건
@@ -356,6 +358,26 @@ namespace NGI.Core.WebRepositories
 
         }
 
+        /// <summary>2026-12-07 손익범주 변경 (본인 작성 중 라인만, tempType 0 전자세금계산서 / 1 일반, 1 영업 / 2 투자 / 3 재무)</summary>
+        public void Custom5DocChangePLCategoryTemp(int tempType, long tempID, int? plCategory, int accountID) {
+            if (plCategory != null && (plCategory < 1 || plCategory > 3)) return;
+            if (tempType == 0)
+            {
+                var etbt = _db.ExpTaxBillTemp.Find(tempID);
+                if (etbt == null || etbt.ExpTempAccount == null || etbt.ExpTempAccount.AccountID != accountID) return;
+                etbt.PLCategory = plCategory;
+                _db.Entry(etbt).State = EntityState.Modified;
+            }
+            else
+            {
+                var ectbt = _db.ExpCustomerTaxBillTemp.Find(tempID);
+                if (ectbt == null || ectbt.ExpTempAccount == null || ectbt.ExpTempAccount.AccountID != accountID) return;
+                ectbt.PLCategory = plCategory;
+                _db.Entry(ectbt).State = EntityState.Modified;
+            }
+            _db.SaveChanges();
+        }
+
         public void EditExpTaxBillTempStandRemark(long tempID,int customType, int standID) {
             switch (customType) {
                 case 0:
@@ -363,6 +385,7 @@ namespace NGI.Core.WebRepositories
                     if (etbt != null)
                     {
                         etbt.ExpStandRemarkID = standID;
+                        etbt.PLCategory = null;   // 2026-12-07 적요가 바뀌면 손익범주는 기본값/선택안내부터 다시
                         
                         var se = _db.ExpStandRemark.Find(standID);
                         
@@ -389,6 +412,7 @@ namespace NGI.Core.WebRepositories
                     if (ectbt != null)
                     {
                         ectbt.ExpStandRemarkID = standID;
+                        ectbt.PLCategory = null;   // 2026-12-07 적요가 바뀌면 손익범주는 기본값/선택안내부터 다시
                         var se = _db.ExpStandRemark.Find(standID);
 
                         //부가가치세 재계산 해야함 : 2021-04-29 추가개발건
@@ -837,6 +861,16 @@ namespace NGI.Core.WebRepositories
             }
             var ac = _db.ApprovalCorporation.Find(corpID);
 
+            // 2026-12-07 손익범주: 팝업 사용 적요의 손익계정 라인은 선택필수
+            var plPopupIDs = _db.ExpStandRemarkPLPopup.Where(m => m.UsePopup).Select(m => m.ExpStandRemarkID).ToList();
+            var plSettings = ExpReviewRepo.GetPLAccountSettings(_db);
+            if (etbts.Any(m => m.PLCategory == null && plPopupIDs.Contains(m.ExpStandRemarkID) && ExpReviewRepo.IsPLStandRemark(plSettings, m.ExpStandRemarkID))
+                || ectbts.Any(m => m.PLCategory == null && plPopupIDs.Contains(m.ExpStandRemarkID) && ExpReviewRepo.IsPLStandRemark(plSettings, m.ExpStandRemarkID)))
+            {
+                result = 19;
+                return result;
+            }
+
             foreach (var item in etbts)
             {
                 if (result == 0)
@@ -1135,7 +1169,8 @@ namespace NGI.Core.WebRepositories
                         Vat = etb.Vat,
                         TotalAmt = etb.TotalAmt,
                         ExpCostCenterID = etb.ExpCostCenterID,
-                        AccountingDate = etb.AccountingDate
+                        AccountingDate = etb.AccountingDate,
+                        PLCategory = etb.PLCategory   // 2026-12-07 기존 손익범주 유지
                     };
 
                     _db.ExpTaxBillTemp.Add(egct);

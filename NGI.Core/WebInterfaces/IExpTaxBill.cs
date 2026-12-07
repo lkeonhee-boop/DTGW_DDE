@@ -17,6 +17,8 @@ namespace NGI.Core.WebInterfaces
         void EditExpETaxBillTempStandRemarkAll(int standID, long[] idKey);//2021-10-20 : 적요일괄 적용
         void EditExpETaxBillTempExpAccount(long tempID, int expAccountID);
         void ExpETaxBillTempChangeMemo(long tempID,string memo);
+        // 2026-12-07 지출결의서E-Tax(임직원) 손익범주 (작성 화면)
+        void Custom6DocChangePLCategoryTemp(long tempID, int? plCategory, int accountID);
         void EditExpETaxBillTempCostCenter(long tempID,int costID);
         void EditExpETaxBillTempChangeAccount(long tempID,int corpID, int accountID);
         int CheckValidationExpETaxBill(int accountID);

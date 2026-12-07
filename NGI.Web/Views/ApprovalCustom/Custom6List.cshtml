@@ -13,6 +13,10 @@
     int i = 1;
 
     List<MonthDueDateManage> nowPayment = (List<MonthDueDateManage>)ViewBag.PaymentDateNow;
+
+    // 2026-12-07 손익범주 (지출결의서(일반, 법인카드)와 같은 규칙): 팝업 사용 적요(ID → 안내 문구), 표준적요별 손익계정여부 지정값
+    var plPopups = (Dictionary<int, string>)ViewBag.PLPopups ?? new Dictionary<int, string>();
+    var plSettings = (Dictionary<int, bool>)ViewBag.PLSettings ?? new Dictionary<int, bool>();
 }
 
 <link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
@@ -30,13 +34,14 @@
                 <table class="TblDefault">
                     <colgroup>
                         <col width="6%" />
-                        <col width="11%" />
+                        <col width="10%" />
                         <col width="*" />
-                        <col width="16%" />
-                        <col width="15%" />
-                        <col width="13%" />
-                        <col width="13%" />
-                        <col width="13%" />
+                        <col width="14%" />
+                        <col width="9%" />
+                        <col width="14%" />
+                        <col width="12%" />
+                        <col width="12%" />
+                        <col width="12%" />
                     </colgroup>
                     <tr class="CustomTHeadTR">
                         <th class="">
@@ -50,6 +55,10 @@
                         </th>
                         <th class="bLeftC">
                             @_Language.Get("적요")
+                        </th>
+                        @* 2026-12-07 손익범주: 손익계정 라인만 선택 (영업/투자/재무) *@
+                        <th class="bLeftC">
+                            @_Language.Get("손익범주")
                         </th>
                         <th class="bLeftC">
                             @_Language.Get("비용계정과목")
@@ -74,7 +83,7 @@
                         <th class="bLeftC">
                             @_Language.Get("코스트센터")
                         </th>
-                        <th class="bLeftC">
+                        <th colspan="2" class="bLeftC">
                             @_Language.Get("구매처")
                         </th>
                         <th class="bLeftC">
@@ -257,13 +266,14 @@
                     <table class="TblDefault">
                         <colgroup>
                             <col width="6%" />
-                            <col width="11%" />
+                            <col width="10%" />
                             <col width="*" />
-                            <col width="16%" />
-                            <col width="15%" />
-                            <col width="13%" />
-                            <col width="13%" />
-                            <col width="13%" />
+                            <col width="14%" />
+                            <col width="9%" />
+                            <col width="14%" />
+                            <col width="12%" />
+                            <col width="12%" />
+                            <col width="12%" />
                         </colgroup>
                         <tr class="CustomTBodyTR">
                             <td class="tCenter" style="padding: 0px 3px;">
@@ -336,6 +346,30 @@
                                     <input type="hidden" value="@item.ExpStandRemarkID" id="expSharedUI_custom6DocStandRemark_0_@item.ID" />
                                 </div>
                             </td>
+                            @{
+                                // 2026-12-07 손익범주: 손익계정 라인만 선택 (영업/투자/재무)
+                                bool plLine = NGI.Core.WebRepositories.ExpReviewRepo.IsPLStandRemark(plSettings, item.ExpStandRemarkID);
+                                bool plPopup = plPopups.ContainsKey(item.ExpStandRemarkID);
+                                int? plValue = NGI.Core.Models.ExpPLCategoryRule.Effective(plLine, plPopup, item.PLCategory);
+                                string plStandRemarkName = item.ExpStandRemark == null ? "" : (lang == "ko-KR" ? item.ExpStandRemark.Name : item.ExpStandRemark.NameEng);
+                            }
+                            <td class="bLeftC">
+                                @if (plLine)
+                                {
+                                    <select class="CustomListTdInput SelectCenter custom1PLSelect @(plValue == null ? "custom1PLRequired" : "")" id="plCategory_@idKey"
+                                            data-temp="@item.ID" data-guide="@(plPopup && item.PLCategory == null ? "1" : "0")" data-sr="@item.ExpStandRemarkID"
+                                            data-srname="@plStandRemarkName" data-msg="@(plPopup ? plPopups[item.ExpStandRemarkID] : "")"
+                                            onchange="custom6DocChangePLCategory('@item.ID', this.value)">
+                                        @if (plValue == null)
+                                        {
+                                            <option value="" selected>@_Language.Get("선택")</option>
+                                        }
+                                        <option value="1" @(plValue == 1 ? "selected" : "")>@_Language.Get("영업")</option>
+                                        <option value="2" @(plValue == 2 ? "selected" : "")>@_Language.Get("투자")</option>
+                                        <option value="3" @(plValue == 3 ? "selected" : "")>@_Language.Get("재무")</option>
+                                    </select>
+                                }
+                            </td>
                             <td class="bLeftC">
                                 <div class="CustomListTdText">
                                     @{
@@ -393,7 +427,7 @@
                                     <input type="hidden" value="@item.ExpCostCenterID" id="expSharedUI_custom6DocCostCenter_@item.ID" />
                                 </div>
                             </td>
-                            <td class="bLeftC">
+                            <td colspan="2" class="bLeftC">
                                 @taxBill.InvoicerCorpName
                             </td>
                             <td class="bLeftC">
@@ -443,9 +477,9 @@
                 <table class="TblDefault">
                     <colgroup>
                         <col width="*" />
-                        <col width="13%" />
-                        <col width="13%" />
-                        <col width="13%" />
+                        <col width="12%" />
+                        <col width="12%" />
+                        <col width="12%" />
                     </colgroup>
                     <tr class="TbListBoxTFootTRNoLine">
                         <td class="tCenter">
@@ -471,6 +505,8 @@
 
 <script>
     $('#custom6SelectStandRemarkAll').prop('checked', false);
+    // 2026-12-07 팝업 사용 적요를 고른 라인이 있으면 손익범주 선택안내 (첫 로드 시에는 Custom6DocumentManager 스크립트가 호출)
+    if (typeof custom6ShowPLGuide === "function") { custom6ShowPLGuide(); }
 </script>
 @functions{
     public static DateTime AddWorkDays(DateTime date, int workingDays)
