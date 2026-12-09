@@ -5,7 +5,11 @@
     var doc = (ExpReviewDocVM)ViewBag.Doc;
     bool canEdit = (bool)ViewBag.CanEdit;   // 결재선 검토 단계가 현재 차례이고 내가 검토 대상
     // 2026-12-07 비용계정(표준적요) / 코스트센터는 작성화면과 같은 선택 팝업 (교육,출장 결의서는 출장용 적요만)
-    string srCaller = doc.CustomType == 2 ? "expReviewStandRemarkTrip" : "expReviewStandRemark";
+    // 2026-12-09 선급금신청서는 선급금용 적요만, 선급금정산서는 작성화면처럼 법인 전체 적요
+    string srCaller = doc.CustomType == 2 ? "expReviewStandRemarkTrip"
+                    : doc.CustomType == 7 ? "expReviewStandRemarkPre"
+                    : doc.CustomType == 10 ? "expReviewStandRemarkAdj"
+                    : "expReviewStandRemark";
 
     int plCount = Model.Count(m => m.IsPL);
     int reviewedCount = Model.Count(m => m.IsPL && m.ReviewYn);

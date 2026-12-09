@@ -39,6 +39,7 @@ namespace NGI.Core.WebInterfaces
         void ExpPrepaymentTempChangeMemo(long tempID,string memo);
         void ExpPrepaymentTempChangeRequestReason(long tempID, string requestReason);
         void ExpPrepaymentTempStandRemark(long tempID,int standID);
+        void Custom7DocChangePLCategoryTemp(long tempID, int? plCategory, int accountID);   // 2026-12-09 손익범주
         void EditExpPrepaymentTempExpAccount(long tempID, int expAccountID);
         void EditExpPrepaymentTempCostCenter(long tempID, int costID);
         void ExpPrepaymentTempChangeAmount(long tempID,decimal amo);
@@ -58,6 +59,7 @@ namespace NGI.Core.WebInterfaces
         void AddAdjustmentTemp(int corpID, int accountID, int tempType);
         void DeleteAdjustmentTemp(long tempID);
         void ExpAdjustmentTempStandRemark(long tempID,int standID);
+        void Custom10DocChangePLCategoryTemp(long tempID, int? plCategory, int accountID);   // 2026-12-09 손익범주
         void EditExpAdjustmentTempExpAccount(long tempID, int expAccountID);
         void Custom10DocChangeMemoTemp(long tempID,string memo);
         void EditExpAdjustmentTempCostCenter(long tempID,int costID);

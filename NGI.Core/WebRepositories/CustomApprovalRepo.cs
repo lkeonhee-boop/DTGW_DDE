@@ -604,11 +604,15 @@ namespace NGI.Core.WebRepositories
                     }
 
                     var epts = _db.ExpPrepaymentTemp.Where(m => m.ExpTempAccount.AccountID == accountID).OrderBy(m => m.ID).ToList();
+                    // 2026-12-09 손익범주 (작성화면과 같은 기준)
+                    var plPopupIDs7 = _db.ExpStandRemarkPLPopup.Where(m => m.UsePopup).Select(m => m.ExpStandRemarkID).ToList();
+                    var plSettings7 = ExpReviewRepo.GetPLAccountSettings(_db);
 
                     foreach (var ept in epts)
                     {
                         ExpPrepayment ep = new ExpPrepayment
                         {
+                            PLCategory = SubmitPLCategory(plSettings7, plPopupIDs7, ept.ExpStandRemarkID, ept.PLCategory),
                             ApprovalDocumentID = adID,
                             UserID = ept.UserID,
                             ExpStandRemarkID = ept.ExpStandRemarkID,
@@ -816,10 +820,14 @@ namespace NGI.Core.WebRepositories
                     }
 
                     var eats = _db.ExpAdjustmentTemp.Where(m => m.ExpTempAccount.AccountID == accountID).OrderBy(m => m.ID).ToList();
+                    // 2026-12-09 손익범주 (작성화면과 같은 기준)
+                    var plPopupIDs10 = _db.ExpStandRemarkPLPopup.Where(m => m.UsePopup).Select(m => m.ExpStandRemarkID).ToList();
+                    var plSettings10 = ExpReviewRepo.GetPLAccountSettings(_db);
                     foreach (var eat in eats)
                     {
                         ExpAdjustment ea = new ExpAdjustment
                         {
+                            PLCategory = SubmitPLCategory(plSettings10, plPopupIDs10, eat.ExpStandRemarkID, eat.PLCategory),
                             ApprovalDocumentID = adID,
                             ExpStandRemarkID = eat.ExpStandRemarkID,
                             ExpAccountID = eat.ExpAccountID,
@@ -1249,6 +1257,7 @@ namespace NGI.Core.WebRepositories
                         ExpPrepaymentTemp ept = new ExpPrepaymentTemp
                         {
                             TempAccountID = etaID,
+                            PLCategory = ep.PLCategory,   // 2026-12-09 기존 손익범주 유지
                             UserID = ep.UserID,
                             ExpStandRemarkID = ep.ExpStandRemarkID,
                             ExpAccountID = ep.ExpAccountID,
@@ -1339,6 +1348,7 @@ namespace NGI.Core.WebRepositories
                         ExpAdjustmentTemp eat = new ExpAdjustmentTemp
                         {
                             TempAccountID = etaID,
+                            PLCategory = ea.PLCategory,   // 2026-12-09 기존 손익범주 유지
                             ExpStandRemarkID = ea.ExpStandRemarkID,
                             ExpAccountID = ea.ExpAccountID,
                             ExpMemo = ea.ExpMemo,

@@ -54,6 +54,18 @@ namespace NGI.Core.Models
         public int? PLCategory { get; set; }
     }
 
+    /// <summary>2026-12-09 작성 중 선급금신청서 라인의 손익범주 → 상신 시 ExpPrepayment.PLCategory (DB: Sql/2026-12-09_ExpPrepaymentTemp_PLCategory.sql)</summary>
+    public partial class ExpPrepaymentTemp
+    {
+        public int? PLCategory { get; set; }
+    }
+
+    /// <summary>2026-12-09 작성 중 선급금정산서 라인의 손익범주 → 상신 시 ExpAdjustment.PLCategory</summary>
+    public partial class ExpAdjustmentTemp
+    {
+        public int? PLCategory { get; set; }
+    }
+
     /// <summary>
     /// 2026-12-04 작성 화면 손익범주 규칙 (지출결의서(일반, 법인카드) 일반 지출내역)
     /// - 손익계정 라인: 선택값, 없으면 기본값 영업
@@ -97,6 +109,24 @@ namespace NGI.Core.Models
     }
 
     public partial class ExpETaxBill
+    {
+        public int? PLCategory { get; set; }
+        public bool ReviewYn { get; set; }
+        public int? ReviewAccountID { get; set; }
+        public DateTime? ReviewDate { get; set; }
+    }
+
+    /// <summary>2026-12-09 선급금신청서 라인 검토 (DB: Sql/2026-12-09_ExpReview_Prepayment.sql)</summary>
+    public partial class ExpPrepayment
+    {
+        public int? PLCategory { get; set; }
+        public bool ReviewYn { get; set; }
+        public int? ReviewAccountID { get; set; }
+        public DateTime? ReviewDate { get; set; }
+    }
+
+    /// <summary>2026-12-09 선급금정산서 라인 검토 (DB: Sql/2026-12-09_ExpReview_Prepayment.sql)</summary>
+    public partial class ExpAdjustment
     {
         public int? PLCategory { get; set; }
         public bool ReviewYn { get; set; }

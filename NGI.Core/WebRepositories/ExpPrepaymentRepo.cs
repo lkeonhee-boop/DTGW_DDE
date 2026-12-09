@@ -408,11 +408,22 @@ namespace NGI.Core.WebRepositories
             }
         }
 
+        /// <summary>2026-12-09 손익범주 변경 (본인 작성 중 라인만, 1 영업 / 2 투자 / 3 재무)</summary>
+        public void Custom7DocChangePLCategoryTemp(long tempID, int? plCategory, int accountID) {
+            if (plCategory != null && (plCategory < 1 || plCategory > 3)) return;
+            var ept = _db.ExpPrepaymentTemp.Find(tempID);
+            if (ept == null || ept.ExpTempAccount == null || ept.ExpTempAccount.AccountID != accountID) return;
+            ept.PLCategory = plCategory;
+            _db.Entry(ept).State = EntityState.Modified;
+            _db.SaveChanges();
+        }
+
         public void ExpPrepaymentTempStandRemark(long tempID, int standID) {
             var ept = _db.ExpPrepaymentTemp.Find(tempID);
             if (ept != null)
             {
                 ept.ExpStandRemarkID = standID;
+                ept.PLCategory = null;   // 2026-12-09 적요가 바뀌면 손익범주는 기본값/선택안내부터 다시
                 //선택된 적요의 차변값(ExpAccount)을 적용
                 var se = _db.ExpStandRemark.Find(standID);
                 var chkExpAccount = se.ExpAccountStandRemark.FirstOrDefault();
@@ -626,6 +637,15 @@ namespace NGI.Core.WebRepositories
                 }
             }
 
+            // 2026-12-09 손익범주: 팝업 사용 적요의 손익계정 라인은 선택필수
+            var plPopupIDs = _db.ExpStandRemarkPLPopup.Where(m => m.UsePopup).Select(m => m.ExpStandRemarkID).ToList();
+            var plSettings = ExpReviewRepo.GetPLAccountSettings(_db);
+            if (epts.Any(m => m.PLCategory == null && plPopupIDs.Contains(m.ExpStandRemarkID) && ExpReviewRepo.IsPLStandRemark(plSettings, m.ExpStandRemarkID)))
+            {
+                result = 8;
+                return result;
+            }
+
             return result;
         }
 
@@ -656,6 +676,7 @@ namespace NGI.Core.WebRepositories
                 item.ExpCostCenterID = 1;
                 item.ExpAccountID = 1;
                 item.ExpStandRemarkID = 1;
+                item.PLCategory = null;   // 2026-12-09 적요 초기화 → 손익범주도 초기화
                 _db.Entry(item).State = EntityState.Modified;
             }
             _db.SaveChanges();
@@ -668,6 +689,7 @@ namespace NGI.Core.WebRepositories
                 item.ExpCostCenterID = 1;
                 item.ExpAccountID = 1;
                 item.ExpStandRemarkID = 1;
+                item.PLCategory = null;   // 2026-12-09 적요 초기화 → 손익범주도 초기화
                 _db.Entry(item).State = EntityState.Modified;
             }
             _db.SaveChanges();
@@ -719,11 +741,22 @@ namespace NGI.Core.WebRepositories
         }
 
 
+        /// <summary>2026-12-09 손익범주 변경 (본인 작성 중 라인만, 1 영업 / 2 투자 / 3 재무)</summary>
+        public void Custom10DocChangePLCategoryTemp(long tempID, int? plCategory, int accountID) {
+            if (plCategory != null && (plCategory < 1 || plCategory > 3)) return;
+            var eat = _db.ExpAdjustmentTemp.Find(tempID);
+            if (eat == null || eat.ExpTempAccount == null || eat.ExpTempAccount.AccountID != accountID) return;
+            eat.PLCategory = plCategory;
+            _db.Entry(eat).State = EntityState.Modified;
+            _db.SaveChanges();
+        }
+
         public void ExpAdjustmentTempStandRemark(long tempID, int standID) {
             var ept = _db.ExpAdjustmentTemp.Find(tempID);
             if (ept != null)
             {
                 ept.ExpStandRemarkID = standID;
+                ept.PLCategory = null;   // 2026-12-09 적요가 바뀌면 손익범주는 기본값/선택안내부터 다시
                 //선택된 적요의 차변값(ExpAccount)을 적용
                 var se = _db.ExpStandRemark.Find(standID);
                 var chkExpAccount = se.ExpAccountStandRemark.FirstOrDefault();
@@ -953,6 +986,15 @@ namespace NGI.Core.WebRepositories
                     }
                 }
 
+            }
+
+            // 2026-12-09 손익범주: 팝업 사용 적요의 손익계정 라인은 선택필수
+            var plPopupIDs = _db.ExpStandRemarkPLPopup.Where(m => m.UsePopup).Select(m => m.ExpStandRemarkID).ToList();
+            var plSettings = ExpReviewRepo.GetPLAccountSettings(_db);
+            if (eats.Any(m => m.PLCategory == null && plPopupIDs.Contains(m.ExpStandRemarkID) && ExpReviewRepo.IsPLStandRemark(plSettings, m.ExpStandRemarkID)))
+            {
+                result = 16;
+                return result;
             }
 
             return result;

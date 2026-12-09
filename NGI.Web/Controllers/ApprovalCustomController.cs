@@ -842,7 +842,17 @@ namespace NGI.Web.Controllers
             ViewBag.Currencies = curs;
 
             var eebts = _prepaymentDB.GetExpPrepaymentTempALL(_accountID);
+            ViewBag.PLSettings = _generalDB.GetPLAccountSettings();   // 2026-12-09 표준적요별 손익계정여부 지정값
+            ViewBag.PLPopups = _generalDB.GetPLPopupStandRemarks();   // 2026-12-09 손익범주 선택안내 팝업 적요
             return View(eebts);
+        }
+
+        /// <summary>2026-12-09 손익범주 변경 (1 영업 / 2 투자 / 3 재무, 빈값 = 미선택)</summary>
+        [AjaxOnly]
+        [HttpPost]
+        public void Custom7DocChangePLCategory(long tempID, int? plCategory)
+        {
+            _prepaymentDB.Custom7DocChangePLCategoryTemp(tempID, plCategory, _accountID);
         }
 
         [AjaxOnly]
@@ -1181,8 +1191,18 @@ namespace NGI.Web.Controllers
             var list = _prepaymentDB.GetExpAdjustmentTempALL(_accountID);
             var curList = _generalDB.GetExpCurrencyAll();
             ViewBag.CurList = curList;
+            ViewBag.PLSettings = _generalDB.GetPLAccountSettings();   // 2026-12-09 표준적요별 손익계정여부 지정값
+            ViewBag.PLPopups = _generalDB.GetPLPopupStandRemarks();   // 2026-12-09 손익범주 선택안내 팝업 적요
 
             return View(list);
+        }
+
+        /// <summary>2026-12-09 손익범주 변경 (1 영업 / 2 투자 / 3 재무, 빈값 = 미선택)</summary>
+        [AjaxOnly]
+        [HttpPost]
+        public void Custom10DocChangePLCategory(long tempID, int? plCategory)
+        {
+            _prepaymentDB.Custom10DocChangePLCategoryTemp(tempID, plCategory, _accountID);
         }
 
         [AjaxOnly]

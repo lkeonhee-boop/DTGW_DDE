@@ -13,6 +13,8 @@ namespace NGI.Core.ViewModels
         public const string TaxBill = "T";            // ExpTaxBill (E-Tax 거래처, 세금계산서)
         public const string CustomerTaxBill = "U";    // ExpCustomerTaxBill (E-Tax 거래처, 직접입력)
         public const string ETaxBill = "E";           // ExpETaxBill (E-Tax 임직원)
+        public const string Prepayment = "P";         // ExpPrepayment (선급금신청서) 2026-12-09
+        public const string Adjustment = "A";         // ExpAdjustment (선급금정산서) 2026-12-09
     }
 
     /// <summary>

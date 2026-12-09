@@ -3,6 +3,9 @@
 @{
     Layout = null;
     string lang = (string)ViewBag.LCookie;//ko-KR, en-US,zh-CN,ja-JP
+
+    // 2026-12-09 손익범주 (영업/투자/재무), 값이 없으면 빈칸
+    Func<int?, string> plText = v => { var t = NGI.Core.WebRepositories.ExpReviewRepo.PLCategoryText(v); return t == "" ? "" : _Language.Get(t); };
 }
 
 <div class="CustomDocManagerWrap" style="padding:10px 5px 10px 5px;">
@@ -21,11 +24,11 @@
                         <table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
                             <colgroup>
                                 <col width="8%" />
-                                <col width="20%" />
+                                <col width="18%" />
                                 <col width="*" />
-                                <col width="22%" />
-                                <col width="6.5%" />
-                                <col width="6.5%" />
+                                <col width="20%" />
+                                <col width="9%" />
+                                <col width="9%" />
                                 <col width="10%" />
                                 <col width="11%" />
                             </colgroup>
@@ -42,7 +45,10 @@
 								<th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
 									@_Language.Get("적요")
 								</th>
-								<th colspan="2" style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+								<th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+									@_Language.Get("손익범주")
+								</th>
+								<th style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
 									@_Language.Get("지급방법")
 								</th>
 								<th colspan="2" style="text-align:center;word-break:break-all;padding:0 8px; font-size:12px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
@@ -122,11 +128,11 @@
 							<table class="TblDefault" style="width:100%;border-collapse:collapse;border-spacing:0px; font-size:12px;">
                                 <colgroup>
                                     <col width="8%" />
-                                    <col width="20%" />
+                                    <col width="18%" />
                                     <col width="*" />
-                                    <col width="22%" />
-                                    <col width="6.5%" />
-                                    <col width="6.5%" />
+                                    <col width="20%" />
+                                    <col width="9%" />
+                                    <col width="9%" />
                                     <col width="10%" />
                                     <col width="11%" />
                                 </colgroup>
@@ -150,7 +156,10 @@
                                             <span>@item.ExpStandRemark.NameEng</span>
                                         }
                                     </td>
-                                    <td colspan="2" style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
+                                        @plText(item.PLCategory)
+                                    </td>
+                                    <td style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">
                                         <span>@payType</span>
                                     </td>
                                     <td colspan="2" style="text-align:center;vertical-align:middle;word-break:break-all;padding:4px 10px; font-size:12px;border-bottom:1px solid #ccc;border-left:1px solid #ccc;">

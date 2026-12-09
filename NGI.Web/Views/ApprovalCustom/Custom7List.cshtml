@@ -9,6 +9,10 @@
 
     List<ExpCurrency> currencies = (List<ExpCurrency>)ViewBag.Currencies;
     int i = 1;
+
+    // 2026-12-09 손익범주 (지출결의서(일반, 법인카드)와 같은 규칙): 팝업 사용 적요(ID → 안내 문구), 표준적요별 손익계정여부 지정값
+    var plPopups = (Dictionary<int, string>)ViewBag.PLPopups ?? new Dictionary<int, string>();
+    var plSettings = (Dictionary<int, bool>)ViewBag.PLSettings ?? new Dictionary<int, bool>();
 }
 
 <link href="~/Scripts/bootstrap-datetimepicker/dist/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
@@ -43,10 +47,14 @@
                         <th class="bLeftC">
                             @_Language.Get("적요")
                         </th>
+                        @* 2026-12-09 손익범주: 손익계정 라인만 선택 (영업/투자/재무) *@
+                        <th class="bLeftC">
+                            @_Language.Get("손익범주")
+                        </th>
                         <th class="bLeftC">
                             @_Language.Get("지급방법")
                         </th>
-                        <th colspan="2" class="bLeftC">
+                        <th class="bLeftC">
                             @_Language.Get("비고")
                         </th>
                     </tr>
@@ -184,6 +192,30 @@
                                     <input type="hidden" value="@item.ExpStandRemarkID" id="expSharedUI_custom7DocStandRemark_0_@item.ID" />
                                 </div>
                             </td>
+                            @{
+                                // 2026-12-09 손익범주: 손익계정 라인만 선택 (영업/투자/재무)
+                                bool plLine = NGI.Core.WebRepositories.ExpReviewRepo.IsPLStandRemark(plSettings, item.ExpStandRemarkID);
+                                bool plPopup = plPopups.ContainsKey(item.ExpStandRemarkID);
+                                int? plValue = NGI.Core.Models.ExpPLCategoryRule.Effective(plLine, plPopup, item.PLCategory);
+                                string plStandRemarkName = item.ExpStandRemark == null ? "" : (lang == "ko-KR" ? item.ExpStandRemark.Name : item.ExpStandRemark.NameEng);
+                            }
+                            <td class="bLeftC bBottomC">
+                                @if (plLine)
+                                {
+                                    <select class="CustomListTdInput SelectCenter custom1PLSelect @(plValue == null ? "custom1PLRequired" : "")" id="plCategory_@idKey"
+                                            data-temp="@item.ID" data-guide="@(plPopup && item.PLCategory == null ? "1" : "0")" data-sr="@item.ExpStandRemarkID"
+                                            data-srname="@plStandRemarkName" data-msg="@(plPopup ? plPopups[item.ExpStandRemarkID] : "")"
+                                            onchange="custom7DocChangePLCategory('@item.ID', this.value)">
+                                        @if (plValue == null)
+                                        {
+                                            <option value="" selected>@_Language.Get("선택")</option>
+                                        }
+                                        <option value="1" @(plValue == 1 ? "selected" : "")>@_Language.Get("영업")</option>
+                                        <option value="2" @(plValue == 2 ? "selected" : "")>@_Language.Get("투자")</option>
+                                        <option value="3" @(plValue == 3 ? "selected" : "")>@_Language.Get("재무")</option>
+                                    </select>
+                                }
+                            </td>
                             <td class="bLeftC bBottomC">
                                 @{
                                     string payType1 = "selected";
@@ -200,7 +232,7 @@
                                     <option value="true" @payType2>Cash</option>
                                 </select>
                             </td>
-                            <td colspan="2" class="bLeftC bBottomC">
+                            <td class="bLeftC bBottomC">
                                 @{
                                     string memoKey = "custom7DocMemo_" + item.ID;
                                     //법인/개인 카드인지 0, 일반입력 인지 1
@@ -327,4 +359,8 @@
     </table>
 </div>
 
+<script>
+    // 2026-12-09 팝업 사용 적요를 고른 라인이 있으면 손익범주 선택안내 (첫 로드 시에는 Custom7DocumentManager 스크립트가 호출)
+    if (typeof custom7ShowPLGuide === "function") { custom7ShowPLGuide(); }
+</script>
 

@@ -10,12 +10,13 @@ namespace NGI.Core.WebRepositories
     /// <summary>
     /// 2026-12-03 지출결의서 검토 (재경팀)
     /// - 대상: 상신된 지출결의서(일반, 법인카드: CustomType 1) / 지출결의서(교육, 출장: 2) / E-Tax 거래처(5) / E-Tax 임직원(6)
-    /// - 라인: ExpGeneral, ExpGeneralCardDetail, ExpTaxBill, ExpCustomerTaxBill, ExpETaxBill
+    ///         / 2026-12-09 선급금신청서(7) / 선급금정산서(10)
+    /// - 라인: ExpGeneral, ExpGeneralCardDetail, ExpTaxBill, ExpCustomerTaxBill, ExpETaxBill, ExpPrepayment, ExpAdjustment
     /// - 손익 라인: 비용계정 코드(MainAccountID) 첫 자리가 4~9 (1~3 = 자산/부채/자본 → 검토 대상 아님)
     /// </summary>
     public class ExpReviewRepo : IExpReview
     {
-        public static readonly int[] TargetCustomTypes = { 1, 2, 5, 6 };
+        public static readonly int[] TargetCustomTypes = { 1, 2, 5, 6, 7, 10 };
         private static readonly string[] PLAccountPrefixes = { "4", "5", "6", "7", "8", "9" };
         private const int DirectObject = (int)NGI.Common.Enums.ServiceDirectObject.지출결의서검토;
 
@@ -127,6 +128,11 @@ namespace NGI.Core.WebRepositories
             list.AddRange(_db.ExpCustomerTaxBill.Where(m => ids.Contains(m.ApprovalDocumentID))
                 .Select(m => new LineInfo { DocID = m.ApprovalDocumentID, TotalAmt = m.TotalAmt, ExpStandRemarkID = m.ExpStandRemarkID, AccountCode = m.ExpAccount.MainAccountID, PLCategory = m.PLCategory, ReviewYn = m.ReviewYn, ReviewAccountID = m.ReviewAccountID, ReviewDate = m.ReviewDate }).ToList());
             list.AddRange(_db.ExpETaxBill.Where(m => ids.Contains(m.ApprovalDocumentID))
+                .Select(m => new LineInfo { DocID = m.ApprovalDocumentID, TotalAmt = m.TotalAmt, ExpStandRemarkID = m.ExpStandRemarkID, AccountCode = m.ExpAccount.MainAccountID, PLCategory = m.PLCategory, ReviewYn = m.ReviewYn, ReviewAccountID = m.ReviewAccountID, ReviewDate = m.ReviewDate }).ToList());
+            // 2026-12-09 선급금신청서 / 선급금정산서
+            list.AddRange(_db.ExpPrepayment.Where(m => ids.Contains(m.ApprovalDocumentID))
+                .Select(m => new LineInfo { DocID = m.ApprovalDocumentID, TotalAmt = m.Amount, ExpStandRemarkID = m.ExpStandRemarkID, AccountCode = m.ExpAccount.MainAccountID, PLCategory = m.PLCategory, ReviewYn = m.ReviewYn, ReviewAccountID = m.ReviewAccountID, ReviewDate = m.ReviewDate }).ToList());
+            list.AddRange(_db.ExpAdjustment.Where(m => ids.Contains(m.ApprovalDocumentID))
                 .Select(m => new LineInfo { DocID = m.ApprovalDocumentID, TotalAmt = m.TotalAmt, ExpStandRemarkID = m.ExpStandRemarkID, AccountCode = m.ExpAccount.MainAccountID, PLCategory = m.PLCategory, ReviewYn = m.ReviewYn, ReviewAccountID = m.ReviewAccountID, ReviewDate = m.ReviewDate }).ToList());
             return list;
         }
@@ -338,6 +344,11 @@ namespace NGI.Core.WebRepositories
                 .Select(m => new LineRow { Kind = ExpReviewLineKind.CustomerTaxBill, ID = m.ID, Remark = m.Memo, TotalAmt = m.TotalAmt, AccountingDate = m.AccountingDate, ExpStandRemarkID = m.ExpStandRemarkID, StandRemarkName = m.ExpStandRemark.Name, AccountCode = m.ExpAccount.MainAccountID, AccountName = m.ExpAccount.Name, ExpCostCenterID = m.ExpCostCenterID, CostCenterName = m.ExpCostCenter.Name, PLCategory = m.PLCategory, ReviewYn = m.ReviewYn }).ToList());
             rows.AddRange(_db.ExpETaxBill.Where(m => m.ApprovalDocumentID == docID).OrderBy(m => m.ID)
                 .Select(m => new LineRow { Kind = ExpReviewLineKind.ETaxBill, ID = m.ID, Remark = m.Memo, TotalAmt = m.TotalAmt, AccountingDate = m.AccountingDate, ExpStandRemarkID = m.ExpStandRemarkID, StandRemarkName = m.ExpStandRemark.Name, AccountCode = m.ExpAccount.MainAccountID, AccountName = m.ExpAccount.Name, ExpCostCenterID = m.ExpCostCenterID, CostCenterName = m.ExpCostCenter.Name, PLCategory = m.PLCategory, ReviewYn = m.ReviewYn }).ToList());
+            // 2026-12-09 선급금신청서 (적요: 신청사유, 없으면 비고) / 선급금정산서
+            rows.AddRange(_db.ExpPrepayment.Where(m => m.ApprovalDocumentID == docID).OrderBy(m => m.ID)
+                .Select(m => new LineRow { Kind = ExpReviewLineKind.Prepayment, ID = m.ID, Remark = (m.RequestReason == null || m.RequestReason == "") ? m.Memo : m.RequestReason, TotalAmt = m.Amount, AccountingDate = m.AccountingDate, ExpStandRemarkID = m.ExpStandRemarkID, StandRemarkName = m.ExpStandRemark.Name, AccountCode = m.ExpAccount.MainAccountID, AccountName = m.ExpAccount.Name, ExpCostCenterID = m.ExpCostCenterID, CostCenterName = m.ExpCostCenter.Name, PLCategory = m.PLCategory, ReviewYn = m.ReviewYn }).ToList());
+            rows.AddRange(_db.ExpAdjustment.Where(m => m.ApprovalDocumentID == docID).OrderBy(m => m.ID)
+                .Select(m => new LineRow { Kind = ExpReviewLineKind.Adjustment, ID = m.ID, Remark = m.ExpMemo, TotalAmt = m.TotalAmt, AccountingDate = m.AccountingDate, ExpStandRemarkID = m.ExpStandRemarkID, StandRemarkName = m.ExpStandRemark.Name, AccountCode = m.ExpAccount.MainAccountID, AccountName = m.ExpAccount.Name, ExpCostCenterID = m.ExpCostCenterID, CostCenterName = m.ExpCostCenter.Name, PLCategory = m.PLCategory, ReviewYn = m.ReviewYn }).ToList());
             return rows;
         }
 
@@ -477,6 +488,8 @@ namespace NGI.Core.WebRepositories
                 case ExpReviewLineKind.TaxBill: entity = _db.ExpTaxBill.FirstOrDefault(m => m.ID == id && m.ApprovalDocumentID == docID); break;
                 case ExpReviewLineKind.CustomerTaxBill: entity = _db.ExpCustomerTaxBill.FirstOrDefault(m => m.ID == id && m.ApprovalDocumentID == docID); break;
                 case ExpReviewLineKind.ETaxBill: entity = _db.ExpETaxBill.FirstOrDefault(m => m.ID == id && m.ApprovalDocumentID == docID); break;
+                case ExpReviewLineKind.Prepayment: entity = _db.ExpPrepayment.FirstOrDefault(m => m.ID == id && m.ApprovalDocumentID == docID); break;
+                case ExpReviewLineKind.Adjustment: entity = _db.ExpAdjustment.FirstOrDefault(m => m.ID == id && m.ApprovalDocumentID == docID); break;
             }
             return entity == null ? null : new Editable { Kind = kind, Entity = entity };
         }
