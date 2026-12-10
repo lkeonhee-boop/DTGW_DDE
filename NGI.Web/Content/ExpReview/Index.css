@@ -112,6 +112,12 @@ td > .ERStatus { margin-left: 0; }
 .ERLineTb tr.erChanged td.EREditCell, .ERLineTb tr.erChanged td.ERReviewCell { background: #ffeeb8; }
 .ERCellSelect { width: 100%; height: 28px; border: 1px solid #d9c98a; border-radius: 0; background-color: #fff; background-position-x: 97%; padding-right: 18px; }
 .ERLinkBtn { border: 0; background: none; color: #09a999; text-decoration: underline; font-size: 12px; padding: 0 4px; }
+/* 2026-12-10 모두 검토완료: 건수 옆 작은 버튼 */
+.ERReviewAllBtn { margin-left: 8px; height: 22px; padding: 0 10px; border: 1px solid #09a999; border-radius: 11px; background: #fff; color: #09a999; font-size: 12px; line-height: 20px; vertical-align: middle; cursor: pointer; transition: background .15s, color .15s; }
+.ERReviewAllBtn .glyphicon { font-size: 11px; margin-right: 3px; top: 1px; }
+.ERReviewAllBtn:hover { background: #09a999; color: #fff; }
+.ERReviewAllBtn:active { background: #07897c; border-color: #07897c; color: #fff; }
+.ERReviewAllBtn:focus { outline: none; box-shadow: 0 0 0 2px rgba(9,169,153,.25); }
 
 /* 하단: 범례 + 버튼 */
 .ERFoot { flex: none; padding: 8px 2px 10px 2px; border-top: 1px solid #e5e5e5; }

@@ -205,8 +205,11 @@
         plNames: { 1: "@_Language.Get("영업")", 2: "@_Language.Get("투자")", 3: "@_Language.Get("재무")" },
         notReviewTarget: "@_Language.Get("검토 대상 아님")",
         notReviewed: "@_Language.Get("미검토")",
-        reviewed: "@_Language.Get("검토완료")"
+        reviewed: "@_Language.Get("검토완료")",
+        allReviewed: "@_Language.Get("검토완료로 바꿀 라인이 없습니다")"
     };
+
+    var erLineEmptyHtml = $('#ERLineView').html();
 
     function erToken() { return $('#erForm input[name=__RequestVerificationToken]').val(); }
     function erChangedRows() { return $('#ERLineView tr.erRow.erChanged'); }
@@ -248,6 +251,9 @@
 
     function erSearch() {
         if (!erConfirmDiscard()) { return; }
+        // 새로 조회하면 선택한 결의서를 풀고 라인 영역을 처음 안내 상태로 되돌림
+        $('#erSelectedDocID').val("");
+        $('#ERLineView').html(erLineEmptyHtml);
         erLoadDocs(1);
     }
 
@@ -422,6 +428,14 @@
     function expReviewStandRemarkPre_receiveWindow(id, name) { erStandRemarkPicked(id, name); }
     function expReviewStandRemarkAdj_receiveWindow(id, name) { erStandRemarkPicked(id, name); }
     function expReviewCostCenter_receiveWindow(id, name) { erApplyPick(id, name, false); }
+
+    // 2026-12-10 전체 검토완료: 손익 라인의 검토 여부를 모두 검토완료로 (저장해야 반영)
+    //   비용계정/코스트센터를 바꿔 잠긴 라인은 미검토 그대로
+    function erReviewAll() {
+        var $rv = $('#ERLineView select.erReview:enabled').filter(function () { return $(this).val() !== "true"; });
+        if ($rv.length === 0) { alert(erMessages.allReviewed); return; }
+        $rv.each(function () { $(this).val("true"); erMarkChanged(this); });
+    }
 
     function erUpdateSummary() {
         var $pl = $('#ERLineView select.erReview');

@@ -39,6 +39,10 @@
         @_Language.Get("검토완료") <b id="erReviewedCount">@reviewedCount</b> / @plCount
         @if (canEdit)
         {
+            if (plCount > 0)
+            {
+                <button type="button" class="ERReviewAllBtn" onclick="erReviewAll()" title="@_Language.Get("손익 라인의 검토 여부를 모두 검토완료로 바꿉니다. 저장해야 반영됩니다")"><i class="glyphicon glyphicon-ok"></i>@_Language.Get("모두 검토완료")</button>
+            }
             <span class="ERSep">|</span>@_Language.Get("변경") <b id="erChangedCount" class="text-danger">0</b>
         }
     </div>
