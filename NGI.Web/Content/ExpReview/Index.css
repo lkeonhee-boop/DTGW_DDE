@@ -1,20 +1,21 @@
 ﻿/* 2026-12-03 지출결의서 검토 */
 
-/* ===== 조회조건: 사업부별 문서(전자결재 전체문서함)와 같은 모양 ===== */
+/* ===== 조회조건: 2026-12-11 카드사용내역관리자 화면처럼 상단(타이틀 줄)에 배치 ===== */
 .ERWrap { display: flex; flex-direction: column; }
-.ERWrap > .indexWrapSection1 { flex: none; }
-.ERFilter { flex: none; padding: 2px 0 0 0; }
-.ERFilter2 { flex: none; padding: 2px 0 6px 0; }
+.ERForm { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.ERTop { flex: none; height: auto !important; padding-bottom: 4px; }
+.ERTopSearch .indexSearchBtnWrap2 { width: auto; }
+.ERTopSearch .indexSearchBoxWrap { width: 200px; }
 .ERBoxSelect { position: relative; padding-left: 10px; margin-left: 10px; padding-bottom: 8px; float: left; }
 	.ERBoxSelect label { font-weight: normal; margin-right: 4px; }
 .ERSelectLine:before { content: ""; display: block; width: 1px; height: 16px; background: #ddd; position: absolute; top: 7px; left: 0; }
 .ERBoxSelect select { background-position-x: right; }
-.ERSelectW1 { width: 150px; }
-.ERSelectW2 { width: 240px; }
+.ERSelectW1 { width: 120px; }
+.ERSelectW2 { width: 170px; }
 .mRight10 { margin-right: 10px; }
 
 /* ===== 레이아웃: 상단 결의서 목록 / 하단 라인 ===== */
-.ERSection2 { flex: 1 1 auto; height: auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: #fff; padding: 8px 10px 0 10px; }
+.ERSection2 { flex: 1 1 auto; height: auto !important; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: #fff; padding: 8px 10px 0 10px; }
 .ERBlockTitle { font-weight: bold; color: #22324d; padding-left: 8px; border-left: 3px solid #09a999; line-height: 16px; margin: 2px 0; }
 .ERSection2 > .ERBlockTitle { flex: none; }
 .ERListTitle { float: left; line-height: 22px; color: #333; font-size: 14px; font-weight: bold; }
