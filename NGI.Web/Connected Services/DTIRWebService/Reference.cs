@@ -752,7 +752,11 @@ namespace NGI.Web.DTIRWebService {
         
         [System.ServiceModel.MessageBodyMemberAttribute(Namespace="http://tempuri.org", Order=33)]
         public string _VAT_TXT;
-        
+
+        [System.ServiceModel.MessageBodyMemberAttribute(Namespace = "http://tempuri.org", Order = 34)]
+        public string _FinancingCategory;
+
+
         public CreateEALedgerjournalTrans() {
         }
         
@@ -791,7 +795,8 @@ namespace NGI.Web.DTIRWebService {
                     decimal _VAT_AmountCur, 
                     decimal _VAT_AmountMST, 
                     string _VAT_MainAccount, 
-                    string _VAT_TXT) {
+                    string _VAT_TXT,
+				    string _FinancingCategory) {
             this.CallContext = CallContext;
             this._AccountType = _AccountType;
             this._BaseAmountCur = _BaseAmountCur;
@@ -827,6 +832,7 @@ namespace NGI.Web.DTIRWebService {
             this._VAT_AmountMST = _VAT_AmountMST;
             this._VAT_MainAccount = _VAT_MainAccount;
             this._VAT_TXT = _VAT_TXT;
+			this._FinancingCategory = _FinancingCategory;
         }
     }
     
@@ -1286,6 +1292,7 @@ namespace NGI.Web.DTIRWebService {
                     decimal _VAT_AmountMST, 
                     string _VAT_MainAccount, 
                     string _VAT_TXT, 
+			        string _FinancingCategory,
                     out string result) {
             NGI.Web.DTIRWebService.CreateEALedgerjournalTrans inValue = new NGI.Web.DTIRWebService.CreateEALedgerjournalTrans();
             inValue.CallContext = CallContext;
@@ -1323,6 +1330,7 @@ namespace NGI.Web.DTIRWebService {
             inValue._VAT_AmountMST = _VAT_AmountMST;
             inValue._VAT_MainAccount = _VAT_MainAccount;
             inValue._VAT_TXT = _VAT_TXT;
+			inValue._FinancingCategory = _FinancingCategory;
             NGI.Web.DTIRWebService.CreateEALedgerjournalTransResponse retVal = ((NGI.Web.DTIRWebService.DT_EA)(this)).CreateEALedgerjournalTrans(inValue);
             result = retVal.result;
             return retVal.Infolog;
@@ -1368,7 +1376,9 @@ namespace NGI.Web.DTIRWebService {
                     decimal _VAT_AmountCur, 
                     decimal _VAT_AmountMST, 
                     string _VAT_MainAccount, 
-                    string _VAT_TXT) {
+                    string _VAT_TXT,
+                    string _FinancingCategory
+                    ) {
             NGI.Web.DTIRWebService.CreateEALedgerjournalTrans inValue = new NGI.Web.DTIRWebService.CreateEALedgerjournalTrans();
             inValue.CallContext = CallContext;
             inValue._AccountType = _AccountType;
@@ -1405,6 +1415,7 @@ namespace NGI.Web.DTIRWebService {
             inValue._VAT_AmountMST = _VAT_AmountMST;
             inValue._VAT_MainAccount = _VAT_MainAccount;
             inValue._VAT_TXT = _VAT_TXT;
+            inValue._FinancingCategory = _FinancingCategory;
             return ((NGI.Web.DTIRWebService.DT_EA)(this)).CreateEALedgerjournalTransAsync(inValue);
         }
         

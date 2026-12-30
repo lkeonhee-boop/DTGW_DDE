@@ -43,6 +43,7 @@ namespace NGI.Core.ViewModels
         public string VAT_TXT { get; set; }
         public string VAT_MainAccount { get; set; }
         public int LimitCheck { get; set; }
+        public string FinancingCategory { get; set; }
 
     }
 }

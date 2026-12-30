@@ -4717,8 +4717,11 @@ you must click the submit button</value>
   <data name="손익범주(영업/투자/재무)를 선택한 후 진행해 주세요." xml:space="preserve">
     <value>Please select a P&amp;L category (Operating/Investing/Financing) before proceeding.</value>
   </data>
-  <data name="신규 표준적요는 사용 안함으로 등록되며, 팝업을 사용하지 않는 손익계정은 손익범주 기본값이 영업으로 표시됩니다." xml:space="preserve">
-    <value>New descriptions are registered as Not used. For P&amp;L accounts without the popup, the P&amp;L category defaults to Operating.</value>
+  <data name="팝업을 사용하지 않는 손익계정은 손익범주 기본값이 영업입니다." xml:space="preserve">
+    <value>For P&amp;L accounts without the popup, the P&amp;L category defaults to Operating.</value>
+  </data>
+  <data name="신규 표준적요는 팝업 사용 안함으로 등록됩니다." xml:space="preserve">
+    <value>New descriptions are registered with the popup Not used.</value>
   </data>
   <data name="안내 문구" xml:space="preserve">
     <value>Guide message</value>

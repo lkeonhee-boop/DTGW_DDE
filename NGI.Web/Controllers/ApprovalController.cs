@@ -6483,6 +6483,7 @@ namespace NGI.Web.Controllers
                         requestjournal._VAT_AmountCur = iexp.VAT_AmountCur;
                         requestjournal._VAT_TXT = iexp.VAT_TXT;
                         requestjournal._VAT_MainAccount = iexp.VAT_MainAccount;
+                        requestjournal._FinancingCategory = iexp.FinancingCategory;
                     }
                     catch (Exception e)
                     {
@@ -6740,6 +6741,7 @@ namespace NGI.Web.Controllers
                         requestjournal._VAT_AmountCur = iexp.VAT_AmountCur;
                         requestjournal._VAT_TXT = iexp.VAT_TXT;
                         requestjournal._VAT_MainAccount = iexp.VAT_MainAccount;
+                        requestjournal._FinancingCategory = iexp.FinancingCategory;
                     }
                     catch (Exception e)
                     {

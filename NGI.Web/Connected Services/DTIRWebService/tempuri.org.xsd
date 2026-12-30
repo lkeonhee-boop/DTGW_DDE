@@ -112,6 +112,7 @@
         <xs:element minOccurs="0" name="_VAT_AmountMST" type="xs:decimal" />
         <xs:element minOccurs="0" name="_VAT_MainAccount" nillable="true" type="xs:string" />
         <xs:element minOccurs="0" name="_VAT_TXT" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="_FinancingCategory" nillable="true" type="xs:string" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>

@@ -10,7 +10,7 @@
     표준적요별로 팝업 사용 여부 / 안내 문구를 설정한다. 체크(선택)한 행만 저장한다.
 *@
 <script>
-    $('head').append("<link href='/Content/ExpStandRemarkPL/Index.css?v=20261207a' rel='stylesheet' />");
+    $('head').append("<link href='/Content/ExpStandRemarkPL/Index.css?v=20261211' rel='stylesheet' />");
 </script>
 
 <div class="mdiMainWrap" style="min-width:@UIWidth;">
@@ -40,7 +40,7 @@
                 </div>
             </div>
             @* 2026-12-07 조회조건: 손익계정여부 (전체 / 사용 = Y / 사용안함 = N) *@
-            <div class="indexLeftBtnWrap PLPFilterPL">
+            <div class="indexLeftBtnWrap PLPFilterPL" style="margin-top: -7px;">
                 <span class="PLPFilterLabel">@_Language.Get("손익계정여부")</span>
                 <div class="IndexFilteringDIV">
                     <input type="radio" id="plpPLAccountAll" name="plpPLAccount" value="all" checked onchange="plpSearch()" />
@@ -116,10 +116,16 @@
                     </div>
                 </div>
             }
+            @* 2026-12-11 안내글: 팝업 사용 / 손익계정여부 2줄로 *@
             <div class="PLPNote">
-                ※ @_Language.Get("팝업을 사용하도록 설정한 표준적요를 작성자가 선택하면 손익범주(영업/투자/재무)가 선택필수로 바뀌고 안내 팝업이 표시됩니다.")
-                @_Language.Get("신규 표준적요는 사용 안함으로 등록되며, 팝업을 사용하지 않는 손익계정은 손익범주 기본값이 영업으로 표시됩니다.")
-                @_Language.Get("손익계정여부가 Y인 표준적요만 결의서 작성화면에 손익범주가 표시되며, 저장하지 않은 표준적요는 N입니다.")
+                <div class="PLPNoteRow">
+                    <span class="PLPNoteLabel">※ @_Language.Get("팝업 사용")</span>
+                    <span class="PLPNoteText">@_Language.Get("팝업을 사용하도록 설정한 표준적요를 작성자가 선택하면 손익범주(영업/투자/재무)가 선택필수로 바뀌고 안내 팝업이 표시됩니다.") @_Language.Get("팝업을 사용하지 않는 손익계정은 손익범주 기본값이 영업입니다.")</span>
+                </div>
+                <div class="PLPNoteRow">
+                    <span class="PLPNoteLabel">※ @_Language.Get("손익계정여부")</span>
+                    <span class="PLPNoteText">@_Language.Get("손익계정여부가 Y인 표준적요만 결의서 작성화면에 손익범주가 표시되며, 저장하지 않은 표준적요는 N입니다.") @_Language.Get("신규 표준적요는 팝업 사용 안함으로 등록됩니다.")</span>
+                </div>
             </div>
             <div id="PLListView">
                 @Html.Action("PLList", "ExpStandRemarkPL", new { corID = ViewBag.FirstCorID })

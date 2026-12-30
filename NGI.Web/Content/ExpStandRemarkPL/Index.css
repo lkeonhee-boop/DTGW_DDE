@@ -45,6 +45,10 @@
 	.PLPPreviewBtn:hover { color: #09a999; border-color: #09a999; }
 .PLPPager { width: 100%; text-align: center; margin: 10px 0 12px 0; padding: 0; }
 .PLPSection2 > .PLPNote { flex: none; margin: 4px 2px 0 2px; color: #999; font-size: 12px; line-height: 18px; }
+/* 2026-12-11 안내글 2줄: 왼쪽 제목 고정폭 + 내용 (줄바꿈 시 내용 들여쓰기 유지) */
+.PLPNoteRow { display: flex; align-items: baseline; }
+.PLPNoteLabel { flex: none; min-width: 92px; color: #777; font-weight: bold; }
+.PLPNoteText { flex: 1 1 auto; min-width: 0; }
 
 /* 그리드 제목 행: 색상으로 구분 + 스크롤 시 상단 고정 */
 .PLPHeadTR { height: 36px; }
